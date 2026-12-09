@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeWish</title>
+<meta name="claude:search" content="CodeWish, a single-page website for a small studio that codes personal occasion websites, such as birthday surprises and proposal pages, from 99 rupees for three sections, delivered in 24 to 48 hours. Visitors browse occasions, watch a sample page fill a 3D phone as they scroll and play a small catch-the-wishes game on it, see pricing, and send their requirements over WhatsApp. Wine and warm white with blush pink accents and soft 3D clay illustrations; logo is a heart made of code brackets with a wish sparkle.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%20%3Cdefs%3E%20%3ClinearGradient%20id%3D%22h%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23c8365f%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%235b1230%22/%3E%3C/linearGradient%3E%20%3ClinearGradient%20id%3D%22s%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffffff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f9c6d3%22/%3E%3C/linearGradient%3E%20%3C/defs%3E%20%3Cpath%20d%3D%22M32%2056C27%2052%206%2039%206%2022.5%206%2014%2012.5%208%2020%208c5.2%200%209.4%202.7%2012%206.8C34.6%2010.7%2038.8%208%2044%208c7.5%200%2014%206%2014%2014.5C58%2039%2037%2052%2032%2056z%22%20fill%3D%22url%28%23h%29%22/%3E%20%3Cpath%20d%3D%22M20%2014.5c-3.6.6-6.6%203.4-7.4%207.2%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.35%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22/%3E%20%3Cpath%20d%3D%22M22.5%2023.5%2015.5%2030.5l7%207M41.5%2023.5l7%207-7%207%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%20%3Cpath%20d%3D%22M32%2019.5c.9%206.2%202.3%208.4%208.5%209.5-6.2%201.1-7.6%203.3-8.5%209.5-.9-6.2-2.3-8.4-8.5-9.5%206.2-1.1%207.6-3.3%208.5-9.5z%22%20fill%3D%22url%28%23s%29%22/%3E%20%3Ccircle%20cx%3D%2244.5%22%20cy%3D%2215%22%20r%3D%222.2%22%20fill%3D%22%23f9c6d3%22/%3E%20%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: warm, festive, a dependable small studio
+   IDEA a wish, coded into a gift: a card that unfolds into a website, section by section
+   PICTURE 3D clay hero of a phone rising from an envelope; a sticky 3D phone whose screen fills section by section on scroll
+   COLOUR deep wine field, warm white paper, blush pink accent; wine buttons on light grounds
+   TYPE Young Serif display + Figtree text
+   LAYOUT laptop: title band with envelope picture across the right; phone: title, picture, button */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf6,#170a10);--paper:light-dark(#fff0e6,#241119);--ink:light-dark(#2a0d18,#fbeef2);--mute:light-dark(#6b4a55,#c9aab5);--line:light-dark(#f0d9cc,#43202f);--cobalt:#5b1230;--cobalt2:light-dark(#4a0e27,#6b1a3a);--coral:#f9c6d3;--coral-ink:light-dark(#a3174a,#f9c6d3);--on:#ffffff;--dark:#3a0a1d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,4.2vw,46px)}h3{font-size:21px}
+p{margin:0}a{color:inherit}
+.band{padding-block:clamp(48px,7vw,104px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1200px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;border-radius:999px;border:0;font:600 16px Figtree,sans-serif;text-decoration:none;cursor:pointer;transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-2px)}.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.chip:focus-within{outline:3px solid var(--coral);outline-offset:2px}
+.btn.coral{background:var(--coral);color:var(--dark)}.btn.coral:hover{background:#fbd8e1}
+.hero .btn.coral,#brief .btn.coral{background:#5b1230;color:#fff}.hero .btn.coral:hover,#brief .btn.coral:hover{background:#7a1c45}.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.rv{transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.js .rv:not(.in){opacity:0;transform:translateY(38px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv:not(.in){opacity:1;transform:none}html{scroll-behavior:auto}}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<style>
+#prog{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--coral);transform-origin:0 50%;transform:scaleX(0);z-index:60}
+nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--cobalt) 94%,transparent);backdrop-filter:blur(10px);color:var(--on)}
+nav .wrap{display:flex;align-items:center;gap:20px;min-height:64px;padding-inline:max(5vw,16px);max-width:none}
+.logo{display:flex;align-items:center;gap:10px;font:22px "Young Serif",serif;text-decoration:none;letter-spacing:-.01em}
+.logo em{font-style:normal;color:var(--coral)}
+.links{display:flex;gap:22px;margin-left:auto;flex-wrap:wrap}
+.links a{text-decoration:none;font-weight:500;opacity:.9}.links a:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
+nav .btn{min-height:42px;padding:0 18px}
+.logo,nav .btn{white-space:nowrap}
+@media(max-width:760px){.links{display:none}nav .btn{margin-left:auto}}
+@media(max-width:420px){.logo{font-size:18px;gap:8px}.logo svg{width:30px;height:30px}nav .btn{padding:0 14px;font-size:15px}nav .btn .long{display:none}}
+@media(min-width:421px){nav .btn .short{display:none}}
+</style>
+<div id="prog"></div>
+<nav><div class="wrap">
+  <a class="logo" href="#top" aria-label="CodeWish home"><svg viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"> <defs> <linearGradient id="nh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ec5a84"/><stop offset="1" stop-color="#a3174a"/></linearGradient> <linearGradient id="ns" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f9c6d3"/></linearGradient> </defs> <path d="M32 56C27 52 6 39 6 22.5 6 14 12.5 8 20 8c5.2 0 9.4 2.7 12 6.8C34.6 10.7 38.8 8 44 8c7.5 0 14 6 14 14.5C58 39 37 52 32 56z" fill="url(#nh)"/> <path d="M20 14.5c-3.6.6-6.6 3.4-7.4 7.2" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round"/> <path d="M22.5 23.5 15.5 30.5l7 7M41.5 23.5l7 7-7 7" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/> <path d="M32 19.5c.9 6.2 2.3 8.4 8.5 9.5-6.2 1.1-7.6 3.3-8.5 9.5-.9-6.2-2.3-8.4-8.5-9.5 6.2-1.1 7.6-3.3 8.5-9.5z" fill="url(#ns)"/> <circle cx="44.5" cy="15" r="2.2" fill="#ffe4ea"/> </svg><span>Code<em>Wish</em></span></a>
+  <div class="links"><a href="#occasions">Occasions</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#stories">Stories</a></div>
+  <a class="btn coral" href="#brief"><span class="long">Start your page</span><span class="short">Get started</span></a>
+</div></nav>
+
+<style>
+.hero{background:#fceee5;color:#2a0d18;position:relative;overflow:hidden;color-scheme:light}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22px;background:var(--cobalt);clip-path:polygon(0 100%,100% 100%,100% 0,0 100%)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(16px,3vw,48px);align-items:center}
+.hero h1{font-size:clamp(40px,5.6vw,68px)}
+.hero .lead{font-size:clamp(17px,1.6vw,19px);max-width:32em;margin:22px 0 30px;opacity:.92}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero .ghost{color:#5b1230}
+.hero h1{color:#5b1230}
+.hero .lead{color:#4a2a35}
+.facts{display:flex;gap:28px;flex-wrap:wrap;margin-top:36px;font-size:15px}
+.facts b{display:block;font:28px "Young Serif",serif;white-space:nowrap;color:#a3174a}
+.facts{color:#6b4a55}
+.stage{position:relative;height:clamp(400px,46vw,600px);perspective:1100px}
+.stage .main{position:absolute;inset:2% 4% 0;display:grid;place-items:center;transform-style:preserve-3d;will-change:transform}
+.stage .main img{width:100%;height:100%;object-fit:contain}
+.fl{position:absolute;will-change:transform;pointer-events:none}
+.fl img{width:100%;display:block;animation:bob 6s ease-in-out infinite;filter:drop-shadow(0 18px 18px rgba(91,18,48,.22))}
+.f1{width:15%;left:0;top:6%}.f1 img{animation-delay:-1s}
+.f2{width:17%;right:0;top:2%}.f2 img{animation-delay:-3s}
+.f3{width:11%;left:6%;bottom:12%}.f3 img{animation-delay:-2s}
+.f4{width:13%;right:2%;bottom:16%}.f4 img{animation-delay:-4s}
+.f5{width:9%;right:22%;top:-2%}.f5 img{animation-delay:-5s}
+.f6{width:12%;left:22%;top:-4%}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-14px) rotate(4deg)}}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.stage{height:clamp(320px,90vw,460px)}.f5,.f6{display:none}}
+</style>
+<header class="band hero" id="top"><div class="wrap">
+  <div>
+    <h1>Some feelings deserve more than a text.</h1>
+    <p class="lead">So turn them into a little website, made for the one person who matters. Birthday surprises, proposals, anniversaries, apologies: tell me the moment and I'll design and code a page you share as a single link, delivered in 24 to 48 hours.</p>
+    <div class="cta"><a class="btn coral" href="#brief">Share your requirements</a><a class="btn ghost" href="#story">See how a page unfolds</a></div>
+    <div class="facts"><div><b>₹99</b>starting price</div><div><b>3 sections</b>included</div><div><b>24–48 hrs</b>delivery</div><div><b>1 link</b>to share anywhere</div></div>
+  </div>
+  <div class="stage" id="stage" aria-hidden="true">
+    <div class="fl f6" data-d="1.4"><img src="assets/sparkle.webp" alt=""></div>
+    <div class="fl f1" data-d="2.2"><img src="assets/balloon.webp" alt=""></div>
+    <div class="fl f5" data-d="1"><img src="assets/note.webp" alt=""></div>
+    <div class="main" id="heroMain"><img src="assets/hero.webp" alt="" fetchpriority="high"></div>
+    <div class="fl f2" data-d="2.8"><img src="assets/marigold.webp" alt=""></div>
+    <div class="fl f3" data-d="3.2"><img src="assets/confetti.webp" alt=""></div>
+    <div class="fl f4" data-d="2.5"><img src="assets/gift.webp" alt=""></div>
+  </div>
+</div></header>
+
+
+<style>
+.ticker{background:var(--coral);color:var(--dark);overflow:hidden;white-space:nowrap;font:20px "Young Serif",serif;padding:14px 0}
+.ticker div{display:inline-flex;gap:40px;padding-right:40px;animation:tick 30s linear infinite}
+.ticker span::after{content:"✦";margin-left:40px;opacity:.7}
+@keyframes tick{to{transform:translateX(-50%)}}
+</style>
+<div class="ticker" aria-hidden="true"><div id="tick"></div></div>
+
+<style>
+#occasions{background:var(--bg)}
+.head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:36px}
+.head p{color:var(--mute);max-width:30em}
+.occ{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;gap:20px}
+@media(max-width:1000px){.occ{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.occ{perspective:1200px}
+.cw{display:flex;transform-style:preserve-3d;height:100%}
+.js .cw.rv{transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.9,.25,1.15);transition-delay:calc(var(--c)*110ms)}
+.js .cw.rv:not(.in){opacity:0;transform:translateY(70px) rotateX(-38deg) scale(.92);transform-origin:50% 100%}
+.card{--rx:0deg;--ry:0deg;--gx:50%;--gy:0%;position:relative;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:18px 22px 20px;display:flex;flex-direction:column;gap:8px;width:100%;transform:rotateX(var(--rx)) rotateY(var(--ry));transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .4s}
+.card.tilt{transition:transform .08s linear,border-color .3s,box-shadow .4s}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(260px circle at var(--gx) var(--gy),rgba(255,255,255,.55),transparent 60%);opacity:0;transition:opacity .4s;mix-blend-mode:soft-light}
+.card:hover{border-color:var(--cobalt);box-shadow:0 30px 50px -28px rgba(91,18,48,.55)}
+.card:hover::after{opacity:1}
+.card .ic{height:150px;display:grid;place-items:center;margin:-4px 0 4px;animation:bob 5s ease-in-out infinite;animation-delay:calc(var(--i)*-.7s);transform-style:preserve-3d}
+.card .ic img{height:150px;width:auto;max-width:80%;object-fit:contain;transform:translateZ(30px);transition:transform .6s cubic-bezier(.3,1.6,.5,1),filter .4s;filter:drop-shadow(0 14px 16px rgba(60,10,30,.22))}
+.card:hover .ic img{transform:translateZ(60px) translateY(-10px) scale(1.1) rotate(-5deg);filter:drop-shadow(0 26px 22px rgba(60,10,30,.3))}
+.js .cw.rv:not(.in) .ic img{transform:translateZ(0) scale(.4) rotate(-20deg)}
+.cw.in .ic img{transition-delay:calc(var(--c)*110ms + .25s)}
+.cw.in .card:hover .ic img{transition-delay:0s}
+.card h3,.card p,.card button{transform:translateZ(14px)}
+.card button span{display:inline-block;transition:transform .3s}.card:hover button span{transform:translateX(5px)}
+@media(max-width:600px){.occ{gap:12px}.card{padding:10px 12px 8px;gap:4px;border-radius:18px}.card .ic{height:96px;margin:0}.card .ic img{height:96px;max-width:92%}.card h3{font-size:17px;line-height:1.15}.card p{font-size:13.5px;line-height:1.45}.card button{font-size:14px}}
+.card p{color:var(--mute);font-size:15.5px;flex:1}
+.card button{align-self:flex-start;background:none;border:0;padding:6px 0;font:600 15px Figtree,sans-serif;color:var(--coral-ink);cursor:pointer;min-height:44px}
+</style>
+<section class="band" id="occasions"><div class="wrap">
+  <div class="head rv"><h2>Made for the moments people remember</h2><p>Every page is designed from scratch around your story. Here are the occasions people ask for most.</p></div>
+  <div class="occ" id="occ"></div>
+</div></section>
+
+<style>
+#story{background:var(--paper);position:relative}
+.story{height:400vh;position:relative}
+.sticky{position:sticky;top:64px;height:calc(100svh - 64px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,4vw,64px);align-items:center;max-width:1200px;margin:0 auto;padding-inline:max(5vw,16px)}
+.story h2{margin-bottom:24px}
+.chap{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.chap li{padding:16px 18px;border-radius:16px;border:1px solid transparent;opacity:.42;transition:opacity .4s,background .4s,border-color .4s,transform .4s}
+.chap li.on{opacity:1;background:var(--bg);border-color:var(--line);transform:translateX(6px)}
+.chap b{display:block;font:20px "Young Serif",serif;margin-bottom:4px}
+.chap span{color:var(--mute);font-size:15.5px}
+.chap em{font-style:normal;font-size:13px;font-weight:700;color:var(--coral-ink);margin-left:6px;white-space:nowrap}
+.phonewrap{position:relative;height:min(78svh,640px);aspect-ratio:473/760;justify-self:center;perspective:1200px}
+.phone3d{position:absolute;inset:0;transform-style:flat;will-change:transform}
+.phone3d>img{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;filter:drop-shadow(0 40px 40px rgba(60,10,30,.35))}
+.screen{position:absolute;left:0;top:0;width:280px;height:720px;transform-origin:0 0;overflow:hidden;border-radius:34px;background:#fffaf6;z-index:1}
+.feed{padding:46px 16px 20px;display:grid;gap:14px;will-change:transform;color:#2a0d18;font-family:Figtree,sans-serif}
+.sc-hero{background:#5b1230;color:#fff;border-radius:18px;padding:22px 18px;text-align:center}
+.sc-hero small{display:block;opacity:.8;font-size:12px}
+.sc-hero b{display:block;font:30px/1.05 "Young Serif",serif;margin:6px 0}
+.sc-hero i{display:inline-block;margin-top:10px;background:#f9c6d3;color:#3a0a1d;font-style:normal;font-weight:700;font-size:13px;padding:8px 16px;border-radius:99px}
+.sc-t{font:17px "Young Serif",serif;margin:4px 2px 0}
+.sc-pics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sc-pics div{aspect-ratio:1;border-radius:14px;display:grid;place-items:center;background:#fde3d6}
+.sc-pics div:nth-child(2),.sc-pics div:nth-child(3){background:#fde8ee}
+.sc-pics img{width:78%}
+.sc-letter{background:#fff;border:1px solid #f0d9cc;border-radius:14px;padding:14px;font-size:13.5px;line-height:1.5}
+.sc-song{display:flex;align-items:center;gap:10px;background:#fff0e6;border-radius:14px;padding:10px 12px;font-size:13px}
+.sc-song span{width:34px;height:34px;border-radius:50%;background:#a3174a;display:grid;place-items:center;flex:none}
+.sc-song span::after{content:"";border-left:10px solid #fff;border-block:7px solid transparent;margin-left:3px}
+.sc-bar{height:5px;border-radius:5px;background:#f0d9cc;margin-top:6px;overflow:hidden}.sc-bar i{display:block;height:100%;width:40%;background:#f9c6d3}
+.sc-game{background:#3f0b20;color:#fff;border-radius:16px;padding:12px 10px 10px;text-align:center;font-size:12.5px}
+.sc-game>b{display:block;font:18px "Young Serif",serif;margin-bottom:2px}
+.gbox{position:relative;height:330px;margin-top:8px;border-radius:12px;overflow:hidden;background:linear-gradient(#6b1a3a,#3f0b20);touch-action:none;user-select:none;-webkit-user-select:none}
+.gbox canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.hud{position:absolute;left:10px;right:10px;top:6px;display:flex;justify-content:space-between;font-weight:700;font-size:14px;pointer-events:none}
+.hud .lives{color:#f9c6d3;letter-spacing:1px}
+.gov{position:absolute;inset:0;display:grid;place-items:center;padding:14px;background:rgba(63,11,32,.62)}
+.gov[hidden]{display:none}
+.gov b{display:block;font:19px/1.15 "Young Serif",serif;margin-bottom:6px}
+.gov p{font-size:12.5px;opacity:.9;margin:0 0 12px}
+.gov button{background:#f9c6d3;color:#3a0a1d;border:0;border-radius:99px;font:700 15px Figtree,sans-serif;padding:10px 26px;cursor:pointer;min-height:44px}
+.leg{display:flex;justify-content:center;gap:10px;margin-top:8px;font-size:12px;opacity:.85}
+.leg img{width:18px;height:18px;object-fit:contain;vertical-align:-4px;margin-right:3px}
+.story .samp{font-size:13px;color:var(--mute);margin-top:14px}
+@media(max-width:820px){.story{height:420vh}.sticky{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);align-content:start;padding-top:18px;gap:10px}.story h2{font-size:26px;margin-bottom:8px}.chap li{display:none;padding:10px 0;transform:none!important;background:none!important;border:0!important}.chap li.on{display:block}.phonewrap{height:min(60svh,520px)}.story .samp{display:none}}
+</style>
+<section id="story"><div class="story" id="storyTrack">
+  <div class="sticky">
+    <div>
+      <h2>Watch a page come together</h2>
+      <ol class="chap" id="chap">
+        <li class="on"><b>Section 1: the big wish</b><span>Their name, the occasion and a button that opens the surprise.</span></li>
+        <li><b>Section 2: your memories</b><span>A gallery of your photos, each with a small caption.</span></li>
+        <li><b>Section 3: a letter and your song</b><span>Your words, with the song that means something to you two playing.</span></li>
+        <li><b>Extras, like a mini game<em>Quoted first</em></b><span>Try it on the phone: tap Play and catch Golu's wishes. Games, countdowns and wishes walls are priced and agreed before I build.</span></li>
+      </ol>
+      <p class="samp">Sample page for illustration.</p>
+    </div>
+    <div class="phonewrap" id="phoneWrap">
+      <div class="phone3d" id="phone3d">
+        <div class="screen" id="screen"><div class="feed" id="feed">
+          <div class="sc-hero"><small>For my favourite person</small><b>Happy 25th, Golu</b><small>Today is all about you</small><i>Open your surprise</i></div>
+          <p class="sc-t">Our best days</p>
+          <div class="sc-pics"><div><img src="assets/cake.webp" alt=""></div><div><img src="assets/chai.webp" alt=""></div><div><img src="assets/polaroid.webp" alt=""></div><div><img src="assets/gift.webp" alt=""></div></div>
+          <p class="sc-t">A letter for you</p>
+          <div class="sc-letter">Golu, ten years of chai breaks, late-night calls and terrible selfies. Thank you for always picking up. Here's to many more.</div>
+          <div class="sc-song"><span></span><div style="flex:1">Our song<div class="sc-bar"><i></i></div></div></div>
+          <div class="sc-game"><b>Catch Golu's wishes</b>A tiny game made just for Golu
+            <div class="gbox" id="gbox"><canvas id="gc" aria-label="Catch the wishes game"></canvas>
+              <div class="hud"><span id="gHudScore">0</span><span class="lives" id="gLives">♥♥♥</span></div>
+              <div class="gov" id="gov"><div><b id="govTitle">Tap to play</b><p id="govText">Slide the envelope to catch the wishes. Miss three and it's over.</p><button type="button" id="gStart">Play</button></div></div>
+            </div>
+            <div class="leg"><span><img src="assets/balloon.webp" alt="">+1</span><span><img src="assets/marigold.webp" alt="">+2</span><span><img src="assets/sparkle.webp" alt="">+5</span></div>
+          </div>
+        </div></div>
+        <img src="assets/phone.webp" alt="">
+      </div>
+    </div>
+  </div>
+</div></section>
+
+
+<style>
+#how{background:var(--paper)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;position:relative;counter-reset:s}
+.steps::before{content:"";position:absolute;left:28px;right:28px;top:203px;height:3px;background:var(--line)}
+.steps .fill{position:absolute;left:28px;top:203px;height:3px;background:var(--coral);width:0;transition:width 1.6s ease .3s}
+.steps.in .fill{width:calc(100% - 56px)}
+.step{position:relative}
+.step .pic{height:170px;display:grid;place-items:center;margin-bottom:6px}
+.step .pic img{height:170px;width:auto;max-width:85%;object-fit:contain;filter:drop-shadow(0 16px 18px rgba(60,10,30,.22));transition:transform .8s cubic-bezier(.3,1.4,.5,1)}
+.js .steps:not(.in) .pic img{transform:translateY(40px) scale(.7);opacity:0}
+.steps.in .step:nth-child(3) .pic img{transition-delay:.15s}.steps.in .step:nth-child(4) .pic img{transition-delay:.3s}.steps.in .step:nth-child(5) .pic img{transition-delay:.45s}
+.dot{width:56px;height:56px;border-radius:50%;background:var(--cobalt);color:#fff;display:grid;place-items:center;font:22px "Young Serif",serif;margin-bottom:18px;position:relative}
+.step p{color:var(--mute);margin-top:8px;font-size:15.5px}
+@media(max-width:820px){.steps{grid-template-columns:1fr;gap:28px}.steps::before,.steps .fill{display:none}.step{display:grid;grid-template-columns:110px minmax(0,1fr);column-gap:16px;align-items:start}.step .pic{height:110px;grid-row:span 3;margin:0}.step .pic img{height:110px}.dot{width:40px;height:40px;font-size:17px;margin-bottom:8px}}
+</style>
+<section class="band" id="how"><div class="wrap">
+  <div class="head rv"><h2>From your idea to a shareable link</h2><p>No templates pushed on you. You talk, I build, you approve before anything is final.</p></div>
+  <div class="steps rv" id="steps"><div class="fill"></div>
+    <div class="step"><div class="pic"><img src="assets/step-chat.webp" alt="" loading="lazy"></div><div class="dot">1</div><h3>Share the brief</h3><p>Fill the form below with the occasion, the person, and the feel you want.</p></div>
+    <div class="step"><div class="pic"><img src="assets/step-price.webp" alt="" loading="lazy"></div><div class="dot">2</div><h3>Confirm the price</h3><p>Up to 3 sections is ₹99. Anything extra is quoted and agreed with you before work starts.</p></div>
+    <div class="step"><div class="pic"><img src="assets/step-check.webp" alt="" loading="lazy"></div><div class="dot">3</div><h3>Preview and tweak</h3><p>Send your photos, music and words. You see a preview and ask for changes.</p></div>
+    <div class="step"><div class="pic"><img src="assets/step-link.webp" alt="" loading="lazy"></div><div class="dot">4</div><h3>Get your link in 24–48 hrs</h3><p>Your page goes live on its own link within 24 to 48 hours, ready to send on WhatsApp or Instagram.</p></div>
+  </div>
+</div></section>
+
+<style>
+#pricing{background:var(--bg)}
+.price{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.plan{border-radius:22px;padding:clamp(24px,3.4vw,40px);display:grid;gap:18px;align-content:start}
+.plan.main{background:var(--cobalt);color:#fff;position:relative;overflow:visible}
+.plan.main .gift{position:absolute;right:-10px;top:-46px;width:clamp(120px,16vw,190px);filter:drop-shadow(0 24px 24px rgba(20,0,8,.4));animation:bob 6s ease-in-out infinite;pointer-events:none}
+.plan.alt{background:var(--paper);border:1px solid var(--line)}
+.amt{font:clamp(56px,8vw,88px)/1 "Young Serif",serif;white-space:nowrap}
+.amt small{font:500 17px Figtree,sans-serif;opacity:.85;margin-left:6px}
+.plan ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.plan li{display:flex;gap:10px;align-items:start}
+.plan li::before{content:"";flex:none;width:20px;height:20px;margin-top:3px;border-radius:50%;background:var(--coral) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3L15 7' fill='none' stroke='%233a0a1d' stroke-width='2.4'/%3E%3C/svg%3E") center/contain}
+.plan.alt .amt{font-size:clamp(34px,4.6vw,48px)}
+.note{font-size:15px;color:var(--mute)}
+.sections{display:flex;flex-wrap:wrap;gap:8px}
+.sections span{padding:6px 12px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:14.5px}
+@media(max-width:820px){.price{grid-template-columns:1fr;margin-top:40px}.plan.main .gift{width:110px;top:-58px;right:-4px}}
+</style>
+<section class="band" id="pricing"><div class="wrap">
+  <div class="head rv"><h2>Simple pricing, agreed before I build</h2><p>You never pay for a surprise. Extra work is always quoted and confirmed with you first.</p></div>
+  <div class="price">
+    <div class="plan main rv">
+      <img class="gift" src="assets/gift-heart.webp" alt="" loading="lazy"><h3>Starter page</h3>
+      <div class="amt">₹99<small>one-time</small></div>
+      <ul><li>Delivered in 24–48 hours</li><li>3 sections of your choice</li><li>Your photos, words and a background song</li><li>Designed for phones first, works on laptops too</li><li>One shareable link</li><li>A round of changes after the preview</li></ul>
+      <a class="btn coral" href="#brief">Start with ₹99</a>
+    </div>
+    <div class="plan alt rv">
+      <h3>Need more sections?</h3>
+      <div class="amt">Quoted for you</div>
+      <p>Every extra section is priced by what it needs: a simple photo wall costs less than a custom mini-game. I send you the price, and work starts only after you say yes.</p>
+      <p class="note">Sections people pick from:</p>
+      <div class="sections" id="secs"></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+#stories{background:var(--cobalt2);color:#fff}
+#stories .head p{color:#fff;opacity:.85}
+.rail{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;scrollbar-width:thin}
+.quote{flex:0 0 min(86%,380px);scroll-snap-align:start;background:#fffaf6;color:#2a0d18;border-radius:20px;padding:26px;display:grid;gap:16px;align-content:space-between}
+.quote blockquote{margin:0;font:19px/1.45 "Young Serif",serif}
+.who{display:flex;gap:12px;align-items:center}
+.av{width:46px;height:46px;border-radius:50%;background:var(--coral);color:var(--dark);display:grid;place-items:center;font-weight:700;flex:none}
+.who small{display:block;color:#6b4a55}
+.quote a.visit{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:#a3174a;min-height:44px}
+.empty{border:2px dashed rgba(255,255,255,.5);border-radius:20px;padding:clamp(24px,4vw,40px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+.empty p{opacity:.9;margin-top:8px;max-width:36em}
+.rnav{display:flex;gap:10px}.rnav[hidden]{display:none}
+.rnav button{width:48px;height:48px;border-radius:50%;border:2px solid #fff;background:none;color:#fff;font-size:20px;cursor:pointer}
+@media(max-width:640px){.empty{grid-template-columns:1fr}}
+</style>
+<section class="band" id="stories"><div class="wrap">
+  <div class="head rv"><h2>Real pages, real people</h2><p>Every story here comes from someone I built for, with a link to the actual website.</p><div class="rnav" id="rnav" hidden><button type="button" id="prev" aria-label="Previous story">←</button><button type="button" id="next" aria-label="Next story">→</button></div></div>
+  <div id="storyBox" class="rv"></div>
+</div></section>
+
+<style>
+#brief{background:var(--paper)}
+.formgrid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px);align-items:start}
+.aside{position:sticky;top:96px;display:grid;gap:18px}
+.aside p{color:var(--mute)}
+.briefenv{width:150px;justify-self:start;filter:drop-shadow(0 20px 20px rgba(60,10,30,.25))}
+@media(max-width:860px){.briefenv{display:none}}
+.tally{background:var(--cobalt);color:#fff;border-radius:18px;padding:22px;display:grid;gap:6px}
+.tally b{font:40px/1 "Young Serif",serif;white-space:nowrap}
+form{background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,3vw,36px);display:grid;gap:20px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+label,.lbl{display:block;font-weight:600;font-size:15px;margin-bottom:7px}
+label i,.lbl i{color:var(--coral-ink);font-style:normal}
+input,select,textarea{width:100%;font:16px Figtree,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px}
+textarea{min-height:120px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;cursor:pointer;min-height:0}
+.chip span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);font-size:15px;transition:.2s}
+.chip input:checked+span{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.stepper{display:flex;align-items:center;gap:12px}
+.stepper button{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;cursor:pointer}
+.stepper output{font:28px "Young Serif",serif;min-width:2ch;text-align:center}
+.agree{display:flex;gap:12px;align-items:start;font-weight:500;font-size:15px}
+.agree input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px;accent-color:var(--coral)}
+.err{color:var(--coral-ink);font-size:14px;min-height:1em}
+.done{display:none;gap:14px}
+.done.show{display:grid}
+.done pre{white-space:pre-wrap;background:var(--paper);border-radius:12px;padding:16px;font:14px/1.5 ui-monospace,monospace;max-height:260px;overflow:auto;margin:0}
+.done .acts{display:flex;gap:10px;flex-wrap:wrap}
+.done .ghost{color:var(--ink)}
+@media(max-width:860px){.formgrid{grid-template-columns:1fr}.aside{position:static}}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+</style>
+<section class="band" id="brief"><div class="wrap formgrid">
+  <div class="aside rv">
+    <h2>Tell me about your occasion</h2>
+    <p>Share as much as you like. I'll reply on WhatsApp with ideas and a confirmed price before starting anything, and your page is delivered within 24 to 48 hours.</p>
+    <img src="assets/envelope.webp" alt="" class="briefenv" data-par="0.1" loading="lazy"><div class="tally"><span>Your estimate</span><b id="est">₹99</b><span id="estNote">3 sections, included in the starter price</span></div>
+    <p class="note">Extra sections are charged by what they need, and the final price is confirmed with you before development begins.</p>
+  </div>
+  <form id="f" novalidate class="rv">
+    <div class="row">
+      <div><label for="name">Your name <i>*</i></label><input id="name" autocomplete="name" required></div>
+      <div><label for="phone">WhatsApp number <i>*</i></label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210" required></div>
+    </div>
+    <div class="row">
+      <div><label for="email">Email</label><input id="email" type="email" autocomplete="email"></div>
+      <div><label for="date">Needed by <i>*</i></label><input id="date" type="date" required></div>
+    </div>
+    <div><span class="lbl">The occasion <i>*</i></span><div class="chips" id="occChips"></div></div>
+    <div id="otherWrap" hidden><label for="other">Tell me the occasion</label><input id="other"></div>
+    <div class="row">
+      <div><label for="for">Who is it for? <i>*</i></label><input id="for" placeholder="e.g. My best friend, Riya" required></div>
+      <div><label for="vibe">The feel</label><select id="vibe"><option>Fun and playful</option><option>Romantic</option><option>Emotional and heartfelt</option><option>Elegant and minimal</option><option>Surprise me</option></select></div>
+    </div>
+    <div><span class="lbl">How many sections?</span><div class="stepper"><button type="button" id="minus" aria-label="Fewer sections">−</button><output id="count">3</output><button type="button" id="plus" aria-label="More sections">+</button></div></div>
+    <div><span class="lbl">Sections you'd like</span><div class="chips" id="secChips"></div></div>
+    <div><span class="lbl">Do you have photos or a song ready?</span><div class="chips" id="assetChips"></div></div>
+    <div><label for="msg">Your story and ideas <i>*</i></label><textarea id="msg" placeholder="Inside jokes, memories, how you met, what should make them smile…" required></textarea></div>
+    <label class="agree"><input type="checkbox" id="ok"> I understand ₹99 covers 3 sections, and any extra sections will be quoted and confirmed with me before development starts.</label>
+    <p class="err" id="err" role="alert"></p>
+    <button class="btn coral" type="submit">Send my requirements</button>
+    <div class="done" id="done" aria-live="polite">
+      <h3>Your brief is ready</h3>
+      <p>Tap below to send it to me on WhatsApp. If WhatsApp doesn't open, copy it and message me directly.</p>
+      <pre id="summary"></pre>
+      <div class="acts"><a class="btn coral" id="wa" href="#" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn ghost" type="button" id="copy">Copy details</button></div>
+      <p class="note" id="contactLine"></p>
+    </div>
+  </form>
+</div></section>
+
+<style>
+#faq{background:var(--bg)}
+.faqgrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:32px;align-items:center}
+.faqgrid>img{width:100%;max-width:320px;justify-self:center;filter:drop-shadow(0 30px 30px rgba(60,10,30,.25))}
+.faq{display:grid;gap:12px}
+details{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:4px 22px}
+summary{cursor:pointer;font-weight:600;padding:16px 0;list-style:none;display:flex;justify-content:space-between;gap:12px;min-height:44px}
+summary::after{content:"+";font-size:22px;color:var(--coral-ink);transition:transform .3s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--mute);padding-bottom:18px}
+@media(max-width:760px){.faqgrid{grid-template-columns:1fr}.faqgrid>img{display:none}}
+footer{background:var(--cobalt);color:#fff}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:end}
+footer h2{font-size:clamp(30px,4vw,44px)}
+footer .small{opacity:.8;font-size:14.5px;margin-top:28px}
+@media(max-width:760px){footer .wrap{grid-template-columns:1fr}}
+</style>
+<section class="band" id="faq"><div class="wrap">
+  <div class="head rv"><h2>Questions people ask</h2></div>
+  <div class="faqgrid"><div class="faq rv" id="faqs"></div><img class="rv" data-par="0.12" src="assets/sculpt.webp" alt="" loading="lazy"></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <div><h2>Make their day with a CodeWish</h2><p style="margin-top:14px;opacity:.9">Share your idea today. Price confirmed before I start, delivered in 24–48 hours.</p></div>
+  <div><a class="btn coral" href="#brief">Share your requirements</a><p class="small">CodeWish · Some feelings deserve more than a text.<br>Designed and coded by Jayant Choraria</p></div>
+</div></footer>
+
+<script>
+{
+/* ===== Edit these ===== */
+const CONFIG = {
+  whatsapp: "",            // your number with country code, digits only, e.g. "919876543210"
+  email: "",               // optional, shown as text under the form
+  basePrice: 99,
+  baseSections: 3
+};
+/* Add real client stories here. Each one shows with a link to the site you built.
+   { name:"Rohan S.", occasion:"Proposal website", quote:"She said yes before the page even finished!", link:"https://..." } */
+const STORIES = [];
+/* ====================== */
+
+const OCC = [
+  ["Birthday surprise","A page full of photos, wishes from friends and a countdown to the big day.","cake"],
+  ["Proposal","Your story, step by step, ending with the question and a yes button.","ring"],
+  ["Anniversary","A timeline of your years together, with the photos that tell it.","anniversary"],
+  ["Best friend","Inside jokes, a memory wall and a mini game only they will get.","chai"],
+  ["Apology","Say sorry properly, with a letter, memories and a way to forgive you.","apology"],
+  ["Farewell & thank you","For a colleague, teacher or friend who is moving on.","farewell"],
+  ["Wedding invite","A personal invite with venue, schedule and a song for the guests.","wedding"],
+  ["Something else","Baby announcement, graduation, festival wishes. Just tell me.","mystery"]
+];
+const SECS = ["Photo gallery","Love letter","Memory timeline","Countdown","Background music","Mini game","Video message","Quiz about you two","Reasons I love you","Friends' wishes wall"];
+const FAQ = [
+  ["What counts as one section?","One screen-sized part of the page with one purpose, such as a photo gallery, a letter or a countdown. The starter page has three."],
+  ["How are extra sections priced?","By the work they need. A simple photo wall is quick; a custom game takes longer. You get the exact price before I start, and nothing is built until you agree."],
+  ["How long does it take?","Every page is delivered within 24 to 48 hours of receiving your photos, text and confirmed price. Tell me your date and I'll plan around it."],
+  ["How do I share it?","You get a link that opens on any phone or laptop. Send it on WhatsApp, Instagram, or turn it into a QR code for a card."],
+  ["Can I ask for changes?","Yes. You see a preview first, and one round of changes is included in every page."],
+  ["How do I pay?","After the price is confirmed, payment details are shared on WhatsApp. UPI works."]
+];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+
+$('tick').innerHTML = [...OCC.map(o=>o[0]),...OCC.map(o=>o[0])].map(t=>`<span>${t}</span>`).join('');
+$('occ').innerHTML = OCC.map((o,i)=>`<div class="cw rv" style="--i:${i};--c:${i%4}"><article class="card"><div class="ic"><img src="assets/${o[2]}.webp" alt="" loading="lazy" width="200" height="200"></div><h3>${o[0]}</h3><p>${o[1]}</p><button type="button" data-occ="${i}">Plan this page <span>→</span></button></article></div>`).join('');
+$('secs').innerHTML = SECS.map(s=>`<span>${s}</span>`).join('');
+$('faqs').innerHTML = FAQ.map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('');
+
+const chips = (el,name,items,type) => el.innerHTML = items.map((t,i)=>`<label class="chip"><input type="${type}" name="${name}" value="${esc(t)}" id="${name}-${i}"><span>${esc(t)}</span></label>`).join('');
+chips($('occChips'),'occ',OCC.map(o=>o[0]),'radio');
+chips($('secChips'),'sec',SECS,'checkbox');
+chips($('assetChips'),'assets',["Photos ready","Song chosen","Need help choosing","Not yet"],'checkbox');
+
+/* stories */
+const box = $('storyBox');
+if (STORIES.length){
+  box.innerHTML = `<div class="rail" id="rail">${STORIES.map(s=>`<figure class="quote"><blockquote>“${esc(s.quote)}”</blockquote><div><div class="who"><div class="av">${esc(s.name.trim()[0]||'?')}</div><div><b>${esc(s.name)}</b><small>${esc(s.occasion)}</small></div></div><a class="visit" href="${esc(s.link)}" target="_blank" rel="noopener">Visit their website →</a></div></figure>`).join('')}</div>`;
+  $('rnav').hidden = STORIES.length < 2;
+  const rail = $('rail'), by = d => rail.scrollBy({left:d*(rail.firstElementChild.offsetWidth+18),behavior:'smooth'});
+  $('prev').onclick=()=>by(-1); $('next').onclick=()=>by(1);
+  rail.tabIndex=0; rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight')by(1);if(e.key==='ArrowLeft')by(-1)});
+} else {
+  box.innerHTML = `<div class="empty"><div><h3>The first stories are on their way</h3><p>As each page goes live, its owner's words and a link to their website will appear here, so you can see real work before you order.</p></div><a class="btn coral" href="#brief">Be one of the first</a></div>`;
+}
+
+/* estimate */
+let count = CONFIG.baseSections;
+const paint = () => {
+  $('count').textContent = count;
+  const extra = count - CONFIG.baseSections;
+  $('est').textContent = extra>0 ? `₹${CONFIG.basePrice} + quote` : `₹${CONFIG.basePrice}`;
+  $('estNote').textContent = extra>0 ? `${count} sections: 3 included, ${extra} extra ${extra>1?'sections':'section'} quoted before work starts` : '3 sections, included in the starter price';
+};
+$('minus').onclick=()=>{count=Math.max(1,count-1);paint();save()};
+$('plus').onclick=()=>{count=Math.min(15,count+1);paint();save()};
+
+/* occasion picks from cards */
+const otherToggle = () => { const v=document.querySelector('input[name=occ]:checked')?.value; $('otherWrap').hidden = v!=='Something else'; };
+$('occChips').addEventListener('change',otherToggle);
+document.querySelectorAll('[data-occ]').forEach(b=>b.onclick=()=>{ $('occ-'+b.dataset.occ).checked=true; otherToggle(); $('brief').scrollIntoView({behavior:'smooth'}); save(); });
+
+/* minimum date = today (local) */
+const t=new Date(), pad=n=>String(n).padStart(2,'0');
+$('date').min = `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`;
+
+/* draft */
+const f=$('f'), KEY='keepsake-brief';
+const read = () => ({name:$('name').value,phone:$('phone').value,email:$('email').value,date:$('date').value,occ:document.querySelector('input[name=occ]:checked')?.value||'',other:$('other').value,for:$('for').value,vibe:$('vibe').value,count,secs:[...document.querySelectorAll('input[name=sec]:checked')].map(x=>x.value),assets:[...document.querySelectorAll('input[name=assets]:checked')].map(x=>x.value),msg:$('msg').value});
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(read()))}catch(e){} }
+try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d){ ['name','phone','email','date','other','for','vibe','msg'].forEach(k=>{if(d[k])$(k).value=d[k]}); count=d.count||count; document.querySelectorAll('input[name=occ],input[name=sec],input[name=assets]').forEach(x=>{if(x.value===d.occ||(d.secs||[]).includes(x.value)||(d.assets||[]).includes(x.value))x.checked=true}); otherToggle(); } }catch(e){}
+paint();
+f.addEventListener('input',save); f.addEventListener('change',save);
+
+f.addEventListener('submit',e=>{
+  e.preventDefault();
+  const d=read(), miss=[];
+  if(!d.name.trim())miss.push('your name'); if(d.phone.replace(/\D/g,'').length<10)miss.push('a valid WhatsApp number');
+  if(!d.date)miss.push('the date'); if(!d.occ)miss.push('the occasion'); if(!d.for.trim())miss.push('who it is for'); if(!d.msg.trim())miss.push('your story');
+  if(!$('ok').checked)miss.push('your agreement to the pricing note');
+  if(miss.length){$('err').textContent='Please add '+miss.join(', ')+'.';return}
+  $('err').textContent='';
+  const extra=d.count-CONFIG.baseSections;
+  const txt=`Hi! I'd like a CodeWish page.\n\nName: ${d.name}\nWhatsApp: ${d.phone}${d.email?`\nEmail: ${d.email}`:''}\nOccasion: ${d.occ==='Something else'&&d.other?d.other:d.occ}\nFor: ${d.for}\nNeeded by: ${d.date}\nFeel: ${d.vibe}\nSections: ${d.count}${extra>0?` (3 included at ₹${CONFIG.basePrice}, ${extra} extra to be quoted)`:` (starter ₹${CONFIG.basePrice})`}\nSection ideas: ${d.secs.join(', ')||'Open to suggestions'}\nPhotos/music: ${d.assets.join(', ')||'Not mentioned'}\n\nStory and ideas:\n${d.msg}`;
+  $('summary').textContent=txt;
+  const num=CONFIG.whatsapp.replace(/\D/g,'');
+  $('wa').href = num ? `https://wa.me/${num}?text=${encodeURIComponent(txt)}` : `https://wa.me/?text=${encodeURIComponent(txt)}`;
+  $('contactLine').textContent = [num?`WhatsApp: +${num}`:'', CONFIG.email?`Email: ${CONFIG.email}`:''].filter(Boolean).join(' · ');
+  $('done').classList.add('show'); $('done').scrollIntoView({behavior:'smooth',block:'center'});
+});
+$('copy').onclick=async()=>{ try{await navigator.clipboard.writeText($('summary').textContent);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Select the text above to copy'} };
+
+/* scroll reveal + progress */
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+setTimeout(()=>document.querySelectorAll('.rv').forEach(el=>el.classList.add('in')),4000);
+const prog=$('prog');
+const onScroll=()=>{const h=document.documentElement;prog.style.transform=`scaleX(${h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight)})`};
+addEventListener('scroll',onScroll,{passive:true}); onScroll();
+/* ===== 3D motion ===== */
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* map the HTML screen into the phone's tilted glass */
+const Q=[[7.89,6.74],[64.06,3.13],[96.1,89.89],[38.69,95.38]];
+const adj=m=>[m[4]*m[8]-m[5]*m[7],m[2]*m[7]-m[1]*m[8],m[1]*m[5]-m[2]*m[4],m[5]*m[6]-m[3]*m[8],m[0]*m[8]-m[2]*m[6],m[2]*m[3]-m[0]*m[5],m[3]*m[7]-m[4]*m[6],m[1]*m[6]-m[0]*m[7],m[0]*m[4]-m[1]*m[3]];
+const mm=(a,b)=>{const c=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++){let v=0;for(let k=0;k<3;k++)v+=a[3*i+k]*b[3*k+j];c.push(v)}return c};
+const mv=(m,v)=>[m[0]*v[0]+m[1]*v[1]+m[2]*v[2],m[3]*v[0]+m[4]*v[1]+m[5]*v[2],m[6]*v[0]+m[7]*v[1]+m[8]*v[2]];
+const basis=p=>{const m=[p[0][0],p[1][0],p[2][0],p[0][1],p[1][1],p[2][1],1,1,1];const v=mv(adj(m),[p[3][0],p[3][1],1]);return mm(m,[v[0],0,0,0,v[1],0,0,0,v[2]])};
+const scr=$('screen'), pw=$('phoneWrap');
+function fitScreen(){
+  const W=pw.clientWidth,H=pw.clientHeight,w=280,h=720;
+  const dst=Q.map(([x,y])=>[x*W/100,y*H/100]);
+  const t=mm(basis(dst),adj(basis([[0,0],[w,0],[w,h],[0,h]])));
+  const n=t.map(v=>v/t[8]);
+  scr.style.transform=`matrix3d(${n[0]},${n[3]},0,${n[6]},${n[1]},${n[4]},0,${n[7]},0,0,1,0,${n[2]},${n[5]},0,1)`;
+}
+const roFit=new ResizeObserver(fitScreen); roFit.observe(pw); fitScreen();
+
+/* mouse tilt for hero and phone */
+let mx=0,my=0,tx=0,ty=0;
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
+const heroMain=$('heroMain'), stage=$('stage'), fls=[...document.querySelectorAll('.fl')];
+const track=$('storyTrack'), feed=$('feed'), chaps=[...document.querySelectorAll('#chap li')], ph3=$('phone3d');
+const pars=[...document.querySelectorAll('[data-par]')];
+let lastChap=-1;
+function frame(){
+  tx+=(mx-tx)*.08; ty+=(my-ty)*.08;
+  const sy=scrollY, vh=innerHeight;
+  /* hero: tilt + layered parallax */
+  const hr=stage.getBoundingClientRect();
+  if(hr.bottom>0){
+    const k=RM?0:1;
+    heroMain.style.transform=`rotateY(${tx*14*k}deg) rotateX(${-ty*10*k}deg) translateY(${sy*.08*k}px)`;
+    fls.forEach(f=>{const d=+f.dataset.d;f.style.transform=`translate3d(${tx*d*-18*k}px,${(ty*d*-14 - sy*d*.12)*k}px,0)`});
+  }
+  /* story: progress drives the phone screen and the chapter list */
+  const r=track.getBoundingClientRect();
+  const p=Math.min(1,Math.max(0,-r.top/(r.height-vh)));
+  const maxShift=Math.max(0,feed.scrollHeight-720+20);
+  feed.style.transform=`translateY(${-Math.min(1,p/.7)*maxShift}px)`;
+  const ci=p<.7?Math.min(2,Math.floor(p/.7*3)):3;
+  if(ci!==lastChap){chaps.forEach((c,i)=>c.classList.toggle('on',i===ci));lastChap=ci}
+  if(!RM) ph3.style.transform=p>=.7?'rotateY(-4deg)':`rotateY(${(p-.5)*-18+tx*8}deg) rotateX(${-ty*6}deg) translateZ(0)`;
+  /* gentle parallax on decorative images */
+  if(!RM&&innerWidth>760) pars.forEach(el=>{const b=el.getBoundingClientRect();if(b.bottom<0||b.top>vh)return;const c=(b.top+b.height/2-vh/2);el.style.translate=`0 ${-c*(+el.dataset.par)}px`});
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* occasion cards: cursor tilt with glare */
+const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+const cws=[...document.querySelectorAll('.cw')];
+if(fine&&!RM) document.querySelectorAll('.card').forEach(c=>{
+  c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    c.classList.add('tilt');c.style.setProperty('--ry',`${(x-.5)*16}deg`);c.style.setProperty('--rx',`${(.5-y)*12}deg`);c.style.setProperty('--gx',`${x*100}%`);c.style.setProperty('--gy',`${y*100}%`)});
+  c.addEventListener('pointerleave',()=>{c.classList.remove('tilt');c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg')});
+});
+/* ===== mini game inside the phone: catch Golu's wishes ===== */
+{
+const box=$('gbox'), cv=$('gc'), ctx=cv.getContext('2d');
+const ld=n=>{const i=new Image();i.src=`assets/${n}.webp`;return i};
+const IM={env:ld('envelope'),bal:ld('balloon'),mar:ld('marigold'),spk:ld('sparkle')};
+const KINDS=[{im:'bal',pts:1,w:.55,v:1},{im:'mar',pts:2,w:.3,v:1.15},{im:'spk',pts:5,w:.15,v:1.6}];
+let W=0,H=0,items=[],pops=[],env={x:.5,tx:.5},score=0,lives=3,run=false,last=0,spawnT=0,elapsed=0,best=0,keys={};
+try{best=+localStorage.getItem('keepsake-best')||0}catch(e){}
+const size=()=>{W=box.clientWidth;H=box.clientHeight;const d=2;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);if(!run)drawIdle()};
+const roG=new ResizeObserver(size);roG.observe(box);
+const S=()=>W*.17;
+function spawn(){
+  let r=Math.random(),k=KINDS[0];for(const q of KINDS){if(r<q.w){k=q;break}r-=q.w}
+  const s=S()*(k.im==='spk'?.8:1);
+  items.push({k,x:s/2+Math.random()*(W-s),y:-s,s,vy:(H*.34+elapsed*5)*k.v*(0.85+Math.random()*.3),rot:Math.random()*6,vr:(Math.random()-.5)*2});
+}
+const envRect=()=>{const w=W*.34,h=w*.68;return{w,h,x:env.x*W-w/2,y:H-h-6}};
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  for(const it of items){ctx.save();ctx.translate(it.x,it.y);ctx.rotate(Math.sin(it.rot)*.35);const im=IM[it.k.im];if(im.naturalWidth)ctx.drawImage(im,-it.s/2,-it.s/2,it.s,it.s*im.naturalHeight/im.naturalWidth);ctx.restore()}
+  const e=envRect();if(IM.env.naturalWidth)ctx.drawImage(IM.env,e.x,e.y,e.w,e.w*IM.env.naturalHeight/IM.env.naturalWidth);
+  ctx.font='700 15px Figtree,sans-serif';ctx.textAlign='center';
+  for(const p of pops){ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle='#f9c6d3';ctx.fillText('+'+p.v,p.x,p.y);ctx.globalAlpha=1}
+}
+function drawIdle(){
+  items=[];const s=S();
+  [[.2,.22,'bal'],[.72,.18,'mar'],[.48,.42,'spk'],[.82,.5,'bal'],[.25,.58,'mar']].forEach(([x,y,n])=>items.push({k:KINDS.find(k=>k.im===n),x:x*W,y:y*H,s:n==='spk'?s*.8:s,rot:x*9}));
+  draw();
+}
+function hud(){$('gHudScore').textContent=score;$('gLives').textContent='♥'.repeat(lives)+'♡'.repeat(3-lives)}
+function start(){items=[];pops=[];score=0;lives=3;elapsed=0;spawnT=0;env.x=env.tx=.5;run=true;last=performance.now();$('gov').hidden=true;hud();requestAnimationFrame(loop)}
+function end(){
+  run=false;if(score>best){best=score;try{localStorage.setItem('keepsake-best',best)}catch(e){}}
+  $('govTitle').textContent=score>=30?`${score}! Golu is thrilled`:score>=12?`${score} wishes caught`:`Only ${score}? Golu wants a rematch`;
+  $('govText').textContent=`Your best: ${best}. Imagine their photos and a secret message when they win.`;
+  $('gStart').textContent='Play again';$('gov').hidden=false;
+}
+function loop(now){
+  if(!run)return;
+  const dt=Math.min(.05,(now-last)/1000);last=now;elapsed+=dt;
+  if(keys.ArrowLeft)env.tx-=dt*1.3;if(keys.ArrowRight)env.tx+=dt*1.3;
+  env.tx=Math.min(.92,Math.max(.08,env.tx));env.x+=(env.tx-env.x)*Math.min(1,dt*18);
+  spawnT-=dt;if(spawnT<=0){spawn();spawnT=Math.max(.34,1-elapsed*.02)}
+  const e=envRect();
+  for(const it of items){it.y+=it.vy*dt;it.rot+=it.vr*dt;
+    if(!it.done&&it.y+it.s*.3>e.y+e.h*.15&&it.y<e.y+e.h&&it.x>e.x&&it.x<e.x+e.w){it.done=1;score+=it.k.pts;pops.push({x:it.x,y:e.y,v:it.k.pts,life:1});hud()}
+    else if(!it.done&&it.y-it.s/2>H){it.done=1;lives--;hud();if(lives<=0){draw();end();return}}
+  }
+  items=items.filter(i=>!i.done);
+  pops.forEach(p=>{p.y-=dt*50;p.life-=dt*1.4});pops=pops.filter(p=>p.life>0);
+  draw();requestAnimationFrame(loop);
+}
+/* the canvas sits inside a 3D-mapped screen; offsetX is already in its own flat coordinates */
+const move=e=>{if(!run)return;if(e.target!==cv)return;env.tx=e.offsetX/cv.clientWidth};
+cv.addEventListener('pointerdown',e=>{if(!run)return;move(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',move);
+addEventListener('keydown',e=>{if(!run)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){keys[e.key]=true;e.preventDefault()}});
+addEventListener('keyup',e=>{keys[e.key]=false});
+$('gStart').onclick=start;
+const ioG=new IntersectionObserver(es=>{if(!es[0].isIntersecting&&run){run=false;$('govTitle').textContent='Paused';$('govText').textContent=`Score so far: ${score}`;$('gStart').textContent='Start over';$('gov').hidden=false}});ioG.observe(pw);
+Promise.all(Object.values(IM).map(i=>i.decode().catch(()=>{}))).then(()=>{if(!run)drawIdle()});
+}
+}
+</script>
+</body>
+</html>
