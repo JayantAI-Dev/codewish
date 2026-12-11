@@ -55,7 +55,7 @@ nav .btn{min-height:42px;padding:0 18px}
 <div id="prog"></div>
 <nav><div class="wrap">
   <a class="logo" href="#top" aria-label="CodeWish home"><svg viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"> <defs> <linearGradient id="nh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ec5a84"/><stop offset="1" stop-color="#a3174a"/></linearGradient> <linearGradient id="ns" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f9c6d3"/></linearGradient> </defs> <path d="M32 56C27 52 6 39 6 22.5 6 14 12.5 8 20 8c5.2 0 9.4 2.7 12 6.8C34.6 10.7 38.8 8 44 8c7.5 0 14 6 14 14.5C58 39 37 52 32 56z" fill="url(#nh)"/> <path d="M20 14.5c-3.6.6-6.6 3.4-7.4 7.2" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round"/> <path d="M22.5 23.5 15.5 30.5l7 7M41.5 23.5l7 7-7 7" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/> <path d="M32 19.5c.9 6.2 2.3 8.4 8.5 9.5-6.2 1.1-7.6 3.3-8.5 9.5-.9-6.2-2.3-8.4-8.5-9.5 6.2-1.1 7.6-3.3 8.5-9.5z" fill="url(#ns)"/> <circle cx="44.5" cy="15" r="2.2" fill="#ffe4ea"/> </svg><span>Code<em>Wish</em></span></a>
-  <div class="links"><a href="#occasions">Occasions</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#stories">Stories</a></div>
+  <div class="links"><a href="#occasions">Occasions</a><a href="#motion">Motion magic</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#stories">Stories</a></div>
   <a class="btn coral" href="#brief"><span class="long">Start your page</span><span class="short">Get started</span></a>
 </div></nav>
 
@@ -226,6 +226,122 @@ nav .btn{min-height:42px;padding:0 18px}
   </div>
 </div></section>
 
+
+<style>
+#motion{background:var(--cobalt);color:#fff;position:relative;overflow:hidden}
+#motion .lead2{font-size:clamp(17px,1.6vw,19px);opacity:.92;max-width:40em;margin-top:16px}
+.mo-top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,64px);align-items:center}
+.acts2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:28px}
+.act{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:16px;display:flex;gap:14px;align-items:center}
+.act img{width:56px;height:56px;object-fit:contain;flex:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.3))}
+.act b{display:block;font:18px "Young Serif",serif;margin-bottom:2px}
+.act span{font-size:14.5px;opacity:.85;line-height:1.4}
+/* demo phone */
+.demo{justify-self:center;width:min(300px,100%);display:grid;gap:14px;justify-items:center}
+.dphone{width:100%;aspect-ratio:9/17;background:#1a0510;border-radius:42px;padding:12px;box-shadow:0 40px 60px -30px rgba(0,0,0,.7),inset 0 0 0 2px rgba(255,255,255,.12)}
+.dscreen{position:relative;height:100%;border-radius:32px;overflow:hidden;background:#fffaf6;color:#2a0d18;display:flex;flex-direction:column}
+.dstat{display:flex;justify-content:space-between;align-items:center;padding:10px 18px 6px;font:700 12px Figtree,sans-serif}
+.dstat .icons{display:flex;gap:6px;align-items:center}
+.dstat svg{width:16px;height:16px}
+.plane{opacity:0;transition:opacity .3s}.dscreen.off .plane{opacity:1}
+.bars{transition:opacity .3s}.dscreen.off .bars{opacity:.2}
+.dbody{flex:1;display:grid;place-items:center;text-align:center;padding:14px 18px 18px;position:relative}
+.dstage{display:none;width:100%}.dstage.on{display:block;animation:fadeUp .5s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.dstage h4{font:20px/1.15 "Young Serif",serif;margin:0 0 8px;color:#5b1230}
+.dstage p{font-size:13.5px;color:#6b4a55;margin:0 0 14px;line-height:1.45}
+.ready{height:8px;border-radius:8px;background:#f0d9cc;overflow:hidden;margin:6px 0 14px}.ready i{display:block;height:100%;width:0;background:#c8365f;transition:width 1.6s ease}
+.dstage.on .ready i{width:100%}
+.cake{width:180px;height:170px;margin:0 auto 6px;display:block;overflow:visible}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick .5s ease-in-out infinite alternate}
+.flame:nth-of-type(2){animation-delay:-.2s}.flame:nth-of-type(3){animation-delay:-.35s}
+@keyframes flick{from{transform:scale(1,1) rotate(-3deg)}to{transform:scale(.9,1.12) rotate(3deg)}}
+.out .flame{animation:blowout .5s ease-in forwards}
+.smoke{opacity:0}.out .smoke{animation:smoke 1.6s ease-out .3s forwards}
+@keyframes blowout{to{transform:scale(.1,0) translateX(10px);opacity:0}}
+@keyframes smoke{0%{opacity:.7;transform:translateY(0)}100%{opacity:0;transform:translateY(-40px)}}
+.cam{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#a3174a;background:#fde8ee;padding:5px 10px;border-radius:99px;margin-bottom:10px}
+.cam i{width:8px;height:8px;border-radius:50%;background:#c8365f;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.dbtn{background:#5b1230;color:#fff;border:0;border-radius:99px;font:700 15px Figtree,sans-serif;padding:12px 22px;cursor:pointer;min-height:44px}
+.meter{height:10px;border-radius:10px;background:#f0d9cc;overflow:hidden;margin:4px 0 12px}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f9c6d3,#c8365f);transition:width .15s}
+.conf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.conf span{position:absolute;top:-10px;width:8px;height:12px;border-radius:2px;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(560px) rotate(540deg)}}
+.toggle{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:8px 8px 8px 18px;font-weight:600;cursor:pointer;color:#fff;font-family:Figtree,sans-serif;font-size:15px;min-height:48px}
+.sw{width:50px;height:30px;border-radius:30px;background:rgba(255,255,255,.25);position:relative;transition:background .3s;flex:none}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .3s}
+.toggle[aria-pressed=true] .sw{background:#f9c6d3}.toggle[aria-pressed=true] .sw::after{transform:translateX(20px)}
+.demo small{opacity:.75;font-size:13px;text-align:center}
+/* privacy steps */
+.priv{margin-top:clamp(48px,7vw,88px)}
+.priv h3{font-size:clamp(26px,3vw,34px);margin-bottom:6px}
+.priv>p{opacity:.88;max-width:44em}
+.psteps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px;counter-reset:ps}
+.pst{background:#fffaf6;color:#2a0d18;border-radius:20px;padding:20px;position:relative}
+.pst .ico{width:52px;height:52px;border-radius:16px;background:#fde8ee;display:grid;place-items:center;margin-bottom:12px}
+.pst .ico svg{width:28px;height:28px;stroke:#a3174a;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pst b{display:block;font:19px/1.2 "Young Serif",serif;color:#5b1230;margin-bottom:6px}
+.pst p{font-size:15px;color:#6b4a55;margin:0}
+.pst::before{counter-increment:ps;content:counter(ps);position:absolute;right:18px;top:14px;font:34px "Young Serif",serif;color:#f3dde3}
+.plain{margin-top:18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:18px 22px}
+.plain svg{width:44px;height:44px;stroke:#f9c6d3;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.plain p{margin:0;font-size:16px;line-height:1.55}
+.plain b{color:#f9c6d3}
+#motion .samp{font-size:13px;opacity:.7;margin-top:14px}
+@media(max-width:900px){.mo-top{grid-template-columns:1fr}.psteps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.acts2{grid-template-columns:1fr}.psteps{grid-template-columns:1fr}.plain{grid-template-columns:1fr}}
+</style>
+<section class="band" id="motion"><div class="wrap">
+  <div class="mo-top">
+    <div class="rv">
+      <h2>Blow out the candles. For real.</h2>
+      <p class="lead2">A CodeWish page can come alive with their own moves. They blow at the phone and the candles go out. They jog on the spot and a secret message unlocks. It feels like magic, and their camera stays completely private.</p>
+      <div class="acts2">
+        <div class="act"><img src="assets/cake.webp" alt=""><div><b>Blow the candles</b><span>A real blow puts out the candles on their cake.</span></div></div>
+        <div class="act"><img src="assets/step-link.webp" alt=""><div><b>Run to unlock</b><span>Jog on the spot for 50 steps to open a hidden letter.</span></div></div>
+        <div class="act"><img src="assets/balloon.webp" alt=""><div><b>Clap to pop</b><span>Every clap pops a balloon with a photo inside.</span></div></div>
+        <div class="act"><img src="assets/polaroid.webp" alt=""><div><b>Smile to reveal</b><span>A big smile reveals the final surprise.</span></div></div>
+      </div>
+    </div>
+    <div class="demo rv" aria-label="Tap-to-try demo of a motion activity">
+      <div class="dphone"><div class="dscreen" id="dscreen">
+        <div class="dstat"><span>9:41</span><span class="icons">
+          <svg class="plane" viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" fill="#2a0d18"/></svg>
+          <svg class="bars" viewBox="0 0 24 24"><path d="M3 20h3v-4H3zM9 20h3v-8H9zM15 20h3V8h-3zM21 20h-1V4h1z" fill="#2a0d18"/></svg>
+        </span></div>
+        <div class="dbody">
+          <div class="dstage on" id="ds1"><h4>Golu, your surprise is ready</h4><div class="ready"><i></i></div><p>Everything has downloaded. Turn on airplane mode to unlock the special section.</p></div>
+          <div class="dstage" id="ds2"><span class="cam"><i></i>Camera on, offline</span><svg class="cake" id="cake" viewBox="0 0 180 170" aria-hidden="true">
+            <ellipse cx="90" cy="160" rx="80" ry="9" fill="#5b1230" opacity=".18"/>
+            <path d="M22 95h136v52c0 8-30 14-68 14s-68-6-68-14z" fill="#f9c6d3"/><ellipse cx="90" cy="95" rx="68" ry="14" fill="#fffaf6"/>
+            <path d="M22 95c10 12 20 0 30 10s20-2 30 8 20-4 30 6 22-8 30 2 10-6 16-10" fill="none" stroke="#c8365f" stroke-width="7" stroke-linecap="round"/>
+            <rect x="52" y="52" width="9" height="40" rx="3" fill="#c8365f"/><rect x="85.5" y="44" width="9" height="48" rx="3" fill="#5b1230"/><rect x="119" y="52" width="9" height="40" rx="3" fill="#c8365f"/>
+            <g><path class="flame" d="M56.5 30c6 8 7 13 0 20-7-7-6-12 0-20z" fill="#ff9aa8"/><path class="flame" d="M90 22c6 8 7 13 0 20-7-7-6-12 0-20z" fill="#ff9aa8"/><path class="flame" d="M123.5 30c6 8 7 13 0 20-7-7-6-12 0-20z" fill="#ff9aa8"/></g>
+            <g class="smoke" fill="#cdb7be"><circle cx="56" cy="40" r="5"/><circle cx="90" cy="32" r="6"/><circle cx="124" cy="40" r="5"/></g>
+          </svg><p id="blowTxt">Blow at the phone. In this demo, hold the button.</p><div class="meter"><i id="meter"></i></div><button class="dbtn" type="button" id="blowBtn">Hold to blow</button></div>
+          <div class="dstage" id="ds3"><h4>Happy birthday, Golu!</h4><p>All candles out in one breath. Your secret message is unlocked.</p><button class="dbtn" type="button" id="againBtn">Try again</button></div>
+          <div class="conf" id="conf"></div>
+        </div>
+      </div></div>
+      <button class="toggle" type="button" id="apm" aria-pressed="false">Airplane mode <span class="sw"></span></button>
+      <small>Tap the switch to try the demo. On a real page, they switch on airplane mode on their own phone and the camera does the rest.</small>
+    </div>
+  </div>
+
+  <div class="priv">
+    <h3 class="rv">Private by design, in plain words</h3>
+    <p class="rv">Lots of people worry about turning on a camera, and fair enough. So we built the fun to work with the internet switched off.</p>
+    <div class="psteps rv">
+      <div class="pst"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></div><b>Everything gets ready first</b><p>While they're online, the page quietly downloads the games onto their phone, like saving a song for offline listening.</p></div>
+      <div class="pst"><div class="ico"><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></div><b>They turn on airplane mode</b><p>The page asks them to switch the internet off. Only then does the special section open.</p></div>
+      <div class="pst"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg></div><b>The phone does the watching</b><p>Their phone spots the blow, the steps or the smile by itself. With no internet, nothing can be sent anywhere.</p></div>
+      <div class="pst"><div class="ico"><svg viewBox="0 0 24 24"><path d="M5 12.5 10 17 19 7"/></svg></div><b>Camera off when they're back</b><p>The moment the internet returns, the camera switches off on its own. No video is ever saved or seen by anyone.</p></div>
+    </div>
+    <div class="plain rv"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><p><b>Think of it like your phone's own camera app finding faces.</b> It works on the phone, in the moment, and nothing goes online. Your video never leaves your phone, and we never see it.</p></div>
+    <p class="samp">Motion activities are extra sections, quoted and agreed with you before I build. They work on most phones made in the last few years, with a tap-to-play backup for older ones.</p>
+  </div>
+</div></section>
 
 <style>
 #how{background:var(--paper)}
@@ -441,6 +557,7 @@ const FAQ = [
   ["How long does it take?","Every page is delivered within 24 to 48 hours of receiving your photos, text and confirmed price. Tell me your date and I'll plan around it."],
   ["How do I share it?","You get a link that opens on any phone or laptop. Send it on WhatsApp, Instagram, or turn it into a QR code for a card."],
   ["Can I ask for changes?","Yes. You see a preview first, and one round of changes is included in every page."],
+  ["Is it safe to turn on the camera?","Yes. Motion activities only open once the phone is offline, the phone itself spots the moves, and the camera turns off as soon as the internet is back. No video is uploaded, saved or seen by anyone."],
   ["How do I pay?","After the price is confirmed, payment details are shared on WhatsApp. UPI works."]
 ];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -639,6 +756,27 @@ addEventListener('keyup',e=>{keys[e.key]=false});
 $('gStart').onclick=start;
 const ioG=new IntersectionObserver(es=>{if(!es[0].isIntersecting&&run){run=false;$('govTitle').textContent='Paused';$('govText').textContent=`Score so far: ${score}`;$('gStart').textContent='Start over';$('gov').hidden=false}});ioG.observe(pw);
 Promise.all(Object.values(IM).map(i=>i.decode().catch(()=>{}))).then(()=>{if(!run)drawIdle()});
+}
+/* motion section: tap-to-try airplane mode demo */
+{
+const scr=$('dscreen'),apm=$('apm'),st=[$('ds1'),$('ds2'),$('ds3')],cake=$('cake'),meter=$('meter'),btn=$('blowBtn');
+let lvl=0,hold=false,raf=0,done=false;
+const show=i=>st.forEach((s,j)=>s.classList.toggle('on',i===j));
+function reset(){done=false;lvl=0;meter.style.width='0';cake.classList.remove('out');$('blowTxt').textContent='Blow at the phone. In this demo, hold the button.'}
+apm.onclick=()=>{const on=apm.getAttribute('aria-pressed')!=='true';apm.setAttribute('aria-pressed',on);scr.classList.toggle('off',on);
+  if(on){reset();show(1)}else{hold=false;show(0);/* camera "off" again when back online */}};
+function tick(){
+  lvl=Math.max(0,Math.min(100,lvl+(hold?2.4:-1.2)));meter.style.width=lvl+'%';
+  if(lvl>=100&&!done){done=true;hold=false;cake.classList.add('out');$('blowTxt').textContent='Whoosh!';confetti();setTimeout(()=>show(2),1400)}
+  if(hold||lvl>0)raf=requestAnimationFrame(tick);else raf=0;
+}
+const startHold=e=>{e.preventDefault();if(done)return;hold=true;if(!raf)raf=requestAnimationFrame(tick)};
+const endHold=()=>{hold=false};
+btn.addEventListener('pointerdown',startHold);['pointerup','pointerleave','pointercancel'].forEach(t=>btn.addEventListener(t,endHold));
+btn.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')startHold(e)});btn.addEventListener('keyup',endHold);
+function confetti(){if(RM)return;const c=$('conf');const cols=['#c8365f','#f9c6d3','#5b1230','#fde8ee'];
+  for(let i=0;i<36;i++){const s=document.createElement('span');s.style.left=Math.random()*100+'%';s.style.background=cols[i%4];s.style.animationDelay=Math.random()*.5+'s';c.appendChild(s);setTimeout(()=>s.remove(),2600)}}
+$('againBtn').onclick=()=>{reset();show(1)};
 }
 }
 </script>
