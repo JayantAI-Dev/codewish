@@ -9,6 +9,8 @@
   <path d="M43 22.5c.6 4.2 1.6 5.6 5.8 6.4-4.2.8-5.2 2.2-5.8 6.4-.6-4.2-1.6-5.6-5.8-6.4 4.2-.8 5.2-2.2 5.8-6.4z" fill="#fff"/>
   
 </g>
-<text x="200" y="112" font-family="YS,Georgia,serif" font-size="80" fill="#ffffff" letter-spacing="-1.5">Heart<tspan fill="#f9c6d3">felt</tspan></text>
-<text x="203" y="156" font-family="FG,sans-serif" font-weight="500" font-size="24" fill="#f3d6c8">Some feelings deserve more than a text.</text>
+<text x="200" y="106" font-family="YS,Georgia,serif" font-size="80" fill="#ffffff" letter-spacing="-1.5">Dearest</text>
+<path d="M206 124c46-10 128-14 210-6 34 3 62 9 84 4" fill="none" stroke="#f9c6d3" stroke-width="5" stroke-linecap="round"/>
+<path d="M500 122c8-2 14-7 16-13-6 2-12 7-16 13z" fill="#f9c6d3"/>
+<text x="203" y="164" font-family="FG,sans-serif" font-weight="500" font-size="24" fill="#f3d6c8">Some feelings deserve more than a text.</text>
 </svg>
