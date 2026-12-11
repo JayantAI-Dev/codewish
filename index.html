@@ -299,7 +299,7 @@ nav .btn{min-height:42px;padding:0 18px}
       <p class="lead2">A CodeWish page can come alive with their own moves. They blow at the phone and the candles go out. They jog on the spot and a secret message unlocks. Try all four right here, with your own camera, completely offline.</p>
       <div class="acts2" id="acts">
         <div class="act"><img src="assets/cake.webp" alt=""><div><b>Blow the candles</b><span>Blow at your phone to put out every candle.</span><button class="try" type="button" data-act="blow" disabled>Try now</button></div></div>
-        <div class="act"><img src="assets/step-link.webp" alt=""><div><b>Run to unlock</b><span>Jog on the spot for 30 steps to open a hidden letter.</span><button class="try" type="button" data-act="run" disabled>Try now</button></div></div>
+        <div class="act"><img src="assets/step-link.webp" alt=""><div><b>Run to unlock</b><span>Jog on the spot, knees up, for 30 steps to open a hidden letter.</span><button class="try" type="button" data-act="run" disabled>Try now</button></div></div>
         <div class="act"><img src="assets/balloon.webp" alt=""><div><b>Clap to pop</b><span>Every clap pops a balloon with a photo inside.</span><button class="try" type="button" data-act="clap" disabled>Try now</button></div></div>
         <div class="act"><img src="assets/polaroid.webp" alt=""><div><b>Smile to reveal</b><span>A big smile reveals the final surprise.</span><button class="try" type="button" data-act="smile" disabled>Try now</button></div></div>
       </div>
@@ -961,19 +961,35 @@ async function getFace(){if(trk.face)return trk.face;await loadScript('vendor/fa
 function feed(model,id){const v=$('cam');let busy=false;const go=async()=>{if(active!==id)return;if(!busy&&v.readyState>=2){busy=true;try{await model.send({image:v})}catch(e){}busy=false}loop=requestAnimationFrame(go)};loop=requestAnimationFrame(go)}
 
 /* --- run to unlock (body tracking) --- */
+/* Counts jogging steps from body landmarks: a step is one knee lifting while the other leg stays down, alternating. */
+function makeStepCounter(){
+  const legs=[{h:23,k:25,base:0,up:false},{h:24,k:26,base:0,up:false}];
+  let last=-1,lastT=-1e9,n=0;
+  return function(l,t){ // l: landmarks, t: ms. returns {steps, ok, why}
+    const vis=i=>l[i]&&(l[i].visibility==null||l[i].visibility>.65);
+    if(!l||![23,24,25,26].every(vis))return {steps:n,ok:false,why:'knees'};
+    const r=legs.map(g=>{const d=l[g.k].y-l[g.h].y; g.base=Math.max(g.base*.997,d); return g.base>.04?d/g.base:1});
+    for(let i=0;i<2;i++){
+      const g=legs[i],o=legs[1-i];
+      if(!g.up&&r[i]<.8&&r[1-i]>.9){g.up=true;
+        if(last!==i&&t-lastT>180){n++;last=i;lastT=t}}
+      else if(g.up&&r[i]>.92)g.up=false;
+    }
+    return {steps:n,ok:true};
+  };
+}
 async function run(){
   openStage('Run to unlock');const id=active={};const GOAL=30;
-  body.innerHTML=`<span class="hint" id="rh">Loading the motion tracker…</span><div class="steps2"><span id="rn">0</span><small> / ${GOAL} steps</small></div><div class="track"><i id="rt"></i><img src="assets/envelope.webp" alt=""></div><p id="rp">Prop your phone up, step back so your head and shoulders are in view, and jog on the spot.</p>`;
+  body.innerHTML=`<span class="hint" id="rh">Loading the motion tracker…</span><div class="steps2"><span id="rn">0</span><small> / ${GOAL} steps</small></div><div class="track"><i id="rt"></i><img src="assets/envelope.webp" alt=""></div><p id="rp">Stand the phone up about 2 metres away so your whole body, knees included, is in view. Then jog on the spot and lift your knees.</p>`;
   let p;try{p=await getPose()}catch(e){$('rh').textContent='The tracker could not start on this phone.';return}
   if(active!==id)return; $('rh').textContent='Jog on the spot!';
-  let base=null,down=false,n=0,seen=0;
+  const count=makeStepCounter();let n=0,miss=0;
   p.onResults(r=>{
-    if(active!==id||n>=GOAL)return; const l=r.poseLandmarks;
-    if(!l||l[11].visibility<.5||l[12].visibility<.5){if(++seen>20)$('rh').textContent='Step back so your shoulders are in view';return}
-    seen=0;$('rh').textContent='Jog on the spot!';
-    const y=(l[11].y+l[12].y)/2, sw=Math.max(.05,Math.abs(l[11].x-l[12].x));
-    base=base==null?y:base*.93+y*.07; const d=(y-base)/sw;
-    if(!down&&d>.045)down=true; else if(down&&d<-.02){down=false;n++;$('rn').textContent=n;$('rt').style.width=(n/GOAL*100)+'%';
+    if(active!==id||n>=GOAL)return;
+    const res=count(r.poseLandmarks,performance.now());
+    if(!res.ok){if(++miss>15)$('rh').textContent='Step back so your knees are in view';return}
+    miss=0;$('rh').textContent='Jog on the spot, knees up!';
+    if(res.steps!==n){n=res.steps;$('rn').textContent=n;$('rt').style.width=(n/GOAL*100)+'%';
       if(n>=GOAL){$('rh').textContent='Unlocked!';$('rp').outerHTML=`<div class="letter"><b>Dear Golu,</b><br>You just ran ${GOAL} steps for this letter. Now imagine how far I'd run for you. Happy birthday!</div>`;confettiIn(body)}}
   });
   feed(p,id);
