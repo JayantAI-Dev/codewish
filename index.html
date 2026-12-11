@@ -290,42 +290,37 @@ nav .btn{min-height:42px;padding:0 18px}
 .plain b{color:#f9c6d3}
 #motion .samp{font-size:13px;opacity:.7;margin-top:14px}
 @media(max-width:900px){.mo-top{grid-template-columns:1fr}.psteps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.acts2{grid-template-columns:1fr}.psteps{grid-template-columns:1fr}.plain{grid-template-columns:1fr}}
+@media(max-width:560px){.dphone{aspect-ratio:auto;height:440px}.acts2{grid-template-columns:1fr}.psteps{grid-template-columns:1fr}.plain{grid-template-columns:1fr}}
 </style>
 <section class="band" id="motion"><div class="wrap">
   <div class="mo-top">
     <div class="rv">
       <h2>Blow out the candles. For real.</h2>
-      <p class="lead2">A CodeWish page can come alive with their own moves. They blow at the phone and the candles go out. They jog on the spot and a secret message unlocks. It feels like magic, and their camera stays completely private.</p>
-      <div class="acts2">
-        <div class="act"><img src="assets/cake.webp" alt=""><div><b>Blow the candles</b><span>A real blow puts out the candles on their cake.</span></div></div>
-        <div class="act"><img src="assets/step-link.webp" alt=""><div><b>Run to unlock</b><span>Jog on the spot for 50 steps to open a hidden letter.</span></div></div>
-        <div class="act"><img src="assets/balloon.webp" alt=""><div><b>Clap to pop</b><span>Every clap pops a balloon with a photo inside.</span></div></div>
-        <div class="act"><img src="assets/polaroid.webp" alt=""><div><b>Smile to reveal</b><span>A big smile reveals the final surprise.</span></div></div>
+      <p class="lead2">A CodeWish page can come alive with their own moves. They blow at the phone and the candles go out. They jog on the spot and a secret message unlocks. Try all four right here, with your own camera, completely offline.</p>
+      <div class="acts2" id="acts">
+        <div class="act"><img src="assets/cake.webp" alt=""><div><b>Blow the candles</b><span>Blow at your phone to put out every candle.</span><button class="try" type="button" data-act="blow" disabled>Try now</button></div></div>
+        <div class="act"><img src="assets/step-link.webp" alt=""><div><b>Run to unlock</b><span>Jog on the spot for 30 steps to open a hidden letter.</span><button class="try" type="button" data-act="run" disabled>Try now</button></div></div>
+        <div class="act"><img src="assets/balloon.webp" alt=""><div><b>Clap to pop</b><span>Every clap pops a balloon with a photo inside.</span><button class="try" type="button" data-act="clap" disabled>Try now</button></div></div>
+        <div class="act"><img src="assets/polaroid.webp" alt=""><div><b>Smile to reveal</b><span>A big smile reveals the final surprise.</span><button class="try" type="button" data-act="smile" disabled>Try now</button></div></div>
       </div>
     </div>
-    <div class="demo rv" aria-label="Tap-to-try demo of a motion activity">
+    <div class="demo rv">
       <div class="dphone"><div class="dscreen" id="dscreen">
-        <div class="dstat"><span>9:41</span><span class="icons">
+        <div class="dstat"><span id="clock">9:41</span><span class="icons">
           <svg class="plane" viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" fill="#2a0d18"/></svg>
           <svg class="bars" viewBox="0 0 24 24"><path d="M3 20h3v-4H3zM9 20h3v-8H9zM15 20h3V8h-3zM21 20h-1V4h1z" fill="#2a0d18"/></svg>
         </span></div>
         <div class="dbody">
-          <div class="dstage on" id="ds1"><h4>Golu, your surprise is ready</h4><div class="ready"><i></i></div><p>Everything has downloaded. Turn on airplane mode to unlock the special section.</p></div>
-          <div class="dstage" id="ds2"><span class="cam"><i></i>Camera on, offline</span><svg class="cake" id="cake" viewBox="0 0 180 170" aria-hidden="true">
-            <ellipse cx="90" cy="160" rx="80" ry="9" fill="#5b1230" opacity=".18"/>
-            <path d="M22 95h136v52c0 8-30 14-68 14s-68-6-68-14z" fill="#f9c6d3"/><ellipse cx="90" cy="95" rx="68" ry="14" fill="#fffaf6"/>
-            <path d="M22 95c10 12 20 0 30 10s20-2 30 8 20-4 30 6 22-8 30 2 10-6 16-10" fill="none" stroke="#c8365f" stroke-width="7" stroke-linecap="round"/>
-            <rect x="52" y="52" width="9" height="40" rx="3" fill="#c8365f"/><rect x="85.5" y="44" width="9" height="48" rx="3" fill="#5b1230"/><rect x="119" y="52" width="9" height="40" rx="3" fill="#c8365f"/>
-            <g><path class="flame" d="M56.5 30c6 8 7 13 0 20-7-7-6-12 0-20z" fill="#ff9aa8"/><path class="flame" d="M90 22c6 8 7 13 0 20-7-7-6-12 0-20z" fill="#ff9aa8"/><path class="flame" d="M123.5 30c6 8 7 13 0 20-7-7-6-12 0-20z" fill="#ff9aa8"/></g>
-            <g class="smoke" fill="#cdb7be"><circle cx="56" cy="40" r="5"/><circle cx="90" cy="32" r="6"/><circle cx="124" cy="40" r="5"/></g>
-          </svg><p id="blowTxt">Blow at the phone. In this demo, hold the button.</p><div class="meter"><i id="meter"></i></div><button class="dbtn" type="button" id="blowBtn">Hold to blow</button></div>
-          <div class="dstage" id="ds3"><h4>Happy birthday, Golu!</h4><p>All candles out in one breath. Your secret message is unlocked.</p><button class="dbtn" type="button" id="againBtn">Try again</button></div>
-          <div class="conf" id="conf"></div>
+          <div class="dstage on" data-s="prep"><span class="net on" ><i></i>Internet is on</span><h4>Getting the magic ready</h4><div class="ready"><i id="prepBar"></i></div><p id="prepTxt">Saving the motion games on this device, about 12 MB, only once.</p></div>
+          <div class="dstage" data-s="online"><span class="net on"><i></i>Internet is on</span><h4>All set! Now turn off your internet</h4><p>Switch on airplane mode, or turn off Wi‑Fi and mobile data. The four activities unlock the moment you're offline.</p><svg class="bigicon" viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></div>
+          <div class="dstage" data-s="allow"><span class="net off"><i></i>You're offline</span><h4>Unlocked! One last step</h4><p>Allow the camera and microphone. Everything stays on this device, because there's no internet to send it anywhere.</p><button class="dbtn" type="button" id="allowBtn">Allow camera</button></div>
+          <div class="dstage" data-s="ready"><span class="net off"><i></i>Offline · camera on this device only</span><h4>Pick an activity</h4><p>Tap <b>Try now</b> on any of the four. When your internet comes back, the camera switches off by itself.</p><button class="dbtn ghosty" type="button" id="camOff">Turn camera off</button></div>
+          <div class="dstage" data-s="denied"><span class="net off"><i></i>You're offline</span><h4>Camera not allowed</h4><p>No problem. To try the activities, allow camera and microphone for this site in your browser settings, then tap below.</p><button class="dbtn" type="button" id="retryBtn">Try again</button></div>
+          <div class="dstage" data-s="nolive"><h4>Try it on the live site</h4><p>Camera and offline features can't run inside this preview. Open the CodeWish site on your phone to try all four.</p><a class="dbtn" href="https://jayantai-dev.github.io/codewish/#motion" target="_blank" rel="noopener">Open the live site</a></div>
+          <div class="dstage" data-s="error"><h4>Couldn't prepare the games</h4><p id="errTxt">Check your connection and reload the page to try again.</p></div>
         </div>
       </div></div>
-      <button class="toggle" type="button" id="apm" aria-pressed="false">Airplane mode <span class="sw"></span></button>
-      <small>Tap the switch to try the demo. On a real page, they switch on airplane mode on their own phone and the camera does the rest.</small>
+      <small id="statusNote">This is a live demo. Nothing you do here is recorded, saved or sent.</small>
     </div>
   </div>
 
@@ -342,6 +337,67 @@ nav .btn{min-height:42px;padding:0 18px}
     <p class="samp">Motion activities are extra sections, quoted and agreed with you before I build. They work on most phones made in the last few years, with a tap-to-play backup for older ones.</p>
   </div>
 </div></section>
+<style>
+.stg-ov{position:fixed;inset:0;z-index:100;background:rgba(30,6,16,.86);backdrop-filter:blur(6px);display:grid;place-items:center;padding:12px}
+.stg-ov[hidden]{display:none}
+.stg{position:relative;width:min(480px,100%);max-height:100%;overflow:auto;background:#fffaf6;color:#2a0d18;border-radius:28px;display:flex;flex-direction:column;box-shadow:0 40px 80px -20px rgba(0,0,0,.6)}
+.stg-h{display:flex;align-items:center;gap:10px;padding:14px 14px 10px 20px}
+.stg-h b{font:20px "Young Serif",serif;color:#5b1230;flex:1}
+.stg-h .badge{font-size:12px;font-weight:700;color:#a3174a;background:#fde8ee;padding:5px 10px;border-radius:99px;white-space:nowrap}
+.stg-x{width:44px;height:44px;border-radius:50%;border:0;background:#f3e3e7;color:#5b1230;font-size:22px;cursor:pointer;flex:none}
+.vidw{position:relative;margin:0 14px;border-radius:20px;overflow:hidden;background:#2a0d18;aspect-ratio:4/3}
+.vidw video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.vidw.small{width:104px;aspect-ratio:1;border-radius:50%;margin:0 auto;border:3px solid #f9c6d3;box-shadow:0 10px 20px rgba(0,0,0,.18)}
+.vtag{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.45);color:#fff;font-size:12px;padding:4px 9px;border-radius:99px}
+.vidw.small .vtag{display:none}
+.stg-b{padding:16px 20px 22px;text-align:center;position:relative}
+.stg-b h4{font:24px/1.15 "Young Serif",serif;margin:0 0 6px;color:#5b1230}
+.stg-b p{margin:0 0 12px;color:#6b4a55;font-size:15px}
+.hint{display:inline-block;background:#fde8ee;color:#a3174a;font-weight:700;font-size:14px;padding:6px 12px;border-radius:99px;margin-bottom:10px}
+.lvl{height:12px;border-radius:12px;background:#f0d9cc;overflow:hidden;margin:8px 0 4px}.lvl i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f9c6d3,#c8365f);transition:width .1s}
+.bcake{width:min(300px,100%);height:auto;display:block;margin:6px auto 0}
+.bflame{transform-box:fill-box;transform-origin:50% 100%;transition:transform .12s,opacity .3s}
+.bflame.out{opacity:0;transform:scale(.1,0)}
+.bsmoke{opacity:0}.bsmoke.on{animation:smoke 1.6s ease-out forwards}
+.balloons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0}
+.bl{aspect-ratio:3/4;display:grid;place-items:center;position:relative}
+.bl img{width:100%;height:100%;object-fit:contain;transition:transform .3s}
+.bl:not(.pop) img{animation:bob 3s ease-in-out infinite}
+.bl.pop .b1{transform:scale(1.6);opacity:0;transition:transform .2s,opacity .2s}
+.bl .ph{position:absolute;inset:8% 4%;border-radius:10px;background:#fde3d6;display:grid;place-items:center;opacity:0;transform:scale(.6);transition:all .4s cubic-bezier(.3,1.5,.5,1) .1s}
+.bl .ph img{width:80%;height:80%;animation:none}
+.bl.pop .ph{opacity:1;transform:none}
+.steps2{font:64px/1 "Young Serif",serif;color:#5b1230}
+.steps2 small{font:600 18px Figtree,sans-serif;color:#6b4a55}
+.track{position:relative;height:46px;margin:12px 0 6px}
+.track::before{content:"";position:absolute;left:0;right:0;top:50%;height:6px;border-radius:6px;background:#f0d9cc}
+.track i{position:absolute;left:0;top:50%;height:6px;border-radius:6px;background:#c8365f;transform:translateY(-50%);width:0;transition:width .3s}
+.track img{position:absolute;right:-4px;top:0;width:46px;height:46px;object-fit:contain}
+.letter{background:#fff;border:1px solid #f0d9cc;border-radius:16px;padding:16px;text-align:left;font-size:15px;line-height:1.55;margin-top:8px;animation:fadeUp .6s ease both}
+.reveal{position:relative;width:min(240px,80%);margin:8px auto 6px}
+.reveal img{width:100%;display:block}
+.reveal .msg{position:absolute;inset:16% 14% 28%;display:grid;place-items:center;text-align:center;font:20px/1.2 "Young Serif",serif;color:#5b1230;filter:blur(9px);opacity:.5;transition:filter 1s,opacity 1s}
+.reveal.on .msg{filter:none;opacity:1}
+.stg .conf span{width:9px;height:13px}
+.try{display:table;margin-top:10px;background:#f9c6d3;color:#3a0a1d;border:0;border-radius:99px;font:700 14px Figtree,sans-serif;padding:9px 16px;cursor:pointer;min-height:40px}
+.try:disabled{background:rgba(255,255,255,.14);color:rgba(255,255,255,.65);cursor:not-allowed}
+
+.net{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:99px;margin-bottom:12px}
+.net i{width:8px;height:8px;border-radius:50%}
+.net.on{background:#e3f4ea;color:#1d6b40}.net.on i{background:#2e9e5e;animation:pulse 1.4s infinite}
+.net.off{background:#fde8ee;color:#a3174a}.net.off i{background:#c8365f}
+.bigicon{width:54px;height:54px;fill:#c8365f;margin-top:4px;animation:bob 3s ease-in-out infinite}
+.dbtn.ghosty{background:#f3e3e7;color:#5b1230}
+a.dbtn{display:inline-block;text-decoration:none}
+</style>
+<div class="stg-ov" id="stg" hidden role="dialog" aria-modal="true" aria-labelledby="stgTitle">
+  <div class="stg">
+    <div class="stg-h"><b id="stgTitle">Activity</b><span class="badge">Offline · on this device</span><button class="stg-x" type="button" id="stgClose" aria-label="Close">×</button></div>
+    <div class="vidw" id="vidw"><video id="cam" playsinline muted autoplay></video><span class="vtag">Only you can see this</span></div>
+    <div class="stg-b" id="stgBody"></div>
+  </div>
+</div>
+
 
 <style>
 #how{background:var(--paper)}
@@ -757,26 +813,201 @@ $('gStart').onclick=start;
 const ioG=new IntersectionObserver(es=>{if(!es[0].isIntersecting&&run){run=false;$('govTitle').textContent='Paused';$('govText').textContent=`Score so far: ${score}`;$('gStart').textContent='Start over';$('gov').hidden=false}});ioG.observe(pw);
 Promise.all(Object.values(IM).map(i=>i.decode().catch(()=>{}))).then(()=>{if(!run)drawIdle()});
 }
-/* motion section: tap-to-try airplane mode demo */
+/* ===== motion lab: offline camera activities ===== */
 {
-const scr=$('dscreen'),apm=$('apm'),st=[$('ds1'),$('ds2'),$('ds3')],cake=$('cake'),meter=$('meter'),btn=$('blowBtn');
-let lvl=0,hold=false,raf=0,done=false;
-const show=i=>st.forEach((s,j)=>s.classList.toggle('on',i===j));
-function reset(){done=false;lvl=0;meter.style.width='0';cake.classList.remove('out');$('blowTxt').textContent='Blow at the phone. In this demo, hold the button.'}
-apm.onclick=()=>{const on=apm.getAttribute('aria-pressed')!=='true';apm.setAttribute('aria-pressed',on);scr.classList.toggle('off',on);
-  if(on){reset();show(1)}else{hold=false;show(0);/* camera "off" again when back online */}};
-function tick(){
-  lvl=Math.max(0,Math.min(100,lvl+(hold?2.4:-1.2)));meter.style.width=lvl+'%';
-  if(lvl>=100&&!done){done=true;hold=false;cake.classList.add('out');$('blowTxt').textContent='Whoosh!';confetti();setTimeout(()=>show(2),1400)}
-  if(hold||lvl>0)raf=requestAnimationFrame(tick);else raf=0;
+const BASE=new URL('.',location.href).href;
+const SIMD=(()=>{try{return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,10,9,1,7,0,65,0,253,15,26,11]))}catch(e){return false}})();
+const V=SIMD?'simd_wasm_bin':'wasm_bin';
+const FILES=[
+ ['vendor/pose/pose.js',47089],['vendor/pose/pose_solution_packed_assets_loader.js',8002],['vendor/pose/pose_solution_packed_assets.data',2962288],['vendor/pose/pose_web.binarypb',1007],['vendor/pose/pose_landmark_lite.tflite',2819824],
+ [`vendor/pose/pose_solution_${V}.js`,276478],[`vendor/pose/pose_solution_${V}.wasm`,SIMD?6104372:5994571],
+ ['vendor/face/face_mesh.js',64913],['vendor/face/face_mesh_solution_packed_assets_loader.js',8928],['vendor/face/face_mesh_solution_packed_assets.data',3986256],['vendor/face/face_mesh.binarypb',939],
+ [`vendor/face/face_mesh_solution_${V}.js`,330166],[`vendor/face/face_mesh_solution_${V}.wasm`,SIMD?6161697:6084312]];
+const ML_CACHE='cw-ml-v1';
+const stages=[...document.querySelectorAll('#dscreen .dstage')];
+const tries=[...document.querySelectorAll('.try')];
+let ready=false, stream=null, state='', audio=null;
+function setState(s){
+  if(s===state)return; state=s;
+  stages.forEach(x=>x.classList.toggle('on',x.dataset.s===s));
+  $('dscreen').classList.toggle('off',['allow','ready','denied'].includes(s));
+  const open=s==='ready';
+  tries.forEach(b=>{b.disabled=!(open||s==='allow');b.textContent=b.disabled?(s==='nolive'?'Try on live site':'Go offline to try'):'Try now'});
 }
-const startHold=e=>{e.preventDefault();if(done)return;hold=true;if(!raf)raf=requestAnimationFrame(tick)};
-const endHold=()=>{hold=false};
-btn.addEventListener('pointerdown',startHold);['pointerup','pointerleave','pointercancel'].forEach(t=>btn.addEventListener(t,endHold));
-btn.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')startHold(e)});btn.addEventListener('keyup',endHold);
-function confetti(){if(RM)return;const c=$('conf');const cols=['#c8365f','#f9c6d3','#5b1230','#fde8ee'];
-  for(let i=0;i<36;i++){const s=document.createElement('span');s.style.left=Math.random()*100+'%';s.style.background=cols[i%4];s.style.animationDelay=Math.random()*.5+'s';c.appendChild(s);setTimeout(()=>s.remove(),2600)}}
-$('againBtn').onclick=()=>{reset();show(1)};
+function update(){
+  if(state==='nolive'||state==='error')return;
+  if(!ready)return setState('prep');
+  if(navigator.onLine){stopCam();return setState('online')}
+  setState(stream?'ready':(state==='denied'?'denied':'allow'));
+}
+/* 1. save everything on the device while online */
+async function prepare(){
+  try{
+    await navigator.serviceWorker.register('sw.js');
+    const cache=await caches.open(ML_CACHE), total=FILES.reduce((a,f)=>a+f[1],0); let got=0;
+    for(const [path,size] of FILES){
+      const url=BASE+path;
+      if(await cache.match(url)){got+=size;bar(got,total);continue}
+      const r=await fetch(url,{cache:'no-cache'}); if(!r.ok)throw new Error(path);
+      await cache.put(url,r.clone()); await r.arrayBuffer(); got+=size; bar(got,total);
+    }
+    ready=true; update();
+  }catch(e){
+    if(!navigator.onLine){$('errTxt').textContent='Your internet went off before the games finished saving. Turn it back on for a moment, then reload.'}
+    setState('error');
+  }
+}
+function bar(g,t){$('prepBar').style.width=(g/t*100).toFixed(1)+'%';$('prepTxt').textContent=`Saving the motion games on this device: ${Math.round(g/t*100)}%. This happens only once.`}
+/* 2. camera only once offline */
+async function askCam(){
+  if(navigator.onLine)return false;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    $('cam').srcObject=stream; setState('ready'); return true;
+  }catch(e){state='denied';setState('denied');return false}
+}
+function stopCam(){
+  closeStage();
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;$('cam').srcObject=null;$('statusNote').textContent='Your internet is back, so the camera switched off by itself.'}
+  if(audio){try{audio.ctx.close()}catch(e){}audio=null}
+}
+addEventListener('online',update);
+addEventListener('offline',()=>{update();if(ready&&!stream)askCam()});
+$('allowBtn').onclick=askCam; $('retryBtn').onclick=askCam;
+$('camOff').onclick=()=>{stopCam();state='';setState('allow');$('statusNote').textContent='Camera switched off.'};
+setInterval(()=>{const d=new Date();$('clock').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')},10000);
+
+const supported=('serviceWorker' in navigator)&&window.caches&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&!/claude|claudeusercontent/.test(location.hostname);
+if(!supported) setState('nolive');
+else{
+  setState('prep');
+  const ioL=new IntersectionObserver(es=>{if(es[0].isIntersecting){ioL.disconnect();prepare()}},{rootMargin:'2000px 0px'});
+  ioL.observe($('motion'));
+}
+
+/* ===== the activity window ===== */
+const ov=$('stg'), body=$('stgBody'), vw=$('vidw');
+let loop=0, active=null;
+function openStage(title,small){$('stgTitle').textContent=title;vw.classList.toggle('small',!!small);ov.hidden=false;document.body.style.overflow='hidden';$('cam').play().catch(()=>{})}
+function closeStage(){cancelAnimationFrame(loop);loop=0;if(active&&active.stop)active.stop();active=null;ov.hidden=true;document.body.style.overflow=''}
+$('stgClose').onclick=closeStage; addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)closeStage()});
+function confettiIn(el){if(RM)return;let c=el.querySelector('.conf');if(!c){c=document.createElement('div');c.className='conf';el.appendChild(c)}
+  const cols=['#c8365f','#f9c6d3','#5b1230','#fde8ee'];for(let i=0;i<48;i++){const s=document.createElement('span');s.style.left=Math.random()*100+'%';s.style.background=cols[i%4];s.style.animationDelay=Math.random()*.6+'s';c.appendChild(s);setTimeout(()=>s.remove(),2800)}}
+
+/* sound helpers: loudness and how "noisy" (breath-like) the sound is */
+function getAudio(){
+  if(audio)return audio;
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const src=ctx.createMediaStreamSource(stream), an=ctx.createAnalyser(); an.fftSize=1024; an.smoothingTimeConstant=.2; src.connect(an);
+  audio={ctx,an,t:new Float32Array(an.fftSize),f:new Float32Array(an.frequencyBinCount)};return audio;
+}
+function hear(){
+  const a=getAudio(); a.an.getFloatTimeDomainData(a.t); let s=0; for(const v of a.t)s+=v*v; const rms=Math.sqrt(s/a.t.length);
+  a.an.getFloatFrequencyData(a.f); let lg=0,ar=0,n=0,hi=0; const cut=Math.round(2000/(a.ctx.sampleRate/a.an.fftSize)); for(let i=2;i<200;i++){const p=Math.pow(10,a.f[i]/10)+1e-12;lg+=Math.log(p);ar+=p;n++;if(i>=cut)hi+=p}
+  return {rms,flat:Math.exp(lg/n)/(ar/n),hf:hi/ar};
+}
+
+/* --- blow the candles (microphone) --- */
+function blow(){
+  openStage('Blow the candles',true);
+  const N=5,xs=[60,105,150,195,240];
+  body.innerHTML=`<span class="hint" id="bh">Stay quiet for a second…</span>
+  <svg class="bcake" viewBox="0 0 300 230"><ellipse cx="150" cy="218" rx="130" ry="10" fill="#5b1230" opacity=".15"/>
+  <path d="M40 130h220v70c0 12-50 20-110 20S40 212 40 200z" fill="#f9c6d3"/><ellipse cx="150" cy="130" rx="110" ry="20" fill="#fffaf6"/>
+  <path d="M40 130c14 16 28 0 42 13s28-3 42 10 28-5 42 8 30-10 44 2 16-8 30-14" fill="none" stroke="#c8365f" stroke-width="9" stroke-linecap="round"/>
+  ${xs.map((x,i)=>`<rect x="${x-6}" y="${i%2?62:72}" width="12" height="${i%2?62:52}" rx="4" fill="${i%2?'#5b1230':'#c8365f'}"/>
+  <path class="bflame" id="fl${i}" d="M${x} ${i%2?18:28}c9 12 10 20 0 30-10-10-9-18 0-30z" fill="#ff9aa8"/>
+  <circle class="bsmoke" id="sm${i}" cx="${x}" cy="${i%2?40:50}" r="7" fill="#cdb7be"/>`).join('')}</svg>
+  <div class="lvl"><i id="blv"></i></div><p id="bp">Then blow at your phone, like a real birthday cake.</p>`;
+  let floor=0,cal=0,t0=performance.now(),out=0,acc=0,last=t0,done=false;
+  const step=now=>{
+    const dt=(now-last)/1000;last=now; const {rms,flat}=hear();
+    if(now-t0<900){floor+=rms;cal++;loop=requestAnimationFrame(step);return}
+    if(cal){floor=Math.max(.004,floor/cal);cal=0;$('bh').textContent='Now blow!'}
+    const lvl=Math.min(1,rms/Math.max(floor*10,.09)); $('blv').style.width=(lvl*100)+'%';
+    const blowing=rms>Math.max(floor*3.5,.02)&&flat>.2;
+    for(let i=out;i<N;i++){const f=$('fl'+i);f.style.transform=`scale(${1-lvl*.4},${1+lvl*.25}) rotate(${(Math.random()-.5)*lvl*30}deg)`}
+    if(blowing&&!done){acc+=dt;if(acc>.28){acc=0;$('fl'+out).classList.add('out');$('sm'+out).classList.add('on');out++;
+      if(out>=N){done=true;$('bh').textContent='All out!';$('bp').innerHTML='<b>Happy birthday, Golu!</b> Make a wish.';confettiIn(body)}}}
+    loop=requestAnimationFrame(step);
+  };
+  loop=requestAnimationFrame(step);
+}
+
+/* --- clap to pop (microphone) --- */
+function clap(){
+  openStage('Clap to pop',true);
+  const pics=['cake','chai','polaroid','gift','ring'];
+  body.innerHTML=`<span class="hint" id="ch">Stay quiet for a second…</span><div class="balloons">${pics.map((p,i)=>`<div class="bl" id="b${i}"><img class="b1" src="assets/balloon.webp" alt=""><div class="ph"><img src="assets/${p}.webp" alt=""></div></div>`).join('')}</div><p id="cp">Then clap once for each balloon.</p>`;
+  let floor=0,cal=0,t0=performance.now(),prev=0,lastClap=0,n=0;
+  const step=now=>{
+    const {rms,flat,hf}=hear();
+    if(now-t0<900){floor+=rms;cal++;prev=rms;loop=requestAnimationFrame(step);return}
+    if(cal){floor=Math.max(.004,floor/cal);cal=0;$('ch').textContent='Clap!'}
+    if(n<5&&rms>Math.max(floor*7,.07)&&rms>prev*2.2&&flat>.2&&hf>.3&&now-lastClap>260){lastClap=now;$('b'+n).classList.add('pop');n++;
+      $('cp').textContent=n<5?`${5-n} to go`:'Every memory unwrapped!';if(n===5){$('ch').textContent='All popped!';confettiIn(body)}}
+    prev=prev*.6+rms*.4; loop=requestAnimationFrame(step);
+  };
+  loop=requestAnimationFrame(step);
+}
+
+/* trackers load from the copies saved on this device */
+const trk={};
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function getPose(){if(trk.pose)return trk.pose;await loadScript('vendor/pose/pose.js');
+  const p=new Pose({locateFile:f=>'vendor/pose/'+f});p.setOptions({modelComplexity:0,smoothLandmarks:true,minDetectionConfidence:.5,minTrackingConfidence:.5});await p.initialize();return trk.pose=p}
+async function getFace(){if(trk.face)return trk.face;await loadScript('vendor/face/face_mesh.js');
+  const f=new FaceMesh({locateFile:x=>'vendor/face/'+x});f.setOptions({maxNumFaces:1,refineLandmarks:false,minDetectionConfidence:.5,minTrackingConfidence:.5});await f.initialize();return trk.face=f}
+function feed(model,id){const v=$('cam');let busy=false;const go=async()=>{if(active!==id)return;if(!busy&&v.readyState>=2){busy=true;try{await model.send({image:v})}catch(e){}busy=false}loop=requestAnimationFrame(go)};loop=requestAnimationFrame(go)}
+
+/* --- run to unlock (body tracking) --- */
+async function run(){
+  openStage('Run to unlock');const id=active={};const GOAL=30;
+  body.innerHTML=`<span class="hint" id="rh">Loading the motion tracker…</span><div class="steps2"><span id="rn">0</span><small> / ${GOAL} steps</small></div><div class="track"><i id="rt"></i><img src="assets/envelope.webp" alt=""></div><p id="rp">Prop your phone up, step back so your head and shoulders are in view, and jog on the spot.</p>`;
+  let p;try{p=await getPose()}catch(e){$('rh').textContent='The tracker could not start on this phone.';return}
+  if(active!==id)return; $('rh').textContent='Jog on the spot!';
+  let base=null,down=false,n=0,seen=0;
+  p.onResults(r=>{
+    if(active!==id||n>=GOAL)return; const l=r.poseLandmarks;
+    if(!l||l[11].visibility<.5||l[12].visibility<.5){if(++seen>20)$('rh').textContent='Step back so your shoulders are in view';return}
+    seen=0;$('rh').textContent='Jog on the spot!';
+    const y=(l[11].y+l[12].y)/2, sw=Math.max(.05,Math.abs(l[11].x-l[12].x));
+    base=base==null?y:base*.93+y*.07; const d=(y-base)/sw;
+    if(!down&&d>.045)down=true; else if(down&&d<-.02){down=false;n++;$('rn').textContent=n;$('rt').style.width=(n/GOAL*100)+'%';
+      if(n>=GOAL){$('rh').textContent='Unlocked!';$('rp').outerHTML=`<div class="letter"><b>Dear Golu,</b><br>You just ran ${GOAL} steps for this letter. Now imagine how far I'd run for you. Happy birthday!</div>`;confettiIn(body)}}
+  });
+  feed(p,id);
+}
+
+/* --- smile to reveal (face tracking) --- */
+async function smile(){
+  openStage('Smile to reveal');const id=active={};
+  body.innerHTML=`<span class="hint" id="sh">Loading the face tracker…</span><div class="reveal" id="rv"><img src="assets/polaroid.webp" alt=""><div class="msg">You light up every room, Golu</div></div><div class="lvl"><i id="slv"></i></div><p id="sp">Look at the camera with a straight face first.</p>`;
+  let f;try{f=await getFace()}catch(e){$('sh').textContent='The tracker could not start on this phone.';return}
+  if(active!==id)return; $('sh').textContent='Straight face, please…';
+  const v=$('cam');let base=0,bn=0,t0=performance.now(),held=0,last=t0,done=false;
+  f.onResults(r=>{
+    if(active!==id||done)return; const m=r.multiFaceLandmarks&&r.multiFaceLandmarks[0]; const now=performance.now(),dt=(now-last)/1000;last=now;
+    if(!m){$('sh').textContent='Bring your face into view';return}
+    const ar=(v.videoWidth||4)/(v.videoHeight||3), dist=(a,b)=>Math.hypot((a.x-b.x)*ar,a.y-b.y);
+    const ratio=dist(m[61],m[291])/dist(m[234],m[454]);
+    if(now-t0<1400){base+=ratio;bn++;return}
+    if(bn){base/=bn;bn=0;$('sh').textContent='Now give your biggest smile!';$('sp').textContent='Hold it for a moment.'}
+    const s=Math.max(0,Math.min(1,(ratio/base-1)/.16)); $('slv').style.width=(s*100)+'%';
+    held=s>=1?held+dt:Math.max(0,held-dt); if(held>.6){done=true;$('rv').classList.add('on');$('sh').textContent='Revealed!';$('sp').textContent='That smile unlocked the surprise.';confettiIn(body)}
+  });
+  feed(f,id);
+}
+
+const ACT={blow,run,clap,smile};
+tries.forEach(b=>b.onclick=async()=>{
+  if(state==='nolive'){location.href='https://jayantai-dev.github.io/codewish/#motion';return}
+  if(navigator.onLine){$('motion').scrollIntoView({behavior:'smooth'});return}
+  if(!stream&&!(await askCam()))return;
+  if(b.dataset.act==='blow'||b.dataset.act==='clap'){getAudio();audio.ctx.resume()}
+  active=null; ACT[b.dataset.act]();
+  if(audio)audio.ctx.resume();
+});
 }
 }
 </script>
