@@ -337,7 +337,7 @@ nav .btn{min-height:42px;padding:0 18px}
           <div class="dstage" data-s="allow"><span class="net off"><i></i>You're offline</span><h4>Unlocked! One last step</h4><p>Allow the camera and microphone. Everything stays on this device, because there's no internet to send it anywhere.</p><button class="dbtn" type="button" id="allowBtn">Allow camera</button></div>
           <div class="dstage" data-s="ready"><span class="net off"><i></i>Offline · camera on this device only</span><h4>Pick an activity</h4><p>Tap <b>Try now</b> on any of the four. When your internet comes back, the camera switches off by itself.</p><button class="dbtn ghosty" type="button" id="camOff">Turn camera off</button></div>
           <div class="dstage" data-s="denied"><span class="net off"><i></i>You're offline</span><h4>Camera not allowed</h4><p>No problem. To try the activities, allow camera and microphone for this site in your browser settings, then tap below.</p><button class="dbtn" type="button" id="retryBtn">Try again</button></div>
-          <div class="dstage" data-s="nolive"><h4>Try it on the live site</h4><p>Camera and offline features can't run inside this preview. Open the Dearest site on your phone to try all four.</p><a class="dbtn" href="https://jayantai-dev.github.io/codewish/#motion" target="_blank" rel="noopener">Open the live site</a></div>
+          <div class="dstage" data-s="nolive"><h4>Try it on the live site</h4><p>Camera and offline features can't run inside this preview. Open the Dearest site on your phone to try all four.</p><a class="dbtn" href="https://fromdearest.tech/#motion" target="_blank" rel="noopener">Open the live site</a></div>
           <div class="dstage" data-s="error"><h4>Couldn't prepare the games</h4><p id="errTxt">Check your connection and reload the page to try again.</p></div>
         </div>
       </div></div>
@@ -1038,7 +1038,7 @@ async function smile(){
 
 const ACT={blow,run,clap,smile};
 tries.forEach(b=>b.onclick=async()=>{
-  if(state==='nolive'){location.href='https://jayantai-dev.github.io/codewish/#motion';return}
+  if(state==='nolive'){location.href='https://fromdearest.tech/#motion';return}
   if(navigator.onLine){$('motion').scrollIntoView({behavior:'smooth'});return}
   if(!stream&&!(await askCam()))return;
   if(b.dataset.act==='blow'||b.dataset.act==='clap'){getAudio();audio.ctx.resume()}
