@@ -7,7 +7,7 @@ if (PHP_SAPI !== 'cli' && realpath((string)($_SERVER['SCRIPT_FILENAME'] ?? '')) 
 const BASE_PRICE = 149;      // rupees, includes 3 sections
 const BASE_SECTIONS = 3;
 const EXTRA_PRICE = 50;      // rupees per extra section
-const REVISION_PRICE = 50;   // rupees per revision after the free ones
+const REVISION_PRICE = 49;   // rupees per revision after the free ones
 const FREE_REVISIONS = 3;
 const SECTIONS = ["Photo gallery","Love letter","Memory timeline","Countdown","Background music","Mini game","Quiz about you two","Reasons I love you","Friends' wishes wall","Blow out the candles","Smile to reveal","Clap to pop","Run to unlock"];
 const OCCASIONS = ["Birthday surprise","Proposal","Anniversary","Best friend","Apology","Farewell & thank you","Wedding invite","Something else"];

@@ -1,5 +1,5 @@
 <?php
-/* Revisions: 3 free rounds after delivery, then ₹50 each (paid through Razorpay, confirmed by verify.php). */
+/* Revisions: 3 free rounds after delivery, then ₹49 each (paid through Razorpay, confirmed by verify.php). */
 declare(strict_types=1);
 require __DIR__ . '/lib.php';
 
