@@ -320,6 +320,7 @@ function openOrder(ref,refresh){
     ${kv('Payment',o.payment_id?`<span class="mono">${esc(o.payment_id)}</span>`:'Not paid')}
     ${kv('Came from',esc(o.ref_source||'Not given')+(o.ref_detail?` · <b>${esc(o.ref_detail)}</b>`:''))}
     ${kv('Landing',o.landing?`<span class="mono">${esc(o.landing)}</span>`:'')}
+    ${kv('Song plays',o.music_plan&&o.music_plan.when?esc(o.music_plan.when+(o.music_plan.after?': '+o.music_plan.after:''))+(o.music_plan.note?`<br><span class="mute">${esc(o.music_plan.note)}</span>`:''):'')}
     ${kv('Uploads',`${o.photos} photo${o.photos===1?'':'s'}${o.music?' · 1 song':''}`)}
     ${kv('Created',fmtDT(o.created))}${kv('Paid',o.paid_at?fmtDT(o.paid_at):'')}${kv('Delivered',o.delivered_at?fmtDT(o.delivered_at):'')}
   </dl>

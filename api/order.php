@@ -27,6 +27,10 @@ foreach (['inspo_1', 'inspo_2'] as $k) {
   $inspo[] = $u;
 }
 $inspo = array_values(array_unique($inspo));
+$mWhen = $p('music_when', 40); $mAfter = $p('music_after', 60); $mNote = $p('music_note', 200);
+if ($mWhen !== '' && !in_array($mWhen, MUSIC_WHEN, true)) $mWhen = 'You decide';
+if (!in_array($mWhen, ['After a game or reveal', 'When a section appears'], true) || !in_array($mAfter, $sections, true)) $mAfter = '';
+if (in_array($mWhen, ['After a game or reveal', 'When a section appears'], true) && $mAfter === '') $mWhen = 'You decide';
 
 if (mb_strlen($name) < 2 || !preg_match('/\p{L}/u', $name)) fail('Please add your name.');
 if (!filter_var($email, FILTER_VALIDATE_EMAIL) || !preg_match('/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i', $email)) fail('Please add a valid email. Your website link is sent there.');
@@ -90,7 +94,7 @@ try {
 $amount = price_for(count($sections));
 $order = ['ref'=>$ref,'token'=>bin2hex(random_bytes(16)),'created'=>time(),'status'=>'created',
   'name'=>$name,'email'=>$email,'phone'=>$phone,'occasion'=>$occasion,'occasion_other'=>$occOther,'recipient'=>$recipient,
-  'needed_by'=>$needed,'vibe'=>$vibe,'sections'=>$sections,'story'=>$story,'slug'=>$slug,'files'=>$saved,'music'=>$music,'inspiration'=>['links'=>$inspo,'note'=>$inspoNote,'screenshot'=>$inspoFile],
+  'needed_by'=>$needed,'vibe'=>$vibe,'sections'=>$sections,'story'=>$story,'slug'=>$slug,'files'=>$saved,'music'=>$music,'music_plan'=>['when'=>$mWhen,'after'=>$mAfter,'note'=>$mNote],'inspiration'=>['links'=>$inspo,'note'=>$inspoNote,'screenshot'=>$inspoFile],
   'amount'=>$amount,'revisions'=>[],'emails'=>[],
   'ref_source'=>$refSource,'ref_detail'=>$refDetail,'landing'=>$landing,'ip_hash'=>substr(hash('sha256', client_ip()), 0, 12)];
 try {
