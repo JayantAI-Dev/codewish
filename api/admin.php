@@ -2,6 +2,7 @@
 /* Admin dashboard API. Password is set once with the setup key, stored hashed in ../private/admin.json. */
 declare(strict_types=1);
 require __DIR__ . '/lib.php';
+require __DIR__ . '/stats.php';
 
 header('X-Robots-Tag: noindex, nofollow');
 const ADMIN_REMEMBER = 30 * 86400;   // "remember this device"
@@ -103,6 +104,9 @@ switch ($a) {
     usort($rows, fn($x, $y) => $y['created'] <=> $x['created']);
     json_out(['ok' => true, 'orders' => $rows, 'now' => time(), 'settings' => ['alert_emails' => owner_emails()],
       'prices' => ['base' => BASE_PRICE, 'extra' => EXTRA_PRICE, 'revision' => REVISION_PRICE]]);
+
+  case 'traffic':   // visitors and traffic for the last N days
+    $need(); json_out(stats_summary((int)($_GET['days'] ?? 30)));
 
   case 'refund':   // mark/unmark refunded (do the actual refund in the Razorpay dashboard)
     $need(); if ($method !== 'POST') fail('Use POST', 405);

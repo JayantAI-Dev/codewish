@@ -129,6 +129,23 @@ td .sub{display:block;font-size:12.5px;color:var(--mute)}
 .emrow button{flex:none}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;font-size:14px;opacity:0;transition:.25s;z-index:20;pointer-events:none}
 .toast.on{opacity:1;transform:translateX(-50%)}
+/* traffic */
+.trf{margin-bottom:16px}.trf .kpis{margin:6px 0 14px}
+.th{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px}.th h2{margin:0}
+.livep{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:var(--green)}
+.livep i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(31,122,77,.5);animation:lp 1.8s infinite}
+@keyframes lp{70%{box-shadow:0 0 0 8px rgba(31,122,77,0)}100%{box-shadow:0 0 0 0 rgba(31,122,77,0)}}
+.livep.off{color:var(--mute)}.livep.off i{background:var(--line);animation:none}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:900px){.grid3{grid-template-columns:1fr}}
+.sub2{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px}
+.sub2 h3{font:600 14px Figtree,sans-serif;margin:0 0 10px;color:var(--ink)}
+.fun{display:flex;flex-direction:column;gap:10px}
+.fun .st{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:14px}
+.fun .st .track{grid-column:1/-1;height:10px;background:var(--greybg);border-radius:9px;overflow:hidden}.fun .st .track i{display:block;height:100%;background:var(--wine);border-radius:9px}
+.fun .st b{font-variant-numeric:tabular-nums}
+.tnote{font-size:12.5px;margin:12px 0 0}
+.chart.v i{background:var(--rose)}.chart.v .bar:hover i{background:var(--wine)}
 @media (max-width:600px){.hd .upd{display:none}.tbar input[type=search]{width:100%}.tbar .r{width:100%}.kpi .v{font-size:26px}}
 </style></head>
 <body>
@@ -182,6 +199,20 @@ td .sub{display:block;font-size:12.5px;color:var(--mute)}
       <div class="card"><h2>Daily orders &amp; revenue</h2><div class="chart" id="chart"></div><div class="axis" id="axis"></div>
         <div class="legend" id="chartSum"></div></div>
       <div class="card"><h2>Where customers come from</h2><div id="sources"></div></div>
+    </div>
+    <div class="card trf" id="trf">
+      <div class="th"><h2>Visitors &amp; traffic</h2><span class="livep off" id="tLive"><i></i>Checking…</span></div>
+      <div class="kpis" id="tK"></div>
+      <div class="grid2" style="margin-bottom:14px">
+        <div class="sub2"><h3>Daily visitors</h3><div class="chart v" id="tChart" style="height:150px"></div><div class="axis" id="tAxis"></div></div>
+        <div class="sub2"><h3>From visit to order</h3><div class="fun" id="tFun"></div></div>
+      </div>
+      <div class="grid3">
+        <div class="sub2"><h3>Where visitors come from</h3><div id="tSrc"></div></div>
+        <div class="sub2"><h3>Pages</h3><div id="tPages"></div></div>
+        <div class="sub2"><h3>Devices</h3><div id="tDev"></div></div>
+      </div>
+      <p class="mute tnote">Counted without cookies. A visitor is one person on one day, so someone who comes back tomorrow counts again. Bots and link previews (WhatsApp, Instagram) are left out.</p>
     </div>
     <div class="card">
       <div class="tbar">
@@ -244,7 +275,7 @@ $('fReset').onsubmit=async e=>{e.preventDefault();const a=$('rp1').value,c=$('rp
 $('bOut').onclick=async()=>{await api('logout',{}).catch(()=>{});DATA=null;closeDrawer();show('login')};
 
 async function load(quiet){
-  try{DATA=await api('orders');render();paintAppbar();openFromHash();$('upd').textContent='Updated '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+  try{DATA=await api('orders');TR=null;render();paintAppbar();openFromHash();$('upd').textContent='Updated '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
     if(openRef&&!$('drawer').classList.contains('set')){const o=DATA.orders.find(x=>x.ref===openRef);if(o)openOrder(o.ref,true)}
   }catch(e){if(!quiet)toast(e.message)}
   clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)load(true)},60000);
@@ -278,7 +309,7 @@ function render(){
   $('kpis').innerHTML=K.map(([c,k,v,s,g,col])=>`<div class="kpi ${c} ${g?'click':''}" ${g?`data-g="${g}"`:''}><div class="k">${g&&GROUPS[g]?`<span class="dot" style="background:${GROUPS[g][1]}"></span>`:g==='paid'?`<span class="dot" style="background:${col}"></span>`:''}${esc(k)}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('');
   $('kpis').querySelectorAll('[data-g]').forEach(el=>el.onclick=()=>{tab=el.dataset.g;renderTable();$('rows').closest('.card').scrollIntoView({behavior:'smooth',block:'start'})});
   {const pc=all.filter(o=>o.paid_at).length;$('sub').textContent=`${pc} paid order${pc===1?'':'s'} all time · ${inr(allLive.reduce((s,o)=>s+o.revenue,0))} total revenue`;}
-  renderChart(); renderSources(live); renderTable();
+  renderChart(); renderSources(live); renderTable(); loadTraffic();
 }
 function renderChart(){
   const days=range==='today'?1:range==='7'?7:range==='month'?new Date().getDate():30, n=Math.max(days,range==='today'?1:7);
@@ -300,6 +331,40 @@ function renderSources(live){
   $('sources').innerHTML=rows.length?`<div class="src"><span class="hd2">Source</span><span class="hd2 n">Orders</span><span class="hd2 r">Revenue</span>${rows.map(([k,v])=>`<div class="nm"><b>${esc(k)}</b><span class="track"><i style="width:${v.n/tot*100}%"></i></span></div><span class="n">${v.n} <small class="mute">(${Math.round(v.n/tot*100)}%)</small></span><span class="r">${inr(v.r)}</span>`).join('')}</div>`
     +(cl.length?`<div class="codes"><b>Referred by / codes</b><br>${cl.map(x=>`<span>${esc(x.c)} · ${x.n}</span>`).join('')}</div>`:'')
     :`<p class="mute">No paid orders in this period yet. When customers pick "How did you find Dearest?" in the form, it shows up here.</p>`;
+}
+
+/* ---- visitors & traffic ---- */
+let TR=null, trFor='';
+const rangeDays=()=>range==='today'?1:range==='7'?7:range==='30'?30:range==='month'?new Date().getDate():366;
+async function loadTraffic(force){
+  const d=rangeDays(); if(!force&&TR&&trFor===String(d)){renderTraffic();return}
+  try{TR=await api('traffic&days='+d);trFor=String(d);renderTraffic()}catch(e){$('tK').innerHTML=`<p class="mute">${esc(e.message)}</p>`}
+}
+const num=n=>Number(n||0).toLocaleString('en-IN');
+const pct=(a,b)=>b?Math.round(a/b*1000)/10+'%':'—';
+function listRows(rows,tot,label){
+  if(!rows.length)return `<p class="mute" style="margin:0;font-size:14px">No visits yet in this period.</p>`;
+  return `<div class="src"><span class="hd2">${label}</span><span class="hd2 n">Visitors</span><span class="hd2 r">Share</span>${rows.map(r=>`<div class="nm"><b title="${esc(r.name)}">${esc(r.name)}</b><span class="track"><i style="width:${tot?r.n/tot*100:0}%"></i></span></div><span class="n">${num(r.n)}</span><span class="r">${pct(r.n,tot)}</span>`).join('')}</div>`;
+}
+function renderTraffic(){
+  if(!TR)return; const T=TR.totals;
+  const paid=DATA?DATA.orders.filter(o=>o.paid_at&&inRange(o.paid_at)).length:0;
+  const L=$('tLive'); L.className='livep'+(T.live?'':' off'); L.innerHTML=`<i></i>${T.live?`${T.live} on the site right now`:'Nobody on the site right now'}`;
+  const K=[['hero','Visitors',num(T.visitors),`${num(T.views)} page views`],['','Pages per visit',T.visitors?(T.views/T.visitors).toFixed(1):'—','average'],
+    ['','Started the form',num(T.form),pct(T.form,T.visitors)+' of visitors'],['','Opened payment',num(T.pay),pct(T.pay,T.visitors)+' of visitors'],
+    ['','Visit → order',pct(paid,T.visitors),`${paid} paid order${paid===1?'':'s'}`]];
+  $('tK').innerHTML=K.map(([c,k,v,s])=>`<div class="kpi ${c}"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('');
+  const D=TR.daily.slice(-Math.max(7,Math.min(TR.daily.length,60))), mx=Math.max(1,...D.map(x=>x.visitors));
+  const f=k=>new Date(k+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+  $('tChart').innerHTML=D.map(x=>`<div class="bar"><span class="tip">${f(x.day)}: ${x.visitors} visitor${x.visitors===1?'':'s'} · ${x.views} views</span><i class="${x.visitors?'':'z'}" style="height:${x.visitors?Math.max(4,x.visitors/mx*100):0}%"></i></div>`).join('');
+  $('tAxis').innerHTML=`<span>${f(D[0].day)}</span>${D.length>2?`<span>${f(D[Math.floor(D.length/2)].day)}</span>`:''}<span>${D.length>1?f(D[D.length-1].day):''}</span>`;
+  const st=[['Visited the site',T.visitors],['Started the form',T.form],['Opened payment',T.pay],['Paid',paid]];
+  $('tFun').innerHTML=st.map(([k,n],i)=>`<div class="st"><span>${k}</span><b>${num(n)}${i?` <small class="mute">${pct(n,T.visitors)}</small>`:''}</b><span class="track"><i style="width:${T.visitors?Math.max(n?2:0,n/T.visitors*100):0}%"></i></span></div>`).join('')
+    +(T.pay>paid?`<p class="mute" style="margin:2px 0 0;font-size:13px">${T.pay-paid} opened payment but didn't pay. Check the Unpaid tab below.</p>`:'');
+  $('tSrc').innerHTML=listRows(TR.sources,T.visitors,'Source');
+  const pv=TR.pages.reduce((a,p)=>a+p.views,0);
+  $('tPages').innerHTML=TR.pages.length?`<div class="src"><span class="hd2">Page</span><span class="hd2 n">Views</span><span class="hd2 r">Visitors</span>${TR.pages.map(p=>`<div class="nm"><b>${esc(p.page)}</b><span class="track"><i style="width:${pv?p.views/pv*100:0}%"></i></span></div><span class="n">${num(p.views)}</span><span class="r">${num(p.visitors)}</span>`).join('')}</div>`:`<p class="mute" style="margin:0;font-size:14px">No visits yet in this period.</p>`;
+  $('tDev').innerHTML=listRows(TR.devices,T.visitors,'Device')+(TR.countries.length?`<div class="codes"><b>Countries</b><br>${TR.countries.map(c=>`<span>${esc(c.name)} · ${num(c.n)}</span>`).join('')}</div>`:'');
 }
 function renderTable(){
   const R=DATA.orders.filter(o=>inRange(o.paid_at||o.created));

@@ -79,6 +79,7 @@ p{margin:0}a{color:inherit}
 .footmark{width:96px;height:auto;display:block;margin-bottom:14px}
 </style>
 <script>document.documentElement.classList.add('js')</script>
+<script>window.__dlu=location.href</script><script src="/t.js" async></script>
 </head>
 <body>
 
@@ -642,7 +643,7 @@ textarea{min-height:120px;resize:vertical}
     <img src="assets/envelope.webp" alt="" class="briefenv" data-par="0.1" loading="lazy"><div class="tally"><span>Your total</span><b id="est">₹149</b><span id="estNote">3 sections, included in the starter price</span></div>
     <p class="note">Each extra section is a flat ₹50. Your total updates as you choose.</p>
   </div>
-  <form id="f" novalidate class="rv">
+  <form id="f" novalidate class="rv" onfocusin="window.dearestStep&&dearestStep('form')">
     <div class="row">
       <div><label for="name">Your name <i>*</i></label><input id="name" autocomplete="name" required minlength="2" maxlength="80"></div>
       <div><label for="email">Email <i>*</i></label><input id="email" type="email" autocomplete="email" required maxlength="120" placeholder="Your website link is sent here"></div>
@@ -1005,6 +1006,7 @@ f.addEventListener('submit',async e=>{
     Object.entries({name:d.name,email:d.email,phone:d.phone,occasion:d.occ,occasion_other:d.other,recipient:d.for,needed_by:d.date,vibe:d.vibe,story:d.msg,slug:d.slug.replace(/-$/,''),agree:'1',ref_source:d.refsrc,ref_detail:d.refby.trim(),landing:REFD?.landing||'',website:$('website').value,elapsed:String(Date.now()-FORM_T0),inspo_1:d.inspo1.trim(),inspo_2:d.inspo2.trim(),inspo_note:d.inspoNote.trim(),music_when:$('mwWrap').hidden?'':(d.mw||'You decide'),music_after:$('mwWrap').hidden?'':d.mwAfter,music_note:$('mwWrap').hidden?'':d.mwNote.trim(),...(d.occ==='Wedding invite'?{w_name1:d.wn1.trim(),w_name2:d.wn2.trim(),w_hosts:d.whosts.trim(),w_rsvp:d.wrsvp.trim(),w_lang:d.wlang,w_dress:d.wdress.trim(),w_events:JSON.stringify(d.wevs.filter(e=>e.name||e.date||e.venue))}:{})}).forEach(([k,v])=>fd.append(k,v));
     fd.append('sections',JSON.stringify(d.secs));
     Object.entries(files).forEach(([k,v])=>fd.append(k,v,v.name));
+    window.dearestStep&&dearestStep('pay');
     const [res]=await Promise.all([fetch('/api/order.php',{method:'POST',body:fd}),loadRzp()]);
     const o=await res.json().catch(()=>({ok:false,error:'Something went wrong. Please try again.'}));
     if(!o.ok) throw new Error(o.error);
