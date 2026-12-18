@@ -570,6 +570,31 @@ textarea{min-height:120px;resize:vertical}
 .agree{display:flex;gap:12px;align-items:start;font-weight:500;font-size:15px}
 .agree input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px;accent-color:var(--coral)}
 .err{color:var(--coral-ink);font-size:14px;min-height:1em}
+.fhint{font-size:14px;color:var(--mute);margin:8px 0 0;font-weight:500}
+.lbl small,label small{font-weight:500;color:var(--mute)}
+.secCount{font-style:normal;font-size:13px;font-weight:700;color:var(--coral-ink);margin-left:6px}
+.ups{display:flex;flex-wrap:wrap;gap:10px}
+.up{position:relative;width:118px;border:1.5px dashed var(--line);border-radius:16px;background:var(--bg);display:grid;gap:6px;justify-items:center;padding:10px 8px;text-align:center;font-size:12.5px;line-height:1.3;cursor:pointer;transition:border-color .2s,background .2s}
+.up:hover,.up:focus-within{border-color:var(--coral-ink)}
+.up input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
+.up .th{width:72px;height:72px;border-radius:12px;background:var(--paper);display:grid;place-items:center;font-size:26px;overflow:hidden}
+.up .th img{width:100%;height:100%;object-fit:cover}
+.up b{font-weight:600}
+.up.has{border-style:solid;border-color:var(--coral-ink)}
+.up .x{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:0;background:var(--cobalt);color:#fff;font-size:15px;cursor:pointer;z-index:2;display:none}
+.up.has .x{display:block}
+.up.music{width:auto;min-width:240px;grid-template-columns:auto 1fr;justify-items:start;text-align:left;align-items:center;padding:10px 14px}
+.slugbox{display:flex;align-items:stretch;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.slugbox span{display:flex;align-items:center;padding:0 2px 0 14px;color:var(--mute);font-size:15px;white-space:nowrap}
+.slugbox input{border:0!important;border-radius:0!important;padding-left:2px!important;flex:1;min-width:0;outline:none}
+.slugbox:focus-within{outline:3px solid var(--coral);outline-offset:2px}
+.slug-ok{color:#1d7a44!important}.slug-bad{color:var(--coral-ink)!important}
+.pay{width:100%;font-size:17px;min-height:56px}
+.pay[disabled]{opacity:.6;cursor:wait}
+.done .donebig{font-size:44px;line-height:1}
+.done{background:var(--paper);border-radius:20px;padding:22px;text-align:center;justify-items:center}
+.done h3{font:26px "Young Serif",serif;margin:0}
+#f [hidden]{display:none!important}
 .done{display:none;gap:14px}
 .done.show{display:grid}
 .done pre{white-space:pre-wrap;background:var(--paper);border-radius:12px;padding:16px;font:14px/1.5 ui-monospace,monospace;max-height:260px;overflow:auto;margin:0}
@@ -581,38 +606,42 @@ textarea{min-height:120px;resize:vertical}
 <section class="band" id="brief"><div class="wrap formgrid">
   <div class="aside rv">
     <h2>Tell me about your occasion</h2>
-    <p>Share as much as you like. I'll reply on WhatsApp with ideas and a confirmed price before starting anything, and your page is delivered within 24 to 48 hours.</p>
-    <img src="assets/envelope.webp" alt="" class="briefenv" data-par="0.1" loading="lazy"><div class="tally"><span>Your estimate</span><b id="est">₹149</b><span id="estNote">3 sections, included in the starter price</span></div>
+    <p>Share as much as you like, add your photos and song, and pay securely. Your page arrives in your inbox within 24 to 48 hours, often much sooner.</p>
+    <img src="assets/envelope.webp" alt="" class="briefenv" data-par="0.1" loading="lazy"><div class="tally"><span>Your total</span><b id="est">₹149</b><span id="estNote">3 sections, included in the starter price</span></div>
     <p class="note">Each extra section is a flat ₹50. Your total updates as you choose.</p>
   </div>
   <form id="f" novalidate class="rv">
     <div class="row">
       <div><label for="name">Your name <i>*</i></label><input id="name" autocomplete="name" required></div>
-      <div><label for="phone">WhatsApp number <i>*</i></label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210" required></div>
+      <div><label for="email">Email <i>*</i></label><input id="email" type="email" autocomplete="email" required placeholder="Your website link is sent here"></div>
     </div>
     <div class="row">
-      <div><label for="email">Email</label><input id="email" type="email" autocomplete="email"></div>
+      <div><label for="phone">WhatsApp number <i>*</i></label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210" required></div>
       <div><label for="date">Needed by <i>*</i></label><input id="date" type="date" required></div>
     </div>
     <div><span class="lbl">The occasion <i>*</i></span><div class="chips" id="occChips"></div></div>
-    <div id="otherWrap" hidden><label for="other">Tell me the occasion</label><input id="other"></div>
+    <div id="otherWrap" hidden><label for="other">Tell us the occasion</label><input id="other"></div>
     <div class="row">
       <div><label for="for">Who is it for? <i>*</i></label><input id="for" placeholder="e.g. My best friend, Riya" required></div>
       <div><label for="vibe">The feel</label><select id="vibe"><option>Fun and playful</option><option>Romantic</option><option>Emotional and heartfelt</option><option>Elegant and minimal</option><option>Surprise me</option></select></div>
     </div>
-    <div><span class="lbl">How many sections?</span><div class="stepper"><button type="button" id="minus" aria-label="Fewer sections">−</button><output id="count">3</output><button type="button" id="plus" aria-label="More sections">+</button></div></div>
-    <div><span class="lbl">Sections you'd like</span><div class="chips" id="secChips"></div></div>
-    <div><span class="lbl">Do you have photos or a song ready?</span><div class="chips" id="assetChips"></div></div>
-    <div><label for="msg">Your story and ideas <i>*</i></label><textarea id="msg" placeholder="Inside jokes, memories, how you met, what should make them smile…" required></textarea></div>
-    <label class="agree"><input type="checkbox" id="ok"> I understand ₹149 covers 3 sections, and each extra section is ₹50.</label>
+    <div><span class="lbl">Sections you'd like <i>*</i> <em class="secCount" id="secCount">3 included</em></span><div class="chips" id="secChips"></div>
+      <p class="fhint">Pick as many as you like. The first 3 are included, each extra one is ₹50. Motion sections use the phone's camera or mic, fully offline.</p></div>
+    <div id="upWrap" hidden><span class="lbl">Add photos <small>(optional, 1 per section, up to 4 for the gallery)</small></span><div class="ups" id="ups"></div></div>
+    <div><span class="lbl">Add a song <small>(optional, 1 file, MP3 or M4A up to 10 MB)</small></span><div class="ups" id="musicUp"></div></div>
+    <div><label for="msg">Your story and ideas <i>*</i></label><textarea id="msg" placeholder="Inside jokes, memories, how you met, the words you want them to read, what should make them smile…" required></textarea></div>
+    <div><label for="slug">Page address <small>(optional)</small></label>
+      <div class="slugbox"><span>fromdearest.tech/</span><input id="slug" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="riya-birthday" maxlength="40"></div>
+      <p class="fhint" id="slugMsg">Leave it empty and we'll make one from their name.</p></div>
+    <label class="agree"><input type="checkbox" id="ok"> <span>I understand ₹149 covers 3 sections, each extra section is ₹50, and my page includes 3 free rounds of changes (₹50 for each extra round).</span></label>
     <p class="err" id="err" role="alert"></p>
-    <button class="btn coral" type="submit">Send my requirements</button>
-    <div class="done" id="done" aria-live="polite">
-      <h3>Your brief is ready</h3>
-      <p>Tap below to send it to me on WhatsApp. If WhatsApp doesn't open, copy it and message me directly.</p>
-      <pre id="summary"></pre>
-      <div class="acts"><a class="btn coral" id="wa" href="#" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn ghost" type="button" id="copy">Copy details</button></div>
-      <p class="note" id="contactLine"></p>
+    <button class="btn coral pay" type="submit" id="payBtn">Pay ₹149 &amp; place order</button>
+    <p class="fhint secure">🔒 Secure payment by Razorpay: UPI, cards, netbanking and wallets.</p>
+    <div class="done" id="done" aria-live="polite" tabindex="-1">
+      <div class="donebig">💌</div>
+      <h3>Your request has been received!</h3>
+      <p id="doneText"></p>
+      <p class="fhint">Didn't get our confirmation email in a few minutes? Check your spam folder, or just reply to it once it arrives.</p>
     </div>
   </form>
 </div></section>
@@ -681,15 +710,15 @@ const OCC = [
   ["Wedding invite","A personal invite with venue, schedule and a song for the guests.","wedding"],
   ["Something else","Baby announcement, graduation, festival wishes. Just tell me.","mystery"]
 ];
-const SECS = ["Photo gallery","Love letter","Memory timeline","Countdown","Background music","Mini game","Video message","Quiz about you two","Reasons I love you","Friends' wishes wall"];
+const SECS = ["Photo gallery","Love letter","Memory timeline","Countdown","Background music","Mini game","Quiz about you two","Reasons I love you","Friends' wishes wall","Blow out the candles","Smile to reveal","Clap to pop","Run to unlock"]; /* same order as api/lib.php */
 const FAQ = [
   ["What counts as one section?","One screen-sized part of the page with one purpose, such as a photo gallery, a letter or a countdown. The starter page has three."],
   ["How are extra sections priced?","Every extra section is a flat ₹50, whatever it is: a photo wall, a countdown or a mini game. Your total is shown before you pay."],
-  ["How long does it take?","Every page is delivered within 24 to 48 hours of receiving your photos, text and confirmed price. Tell me your date and I'll plan around it."],
+  ["How long does it take?","Your page arrives by email within 24 to 48 hours of your order, often much sooner. Tell us your date in the form."],
   ["How do I share it?","You get a link that opens on any phone or laptop. Send it on WhatsApp, Instagram, or turn it into a QR code for a card."],
-  ["Can I ask for changes?","Yes. You see a preview first, and one round of changes is included in every page."],
+  ["Can I ask for changes?","Yes. Your delivery email has a link to ask for changes. The first 3 rounds are free, and each extra round is ₹50."],
   ["Is it safe to turn on the camera?","Yes. Motion activities only open once the phone is offline, the phone itself spots the moves, and the camera turns off as soon as the internet is back. No video is uploaded, saved or seen by anyone."],
-  ["How do I pay?","After the price is confirmed, payment details are shared on WhatsApp. UPI works."]
+  ["How do I pay?","Online when you place your order, through Razorpay: UPI, cards, netbanking or wallets. You see the exact total before you pay."]
 ];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = id => document.getElementById(id);
@@ -702,7 +731,6 @@ $('faqs').innerHTML = FAQ.map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}<
 const chips = (el,name,items,type) => el.innerHTML = items.map((t,i)=>`<label class="chip"><input type="${type}" name="${name}" value="${esc(t)}" id="${name}-${i}"><span>${esc(t)}</span></label>`).join('');
 chips($('occChips'),'occ',OCC.map(o=>o[0]),'radio');
 chips($('secChips'),'sec',SECS,'checkbox');
-chips($('assetChips'),'assets',["Photos ready","Song chosen","Need help choosing","Not yet"],'checkbox');
 
 /* stories */
 const box = $('storyBox');
@@ -759,51 +787,116 @@ if (STORIES.length){
   box.innerHTML = `<div class="empty"><div><h3>The first stories are on their way</h3><p>As each page goes live, its owner's words and a link to their website will appear here, so you can see real work before you order.</p></div><a class="btn coral" href="#brief">Be one of the first</a></div>`;
 }
 
-/* estimate */
-let count = CONFIG.baseSections;
-const paint = () => {
-  $('count').textContent = count;
-  const extra = count - CONFIG.baseSections;
-  $('est').textContent = `₹${CONFIG.basePrice + Math.max(0,extra)*CONFIG.extraPrice}`;
-  $('estNote').textContent = extra>0 ? `${count} sections: 3 included + ${extra} extra × ₹${CONFIG.extraPrice}` : '3 sections, included in the starter price';
-};
-$('minus').onclick=()=>{count=Math.max(1,count-1);paint();save()};
-$('plus').onclick=()=>{count=Math.min(15,count+1);paint();save()};
+/* ===== order form: sections, uploads, page address, payment ===== */
+const f=$('f'), KEY='keepsake-brief', GALLERY='Photo gallery', ICON={"Photo gallery":"🖼️","Love letter":"💌","Memory timeline":"🕰️","Countdown":"⏳","Background music":"🎵","Mini game":"🎮","Quiz about you two":"❓","Reasons I love you":"💗","Friends' wishes wall":"🎉","Blow out the candles":"🕯️","Smile to reveal":"😊","Clap to pop":"👏","Run to unlock":"🏃"};
+const files = {};            /* field name -> File (already resized) */
+const picked = () => [...document.querySelectorAll('input[name=sec]:checked')].map(i=>i.value);
+const total = n => CONFIG.basePrice + Math.max(0,n-CONFIG.baseSections)*CONFIG.extraPrice;
+function paint(){
+  const n=picked().length, extra=Math.max(0,n-CONFIG.baseSections);
+  $('est').textContent=`₹${total(n)}`;
+  $('estNote').textContent = n===0?'Pick your sections below':extra>0?`${n} sections: 3 included + ${extra} extra × ₹${CONFIG.extraPrice}`:`${n} of 3 included sections chosen`;
+  $('secCount').textContent = n<=3?`${n} of 3 included`:`${n} chosen · +₹${extra*CONFIG.extraPrice}`;
+  $('payBtn').innerHTML=`Pay ₹${total(n)} &amp; place order`;
+  renderUps();
+}
+const slotHTML=(field,label,icon,cls='')=>`<label class="up ${cls}${files[field]?' has':''}" data-f="${field}"><input type="file" accept="${cls?'audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,.mp3,.m4a':'image/jpeg,image/png,image/webp'}" aria-label="${esc(label)}"><span class="th">${files[field]&&!cls?`<img src="${URL.createObjectURL(files[field])}" alt="">`:icon}</span><span><b>${files[field]?esc(cls?files[field].name:'Added'):esc(label)}</b>${cls&&!files[field]?'<br><small>Tap to choose a file</small>':''}</span><button type="button" class="x" aria-label="Remove">✕</button></label>`;
+function renderUps(){
+  const secs=picked(); let h='';
+  secs.forEach(sec=>{ const i=SECS.indexOf(sec);
+    if(sec===GALLERY){ for(let g=0;g<4;g++) h+=slotHTML(`gallery_${g}`,`Gallery photo ${g+1}`,'🖼️'); }
+    else if(sec!=='Background music') h+=slotHTML(`img_${i}`,sec,ICON[sec]||'📷'); });
+  Object.keys(files).forEach(k=>{ if(k==='music')return; const ok=k.startsWith('gallery_')?secs.includes(GALLERY):secs.includes(SECS[+k.split('_')[1]]); if(!ok)delete files[k]; });
+  $('ups').innerHTML=h; $('upWrap').hidden=!h;
+  $('musicUp').innerHTML=slotHTML('music','Your song','🎵','music');
+}
+async function shrink(file){                       /* resize photos on the phone so uploads are fast */
+  if(!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error('Please choose a JPG, PNG or WebP photo.');
+  if(file.size>25e6) throw new Error('That photo is very large. Please pick a smaller one.');
+  const img=await createImageBitmap(file).catch(()=>null); if(!img) return file;
+  const k=Math.min(1,1800/Math.max(img.width,img.height)); if(k===1&&file.size<1.5e6) return file;
+  const c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));
+  return new File([b],file.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'});
+}
+f.addEventListener('change',async e=>{
+  const slot=e.target.closest('.up'); if(!slot||e.target.type!=='file') return;
+  const file=e.target.files[0]; if(!file) return; const key=slot.dataset.f; $('err').textContent='';
+  try{
+    if(key==='music'){ if(!/^audio\//.test(file.type)&&!/\.(mp3|m4a|aac)$/i.test(file.name)) throw new Error('Please choose an MP3 or M4A song.'); if(file.size>10*1024*1024) throw new Error('The song must be under 10 MB.'); files.music=file; }
+    else files[key]=await shrink(file);
+  }catch(x){ $('err').textContent=x.message; }
+  renderUps();
+});
+f.addEventListener('click',e=>{ const x=e.target.closest('.up .x'); if(!x)return; e.preventDefault(); delete files[x.closest('.up').dataset.f]; renderUps(); });
 
 /* occasion picks from cards */
 const otherToggle = () => { const v=document.querySelector('input[name=occ]:checked')?.value; $('otherWrap').hidden = v!=='Something else'; };
 $('occChips').addEventListener('change',otherToggle);
 document.querySelectorAll('[data-occ]').forEach(b=>b.onclick=()=>{ $('occ-'+b.dataset.occ).checked=true; otherToggle(); $('brief').scrollIntoView({behavior:'smooth'}); save(); });
+$('secChips').addEventListener('change',paint);
 
 /* minimum date = today (local) */
 const t=new Date(), pad=n=>String(n).padStart(2,'0');
 $('date').min = `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`;
 
-/* draft */
-const f=$('f'), KEY='keepsake-brief';
-const read = () => ({name:$('name').value,phone:$('phone').value,email:$('email').value,date:$('date').value,occ:document.querySelector('input[name=occ]:checked')?.value||'',other:$('other').value,for:$('for').value,vibe:$('vibe').value,count,secs:[...document.querySelectorAll('input[name=sec]:checked')].map(x=>x.value),assets:[...document.querySelectorAll('input[name=assets]:checked')].map(x=>x.value),msg:$('msg').value});
-function save(){ try{localStorage.setItem(KEY,JSON.stringify(read()))}catch(e){} }
-try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d){ ['name','phone','email','date','other','for','vibe','msg'].forEach(k=>{if(d[k])$(k).value=d[k]}); count=d.count||count; document.querySelectorAll('input[name=occ],input[name=sec],input[name=assets]').forEach(x=>{if(x.value===d.occ||(d.secs||[]).includes(x.value)||(d.assets||[]).includes(x.value))x.checked=true}); otherToggle(); } }catch(e){}
-paint();
-f.addEventListener('input',save); f.addEventListener('change',save);
+/* page address: tidy as you type, check if it's free */
+let slugTimer, slugOK=true;
+$('slug').addEventListener('input',()=>{
+  const el=$('slug'), m=$('slugMsg'), v=el.value.toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/-{2,}/g,'-').replace(/^-/,'');
+  if(el.value!==v) el.value=v; clearTimeout(slugTimer); m.className='fhint';
+  if(!v){ slugOK=true; m.textContent="Leave it empty and we'll make one from their name."; return; }
+  if(v.replace(/-$/,'').length<3){ slugOK=false; m.textContent='Use at least 3 letters or numbers.'; return; }
+  m.textContent='Checking…'; slugOK=false;
+  slugTimer=setTimeout(async()=>{ try{ const r=await (await fetch('/api/slug.php?s='+encodeURIComponent(v),{cache:'no-store'})).json();
+    if($('slug').value!==v) return; slugOK=!!r.available;
+    m.textContent=r.available?`✓ fromdearest.tech/${r.slug} is available`:`✗ That address is taken. Try another.`; m.className='fhint '+(r.available?'slug-ok':'slug-bad');
+  }catch(e){ slugOK=true; m.textContent=''; } },350);
+});
 
-f.addEventListener('submit',e=>{
+/* draft (text only, files are not saved) */
+const read = () => ({name:$('name').value,phone:$('phone').value,email:$('email').value,date:$('date').value,occ:document.querySelector('input[name=occ]:checked')?.value||'',other:$('other').value,for:$('for').value,vibe:$('vibe').value,secs:picked(),msg:$('msg').value,slug:$('slug').value});
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(read()))}catch(e){} }
+try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d){ ['name','phone','email','date','other','for','vibe','msg','slug'].forEach(k=>{if(d[k])$(k).value=d[k]}); document.querySelectorAll('input[name=occ],input[name=sec]').forEach(i=>{ if(i.name==='occ'&&i.value===d.occ)i.checked=true; if(i.name==='sec'&&(d.secs||[]).includes(i.value))i.checked=true; }); otherToggle(); } }catch(e){}
+paint();
+f.addEventListener('input',e=>{ if(e.target.type!=='file') save(); }); f.addEventListener('change',e=>{ if(e.target.type!=='file') save(); });
+
+/* place the order: upload, pay, confirm */
+let rzpReady=null;
+const loadRzp=()=>rzpReady||(rzpReady=new Promise((ok,no)=>{ if(window.Razorpay)return ok(); const s=document.createElement('script'); s.src='https://checkout.razorpay.com/v1/checkout.js'; s.onload=ok; s.onerror=()=>{rzpReady=null;no(new Error('The payment window could not load. Check your internet and try again.'))}; document.head.appendChild(s); }));
+f.addEventListener('focusin',()=>loadRzp().catch(()=>{}),{once:true});
+f.addEventListener('submit',async e=>{
   e.preventDefault();
   const d=read(), miss=[];
-  if(!d.name.trim())miss.push('your name'); if(d.phone.replace(/\D/g,'').length<10)miss.push('a valid WhatsApp number');
-  if(!d.date)miss.push('the date'); if(!d.occ)miss.push('the occasion'); if(!d.for.trim())miss.push('who it is for'); if(!d.msg.trim())miss.push('your story');
-  if(!$('ok').checked)miss.push('your agreement to the pricing note');
+  if(!d.name.trim())miss.push('your name'); if(!/^\S+@\S+\.\S+$/.test(d.email.trim()))miss.push('a valid email');
+  if(d.phone.replace(/\D/g,'').length<10)miss.push('a valid WhatsApp number'); if(!d.date)miss.push('the date');
+  if(!d.occ)miss.push('the occasion'); if(!d.for.trim())miss.push('who it is for'); if(!d.secs.length)miss.push('at least one section');
+  if(d.msg.trim().length<20)miss.push('a little more of your story');
+  if(!$('ok').checked)miss.push('a tick on the pricing note');
   if(miss.length){$('err').textContent='Please add '+miss.join(', ')+'.';return}
-  $('err').textContent='';
-  const extra=d.count-CONFIG.baseSections;
-  const txt=`Hi! I'd like a Dearest page.\n\nName: ${d.name}\nWhatsApp: ${d.phone}${d.email?`\nEmail: ${d.email}`:''}\nOccasion: ${d.occ==='Something else'&&d.other?d.other:d.occ}\nFor: ${d.for}\nNeeded by: ${d.date}\nFeel: ${d.vibe}\nSections: ${d.count}${extra>0?` (₹${CONFIG.basePrice} + ${extra} extra × ₹${CONFIG.extraPrice} = ₹${CONFIG.basePrice+extra*CONFIG.extraPrice})`:` (starter ₹${CONFIG.basePrice})`}\nSection ideas: ${d.secs.join(', ')||'Open to suggestions'}\nPhotos/music: ${d.assets.join(', ')||'Not mentioned'}\n\nStory and ideas:\n${d.msg}`;
-  $('summary').textContent=txt;
-  const num=CONFIG.whatsapp.replace(/\D/g,'');
-  $('wa').href = num ? `https://wa.me/${num}?text=${encodeURIComponent(txt)}` : `https://wa.me/?text=${encodeURIComponent(txt)}`;
-  $('contactLine').textContent = [num?`WhatsApp: +${num}`:'', CONFIG.email?`Email: ${CONFIG.email}`:''].filter(Boolean).join(' · ');
-  $('done').classList.add('show'); $('done').scrollIntoView({behavior:'smooth',block:'center'});
+  if(!slugOK){$('err').textContent='Please choose a different page address, or leave it empty.';$('slug').focus();return}
+  $('err').textContent=''; const btn=$('payBtn'), label=btn.innerHTML; btn.disabled=true; btn.textContent='Uploading your details…';
+  try{
+    const fd=new FormData();
+    Object.entries({name:d.name,email:d.email,phone:d.phone,occasion:d.occ,occasion_other:d.other,recipient:d.for,needed_by:d.date,vibe:d.vibe,story:d.msg,slug:d.slug.replace(/-$/,''),agree:'1'}).forEach(([k,v])=>fd.append(k,v));
+    fd.append('sections',JSON.stringify(d.secs));
+    Object.entries(files).forEach(([k,v])=>fd.append(k,v,v.name));
+    const [res]=await Promise.all([fetch('/api/order.php',{method:'POST',body:fd}),loadRzp()]);
+    const o=await res.json().catch(()=>({ok:false,error:'Something went wrong. Please try again.'}));
+    if(!o.ok) throw new Error(o.error);
+    btn.textContent='Opening secure payment…';
+    await new Promise((ok,no)=>new Razorpay({key:o.key,order_id:o.rzp_order_id,amount:o.amount*100,currency:'INR',name:'Dearest',
+      description:`A page for ${d.for}`,image:location.origin+'/assets/logo-heart.webp',prefill:o.prefill,notes:{ref:o.ref},theme:{color:'#5b1230'},
+      handler:async r=>{ try{ btn.textContent='Confirming payment…';
+        const v=await (await fetch('/api/verify.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ref:o.ref,...r})})).json();
+        if(!v.ok) throw new Error(v.error); ok(); }catch(x){ no(x) } },
+      modal:{ondismiss:()=>no(new Error('Payment was cancelled. Your details are saved, so you can try again anytime.'))}}).open());
+    $('doneText').innerHTML=`Payment confirmed. We have started on the page for <b>${esc(d.for)}</b>. You'll receive an email at <b>${esc(d.email)}</b> with your website link within 24 to 48 hours, usually much sooner.<br><br>It will live at <b>${esc(o.url.replace('https://',''))}</b><br><small>Order ${esc(o.ref)}</small>`;
+    [...f.children].forEach(c=>{ if(c.id!=='done') c.hidden=true; }); $('done').classList.add('show'); $('done').focus(); $('done').scrollIntoView({behavior:'smooth',block:'center'});
+    try{localStorage.removeItem(KEY)}catch(x){}
+  }catch(x){ $('err').textContent=x.message||'Something went wrong. Please try again.'; btn.disabled=false; btn.innerHTML=label; }
 });
-$('copy').onclick=async()=>{ try{await navigator.clipboard.writeText($('summary').textContent);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Select the text above to copy'} };
 
 /* scroll reveal + progress */
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12,rootMargin:'0px 0px -40px 0px'});

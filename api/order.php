@@ -1,0 +1,80 @@
+<?php
+/* Step 1 of checkout: validate the brief and uploads, store them privately, create a Razorpay order. */
+declare(strict_types=1);
+require __DIR__ . '/lib.php';
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail('Use POST', 405);
+if (!cfg('rzp_key_id')) fail('Payments are not set up yet. Please try again soon.', 503);
+
+$p = fn(string $k, int $max = 200) => trim(mb_substr((string)($_POST[$k] ?? ''), 0, $max));
+$name = $p('name', 80); $email = $p('email', 120); $phone = $p('phone', 30);
+$occasion = $p('occasion', 60); $occOther = $p('occasion_other', 120);
+$recipient = $p('recipient', 80); $needed = $p('needed_by', 20); $vibe = $p('vibe', 40);
+$story = $p('story', 6000); $slugIn = $p('slug', 60);
+$sections = json_decode((string)($_POST['sections'] ?? '[]'), true);
+
+if ($name === '') fail('Please add your name.');
+if (!filter_var($email, FILTER_VALIDATE_EMAIL)) fail('Please add a valid email. Your website link is sent there.');
+if (!preg_match('/^[0-9+\-\s()]{7,20}$/', $phone)) fail('Please add a valid WhatsApp number.');
+if (!in_array($occasion, OCCASIONS, true)) fail('Please choose the occasion.');
+if ($recipient === '') fail('Please tell us who the page is for.');
+if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $needed)) fail('Please choose the date you need it by.');
+if (mb_strlen($story) < 20) fail('Please share a little more of your story (at least a couple of lines).');
+if (!is_array($sections)) $sections = [];
+$sections = array_values(array_unique(array_filter($sections, fn($s) => in_array($s, SECTIONS, true))));
+if (!$sections) fail('Please pick at least one section.');
+if (($_POST['agree'] ?? '') !== '1') fail('Please tick the box to confirm the price and revision policy.');
+
+/* page address */
+if ($slugIn !== '') {
+  $slug = slugify($slugIn);
+  if (strlen($slug) < 3) fail('That page address is too short. Use at least 3 letters or numbers.');
+  if (slug_taken($slug)) fail("fromdearest.tech/$slug is already taken. Please try another address.");
+} else {
+  $short = ['Birthday surprise'=>'birthday','Proposal'=>'proposal','Anniversary'=>'anniversary','Best friend'=>'bestie','Apology'=>'sorry','Farewell & thank you'=>'thank-you','Wedding invite'=>'wedding','Something else'=>''][$occasion];
+  $first = explode(' ', preg_replace('/^(my|our)\s+(best\s+friend|friend|love|wife|husband|girlfriend|boyfriend|mom|dad|sister|brother)[,\s]*/i', '', $recipient))[0] ?? $recipient;
+  $slug = free_slug(trim(($first ?: $recipient) . ' ' . $short));
+}
+
+/* uploads */
+$ref = new_ref(); $dir = order_path($ref); mkdir("$dir/files", 0700, true);
+$fi = new finfo(FILEINFO_MIME_TYPE);
+$saved = []; $music = null;
+$take = function (string $field, array $types, int $max, string $base) use ($fi, $dir, $ref) {
+  $f = $_FILES[$field] ?? null;
+  if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) return null;
+  if ($f['error'] !== UPLOAD_ERR_OK) throw new RuntimeException('One of the files could not be uploaded. Please try again.');
+  if ($f['size'] > $max) throw new RuntimeException('One of the files is too large.');
+  $mime = $fi->file($f['tmp_name']);
+  if (!isset($types[$mime])) throw new RuntimeException('Please upload photos as JPG, PNG or WebP, and music as MP3 or M4A.');
+  $name = $base . '.' . $types[$mime];
+  if (!move_uploaded_file($f['tmp_name'], "$dir/files/$name")) throw new RuntimeException('Upload failed. Please try again.');
+  return $name;
+};
+$imgT = ['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp'];
+$audT = ['audio/mpeg'=>'mp3','audio/mp3'=>'mp3','audio/mp4'=>'m4a','audio/x-m4a'=>'m4a','audio/aac'=>'aac','video/mp4'=>'m4a'];
+try {
+  foreach ($sections as $s) {
+    $i = array_search($s, SECTIONS, true);
+    if ($s === GALLERY) {
+      for ($g = 0; $g < GALLERY_MAX; $g++) if ($n = $take("gallery_$g", $imgT, IMG_MAX_BYTES, 'gallery-' . ($g + 1))) $saved[] = ['file' => $n, 'section' => $s];
+    } elseif ($n = $take("img_$i", $imgT, IMG_MAX_BYTES, slugify($s))) $saved[] = ['file' => $n, 'section' => $s];
+  }
+  $music = $take('music', $audT, MUSIC_MAX_BYTES, 'song');
+} catch (RuntimeException $e) {
+  array_map('unlink', glob("$dir/files/*") ?: []); @rmdir("$dir/files"); @rmdir($dir);
+  fail($e->getMessage());
+}
+
+$amount = price_for(count($sections));
+$order = ['ref'=>$ref,'token'=>bin2hex(random_bytes(16)),'created'=>time(),'status'=>'created',
+  'name'=>$name,'email'=>$email,'phone'=>$phone,'occasion'=>$occasion,'occasion_other'=>$occOther,'recipient'=>$recipient,
+  'needed_by'=>$needed,'vibe'=>$vibe,'sections'=>$sections,'story'=>$story,'slug'=>$slug,'files'=>$saved,'music'=>$music,
+  'amount'=>$amount,'revisions'=>[],'emails'=>[]];
+try {
+  $rz = rzp('POST', 'orders', ['amount'=>$amount * 100,'currency'=>'INR','receipt'=>$ref,'notes'=>['ref'=>$ref,'page'=>$slug]]);
+} catch (RuntimeException $e) { fail('We could not start the payment. Please try again in a minute.', 502); }
+$order['rzp_order_id'] = $rz['id'];
+save_order($order);
+
+json_out(['ok'=>true,'ref'=>$ref,'slug'=>$slug,'url'=>SITE . "/$slug/",'amount'=>$amount,
+  'key'=>cfg('rzp_key_id'),'rzp_order_id'=>$rz['id'],'prefill'=>['name'=>$name,'email'=>$email,'contact'=>$phone]]);

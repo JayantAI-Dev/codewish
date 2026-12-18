@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ask for a change · Dearest</title>
+<link rel="icon" type="image/webp" href="/assets/logo-heart.webp">
+<style>
+:root{--wine:#5b1230;--rose:#c8365f;--blush:#f9c6d3;--bg:#fffaf6;--paper:#fff0e6;--ink:#2a0d18;--mute:#6b4a55;--line:#f0d9cc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16.5px/1.6 Figtree,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--wine);color:#fff;padding:14px 20px}
+header a{color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:10px;font:22px Georgia,serif}
+header img{width:30px;height:auto}
+main{max-width:640px;margin:0 auto;padding:28px 18px 60px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,4vw,32px);margin-bottom:18px}
+h1{font:clamp(26px,5vw,34px)/1.2 Georgia,serif;margin:0 0 8px}
+.mute{color:var(--mute)}
+.pill{display:inline-block;background:var(--blush);color:#3a0a1d;border-radius:99px;padding:5px 12px;font-weight:700;font-size:14px}
+textarea{width:100%;min-height:150px;border:1.5px solid var(--line);border-radius:14px;padding:14px;font:inherit;background:#fff;color:inherit;resize:vertical}
+textarea:focus{outline:3px solid var(--blush);border-color:var(--rose)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:99px;padding:14px 24px;font:700 16px inherit;font-family:inherit;cursor:pointer;background:var(--wine);color:#fff;text-decoration:none;min-height:48px}
+.btn.ghost{background:none;color:var(--wine);border:2px solid var(--wine)}
+.btn[disabled]{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
+.err{color:#b3123d;font-weight:600;min-height:1.4em;margin:10px 0 0}
+ol{padding-left:20px;margin:8px 0 0}
+li{margin:8px 0}
+li small{display:inline-block;margin-left:6px;font-weight:700;color:var(--rose)}
+.ok{background:#eaf7ee;border:1px solid #bfe3c9;color:#1d5a32;border-radius:14px;padding:14px 16px;margin-top:14px}
+</style>
+</head>
+<body>
+<header><a href="/"><img src="/assets/logo-heart.webp" alt="">Dearest</a></header>
+<main>
+  <div class="card" id="box"><p class="mute">Loading your page details…</p></div>
+</main>
+<script src="https://checkout.razorpay.com/v1/checkout.js" async></script>
+<script>
+const q = new URLSearchParams(location.search), O = q.get('o') || '', T = q.get('t') || '';
+const box = document.getElementById('box');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function api(body){
+  const r = body ? await fetch('/api/revise.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({o:O,t:T,...body})})
+                 : await fetch(`/api/revise.php?o=${encodeURIComponent(O)}&t=${encodeURIComponent(T)}`,{cache:'no-store'});
+  const j = await r.json().catch(()=>({ok:false,error:'Something went wrong. Please try again.'}));
+  if (!j.ok) throw new Error(j.error || 'Something went wrong.');
+  return j;
+}
+function render(d, note){
+  const hist = d.history.length ? `<h2 style="font:20px Georgia,serif;margin:22px 0 0">Your changes</h2><ol>${d.history.map(h=>`<li>${esc(h.text)}<small>${esc(h.status)}</small></li>`).join('')}</ol>` : '';
+  let form;
+  if (!d.delivered) form = `<p class="ok">Your page is still being made. You can ask for changes as soon as it is delivered.</p>`;
+  else if (d.pending) form = `<p class="ok">Your last change is being made right now. We will email you when it is live, and then you can send the next one.</p>`;
+  else form = `<label for="t" style="display:block;font-weight:700;margin:18px 0 8px">What would you like changed?</label>
+      <textarea id="t" placeholder="Be as specific as you can, e.g. 'Change the photo in the letter section to a smiling one' or 'Fix the spelling of her name in the title'"></textarea>
+      <p class="err" id="err" role="alert"></p>
+      <div class="row"><button class="btn" id="send">${d.free_left>0?'Send my change (free)':'Pay ₹'+d.price+' and send'}</button></div>`;
+  box.innerHTML = `<p><span class="pill">${d.free_left} of 3 free changes left</span></p>
+    <h1>Changes to your page for ${esc(d.recipient)}</h1>
+    <p class="mute">Hi ${esc(d.name)}! ${d.free_left>0?`Your next ${d.free_left>1?d.free_left+' changes are':'change is'} free.`:`You have used your free changes. Each extra round is ₹${d.price}.`}</p>
+    ${d.delivered?`<div class="row"><a class="btn ghost" href="${esc(d.url)}" target="_blank" rel="noopener">Open the page ↗</a></div>`:''}
+    ${note?`<p class="ok">${note}</p>`:''}${form}${hist}`;
+  const b = document.getElementById('send'); if (!b) return;
+  b.onclick = async () => {
+    const text = document.getElementById('t').value.trim(), err = document.getElementById('err');
+    err.textContent = ''; if (text.length < 10) { err.textContent = 'Please describe the change in a bit more detail.'; return; }
+    b.disabled = true; b.textContent = 'Sending…';
+    try {
+      const r = await api({text});
+      if (!r.pay) return render(r, 'Got it! We will email you as soon as your change is live.');
+      pay(r.pay, () => api().then(x => render(x, 'Payment received. We will email you as soon as your change is live.')), () => { b.disabled = false; b.textContent = 'Pay ₹'+d.price+' and send'; });
+    } catch (e) { err.textContent = e.message; b.disabled = false; b.textContent = d.free_left>0?'Send my change (free)':'Pay ₹'+d.price+' and send'; }
+  };
+}
+function pay(p, done, cancel){
+  if (!window.Razorpay) { alert('The payment window could not load. Please check your internet and try again.'); return cancel(); }
+  new Razorpay({ key:p.key, order_id:p.rzp_order_id, amount:p.amount*100, currency:'INR', name:'Dearest', description:'One extra round of changes',
+    image:location.origin+'/assets/logo-heart.webp', prefill:p.prefill, theme:{color:'#5b1230'},
+    handler: async res => { try { const r = await fetch('/api/verify.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ref:O,...res})}); const j = await r.json(); if(!j.ok) throw new Error(j.error); done(); } catch(e){ box.insertAdjacentHTML('beforeend',`<p class="err">${esc(e.message||'Could not confirm payment. Please reply to our email.')}</p>`) } },
+    modal:{ ondismiss: cancel } }).open();
+}
+api().then(d => render(d)).catch(e => { box.innerHTML = `<h1>Hmm, that link didn't work</h1><p class="mute">${esc(e.message)}</p><p><a href="/">Back to Dearest</a></p>`; });
+</script>
+</body>
+</html>

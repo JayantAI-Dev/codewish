@@ -1,0 +1,92 @@
+<?php
+/* Runs every few minutes (Hostinger cron). Moves orders along:
+   paid      -> pushed to the private GitHub repo for the builder (synced)
+   synced    -> builder marked it delivered and the page is live -> email the link (delivered)
+   revisions -> pushed to GitHub, then emailed when the builder marks them done.
+   Run: php cron.php   or   https://fromdearest.tech/api/cron.php?key=CRON_KEY */
+declare(strict_types=1);
+require __DIR__ . '/lib.php';
+if (PHP_SAPI !== 'cli') { if (!hash_equals((string)cfg('cron_key', bin2hex(random_bytes(8))), (string)($_GET['key'] ?? ''))) fail('Forbidden', 403); header('Content-Type: text/plain'); }
+if (!cfg('github_token')) { echo "GitHub is not configured\n"; exit; }
+
+$lock = fopen(orders_dir() . '/.cron.lock', 'c');
+if (!flock($lock, LOCK_EX | LOCK_NB)) { echo "already running\n"; exit; }
+$log = function (string $m) { echo date('H:i:s') . " $m\n"; };
+
+function page_live(string $slug): bool {
+  if (cfg('mock')) return true;
+  $ch = curl_init(SITE . '/' . $slug . '/?cb=' . time());
+  curl_setopt_array($ch, [CURLOPT_NOBODY => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_FOLLOWLOCATION => true]);
+  curl_exec($ch); $c = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+  return $c === 200;
+}
+function builder_status(string $ref): array {
+  $raw = gh('GET', "contents/orders/$ref/status.json", null, true);
+  return $raw ? (json_decode((string)$raw, true) ?: []) : [];
+}
+function push_brief(array $o, array $extra = []): void {
+  $files = ["orders/{$o['ref']}/brief.json" => ['content' => json_encode(public_brief($o), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)]];
+  gh_commit($files + $extra, "Order {$o['ref']} update");
+}
+
+foreach (glob(orders_dir() . '/*/order.json') ?: [] as $f) {
+  $ref = basename(dirname($f));
+  try {
+    with_lock($ref, function () use ($ref, $log) {
+      $o = load_order($ref); if (!$o) return;
+      $dir = order_path($ref);
+
+      if ($o['status'] === 'created' && time() - $o['created'] > 2 * 86400) {   // abandoned checkout: remove uploads
+        array_map('unlink', glob("$dir/files/*") ?: []); $o['status'] = 'abandoned'; save_order($o); $log("$ref abandoned"); return;
+      }
+      if ($o['status'] === 'paid') {
+        $extra = [];
+        foreach ($o['files'] as $x) $extra["orders/$ref/files/{$x['file']}"] = "$dir/files/{$x['file']}";
+        if ($o['music']) $extra["orders/$ref/files/{$o['music']}"] = "$dir/files/{$o['music']}";
+        push_brief($o, $extra);
+        $o['status'] = 'synced'; $o['synced_at'] = time(); save_order($o); $log("$ref pushed to builder");
+        return;
+      }
+      if ($o['status'] === 'synced') {
+        $st = builder_status($ref);
+        if (($st['status'] ?? '') === 'needs_help' && empty($o['emails']['help'])) {
+          if ($owner = cfg('owner_email')) send_mail($owner, "Order $ref needs you", mail_layout('The builder needs help', '<p>' . h($st['message'] ?? 'No message') . '</p>'));
+          $o['emails']['help'] = time(); save_order($o); return;
+        }
+        if (($st['status'] ?? '') === 'delivered' && page_live($o['slug'])) {
+          $url = SITE . '/' . $o['slug'] . '/';
+          send_mail($o['email'], 'Your Dearest page for ' . $o['recipient'] . ' is ready 💌', mail_layout(
+            'It is ready!',
+            '<p>Hi ' . h($o['name']) . ', the page for <b>' . h($o['recipient']) . '</b> is live:</p>'
+            . '<p style="font-size:18px"><a href="' . h($url) . '" style="color:#a3174a;font-weight:700">' . h($url) . '</a></p>'
+            . '<p>Open it on your phone first, then share the link on WhatsApp or Instagram, or print it as a QR code on a card.</p>'
+            . '<p>Want something changed? You have <b>' . FREE_REVISIONS . ' free rounds of changes</b>. After that, each round is ₹' . REVISION_PRICE . '. <a href="' . h(revise_url($o)) . '" style="color:#a3174a;font-weight:700">Ask for a change here</a>.</p>',
+            'Open the page', $url));
+          $o['status'] = 'delivered'; $o['delivered_at'] = time(); save_order($o); $log("$ref delivered and emailed");
+        }
+        return;
+      }
+      if ($o['status'] === 'delivered') {
+        $changed = false;
+        foreach (array_keys($o['revisions']) as $i) {
+          $r = $o['revisions'][$i];
+          if ($r['status'] === 'requested') {
+            push_brief($o, ["orders/$ref/revisions/{$r['n']}.json" => ['content' => json_encode(['n' => $r['n'], 'text' => $r['text'], 'created' => $r['created']], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)]]);
+            $o['revisions'][$i]['status'] = 'synced'; $changed = true; $log("$ref revision {$r['n']} pushed");
+          } elseif ($r['status'] === 'synced') {
+            $st = builder_status($ref);
+            if (in_array($r['n'], $st['revisions_done'] ?? [], true) && page_live($o['slug'])) {
+              $url = SITE . '/' . $o['slug'] . '/';
+              send_mail($o['email'], 'Your changes are live', mail_layout('Updated!',
+                '<p>Hi ' . h($o['name']) . ', revision #' . $r['n'] . ' is now live on the page for <b>' . h($o['recipient']) . '</b>. Refresh the page to see it.</p><p><a href="' . h(revise_url($o)) . '" style="color:#a3174a;font-weight:700">Ask for another change</a></p>',
+                'See the update', $url));
+              $o['revisions'][$i]['status'] = 'emailed'; $changed = true; $log("$ref revision {$r['n']} emailed");
+            }
+          }
+        }
+        if ($changed) save_order($o);
+      }
+    });
+  } catch (Throwable $e) { $log("$ref ERROR " . $e->getMessage()); }
+}
+$log('done');
