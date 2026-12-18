@@ -38,7 +38,8 @@ foreach (glob(orders_dir() . '/*/order.json') ?: [] as $f) {
       if (in_array($o['status'], ['paid', 'synced'], true) && !empty($o['paid_at']) && $o['paid_at'] < time() - 3 * 3600 && empty($o['emails']['slow'])) {
         $o['emails']['slow'] = time(); save_order($o); $log("$ref slow alert");
         notify_owner("⏰ Not delivered after 3 hours: {$o['recipient']} ($ref)", mail_layout('An order is running late', '<p style="margin:0">This order was paid ' . round((time() - $o['paid_at']) / 3600, 1) . ' hours ago and the page is not live yet. Customers are promised delivery within 4 hours.</p><p style="margin:12px 0 0">Check that the scheduled builder task is running, or build it yourself.</p>', 'Open dashboard', SITE . '/admin/',
-          ['owner' => true, 'kicker' => 'Owner alert', 'card' => ['Order' => h($ref), 'For' => h($o['recipient']), 'Customer' => h($o['name']) . '<br>' . h($o['email']) . '<br>' . h($o['phone']), 'Page' => h(page_url($o))]]));
+          ['owner' => true, 'kicker' => 'Owner alert', 'card' => ['Order' => h($ref), 'For' => h($o['recipient']), 'Customer' => h($o['name']) . '<br>' . h($o['email']) . '<br>' . h($o['phone']), 'Page' => h(page_url($o))]]),
+          'Paid ' . round((time() - $o['paid_at']) / 3600, 1) . " hours ago and not live yet. Promise is 4 hours.", $ref);
       }
       $dir = order_path($ref);
 
@@ -59,7 +60,8 @@ foreach (glob(orders_dir() . '/*/order.json') ?: [] as $f) {
         if (($st['status'] ?? '') === 'needs_help' && empty($o['emails']['help'])) {
           $o['needs_help'] = clean((string)($st['message'] ?? 'No message'), 500);
           notify_owner("⚠️ Needs you: {$o['recipient']} ($ref)", mail_layout('The builder needs your help', '<p style="margin:0">Order ' . h($ref) . ' for ' . h($o['recipient']) . ' could not be finished automatically. Here is what the builder said:</p>', 'Open dashboard', SITE . '/admin/',
-            ['owner' => true, 'kicker' => 'Owner alert', 'quote' => $o['needs_help'], 'card' => ['Customer' => h($o['name']) . '<br>' . h($o['email']) . '<br>' . h($o['phone']), 'Page' => h(page_url($o)), 'Needed by' => h($o['needed_by'])]]));
+            ['owner' => true, 'kicker' => 'Owner alert', 'quote' => $o['needs_help'], 'card' => ['Customer' => h($o['name']) . '<br>' . h($o['email']) . '<br>' . h($o['phone']), 'Page' => h(page_url($o)), 'Needed by' => h($o['needed_by'])]]),
+            mb_substr('Builder: ' . $o['needs_help'], 0, 140), $ref);
           $o['emails']['help'] = time(); save_order($o); return;
         }
         if (($st['status'] ?? '') === 'delivered' && page_live($o['slug'])) {

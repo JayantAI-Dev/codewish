@@ -1,13 +1,15 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <title>Dashboard · Dearest</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="manifest" href="/site.webmanifest">
+<link rel="manifest" href="/admin/manifest.webmanifest">
 <meta name="theme-color" content="#5b1230">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dearest"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -18,12 +20,12 @@ body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Figtree,sys
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--rose)}
 [hidden]{display:none!important}
-header{background:var(--wine);color:#fff;position:sticky;top:0;z-index:5}
+header{background:var(--wine);color:#fff;position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top)}
 .hd{max-width:1240px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:14px}
 .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:21px 'Young Serif',Georgia,serif}
 .brand img{width:28px;height:28px}.brand small{font:600 12px Figtree,sans-serif;opacity:.7;letter-spacing:.06em;text-transform:uppercase;margin-left:4px}
 .hd .sp{flex:1}
-.hbtn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:99px;padding:7px 14px;cursor:pointer;font-weight:600;font-size:14px}
+.hbtn{white-space:nowrap;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:99px;padding:7px 14px;cursor:pointer;font-weight:600;font-size:14px}
 .hbtn:hover{background:rgba(255,255,255,.2)}
 .upd{font-size:13px;opacity:.75}
 main{max-width:1240px;margin:0 auto;padding:22px 18px 60px}
@@ -39,6 +41,9 @@ input[type=text],input[type=password],input[type=email],input[type=search],selec
 input:focus,select:focus,textarea:focus{border-color:var(--rose);box-shadow:0 0 0 3px rgba(163,23,74,.12)}
 label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
 .linkb{background:none;border:0;color:var(--rose);font-weight:700;cursor:pointer;padding:6px;font-size:14px}.linkb:hover{text-decoration:underline}
+.rem{display:flex;gap:10px;align-items:center;font-weight:500;font-size:14px;margin:0 0 16px;color:var(--mute)}.rem input{width:18px;height:18px;accent-color:var(--wine)}
+.appbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:12px 16px;margin:0 0 16px;font-size:14px}.appbar b{font-size:15px}
+.dev{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px;font-size:14px}
 .err{color:var(--red);font-weight:600;min-height:1.4em;margin:8px 0 0;font-size:14px}
 .okmsg{color:var(--green);font-weight:600;font-size:14px}
 /* auth */
@@ -158,6 +163,7 @@ td .sub{display:block;font-size:12.5px;color:var(--mute)}
     <h1>Welcome back</h1><p class="mute">Log in to see Dearest orders.</p>
     <form id="fLogin"><input type="text" name="username" value="admin" autocomplete="username" hidden>
       <div><label for="lp">Password</label><input type="password" id="lp" autocomplete="current-password" required></div>
+      <label class="rem"><input type="checkbox" id="lrem" checked> Keep me logged in on this device for 30 days</label>
       <button class="btn" style="width:100%">Log in</button><p class="err" id="eLogin" role="alert"></p></form>
     <p style="margin:6px 0 0;text-align:center"><button type="button" class="linkb" id="bForgot">Forgot password?</button></p><p class="okmsg" id="fMsg" style="text-align:center;margin:8px 0 0"></p>
   </div></section>
@@ -170,6 +176,7 @@ td .sub{display:block;font-size:12.5px;color:var(--mute)}
         <button data-r="today">Today</button><button data-r="7">7 days</button><button data-r="30">30 days</button><button data-r="month">This month</button><button data-r="all" class="on">All time</button>
       </div>
     </div>
+    <div class="appbar" id="appbar" hidden></div>
     <div class="kpis" id="kpis"></div>
     <div class="grid2">
       <div class="card"><h2>Daily orders &amp; revenue</h2><div class="chart" id="chart"></div><div class="axis" id="axis"></div>
@@ -227,7 +234,7 @@ $('fSetup').onsubmit=async e=>{e.preventDefault();const a=$('sp1').value,b=$('sp
   if(a.length<10)return $('eSetup').textContent='Use at least 10 characters.'; if(a!==b)return $('eSetup').textContent='The two passwords do not match.';
   try{await api('setup',{key:setupKey,password:a});show('dash');load()}catch(x){$('eSetup').textContent=x.message}};
 $('fLogin').onsubmit=async e=>{e.preventDefault();$('eLogin').textContent='';const b=e.submitter;b.disabled=true;
-  try{await api('login',{password:$('lp').value});$('lp').value='';show('dash');load()}catch(x){$('eLogin').textContent=x.message}finally{b.disabled=false}};
+  try{await api('login',{password:$('lp').value,remember:$('lrem').checked});$('lp').value='';show('dash');load()}catch(x){$('eLogin').textContent=x.message}finally{b.disabled=false}};
 $('bForgot').onclick=async()=>{const b=$('bForgot');$('eLogin').textContent='';$('fMsg').textContent='';b.disabled=true;
   try{const r=await api('forgot',{});$('fMsg').textContent='Reset link sent to '+r.sent_to.join(' and ')+'. It works for 30 minutes. Check spam too.'}catch(x){$('eLogin').textContent=x.message}finally{b.disabled=false}};
 $('fReset').onsubmit=async e=>{e.preventDefault();const a=$('rp1').value,c=$('rp2').value;$('eReset').textContent='';
@@ -237,7 +244,7 @@ $('fReset').onsubmit=async e=>{e.preventDefault();const a=$('rp1').value,c=$('rp
 $('bOut').onclick=async()=>{await api('logout',{}).catch(()=>{});DATA=null;closeDrawer();show('login')};
 
 async function load(quiet){
-  try{DATA=await api('orders');render();$('upd').textContent='Updated '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+  try{DATA=await api('orders');render();paintAppbar();openFromHash();$('upd').textContent='Updated '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
     if(openRef&&!$('drawer').classList.contains('set')){const o=DATA.orders.find(x=>x.ref===openRef);if(o)openOrder(o.ref,true)}
   }catch(e){if(!quiet)toast(e.message)}
   clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)load(true)},60000);
@@ -367,6 +374,9 @@ $('bSet').onclick=()=>{openRef=null;$('drawer').classList.add('set');$('dT').tex
    <div><h2>Order alert emails</h2><p class="mute" style="margin:-6px 0 12px;font-size:14px">New paid orders, change requests, deliveries and builder problems are emailed here. Up to 5 addresses.</p>
      <div id="ems">${(em.length?em:['']).map(e=>`<div class="emrow"><input type="email" value="${esc(e)}" placeholder="name@example.com" aria-label="Alert email"><button class="btn ghost sm" data-rm>Remove</button></div>`).join('')}</div>
      <div class="acts"><button class="btn ghost sm" id="emAdd">+ Add email</button><button class="btn sm" id="emSave">Save</button><button class="btn ghost sm" id="emTest">Send test email</button></div><p class="err" id="emErr"></p></div>
+   <div><h2>Notifications on this device</h2><p class="mute" style="margin:-6px 0 12px;font-size:14px">A ping for every new order, change request, delivery and problem. Turn it on separately on each phone or computer.</p>
+     <div class="dev"><span id="pnState">Checking…</span><span class="acts" style="margin:0"><button class="btn sm" id="pnOn" hidden>Turn on</button><button class="btn ghost sm" id="pnOff" hidden>Turn off</button><button class="btn ghost sm" id="pnTest">Send test</button></span></div>
+     <p class="mute" style="font-size:13px;margin:0">${IOS&&!STANDALONE?'On iPhone: Share → Add to Home Screen, then open Dearest from your Home Screen to turn notifications on.':''}</p></div>
    <div><h2>Change password</h2>
      <div style="margin-bottom:10px"><label for="pc">Current password</label><input type="password" id="pc" autocomplete="current-password"></div>
      <div style="margin-bottom:10px"><label for="pn">New password (10+ characters)</label><input type="password" id="pn" autocomplete="new-password"></div>
@@ -389,6 +399,9 @@ $('bSet').onclick=()=>{openRef=null;$('drawer').classList.add('set');$('dT').tex
     }catch(x){$('emErr').textContent=x.message}finally{$('emTest').disabled=false}};
   $('pSave').onclick=async()=>{$('pErr').textContent='';if($('pn').value.length<10)return $('pErr').textContent='Use at least 10 characters.';
     try{await api('password',{current:$('pc').value,password:$('pn').value});$('pc').value=$('pn').value='';toast('Password updated')}catch(x){$('pErr').textContent=x.message}};
+  (async()=>{const st=await pushState();$('pnState').innerHTML={on:'✅ <b>On</b> for this device',off:'Off on this device',denied:'🚫 Blocked in settings',unsupported:'Not supported in this browser'}[st];
+    $('pnOn').hidden=st!=='off';$('pnOff').hidden=st!=='on';})();
+  $('pnOn').onclick=async()=>{await pushOn();$('bSet').click()}; $('pnOff').onclick=async()=>{await pushOff();$('bSet').click()}; $('pnTest').onclick=pushTest;
   openDrawer();
 };
 
@@ -399,6 +412,45 @@ $('csv').onclick=()=>{
   const csv=[cols.map(c=>c[0]).join(','),...rows.map(o=>cols.map(([,k])=>cell(typeof k==='function'?k(o):o[k])).join(','))].join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download=`dearest-orders-${new Date().toISOString().slice(0,10)}.csv`;a.click();
 };
+/* ===== app install + push notifications ===== */
+const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const PUSH_OK='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+let swReg=null, installEvt=null;
+if('serviceWorker' in navigator) navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/'}).then(r=>{swReg=r;paintAppbar()}).catch(()=>{});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;paintAppbar()});
+addEventListener('appinstalled',()=>{installEvt=null;toast('Dearest Admin installed');paintAppbar()});
+const b64=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function pushState(){ if(!PUSH_OK||!swReg) return 'unsupported'; if(Notification.permission==='denied') return 'denied'; const s=await swReg.pushManager.getSubscription(); return s?'on':'off'; }
+async function pushOn(){
+  if(IOS&&!STANDALONE){toast('On iPhone, add Dearest to your Home Screen first, then turn notifications on from the app.');return}
+  if(!PUSH_OK){toast('This browser does not support notifications.');return}
+  try{
+    const perm=await Notification.requestPermission(); if(perm!=='granted'){toast('Notifications were not allowed. You can allow them in settings.');paintAppbar();return}
+    const reg=swReg||await navigator.serviceWorker.ready; const {key}=await api('push_key');
+    let sub=await reg.pushManager.getSubscription(); if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(key)});
+    const dev=(IOS?'iPhone':/android/i.test(navigator.userAgent)?'Android':/mac/i.test(navigator.userAgent)?'Mac':/win/i.test(navigator.userAgent)?'Windows':'This device')+(STANDALONE?' app':' browser');
+    await api('push_sub',{sub:sub.toJSON(),device:dev}); toast('Notifications are on for this device');
+  }catch(x){toast(x.message||'Could not turn on notifications')}
+  paintAppbar();
+}
+async function pushOff(){ const reg=swReg||await navigator.serviceWorker.ready; const s=await reg.pushManager.getSubscription(); if(s){await api('push_unsub',{endpoint:s.endpoint}).catch(()=>{});await s.unsubscribe()} toast('Notifications are off for this device'); paintAppbar(); }
+async function pushTest(){ try{const r=await api('push_test',{}); toast(r.sent?`Test sent to ${r.sent} device${r.sent>1?'s':''}`:'No device has notifications on yet')}catch(x){toast(x.message)} }
+async function paintAppbar(){
+  const el=$('appbar'); if(!el||$('vDash').hidden) return;
+  const st=await pushState(); let h='';
+  if(!STANDALONE&&(installEvt||IOS)) h= installEvt?`<span><b>Install the Dearest app</b><br><span class="mute">Opens like an app and gets order notifications.</span></span><button class="btn sm" id="abInstall">Install app</button>`
+    :`<span><b>Get the Dearest app on this iPhone</b><br><span class="mute">Tap <b>Share</b> → <b>Add to Home Screen</b>, then open it from there to turn on notifications.</span></span>`;
+  else if(st==='off') h=`<span><b>Turn on order notifications</b><br><span class="mute">Get a ping on this device for every new order, change and delivery.</span></span><button class="btn sm" id="abPush">Turn on</button>`;
+  else if(st==='denied') h=`<span><b>Notifications are blocked</b><br><span class="mute">Allow notifications for fromdearest.tech in this ${STANDALONE?'app':'browser'}'s settings.</span></span>`;
+  el.innerHTML=h; el.hidden=!h;
+  const bi=$('abInstall'); if(bi) bi.onclick=async()=>{installEvt.prompt();await installEvt.userChoice;installEvt=null;paintAppbar()};
+  const bp=$('abPush'); if(bp) bp.onclick=pushOn;
+}
+/* open an order from a notification */
+function openFromHash(){ const m=location.hash.match(/order=([\w-]+)/); if(m&&DATA){ history.replaceState(null,'',location.pathname); openOrder(decodeURIComponent(m[1])); } }
+addEventListener('hashchange',openFromHash);
+if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',e=>{ if(e.data&&e.data.open){ const u=new URL(e.data.open); location.hash=u.hash; if(DATA) load(true).then(openFromHash);} });
 boot();
 </script>
 </body></html>

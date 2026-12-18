@@ -80,7 +80,13 @@ function owner_emails(): array {
   $list = settings()['alert_emails'] ?? preg_split('/[\s,;]+/', (string)cfg('owner_email', ''));
   return array_values(array_unique(array_filter($list, fn($e) => filter_var($e, FILTER_VALIDATE_EMAIL))));
 }
-function notify_owner(string $subject, string $html): void { foreach (owner_emails() as $e) send_mail($e, $subject, $html); }
+function notify_owner(string $subject, string $html, string $pushBody = '', string $ref = ''): void {
+  foreach (owner_emails() as $e) send_mail($e, $subject, $html);
+  if (cfg('mock') && !cfg('mock_push')) return;
+  try { push_all($subject, $pushBody !== '' ? $pushBody : 'Tap to open the dashboard.', '/admin/' . ($ref !== '' ? '#order=' . rawurlencode($ref) : ''), $ref !== '' ? "o-$ref" : 'dearest'); }
+  catch (Throwable $e) { error_log('push failed: ' . $e->getMessage()); }
+}
+require_once __DIR__ . '/push.php';
 
 /* ---------- slugs (page addresses) ---------- */
 const RESERVED = ['api','assets','vendor','brand','revise','private','index','sw','wp-admin','wp-content','wp-includes','wp-json','admin','login','cgi-bin','order','orders','thanks','terms','privacy','refunds','delivery','contact','about','arya-mallika','adesh-rashmi','stories','404','dashboard','setup','test','www','mail','email','static','files','uploads','checkout','pay','payment'];
@@ -348,7 +354,8 @@ function revision_ack(array $o, array $r): void {
                  'Free changes left' => $left . ' of ' . FREE_REVISIONS]]));
   notify_owner("✏️ Change #{$r['n']} requested: {$o['recipient']} ({$o['ref']})" . (!empty($r['paid']) ? ' · paid ₹' . REVISION_PRICE : ' · free'), mail_layout('Change requested',
     '<p style="margin:0">' . h($o['name']) . ' asked for a change to ' . h($o['recipient']) . '\'s page.</p>', 'Open dashboard', SITE . '/admin/',
-    ['owner' => true, 'kicker' => 'Owner alert', 'quote' => $r['text'], 'card' => ['Order' => h($o['ref']), 'Page' => h(page_url($o)), 'Customer' => h($o['name']) . '<br>' . h($o['email'])]]));
+    ['owner' => true, 'kicker' => 'Owner alert', 'quote' => $r['text'], 'card' => ['Order' => h($o['ref']), 'Page' => h(page_url($o)), 'Customer' => h($o['name']) . '<br>' . h($o['email'])]]),
+    mb_substr($o['name'] . ': ' . $r['text'], 0, 140), $o['ref']);
 }
 function page_url(array $o): string { return SITE . '/' . $o['slug'] . '/'; }
 function first_name(string $n): string { $f = trim(explode(' ', trim($n))[0] ?? ''); return $f !== '' ? $f : 'there'; }
@@ -372,7 +379,8 @@ function mail_owner_new_order(array $o): void {
                 'Wedding' => !empty($o['wedding']) ? implode('<br>', array_map(fn($e) => h($e['name'] . ' · ' . date('j M', strtotime($e['date'])) . ($e['time'] ? ' ' . $e['time'] : '') . ' · ' . $e['venue']), $o['wedding']['events'])) : '—',
                 'Song plays' => !empty($o['music_plan']['when']) ? h($o['music_plan']['when'] . ($o['music_plan']['after'] ? ': ' . $o['music_plan']['after'] : '') . ($o['music_plan']['note'] ? ' (' . $o['music_plan']['note'] . ')' : '')) : '—',
                 'Needed by' => h($o['needed_by']), 'Came from' => h($src ?: 'Not given'),
-                'Inspiration' => ($o['inspiration']['links'] ?? []) || !empty($o['inspiration']['screenshot']) ? implode('<br>', array_map('h', $o['inspiration']['links'] ?? [])) . (!empty($o['inspiration']['screenshot']) ? '<br>+ screenshot' : '') . (($o['inspiration']['note'] ?? '') !== '' ? '<br><i>' . h($o['inspiration']['note']) . '</i>' : '') : 'None']]));
+                'Inspiration' => ($o['inspiration']['links'] ?? []) || !empty($o['inspiration']['screenshot']) ? implode('<br>', array_map('h', $o['inspiration']['links'] ?? [])) . (!empty($o['inspiration']['screenshot']) ? '<br>+ screenshot' : '') . (($o['inspiration']['note'] ?? '') !== '' ? '<br><i>' . h($o['inspiration']['note']) . '</i>' : '') : 'None']]),
+    "{$o['name']} · {$o['occasion']} for {$o['recipient']} · " . count($o['sections']) . ' sections. Building now.', $o['ref']);
 }
 function mail_ready(array $o): void {
   $url = page_url($o);
@@ -387,7 +395,8 @@ function mail_ready(array $o): void {
 }
 function mail_owner_delivered(array $o): void {
   notify_owner("✅ Delivered: {$o['recipient']} ({$o['ref']})", mail_layout('Page delivered', '<p style="margin:0">' . h($o['recipient']) . '\'s page is live and ' . h($o['name']) . ' has been emailed the link.</p>', 'Open the page', page_url($o),
-    ['owner' => true, 'kicker' => 'Owner alert', 'card' => ['Order' => h($o['ref']), 'Customer' => h($o['name']) . '<br>' . h($o['email']), 'Page' => h(page_url($o))]]));
+    ['owner' => true, 'kicker' => 'Owner alert', 'card' => ['Order' => h($o['ref']), 'Customer' => h($o['name']) . '<br>' . h($o['email']), 'Page' => h(page_url($o))]]),
+    "Live at fromdearest.tech/{$o['slug']} · {$o['name']} has the link.", $o['ref']);
 }
 function mail_revision_live(array $o, array $r): void {
   $left = max(0, FREE_REVISIONS - count(array_filter($o['revisions'], fn($x) => empty($x['paid']) && ($x['status'] ?? '') !== 'awaiting_payment')));
@@ -398,7 +407,8 @@ function mail_revision_live(array $o, array $r): void {
      'after' => '<p style="margin:20px 0 0;font-size:14.5px;color:#6b4a55;text-align:center">' . ($left ? "You have <b>$left free change" . ($left > 1 ? 's' : '') . '</b> left.' : 'Further changes are ₹' . REVISION_PRICE . ' each.')
        . '<br><a href="' . h(revise_url($o)) . '" style="color:#a3174a;font-weight:700">Ask for another change</a></p>']));
   notify_owner("✅ Change #{$r['n']} live: {$o['recipient']} ({$o['ref']})", mail_layout('Change delivered', '<p style="margin:0">Change #' . (int)$r['n'] . ' is live and ' . h($o['name']) . ' has been emailed.</p>', 'Open the page', page_url($o),
-    ['owner' => true, 'kicker' => 'Owner alert', 'quote' => $r['text']]));
+    ['owner' => true, 'kicker' => 'Owner alert', 'quote' => $r['text']]),
+    "Change #{$r['n']} is live and {$o['name']} has been emailed.", $o['ref']);
 }
 /* Owner-facing view of an order for the admin dashboard (no tokens or secrets except the revise link). */
 function admin_row(array $o): array {

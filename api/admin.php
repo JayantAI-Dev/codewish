@@ -4,10 +4,20 @@ declare(strict_types=1);
 require __DIR__ . '/lib.php';
 
 header('X-Robots-Tag: noindex, nofollow');
-session_name('dearest_admin');
-session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => !cfg('mock'), 'httponly' => true, 'samesite' => 'Strict']);
+const ADMIN_REMEMBER = 30 * 86400;   // "remember this device"
+const ADMIN_IDLE = 8 * 3600;         // otherwise log out after 8 hours without use
+$sd = priv_dir() . '/sessions'; if (!is_dir($sd)) @mkdir($sd, 0700, true);
+session_save_path($sd);              // our own folder, so the host's cleanup can't log people out early
+ini_set('session.gc_maxlifetime', (string)ADMIN_REMEMBER);
 ini_set('session.use_strict_mode', '1');
+session_name('dearest_admin');
+session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => !cfg('mock'), 'httponly' => true, 'samesite' => 'Lax']);
 session_start();
+function admin_login(array $auth, bool $remember): void {
+  session_regenerate_id(true);
+  $_SESSION = ['admin' => true, 'seen' => time(), 'pw' => substr($auth['hash'], -12), 'ttl' => $remember ? ADMIN_REMEMBER : ADMIN_IDLE];
+  if ($remember) setcookie(session_name(), session_id(), ['expires' => time() + ADMIN_REMEMBER, 'path' => '/', 'secure' => !cfg('mock'), 'httponly' => true, 'samesite' => 'Lax']);
+}
 
 $authFile = priv_dir() . '/admin.json';
 $auth = is_file($authFile) ? (json_decode((string)file_get_contents($authFile), true) ?: []) : [];
@@ -18,7 +28,7 @@ if ($method === 'POST') {
   if (($_SERVER['HTTP_X_DEAREST'] ?? '') !== 'admin') fail('Forbidden', 403);   // blocks cross-site form posts
   $in = json_decode((string)file_get_contents('php://input'), true) ?: [];
 }
-$logged = !empty($_SESSION['admin']) && ($_SESSION['seen'] ?? 0) > time() - 8 * 3600 && ($_SESSION['pw'] ?? '') === substr($auth['hash'] ?? '', -12);
+$logged = !empty($_SESSION['admin']) && ($_SESSION['seen'] ?? 0) > time() - (int)($_SESSION['ttl'] ?? ADMIN_IDLE) && ($_SESSION['pw'] ?? '') === substr($auth['hash'] ?? '', -12);
 if ($logged) $_SESSION['seen'] = time();
 $need = function () use (&$logged) { if (!$logged) fail('Please log in again.', 401); };
 
@@ -35,7 +45,7 @@ switch ($a) {
     if (strlen($pw) < 10) fail('Use at least 10 characters.');
     $auth = ['hash' => password_hash($pw, PASSWORD_DEFAULT), 'set' => time()];
     file_put_contents($authFile, json_encode($auth), LOCK_EX); @chmod($authFile, 0600);
-    session_regenerate_id(true); $_SESSION = ['admin' => true, 'seen' => time(), 'pw' => substr($auth['hash'], -12)];
+    admin_login($auth, true);
     json_out(['ok' => true]);
 
   case 'login':
@@ -43,7 +53,7 @@ switch ($a) {
     rate_limit('admin-login', 6, 900, 'Too many tries. Wait 15 minutes and try again.');
     $pw = (string)($in['password'] ?? '');
     if (empty($auth['hash']) || !password_verify($pw, $auth['hash'])) { usleep(400000); fail('Wrong password.', 401); }
-    session_regenerate_id(true); $_SESSION = ['admin' => true, 'seen' => time(), 'pw' => substr($auth['hash'], -12)];
+    admin_login($auth, !empty($in['remember']));
     json_out(['ok' => true]);
 
   case 'forgot':   // emails a one-time reset link to the alert addresses (never to an address typed here)
@@ -69,12 +79,12 @@ switch ($a) {
     $pw = (string)($in['password'] ?? ''); if (strlen($pw) < 10) fail('Use at least 10 characters.');
     $auth['hash'] = password_hash($pw, PASSWORD_DEFAULT); $auth['set'] = time(); unset($auth['reset']);
     file_put_contents($authFile, json_encode($auth), LOCK_EX);
-    session_regenerate_id(true); $_SESSION = ['admin' => true, 'seen' => time(), 'pw' => substr($auth['hash'], -12)];   // other devices are logged out
+    admin_login($auth, true);   // other devices are logged out
     notify_owner('Your Dearest dashboard password was changed', mail_layout('Password changed', '<p style="margin:0">The dashboard password was just reset. If this wasn\'t you, reset it again right away and check who can read your alert inboxes.</p>', 'Open dashboard', SITE . '/admin/', ['owner' => true, 'kicker' => 'Dashboard security']));
     json_out(['ok' => true]);
 
   case 'logout':
-    $_SESSION = []; session_destroy(); json_out(['ok' => true]);
+    $_SESSION = []; session_destroy(); setcookie(session_name(), '', ['expires' => 1, 'path' => '/', 'secure' => !cfg('mock'), 'httponly' => true, 'samesite' => 'Lax']); json_out(['ok' => true]);
 
   case 'password':
     $need(); if ($method !== 'POST') fail('Use POST', 405);
@@ -129,6 +139,34 @@ switch ($a) {
     json_out(['ok' => true, 'from' => cfg('mail_from'), 'user' => cfg('smtp_user', cfg('mail_from')), 'host' => cfg('smtp_host', 'smtp.hostinger.com'), 'port' => cfg('smtp_port', 465),
       'pass_length' => strlen($pw), 'pass_trimmed_length' => strlen(trim($pw)), 'pass_has_quote_or_dollar' => (bool)preg_match('/[\'"$\\]/', $pw),
       'secrets_modified' => date('c', (int)@filemtime(priv_dir() . '/secrets.php'))]);
+
+  case 'push_key':
+    $need(); json_out(['ok' => true, 'key' => vapid()['public'], 'devices' => count(push_subs())]);
+
+  case 'push_sub':   // this device wants notifications
+    $need(); if ($method !== 'POST') fail('Use POST', 405);
+    $sub = $in['sub'] ?? []; $ep = (string)($sub['endpoint'] ?? '');
+    $host = strtolower((string)parse_url($ep, PHP_URL_HOST));
+    if (!preg_match('~^https://~', $ep) || !preg_match('/(^|\.)(googleapis\.com|mozilla\.com|mozaws\.net|windows\.com|notify\.windows\.com|push\.apple\.com)$/', $host)) fail('This browser\'s push service is not supported.');
+    $p256 = (string)($sub['keys']['p256dh'] ?? ''); $au = (string)($sub['keys']['auth'] ?? '');
+    if (strlen(b64u_dec($p256)) !== 65 || strlen(b64u_dec($au)) !== 16) fail('Bad subscription.');
+    $subs = array_values(array_filter(push_subs(), fn($x) => $x['endpoint'] !== $ep));
+    if (count($subs) >= 10) array_shift($subs);
+    $subs[] = ['endpoint' => $ep, 'keys' => ['p256dh' => $p256, 'auth' => $au], 'device' => clean((string)($in['device'] ?? ''), 60), 'created' => time()];
+    push_save($subs);
+    json_out(['ok' => true, 'devices' => count($subs)]);
+
+  case 'push_unsub':
+    $need(); if ($method !== 'POST') fail('Use POST', 405);
+    $ep = (string)($in['endpoint'] ?? '');
+    push_save(array_filter(push_subs(), fn($x) => $x['endpoint'] !== $ep));
+    json_out(['ok' => true, 'devices' => count(push_subs())]);
+
+  case 'push_test':
+    $need(); if ($method !== 'POST') fail('Use POST', 405);
+    rate_limit('admin-push-test', 10, 3600);
+    [$ok, $bad] = push_all('🔔 Dearest notifications are on', 'You will get a notification for every new order, change request and delivery.', '/admin/', 'test');
+    json_out(['ok' => true, 'sent' => $ok, 'failed' => $bad]);
 
   default:
     fail('Unknown action', 404);
