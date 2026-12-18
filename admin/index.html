@@ -450,7 +450,20 @@ async function paintAppbar(){
 /* open an order from a notification */
 function openFromHash(){ const m=location.hash.match(/order=([\w-]+)/); if(m&&DATA){ history.replaceState(null,'',location.pathname); openOrder(decodeURIComponent(m[1])); } }
 addEventListener('hashchange',openFromHash);
-if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',e=>{ if(e.data&&e.data.open){ const u=new URL(e.data.open); location.hash=u.hash; if(DATA) load(true).then(openFromHash);} });
+/* Sweet chime: three soft bell notes, made in the browser (no sound file) */
+let AC=null;
+function unlockSound(){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); }catch(x){} }
+['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,unlockSound,{passive:true}));
+function chime(){
+  try{ unlockSound(); if(!AC) return; const t0=AC.currentTime+.02, out=AC.createGain(); out.gain.value=.5; out.connect(AC.destination);
+    [[1046.5,0],[1318.5,.16],[1568,.32]].forEach(([f,d])=>{ [1,2].forEach((m,i)=>{ const o=AC.createOscillator(), g=AC.createGain();
+      o.type='sine'; o.frequency.value=f*m; g.gain.setValueAtTime(0,t0+d); g.gain.linearRampToValueAtTime(i?.07:.32,t0+d+.012);
+      g.gain.exponentialRampToValueAtTime(.0001,t0+d+(i?.5:1.3)); o.connect(g); g.connect(out); o.start(t0+d); o.stop(t0+d+1.4); }); });
+  }catch(x){}
+}
+if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',e=>{
+  if(e.data&&e.data.ping){ chime(); if(e.data.ping.title) toast(e.data.ping.title); if(DATA) load(true); return; }
+  if(e.data&&e.data.open){ const u=new URL(e.data.open); location.hash=u.hash; if(DATA) load(true).then(openFromHash);} });
 boot();
 </script>
 </body></html>
