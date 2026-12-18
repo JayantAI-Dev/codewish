@@ -23,7 +23,7 @@ function public_dir(): string { return dirname(__DIR__); }
 
 function cfg(string $k, $default = null) {
   static $c = null;
-  if ($c === null) { $f = priv_dir() . '/secrets.php'; $c = is_file($f) ? (require $f) : []; }
+  if ($c === null) { $f = priv_dir() . '/secrets.php'; if (function_exists('opcache_invalidate')) @opcache_invalidate($f, true); $c = is_file($f) ? (require $f) : []; if (!is_array($c)) $c = []; }
   return $c[$k] ?? $default;
 }
 
@@ -189,8 +189,12 @@ function smtp_send(string $from, string $to, array $headers, string $body): void
   try {
     $cmd(null, [220]); $cmd('EHLO fromdearest.tech', [250]);
     if ($port !== 465 && !cfg('smtp_plain_for_tests')) { $cmd('STARTTLS', [220]); stream_socket_enable_crypto($fp, true, STREAM_CRYPTO_METHOD_TLS_CLIENT); $cmd('EHLO fromdearest.tech', [250]); }
-    $cmd('AUTH LOGIN', [334]); $cmd(base64_encode($user), [334]);
-    try { $cmd(base64_encode($pass), [235]); } catch (RuntimeException $e) { throw new RuntimeException('The mailbox password in secrets.php was not accepted'); }
+    $pass = trim($pass); $user = trim($user);
+    try { $cmd('AUTH LOGIN', [334]); $cmd(base64_encode($user), [334]); $cmd(base64_encode($pass), [235]); }
+    catch (RuntimeException $e) {
+      try { $cmd('AUTH PLAIN ' . base64_encode("\0$user\0$pass"), [235]); }
+      catch (RuntimeException $e2) { throw new RuntimeException('The mailbox password in secrets.php was not accepted (' . $e2->getMessage() . ')'); }
+    }
     $cmd("MAIL FROM:<$from>", [250]); $cmd("RCPT TO:<$to>", [250, 251]); $cmd('DATA', [354]);
     $data = implode("\r\n", $headers) . "\r\n\r\n" . $body;
     $data = preg_replace('/^\./m', '..', str_replace(["\r\n", "\n"], ["\n", "\r\n"], $data));

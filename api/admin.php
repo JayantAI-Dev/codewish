@@ -96,6 +96,13 @@ switch ($a) {
     }
     json_out(['ok' => true, 'sent_to' => owner_emails(), 'results' => $res, 'smtp' => (bool)cfg('smtp_pass')]);
 
+  case 'mail_diag':   // shows only facts about the settings, never the password itself
+    $need();
+    $pw = (string)cfg('smtp_pass', '');
+    json_out(['ok' => true, 'from' => cfg('mail_from'), 'user' => cfg('smtp_user', cfg('mail_from')), 'host' => cfg('smtp_host', 'smtp.hostinger.com'), 'port' => cfg('smtp_port', 465),
+      'pass_length' => strlen($pw), 'pass_trimmed_length' => strlen(trim($pw)), 'pass_has_quote_or_dollar' => (bool)preg_match('/[\'"$\\]/', $pw),
+      'secrets_modified' => date('c', (int)@filemtime(priv_dir() . '/secrets.php'))]);
+
   default:
     fail('Unknown action', 404);
 }
