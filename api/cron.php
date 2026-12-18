@@ -7,6 +7,14 @@
 declare(strict_types=1);
 require __DIR__ . '/lib.php';
 if (PHP_SAPI !== 'cli') { if (!hash_equals((string)cfg('cron_key', bin2hex(random_bytes(8))), (string)($_GET['key'] ?? ''))) fail('Forbidden', 403); header('Content-Type: text/plain'); }
+if (isset($_GET['push_diag'])) {   // push check: device count, push service answers (no keys or endpoints shown)
+  $show = function () { foreach (push_subs() as $i => $s) printf("#%d %s | %s | added %s | last ok %s | last error %s\n", $i + 1,
+    parse_url($s['endpoint'], PHP_URL_HOST), $s['device'] ?? '', date('d M H:i', (int)($s['created'] ?? 0)),
+    isset($s['last_ok']) ? date('d M H:i', (int)$s['last_ok']) : '-', $s['last_err'] ?? '-'); };
+  echo "devices: " . count(push_subs()) . "\n"; $show();
+  if (($_GET['push_diag'] ?? '') === 'send') { [$ok, $bad] = push_all('🔔 Dearest test', 'Push check from the server.', '/admin/', 'test'); echo "sent $ok, failed $bad\n"; $show(); }
+  exit;
+}
 if (!cfg('github_token')) { echo "GitHub is not configured\n"; exit; }
 
 $lock = fopen(orders_dir() . '/.cron.lock', 'c');

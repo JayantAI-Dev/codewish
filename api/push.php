@@ -65,9 +65,9 @@ function push_all(string $title, string $body, string $url = '/admin/', string $
       $ch = curl_init($s['endpoint']);
       curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $data, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15,
         CURLOPT_HTTPHEADER => ['Content-Type: application/octet-stream', 'Content-Encoding: aes128gcm', 'TTL: 86400', 'Urgency: high', 'Authorization: ' . vapid_header($s['endpoint'])]]);
-      curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+      $resp = (string)curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); $cerr = curl_error($ch); curl_close($ch);
       if ($code === 404 || $code === 410) { $bad++; continue; }          // device unsubscribed: forget it
-      if ($code >= 200 && $code < 300) { $ok++; $s['last_ok'] = time(); } else { $bad++; $s['last_err'] = $code; }
+      if ($code >= 200 && $code < 300) { $ok++; $s['last_ok'] = time(); } else { $bad++; $s['last_err'] = $code . ' ' . substr(trim($cerr . ' ' . preg_replace('/\s+/', ' ', strip_tags($resp))), 0, 120); error_log('push ' . $s['last_err']); }
     } catch (Throwable $e) { $bad++; $s['last_err'] = substr($e->getMessage(), 0, 80); }
     $keep[] = $s;
   }
