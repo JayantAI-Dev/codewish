@@ -46,6 +46,33 @@ switch ($a) {
     session_regenerate_id(true); $_SESSION = ['admin' => true, 'seen' => time(), 'pw' => substr($auth['hash'], -12)];
     json_out(['ok' => true]);
 
+  case 'forgot':   // emails a one-time reset link to the alert addresses (never to an address typed here)
+    if ($method !== 'POST') fail('Use POST', 405);
+    rate_limit('admin-forgot', 3, 3600, 'A reset link was sent recently. Check your inbox and spam, or try again in an hour.');
+    if (empty($auth['hash'])) fail('No password is set yet. Use your setup link.', 409);
+    $tok = bin2hex(random_bytes(24));
+    $auth['reset'] = ['h' => hash('sha256', $tok), 'exp' => time() + 1800];
+    file_put_contents($authFile, json_encode($auth), LOCK_EX); @chmod($authFile, 0600);
+    $link = SITE . '/admin/?reset=' . $tok; $sent = 0;
+    foreach (owner_emails() as $e) $sent += send_mail($e, 'Reset your Dearest dashboard password', mail_layout('Reset your password',
+      '<p style="margin:0 0 10px">Someone (hopefully you) asked to reset the password for the Dearest dashboard.</p><p style="margin:0">This link works once and expires in 30 minutes. If you didn\'t ask for it, ignore this email and your password stays the same.</p>',
+      'Set a new password', $link, ['owner' => true, 'kicker' => 'Dashboard security'])) ? 1 : 0;
+    if (!$sent) fail('The reset email could not be sent. Check the mail settings.', 500);
+    $mask = array_map(fn($e) => preg_replace('/^(.).*?(.)@/', '$1•••$2@', $e), owner_emails());
+    json_out(['ok' => true, 'sent_to' => $mask]);
+
+  case 'reset':
+    if ($method !== 'POST') fail('Use POST', 405);
+    rate_limit('admin-reset', 8, 900);
+    $tok = (string)($in['token'] ?? ''); $r = $auth['reset'] ?? null;
+    if (!$r || !preg_match('/^[a-f0-9]{48}$/', $tok) || !hash_equals($r['h'], hash('sha256', $tok)) || time() > $r['exp']) fail('This reset link has expired or was already used. Ask for a new one.', 403);
+    $pw = (string)($in['password'] ?? ''); if (strlen($pw) < 10) fail('Use at least 10 characters.');
+    $auth['hash'] = password_hash($pw, PASSWORD_DEFAULT); $auth['set'] = time(); unset($auth['reset']);
+    file_put_contents($authFile, json_encode($auth), LOCK_EX);
+    session_regenerate_id(true); $_SESSION = ['admin' => true, 'seen' => time(), 'pw' => substr($auth['hash'], -12)];   // other devices are logged out
+    notify_owner('Your Dearest dashboard password was changed', mail_layout('Password changed', '<p style="margin:0">The dashboard password was just reset. If this wasn\'t you, reset it again right away and check who can read your alert inboxes.</p>', 'Open dashboard', SITE . '/admin/', ['owner' => true, 'kicker' => 'Dashboard security']));
+    json_out(['ok' => true]);
+
   case 'logout':
     $_SESSION = []; session_destroy(); json_out(['ok' => true]);
 

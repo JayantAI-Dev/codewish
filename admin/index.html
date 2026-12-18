@@ -38,6 +38,7 @@ h2{font:19px/1.3 'Young Serif',Georgia,serif;margin:0 0 12px}
 input[type=text],input[type=password],input[type=email],input[type=search],select,textarea{width:100%;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--rose);box-shadow:0 0 0 3px rgba(163,23,74,.12)}
 label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+.linkb{background:none;border:0;color:var(--rose);font-weight:700;cursor:pointer;padding:6px;font-size:14px}.linkb:hover{text-decoration:underline}
 .err{color:var(--red);font-weight:600;min-height:1.4em;margin:8px 0 0;font-size:14px}
 .okmsg{color:var(--green);font-weight:600;font-size:14px}
 /* auth */
@@ -143,12 +144,22 @@ td .sub{display:block;font-size:12.5px;color:var(--mute)}
       <button class="btn" style="width:100%">Save and open dashboard</button><p class="err" id="eSetup" role="alert"></p></form>
   </div></section>
 
+  <!-- reset -->
+  <section class="auth" id="vReset" hidden><div class="card">
+    <h1>Set a new password</h1><p class="mute">Choose a new password for the Dearest dashboard (10+ characters). You'll be logged in right after.</p>
+    <form id="fReset"><input type="text" name="username" value="admin" autocomplete="username" hidden>
+      <div><label for="rp1">New password</label><input type="password" id="rp1" autocomplete="new-password" minlength="10" required></div>
+      <div><label for="rp2">Type it again</label><input type="password" id="rp2" autocomplete="new-password" minlength="10" required></div>
+      <button class="btn" style="width:100%">Save new password</button><p class="err" id="eReset" role="alert"></p></form>
+  </div></section>
+
   <!-- login -->
   <section class="auth" id="vLogin" hidden><div class="card">
     <h1>Welcome back</h1><p class="mute">Log in to see Dearest orders.</p>
     <form id="fLogin"><input type="text" name="username" value="admin" autocomplete="username" hidden>
       <div><label for="lp">Password</label><input type="password" id="lp" autocomplete="current-password" required></div>
       <button class="btn" style="width:100%">Log in</button><p class="err" id="eLogin" role="alert"></p></form>
+    <p style="margin:6px 0 0;text-align:center"><button type="button" class="linkb" id="bForgot">Forgot password?</button></p><p class="okmsg" id="fMsg" style="text-align:center;margin:8px 0 0"></p>
   </div></section>
 
   <!-- dashboard -->
@@ -187,25 +198,26 @@ const inr=n=>'₹'+Math.round(n||0).toLocaleString('en-IN');
 const fmtD=t=>t?new Date(t*1000).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'';
 const fmtDT=t=>t?new Date(t*1000).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}):'—';
 const GROUPS={progress:['In progress','#2c4f9e'],delivered:['Delivered','#1f7a4d'],failed:['Needs attention','#b4232f'],unpaid:['Unpaid','#6e6268'],refunded:['Refunded','#9a5b00']};
-const params=new URLSearchParams(location.search), setupKey=params.get('setup')||'';
-if(setupKey) history.replaceState(null,'','/admin/');
+const params=new URLSearchParams(location.search), setupKey=params.get('setup')||'', resetTok=params.get('reset')||'';
+if(setupKey||resetTok) history.replaceState(null,'','/admin/');
 let DATA=null, range='all', tab='paid', q='', openRef=null, timer=null;
 
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2400)}
 async function api(a,body){
   const r=await fetch('/api/admin.php?a='+a,body?{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Dearest':'admin'},body:JSON.stringify(body)}:{credentials:'same-origin',cache:'no-store'});
   const j=await r.json().catch(()=>({ok:false,error:'Server error ('+r.status+')'}));
-  if(r.status===401&&a!=='login'&&a!=='password'){show('login');throw new Error(j.error)}
+  if(r.status===401&&!['login','password','reset','forgot'].includes(a)){show('login');throw new Error(j.error)}
   if(!j.ok) throw new Error(j.error||'Something went wrong');
   return j;
 }
 function show(v){
-  ['vSetup','vLogin','vDash'].forEach(id=>$(id).hidden=id!=='v'+v[0].toUpperCase()+v.slice(1));
+  ['vSetup','vReset','vLogin','vDash'].forEach(id=>$(id).hidden=id!=='v'+v[0].toUpperCase()+v.slice(1));
   $('bSet').hidden=$('bOut').hidden=v!=='dash';
   if(v!=='dash'){clearInterval(timer);$('upd').textContent=''}
   if(v==='login')setTimeout(()=>$('lp').focus(),50);
 }
 async function boot(){
+  if(resetTok){show('reset');setTimeout(()=>$('rp1').focus(),50);return}
   try{const m=await api('me');
     if(m.setup_needed){ if(setupKey){show('setup');setTimeout(()=>$('sp1').focus(),50)} else {show('login');$('eLogin').textContent='No password set yet. Open the setup link you were given.'} return }
     if(m.logged){show('dash');load()} else show('login');
@@ -216,6 +228,12 @@ $('fSetup').onsubmit=async e=>{e.preventDefault();const a=$('sp1').value,b=$('sp
   try{await api('setup',{key:setupKey,password:a});show('dash');load()}catch(x){$('eSetup').textContent=x.message}};
 $('fLogin').onsubmit=async e=>{e.preventDefault();$('eLogin').textContent='';const b=e.submitter;b.disabled=true;
   try{await api('login',{password:$('lp').value});$('lp').value='';show('dash');load()}catch(x){$('eLogin').textContent=x.message}finally{b.disabled=false}};
+$('bForgot').onclick=async()=>{const b=$('bForgot');$('eLogin').textContent='';$('fMsg').textContent='';b.disabled=true;
+  try{const r=await api('forgot',{});$('fMsg').textContent='Reset link sent to '+r.sent_to.join(' and ')+'. It works for 30 minutes. Check spam too.'}catch(x){$('eLogin').textContent=x.message}finally{b.disabled=false}};
+$('fReset').onsubmit=async e=>{e.preventDefault();const a=$('rp1').value,c=$('rp2').value;$('eReset').textContent='';
+  if(a.length<10)return $('eReset').textContent='Use at least 10 characters.'; if(a!==c)return $('eReset').textContent='The two passwords do not match.';
+  const b=e.submitter;b.disabled=true;
+  try{await api('reset',{token:resetTok,password:a});$('rp1').value=$('rp2').value='';show('dash');load();toast('Password updated')}catch(x){$('eReset').textContent=x.message}finally{b.disabled=false}};
 $('bOut').onclick=async()=>{await api('logout',{}).catch(()=>{});DATA=null;closeDrawer();show('login')};
 
 async function load(quiet){
