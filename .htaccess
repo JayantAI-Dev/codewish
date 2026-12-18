@@ -38,6 +38,9 @@ SetEnvIf Request_URI "^/(terms|privacy|refunds|delivery|contact)/" !DEAREST_NOIN
 SetEnvIf Request_URI "^/(assets|brand)/" !DEAREST_NOINDEX
 SetEnvIf Request_URI "^/(robots\.txt|sitemap\.xml)$" !DEAREST_NOINDEX
 Header always set X-Robots-Tag "noindex, nofollow" env=DEAREST_NOINDEX
+<FilesMatch "\.(jpg|png|ico|webmanifest)$">
+Header set Cache-Control "public, max-age=604800"
+</FilesMatch>
 <FilesMatch "(\.html|sw\.js)$">
 Header set Cache-Control "no-cache, must-revalidate"
 </FilesMatch>
