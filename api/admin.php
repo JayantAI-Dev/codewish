@@ -88,8 +88,13 @@ switch ($a) {
   case 'test_email':
     $need(); if ($method !== 'POST') fail('Use POST', 405);
     rate_limit('admin-test-mail', 5, 3600);
-    notify_owner('Test alert from Dearest', mail_layout('Alerts are working', '<p>This is a test from your Dearest dashboard. New orders and status updates will arrive at this address.</p>', 'Open dashboard', SITE . '/admin/'));
-    json_out(['ok' => true, 'sent_to' => owner_emails()]);
+    $res = [];
+    foreach (owner_emails() as $e) {
+      $ok = send_mail($e, 'Test alert from Dearest ✉️', mail_layout('Alerts are working', '<p style="margin:0">This is a test from your Dearest dashboard. New orders, change requests, deliveries and problems will arrive at this address.</p>', 'Open dashboard', SITE . '/admin/',
+        ['owner' => true, 'kicker' => 'Test email', 'hero' => 'envelope', 'card' => ['Sent to' => h($e), 'Sent at' => date('j M Y, g:i a'), 'Sent via' => cfg('smtp_pass') ? 'hello@ mailbox (SMTP)' : 'web server mail']]));
+      $res[] = ['email' => $e, 'ok' => $ok, 'error' => $ok ? '' : $GLOBALS['MAIL_LAST_ERROR']];
+    }
+    json_out(['ok' => true, 'sent_to' => owner_emails(), 'results' => $res, 'smtp' => (bool)cfg('smtp_pass')]);
 
   default:
     fail('Unknown action', 404);

@@ -151,25 +151,117 @@ function rzp_signature_ok(string $orderId, string $paymentId, string $sig): bool
   return $sig !== '' && hash_equals($calc, $sig);
 }
 
-/* ---------- email ---------- */
+/* ---------- email ----------
+   Sends through the hello@ mailbox over authenticated SMTP (signed, passes SPF/DKIM) when smtp_pass is set,
+   otherwise falls back to PHP mail(). Every email has an HTML and a plain-text version. */
+$GLOBALS['MAIL_LAST_ERROR'] = '';
+function html_to_text(string $html): string {
+  $t = preg_replace('/<(style|head)[^>]*>.*?<\/\1>/is', '', $html);
+  $t = preg_replace('/<a[^>]+href="([^"]+)"[^>]*>(.*?)<\/a>/is', '$2 ($1)', $t);
+  $t = preg_replace('/<br\s*\/?>|<\/(p|div|tr|h1|h2|li|table)>/i', "\n", $t);
+  $t = html_entity_decode(strip_tags($t), ENT_QUOTES, 'UTF-8');
+  $t = preg_replace("/[ \t]+/", ' ', $t); $t = preg_replace("/\n\s*\n+/", "\n\n", $t);
+  return trim(implode("\n", array_map('trim', explode("\n", $t))));
+}
+function build_mime(string $from, string $to, string $subject, string $html): array {
+  $bound = 'dearest_' . bin2hex(random_bytes(8));
+  $headers = [
+    'Date: ' . date('r'), 'From: Dearest <' . $from . '>', 'To: <' . $to . '>', 'Reply-To: Dearest <' . $from . '>',
+    'Subject: =?UTF-8?B?' . base64_encode($subject) . '?=', 'Message-ID: <' . bin2hex(random_bytes(12)) . '@fromdearest.tech>',
+    'MIME-Version: 1.0', 'Content-Type: multipart/alternative; boundary="' . $bound . '"', 'X-Mailer: Dearest',
+  ];
+  $body = "--$bound\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode(html_to_text($html)))
+        . "--$bound\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($html)) . "--$bound--\r\n";
+  return [$headers, $body];
+}
+function smtp_send(string $from, string $to, array $headers, string $body): void {
+  $host = (string)cfg('smtp_host', 'smtp.hostinger.com'); $port = (int)cfg('smtp_port', 465);
+  $user = (string)cfg('smtp_user', $from); $pass = (string)cfg('smtp_pass');
+  $fp = @stream_socket_client(($port === 465 && !cfg('smtp_plain_for_tests') ? 'ssl://' : 'tcp://') . "$host:$port", $no, $err, 20);
+  if (!$fp) throw new RuntimeException("Could not reach the mail server ($err)");
+  stream_set_timeout($fp, 25);
+  $read = function () use ($fp) { $d = ''; while (($l = fgets($fp, 1024)) !== false) { $d .= $l; if (strlen($l) < 4 || $l[3] === ' ') break; } return $d; };
+  $cmd = function (?string $c, array $ok) use ($fp, $read) {
+    if ($c !== null) fwrite($fp, $c . "\r\n");
+    $r = $read(); if (!in_array((int)substr($r, 0, 3), $ok, true)) throw new RuntimeException('Mail server said: ' . trim(substr($r, 0, 200)));
+    return $r;
+  };
+  try {
+    $cmd(null, [220]); $cmd('EHLO fromdearest.tech', [250]);
+    if ($port !== 465 && !cfg('smtp_plain_for_tests')) { $cmd('STARTTLS', [220]); stream_socket_enable_crypto($fp, true, STREAM_CRYPTO_METHOD_TLS_CLIENT); $cmd('EHLO fromdearest.tech', [250]); }
+    $cmd('AUTH LOGIN', [334]); $cmd(base64_encode($user), [334]);
+    try { $cmd(base64_encode($pass), [235]); } catch (RuntimeException $e) { throw new RuntimeException('The mailbox password in secrets.php was not accepted'); }
+    $cmd("MAIL FROM:<$from>", [250]); $cmd("RCPT TO:<$to>", [250, 251]); $cmd('DATA', [354]);
+    $data = implode("\r\n", $headers) . "\r\n\r\n" . $body;
+    $data = preg_replace('/^\./m', '..', str_replace(["\r\n", "\n"], ["\n", "\r\n"], $data));
+    fwrite($fp, $data . "\r\n.\r\n"); $cmd(null, [250]); @fwrite($fp, "QUIT\r\n");
+  } finally { fclose($fp); }
+}
 function send_mail(string $to, string $subject, string $html): bool {
-  $from = cfg('mail_from', 'hello@fromdearest.tech');
-  $headers = "MIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\nFrom: Dearest <$from>\r\nReply-To: $from\r\n";
-  if ($m = cfg('mock')) { @mkdir("$m/_mail", 0777, true); file_put_contents("$m/_mail/" . microtime(true) . '.html', "To: $to\nSubject: $subject\n\n$html"); return true; }
-  $ok = @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $html, $headers, '-f' . $from);
-  if (!$ok) error_log("mail failed to $to: $subject");
-  return $ok;
+  $from = (string)cfg('mail_from', 'hello@fromdearest.tech'); $GLOBALS['MAIL_LAST_ERROR'] = '';
+  if (!filter_var($to, FILTER_VALIDATE_EMAIL)) { $GLOBALS['MAIL_LAST_ERROR'] = 'invalid address'; return false; }
+  [$headers, $body] = build_mime($from, $to, $subject, $html);
+  if ($m = cfg('mock')) { @mkdir("$m/_mail", 0777, true); file_put_contents("$m/_mail/" . sprintf('%.6f', microtime(true)) . '-' . bin2hex(random_bytes(3)) . '.html', "To: $to\nSubject: $subject\n\n$html"); return true; }
+  try {
+    if (cfg('smtp_pass')) { smtp_send($from, $to, $headers, $body); return true; }
+    $extra = implode("\r\n", array_filter($headers, fn($h) => !preg_match('/^(To|Subject):/', $h)));
+    if (!@mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $extra, '-f' . $from)) throw new RuntimeException('PHP mail() refused the message');
+    return true;
+  } catch (Throwable $e) { $GLOBALS['MAIL_LAST_ERROR'] = $e->getMessage(); error_log("mail to $to failed: " . $e->getMessage()); return false; }
 }
 function h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
-function mail_layout(string $title, string $body, string $btnText = '', string $btnUrl = ''): string {
-  $btn = $btnUrl ? '<p style="margin:28px 0"><a href="' . h($btnUrl) . '" style="background:#5b1230;color:#fff;text-decoration:none;padding:14px 26px;border-radius:99px;font-weight:700;display:inline-block">' . h($btnText) . '</a></p>' : '';
-  return '<!doctype html><html><body style="margin:0;background:#fff0e6;font-family:Arial,Helvetica,sans-serif;color:#2a0d18">'
-    . '<div style="max-width:560px;margin:0 auto;padding:28px 18px"><div style="background:#fffaf6;border-radius:20px;padding:30px 26px;border:1px solid #f0d9cc">'
-    . '<p style="margin:0 0 6px;font-size:14px;color:#a3174a;font-weight:700">Dearest</p>'
-    . '<h1 style="margin:0 0 16px;font-family:Georgia,serif;font-weight:normal;font-size:26px;line-height:1.25">' . h($title) . '</h1>'
-    . '<div style="font-size:16px;line-height:1.6">' . $body . '</div>' . $btn
-    . '<p style="margin:26px 0 0;font-size:13px;color:#6b4a55">Feelings, powered by motion. · <a href="' . SITE . '" style="color:#a3174a">fromdearest.tech</a><br>Just reply to this email if you need anything.</p>'
-    . '</div></div></body></html>';
+
+/* Email template. $opt: pre (inbox preview text), kicker, hero (assets/email/<name>.png), steps (1-3), card (label => value rows),
+   quote (customer text), after (html under the button), owner (simpler footer for owner alerts) */
+function mail_layout(string $title, string $body, string $btnText = '', string $btnUrl = '', array $opt = []): string {
+  $W = '#5b1230'; $R = '#a3174a'; $INK = '#2a0d18'; $MUTE = '#6b4a55'; $LINE = '#f0d9cc'; $PAPER = '#fff0e6';
+  $F = "font-family:'Helvetica Neue',Helvetica,Arial,sans-serif"; $SERIF = "font-family:Georgia,'Times New Roman',serif";
+  $img = fn($n) => SITE . '/assets/email/' . $n . '.png';
+  $pre = h($opt['pre'] ?? strip_tags($body));
+  $hero = !empty($opt['hero']) ? '<tr><td align="center" style="padding:30px 30px 0"><img src="' . $img($opt['hero']) . '" width="150" alt="" style="display:block;width:150px;max-width:60%;height:auto;border:0"></td></tr>' : '';
+  $kicker = !empty($opt['kicker']) ? '<p style="margin:0 0 10px;' . $F . ';font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:' . $R . '">' . h($opt['kicker']) . '</p>' : '';
+  $steps = '';
+  if (!empty($opt['steps'])) {
+    $labels = ['Order received', 'Being made', 'Delivered']; $cells = '';
+    foreach ($labels as $i => $l) {
+      $on = $i < $opt['steps']; $cur = $i === $opt['steps'] - 1;
+      $dot = $on ? "background:$W;color:#ffffff;border:2px solid $W" : "background:#ffffff;color:$MUTE;border:2px solid $LINE";
+      $cells .= '<td width="33%" align="center" valign="top" style="padding:0 4px"><div style="width:30px;height:30px;line-height:30px;border-radius:50%;' . $dot . ';' . $F . ';font-size:14px;font-weight:700;margin:0 auto">' . ($on && !$cur ? '✓' : ($i + 1)) . '</div>'
+        . '<p style="margin:8px 0 0;' . $F . ';font-size:12.5px;line-height:1.3;color:' . ($on ? $INK : $MUTE) . ';font-weight:' . ($cur ? '700' : '400') . '">' . $l . '</p></td>';
+    }
+    $steps = '<tr><td style="padding:22px 30px 4px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' . $PAPER . ';border-radius:16px"><tr><td style="padding:16px 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>' . $cells . '</tr></table></td></tr></table></td></tr>';
+  }
+  $card = '';
+  if (!empty($opt['card'])) {
+    $rows = ''; $n = 0;
+    foreach ($opt['card'] as $k => $v) {
+      $rows .= '<tr><td valign="top" style="padding:11px 16px;' . ($n++ ? "border-top:1px solid $LINE;" : '') . $F . ';font-size:14px;color:' . $MUTE . ';width:38%">' . h($k) . '</td>'
+        . '<td valign="top" style="padding:11px 16px;' . ($n > 1 ? "border-top:1px solid $LINE;" : '') . $F . ';font-size:14px;color:' . $INK . ';font-weight:600;word-break:break-word">' . $v . '</td></tr>';
+    }
+    $card = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 4px;border:1px solid ' . $LINE . ';border-radius:16px;border-collapse:separate;background:#ffffff">' . $rows . '</table>';
+  }
+  $quote = !empty($opt['quote']) ? '<div style="margin:18px 0 4px;padding:16px 18px;background:' . $PAPER . ';border-left:4px solid ' . $R . ';border-radius:12px;' . $F . ';font-size:15px;line-height:1.6;color:' . $INK . ';white-space:pre-wrap">' . h($opt['quote']) . '</div>' : '';
+  $btn = $btnUrl ? '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px auto 6px"><tr><td align="center" bgcolor="' . $W . '" style="border-radius:99px;background:' . $W . '">'
+    . '<a href="' . h($btnUrl) . '" style="display:inline-block;padding:15px 32px;' . $F . ';font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:99px">' . h($btnText) . ' &rarr;</a></td></tr></table>' : '';
+  $after = $opt['after'] ?? '';
+  $foot = !empty($opt['owner'])
+    ? 'Dearest owner alert · <a href="' . SITE . '/admin/" style="color:' . $R . '">Open dashboard</a>'
+    : 'Questions? Just reply to this email, we read every one.<br><a href="' . SITE . '/terms/" style="color:' . $MUTE . '">Terms</a> &nbsp;·&nbsp; <a href="' . SITE . '/privacy/" style="color:' . $MUTE . '">Privacy</a> &nbsp;·&nbsp; <a href="' . SITE . '/refunds/" style="color:' . $MUTE . '">Refunds</a><br>Dearest · Visakhapatnam, India';
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light"><title>' . h($title) . '</title></head>'
+    . '<body style="margin:0;padding:0;background:' . $PAPER . ';-webkit-text-size-adjust:100%">'
+    . '<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">' . mb_substr($pre, 0, 140) . str_repeat('&#8204;&nbsp;', 40) . '</div>'
+    . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' . $PAPER . '"><tr><td align="center" style="padding:28px 14px 36px">'
+    . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px">'
+    . '<tr><td align="center" style="padding:0 0 18px"><a href="' . SITE . '" style="text-decoration:none"><img src="' . $img('logo') . '" width="38" alt="" style="vertical-align:middle;border:0;width:38px;height:auto"><span style="' . $SERIF . ';font-size:26px;color:' . $W . ';vertical-align:middle;padding-left:8px">Dearest</span></a>'
+    . '<p style="margin:4px 0 0;' . $F . ';font-size:12px;letter-spacing:1px;color:' . $MUTE . '">Feelings, powered by motion.</p></td></tr>'
+    . '<tr><td style="background:#fffdfb;border:1px solid ' . $LINE . ';border-radius:26px;overflow:hidden">'
+    . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="height:6px;border-radius:26px 26px 0 0;background:' . $W . ';background-image:linear-gradient(90deg,' . $W . ',' . $R . ',#f9c6d3);font-size:0;line-height:0">&nbsp;</td></tr>'
+    . $hero . $steps
+    . '<tr><td style="padding:' . ($hero || $steps ? '24px' : '32px') . ' 30px 34px;' . $F . ';font-size:16px;line-height:1.65;color:' . $INK . '">'
+    . $kicker . '<h1 style="margin:0 0 14px;' . $SERIF . ';font-weight:normal;font-size:28px;line-height:1.25;color:' . $W . '">' . h($title) . '</h1>'
+    . $body . $quote . $card . $btn . $after . '</td></tr></table></td></tr>'
+    . '<tr><td align="center" style="padding:22px 20px 0;' . $F . ';font-size:12.5px;line-height:1.7;color:' . $MUTE . '">' . $foot . '</td></tr>'
+    . '</table></td></tr></table></body></html>';
 }
 function revise_url(array $o): string { return SITE . '/revise/?o=' . rawurlencode($o['ref']) . '&t=' . rawurlencode($o['token']); }
 
@@ -223,17 +315,8 @@ function mark_paid(string $ref, string $rzpOrderId, string $paymentId): array {
     if (($o['rzp_order_id'] ?? '') === $rzpOrderId) {
       if ($o['status'] === 'created') {
         $o['status'] = 'paid'; $o['paid_at'] = time(); $o['payment_id'] = $paymentId; save_order($o);
-        $url = SITE . '/' . $o['slug'] . '/';
-        send_mail($o['email'], 'We have your Dearest order, ' . $o['name'] . '!', mail_layout(
-          'Your request has been received',
-          '<p>Hi ' . h($o['name']) . ', thank you! Payment of <b>₹' . $o['amount'] . '</b> is confirmed and your page for <b>' . h($o['recipient']) . '</b> is now being made.</p>'
-          . '<p>You will receive another email with the link as soon as it is ready, within 24 to 48 hours and usually much sooner.</p>'
-          . '<p style="background:#fff0e6;border-radius:12px;padding:14px 16px;font-size:15px">Order: <b>' . h($ref) . '</b><br>Page address: <b>' . h($url) . '</b><br>Sections: ' . h(implode(', ', $o['sections'])) . '</p>'
-          . '<p>After it is delivered you can ask for up to ' . FREE_REVISIONS . ' rounds of changes for free. Extra rounds are ₹' . REVISION_PRICE . ' each.</p>'));
-        $src = trim(($o['ref_source'] ?? '') . (($o['ref_detail'] ?? '') !== '' ? ' · ' . $o['ref_detail'] : ''));
-        notify_owner("💰 New order $ref: ₹{$o['amount']} for {$o['recipient']}", mail_layout('New paid order',
-          '<p><b>' . h($o['name']) . '</b> (' . h($o['email']) . ', ' . h($o['phone']) . ') ordered a <b>' . h($o['occasion']) . '</b> page for <b>' . h($o['recipient']) . '</b>.</p><p>Address: ' . h($url) . '<br>Needed by: ' . h($o['needed_by']) . '<br>Sections: ' . h(implode(', ', $o['sections'])) . '<br>Came from: ' . h($src ?: 'not given') . '</p><p>It will be picked up by the builder automatically.</p>',
-          'Open dashboard', SITE . '/admin/'));
+        mail_order_received($o);
+        mail_owner_new_order($o);
       }
       return $o;
     }
@@ -248,12 +331,63 @@ function mark_paid(string $ref, string $rzpOrderId, string $paymentId): array {
   });
 }
 function revision_ack(array $o, array $r): void {
-  send_mail($o['email'], 'We got your changes for ' . $o['recipient'] . "'s page", mail_layout('Your changes are on their way',
-    '<p>Hi ' . h($o['name']) . ', we received revision #' . $r['n'] . ' and will update your page soon. You will get an email as soon as it is live.</p>'
-    . '<p style="background:#fff0e6;border-radius:12px;padding:14px 16px;font-size:15px;white-space:pre-wrap">' . h($r['text']) . '</p>'));
-  notify_owner("✏️ Revision #{$r['n']} requested: {$o['ref']}" . (!empty($r['paid']) ? ' (paid ₹' . REVISION_PRICE . ')' : ' (free)'), mail_layout('Change requested',
-    '<p><b>' . h($o['name']) . '</b> asked for a change to ' . h(SITE . '/' . $o['slug'] . '/') . ':</p><p style="background:#fff0e6;border-radius:12px;padding:14px 16px;font-size:15px;white-space:pre-wrap">' . h($r['text']) . '</p>',
-    'Open dashboard', SITE . '/admin/'));
+  $left = max(0, FREE_REVISIONS - count(array_filter($o['revisions'], fn($x) => empty($x['paid']) && ($x['status'] ?? '') !== 'awaiting_payment')));
+  send_mail($o['email'], "Got it! We're updating " . $o['recipient'] . "'s page", mail_layout("We're on it, " . first_name($o['name']), 
+    '<p style="margin:0 0 6px">We received your change request for <b>' . h($o['recipient']) . '\'s</b> page. You\'ll get an email the moment the update is live.</p>',
+    '', '', ['kicker' => 'Change #' . $r['n'] . ' received', 'hero' => 'sparkle', 'pre' => 'Your change request is in. We will email you when it is live.', 'quote' => $r['text'],
+      'card' => ['Page' => '<a href="' . h(page_url($o)) . '" style="color:#a3174a">' . h(str_replace('https://', '', page_url($o))) . '</a>',
+                 'This change' => !empty($r['paid']) ? 'Paid · ₹' . REVISION_PRICE : 'Free',
+                 'Free changes left' => $left . ' of ' . FREE_REVISIONS]]));
+  notify_owner("✏️ Change #{$r['n']} requested: {$o['recipient']} ({$o['ref']})" . (!empty($r['paid']) ? ' · paid ₹' . REVISION_PRICE : ' · free'), mail_layout('Change requested',
+    '<p style="margin:0">' . h($o['name']) . ' asked for a change to ' . h($o['recipient']) . '\'s page.</p>', 'Open dashboard', SITE . '/admin/',
+    ['owner' => true, 'kicker' => 'Owner alert', 'quote' => $r['text'], 'card' => ['Order' => h($o['ref']), 'Page' => h(page_url($o)), 'Customer' => h($o['name']) . '<br>' . h($o['email'])]]));
+}
+function page_url(array $o): string { return SITE . '/' . $o['slug'] . '/'; }
+function first_name(string $n): string { $f = trim(explode(' ', trim($n))[0] ?? ''); return $f !== '' ? $f : 'there'; }
+function mail_order_received(array $o): void {
+  $url = page_url($o); $n = count($o['sections']);
+  send_mail($o['email'], "We're making something special for " . $o['recipient'] . ' 💌', mail_layout("Thank you, " . first_name($o['name']) . '!',
+    '<p style="margin:0 0 10px">Your payment is confirmed and we have started on <b>' . h($o['recipient']) . '\'s</b> page. We read every word of your story, and it shows.</p>'
+    . '<p style="margin:0">You\'ll get another email with the link as soon as it\'s ready: <b>within 24 to 48 hours</b>, usually much sooner.</p>',
+    '', '', ['kicker' => 'Order confirmed', 'hero' => 'envelope', 'steps' => 2, 'pre' => 'Payment confirmed. Your page for ' . $o['recipient'] . ' is being made.',
+      'card' => ['Order' => h($o['ref']), 'For' => h($o['recipient']) . ' · ' . h($o['occasion']), 'Page address' => h(str_replace('https://', '', $url)),
+                 'Sections' => h(implode(', ', $o['sections'])), 'Needed by' => h(date('j M Y', strtotime($o['needed_by']))), 'Paid' => '₹' . (int)$o['amount']],
+      'after' => '<p style="margin:22px 0 0;font-size:14px;color:#6b4a55">After delivery you get <b>' . FREE_REVISIONS . ' free rounds of changes</b>. Extra rounds are ₹' . REVISION_PRICE . ' each.</p>']));
+}
+function mail_owner_new_order(array $o): void {
+  $src = trim(($o['ref_source'] ?? '') . (($o['ref_detail'] ?? '') !== '' ? ' · ' . $o['ref_detail'] : ''));
+  notify_owner("💰 New order ₹{$o['amount']}: {$o['recipient']} ({$o['ref']})", mail_layout('New paid order · ₹' . (int)$o['amount'],
+    '<p style="margin:0">' . h($o['name']) . ' ordered a ' . h($o['occasion']) . ' page for ' . h($o['recipient']) . '. It goes to the builder automatically.</p>', 'Open dashboard', SITE . '/admin/',
+    ['owner' => true, 'kicker' => 'Owner alert', 'quote' => mb_substr($o['story'], 0, 600) . (mb_strlen($o['story']) > 600 ? '…' : ''),
+     'card' => ['Order' => h($o['ref']), 'Customer' => h($o['name']) . '<br>' . h($o['email']) . '<br>' . h($o['phone']), 'Page' => h(page_url($o)),
+                'Sections' => h(implode(', ', $o['sections'])), 'Uploads' => count($o['files'] ?? []) . ' photos' . (!empty($o['music']) ? ' · 1 song' : ''),
+                'Needed by' => h($o['needed_by']), 'Came from' => h($src ?: 'Not given')]]));
+}
+function mail_ready(array $o): void {
+  $url = page_url($o);
+  send_mail($o['email'], $o['recipient'] . "'s page is ready 💌", mail_layout('It\'s ready, ' . first_name($o['name']) . '!',
+    '<p style="margin:0 0 6px">The page for <b>' . h($o['recipient']) . '</b> is live. Open it on your phone first, then send it when the moment is right.</p>'
+    . '<p style="margin:14px 0 0;text-align:center;font-size:17px"><a href="' . h($url) . '" style="color:#a3174a;font-weight:700;text-decoration:none">' . h(str_replace('https://', '', $url)) . '</a></p>',
+    'Open the page', $url,
+    ['kicker' => 'Delivered', 'hero' => 'gift', 'steps' => 3, 'pre' => 'Your Dearest page for ' . $o['recipient'] . ' is live. Tap to open it.',
+     'after' => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:26px 0 0;background:#fff0e6;border-radius:16px"><tr><td style="padding:18px 20px;font-family:Helvetica,Arial,sans-serif;font-size:14.5px;line-height:1.7;color:#2a0d18">'
+       . '<b style="font-size:15px">Tips for the big moment</b><br>💬 Share the link on WhatsApp or Instagram, or print it as a QR code on a card.<br>📶 Motion sections (candles, smile, clap, run) ask them to turn off the internet first. That\'s part of the magic.<br>🔒 Only people with the link can open it, and it is hidden from Google.</td></tr></table>'
+       . '<p style="margin:22px 0 0;font-size:14.5px;color:#6b4a55;text-align:center">Want something changed? You have <b>' . FREE_REVISIONS . ' free rounds of changes</b>.<br><a href="' . h(revise_url($o)) . '" style="color:#a3174a;font-weight:700">Ask for a change</a></p>']));
+}
+function mail_owner_delivered(array $o): void {
+  notify_owner("✅ Delivered: {$o['recipient']} ({$o['ref']})", mail_layout('Page delivered', '<p style="margin:0">' . h($o['recipient']) . '\'s page is live and ' . h($o['name']) . ' has been emailed the link.</p>', 'Open the page', page_url($o),
+    ['owner' => true, 'kicker' => 'Owner alert', 'card' => ['Order' => h($o['ref']), 'Customer' => h($o['name']) . '<br>' . h($o['email']), 'Page' => h(page_url($o))]]));
+}
+function mail_revision_live(array $o, array $r): void {
+  $left = max(0, FREE_REVISIONS - count(array_filter($o['revisions'], fn($x) => empty($x['paid']) && ($x['status'] ?? '') !== 'awaiting_payment')));
+  send_mail($o['email'], 'Your changes are live ✨', mail_layout('Updated!',
+    '<p style="margin:0">Change #' . (int)$r['n'] . ' is now live on <b>' . h($o['recipient']) . '\'s</b> page. Refresh the page to see it.</p>',
+    'See the update', page_url($o),
+    ['kicker' => 'Change #' . $r['n'] . ' done', 'hero' => 'confetti', 'pre' => 'Your change is live. Refresh the page to see it.', 'quote' => $r['text'],
+     'after' => '<p style="margin:20px 0 0;font-size:14.5px;color:#6b4a55;text-align:center">' . ($left ? "You have <b>$left free change" . ($left > 1 ? 's' : '') . '</b> left.' : 'Further changes are ₹' . REVISION_PRICE . ' each.')
+       . '<br><a href="' . h(revise_url($o)) . '" style="color:#a3174a;font-weight:700">Ask for another change</a></p>']));
+  notify_owner("✅ Change #{$r['n']} live: {$o['recipient']} ({$o['ref']})", mail_layout('Change delivered', '<p style="margin:0">Change #' . (int)$r['n'] . ' is live and ' . h($o['name']) . ' has been emailed.</p>', 'Open the page', page_url($o),
+    ['owner' => true, 'kicker' => 'Owner alert', 'quote' => $r['text']]));
 }
 /* Owner-facing view of an order for the admin dashboard (no tokens or secrets except the revise link). */
 function admin_row(array $o): array {

@@ -355,7 +355,12 @@ $('bSet').onclick=()=>{openRef=null;$('drawer').classList.add('set');$('dT').tex
   $('emSave').onclick=async()=>{$('emErr').textContent='';const list=[...ems.querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean);
     const bad=list.find(e=>!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(e)); if(bad)return $('emErr').textContent=`"${bad}" does not look like an email.`;
     try{const r=await api('settings',{alert_emails:list});DATA.settings=r.settings;toast('Alert emails saved')}catch(x){$('emErr').textContent=x.message}};
-  $('emTest').onclick=async()=>{$('emErr').textContent='';try{const r=await api('test_email',{});toast('Test sent to '+r.sent_to.length+' address'+(r.sent_to.length>1?'es':''))}catch(x){$('emErr').textContent=x.message}};
+  $('emTest').onclick=async()=>{$('emErr').textContent='';$('emErr').className='err';$('emTest').disabled=true;
+    try{const r=await api('test_email',{});const bad=r.results.filter(x=>!x.ok);
+      if(!r.smtp)$('emErr').textContent='Mailbox login not set up yet, so emails may be blocked. Add smtp_pass to secrets.php. ';
+      if(bad.length)$('emErr').textContent+=bad.map(x=>x.email+': '+x.error).join(' · ');
+      else{$('emErr').className='okmsg';$('emErr').textContent+='Sent to '+r.results.map(x=>x.email).join(', ')+'. Check inbox and spam.'}
+    }catch(x){$('emErr').textContent=x.message}finally{$('emTest').disabled=false}};
   $('pSave').onclick=async()=>{$('pErr').textContent='';if($('pn').value.length<10)return $('pErr').textContent='Use at least 10 characters.';
     try{await api('password',{current:$('pc').value,password:$('pn').value});$('pc').value=$('pn').value='';toast('Password updated')}catch(x){$('pErr').textContent=x.message}};
   openDrawer();

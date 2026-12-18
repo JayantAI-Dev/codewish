@@ -52,20 +52,14 @@ foreach (glob(orders_dir() . '/*/order.json') ?: [] as $f) {
         $st = builder_status($ref);
         if (($st['status'] ?? '') === 'needs_help' && empty($o['emails']['help'])) {
           $o['needs_help'] = clean((string)($st['message'] ?? 'No message'), 500);
-          notify_owner("⚠️ Order $ref needs you", mail_layout('The builder needs help', '<p>Order <b>' . h($ref) . '</b> for ' . h($o['recipient']) . ' (' . h($o['name']) . ', ' . h($o['email']) . ') could not be built automatically.</p><p style="background:#fff0e6;border-radius:12px;padding:14px 16px">' . h($o['needs_help']) . '</p>', 'Open dashboard', SITE . '/admin/'));
+          notify_owner("⚠️ Needs you: {$o['recipient']} ($ref)", mail_layout('The builder needs your help', '<p style="margin:0">Order ' . h($ref) . ' for ' . h($o['recipient']) . ' could not be finished automatically. Here is what the builder said:</p>', 'Open dashboard', SITE . '/admin/',
+            ['owner' => true, 'kicker' => 'Owner alert', 'quote' => $o['needs_help'], 'card' => ['Customer' => h($o['name']) . '<br>' . h($o['email']) . '<br>' . h($o['phone']), 'Page' => h(page_url($o)), 'Needed by' => h($o['needed_by'])]]));
           $o['emails']['help'] = time(); save_order($o); return;
         }
         if (($st['status'] ?? '') === 'delivered' && page_live($o['slug'])) {
-          $url = SITE . '/' . $o['slug'] . '/';
-          send_mail($o['email'], 'Your Dearest page for ' . $o['recipient'] . ' is ready 💌', mail_layout(
-            'It is ready!',
-            '<p>Hi ' . h($o['name']) . ', the page for <b>' . h($o['recipient']) . '</b> is live:</p>'
-            . '<p style="font-size:18px"><a href="' . h($url) . '" style="color:#a3174a;font-weight:700">' . h($url) . '</a></p>'
-            . '<p>Open it on your phone first, then share the link on WhatsApp or Instagram, or print it as a QR code on a card.</p>'
-            . '<p>Want something changed? You have <b>' . FREE_REVISIONS . ' free rounds of changes</b>. After that, each round is ₹' . REVISION_PRICE . '. <a href="' . h(revise_url($o)) . '" style="color:#a3174a;font-weight:700">Ask for a change here</a>.</p>',
-            'Open the page', $url));
+          mail_ready($o);
           $o['status'] = 'delivered'; $o['delivered_at'] = time(); unset($o['needs_help']); save_order($o); $log("$ref delivered and emailed");
-          notify_owner("✅ Delivered $ref: {$o['recipient']}", mail_layout('Page delivered', '<p>The page for <b>' . h($o['recipient']) . '</b> (ordered by ' . h($o['name']) . ', ' . h($o['email']) . ') is live and the customer has been emailed.</p><p><a href="' . h($url) . '" style="color:#a3174a;font-weight:700">' . h($url) . '</a></p>', 'Open dashboard', SITE . '/admin/'));
+          mail_owner_delivered($o);
         }
         return;
       }
@@ -79,12 +73,8 @@ foreach (glob(orders_dir() . '/*/order.json') ?: [] as $f) {
           } elseif ($r['status'] === 'synced') {
             $st = builder_status($ref);
             if (in_array($r['n'], $st['revisions_done'] ?? [], true) && page_live($o['slug'])) {
-              $url = SITE . '/' . $o['slug'] . '/';
-              send_mail($o['email'], 'Your changes are live', mail_layout('Updated!',
-                '<p>Hi ' . h($o['name']) . ', revision #' . $r['n'] . ' is now live on the page for <b>' . h($o['recipient']) . '</b>. Refresh the page to see it.</p><p><a href="' . h(revise_url($o)) . '" style="color:#a3174a;font-weight:700">Ask for another change</a></p>',
-                'See the update', $url));
               $o['revisions'][$i]['status'] = 'emailed'; $changed = true; $log("$ref revision {$r['n']} emailed");
-              notify_owner("✅ Revision #{$r['n']} live: $ref", mail_layout('Change delivered', '<p>Revision #' . $r['n'] . ' for <b>' . h($o['recipient']) . '</b> is live and ' . h($o['name']) . ' has been emailed.</p><p><a href="' . h($url) . '" style="color:#a3174a;font-weight:700">' . h($url) . '</a></p>'));
+              mail_revision_live($o, $o['revisions'][$i]);
             }
           }
         }
