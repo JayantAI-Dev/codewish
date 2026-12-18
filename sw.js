@@ -1,5 +1,5 @@
 /* CodeWish offline helper: keeps the page and motion games on this device so they work with the internet off. */
-const CORE='cw-core-v1';
+const CORE='cw-core-v2';
 const CORE_FILES=['./','index.html','assets/anniversary.webp','assets/apology.webp','assets/balloon.webp','assets/cake.webp','assets/chai.webp','assets/confetti.webp','assets/envelope.webp','assets/farewell.webp','assets/gift-heart.webp','assets/gift.webp','assets/hero.webp','assets/marigold.webp','assets/mystery.webp','assets/note.webp','assets/phone.webp','assets/polaroid.webp','assets/ring.webp','assets/sculpt.webp','assets/sparkle.webp','assets/step-chat.webp','assets/step-check.webp','assets/step-link.webp','assets/step-price.webp','assets/wedding.webp'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CORE).then(c=>c.addAll(CORE_FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('cw-core-')&&k!==CORE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
