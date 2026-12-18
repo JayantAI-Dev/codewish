@@ -38,7 +38,7 @@ function fail(string $msg, int $code = 400): void { json_out(['ok' => false, 'er
 function price_for(int $n): int { return BASE_PRICE + EXTRA_PRICE * max(0, $n - BASE_SECTIONS); }
 
 /* ---------- slugs (page addresses) ---------- */
-const RESERVED = ['api','assets','vendor','brand','revise','private','index','sw','wp-admin','wp-content','wp-includes','wp-json','admin','login','cgi-bin','order','orders','thanks','terms','privacy','refunds','contact','about'];
+const RESERVED = ['api','assets','vendor','brand','revise','private','index','sw','wp-admin','wp-content','wp-includes','wp-json','admin','login','cgi-bin','order','orders','thanks','terms','privacy','refunds','delivery','contact','about','arya-mallika','adesh-rashmi','stories'];
 function slugify(string $s): string {
   $s = strtolower(trim($s));
   $s = preg_replace('/[^a-z0-9]+/', '-', $s);

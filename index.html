@@ -568,6 +568,8 @@ textarea{min-height:120px;resize:vertical}
 .stepper button{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;cursor:pointer}
 .stepper output{font:28px "Young Serif",serif;min-width:2ch;text-align:center}
 .agree{display:flex;gap:12px;align-items:start;font-weight:500;font-size:15px}
+.small.pol a{color:inherit;opacity:.85}
+.agree a{color:var(--coral-ink)}
 .agree input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px;accent-color:var(--coral)}
 .err{color:var(--coral-ink);font-size:14px;min-height:1em}
 .fhint{font-size:14px;color:var(--mute);margin:8px 0 0;font-weight:500}
@@ -633,7 +635,7 @@ textarea{min-height:120px;resize:vertical}
     <div><label for="slug">Page address <small>(optional)</small></label>
       <div class="slugbox"><span>fromdearest.tech/</span><input id="slug" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="riya-birthday" maxlength="40"></div>
       <p class="fhint" id="slugMsg">Leave it empty and we'll make one from their name.</p></div>
-    <label class="agree"><input type="checkbox" id="ok"> <span>I understand ₹149 covers 3 sections, each extra section is ₹50, and my page includes 3 free rounds of changes (₹50 for each extra round).</span></label>
+    <label class="agree"><input type="checkbox" id="ok"> <span>I understand ₹149 covers 3 sections, each extra section is ₹50, and my page includes 3 free rounds of changes (₹50 for each extra round). I agree to the <a href="/terms/" target="_blank">terms</a> and <a href="/refunds/" target="_blank">refund policy</a>.</span></label>
     <p class="err" id="err" role="alert"></p>
     <button class="btn coral pay" type="submit" id="payBtn">Pay ₹149 &amp; place order</button>
     <p class="fhint secure">🔒 Secure payment by Razorpay: UPI, cards, netbanking and wallets.</p>
@@ -670,7 +672,7 @@ footer .small{opacity:.8;font-size:14.5px;margin-top:28px}
 
 <footer class="band"><div class="wrap">
   <div><svg class="footmark" id="footmark" viewBox="-60 -70 640 620" aria-hidden="true"></svg><h2>Every page begins with Dearest</h2><p style="margin-top:14px;opacity:.9">Share your idea today. Clear pricing, delivered in 24–48 hours.</p></div>
-  <div><a class="btn coral" href="#brief">Share your requirements</a><p class="small">Dearest · Feelings, powered by motion.<br>Designed and built by Jayant Choraria</p></div>
+  <div><a class="btn coral" href="#brief">Share your requirements</a><p class="small">Dearest · Feelings, powered by motion.<br>Designed and built by Jayant Choraria · <a href="mailto:hello@fromdearest.tech" style="color:inherit">hello@fromdearest.tech</a></p><p class="small pol"><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/refunds/">Refunds</a> · <a href="/delivery/">Delivery</a> · <a href="/contact/">Contact</a></p></div>
 </div></footer>
 
 <script>
