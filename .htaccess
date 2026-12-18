@@ -1,26 +1,44 @@
-# Dearest: serve the static site on the home page, keep WordPress available
+# Dearest: static site + small PHP order API
 DirectoryIndex index.html index.php
 AddType application/wasm .wasm
+Options -Indexes
+ServerSignature Off
+ErrorDocument 404 /404.html
+ErrorDocument 403 /404.html
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# always HTTPS
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+# never serve hidden files (.git, .htaccess, .env …) except Let's Encrypt checks
+RewriteRule (^|/)\.(?!well-known/) - [F,L]
+# never serve repo notes, PHP helpers or anything named private
+RewriteRule (^|/)(README|readme)\.md$ - [F,L]
+RewriteRule \.(md|log|sql|bak|old|orig|swp|ini|env|lock|sh)$ - [F,L]
+RewriteRule ^api/lib\.php$ - [F,L]
+RewriteRule (^|/)private(/|$) - [F,L]
+</IfModule>
+
 <IfModule mod_headers.c>
+Header unset X-Powered-By
+Header always unset X-Powered-By
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "SAMEORIGIN"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set Strict-Transport-Security "max-age=31536000"
+Header always set Permissions-Policy "camera=(self), microphone=(self), geolocation=(), usb=(), interest-cohort=()"
+Header always set Content-Security-Policy "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests"
+Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
+# keep customer pages, the dashboard and the API out of search engines (home and policy pages stay indexable)
+SetEnvIf Request_URI "^/" DEAREST_NOINDEX=1
+SetEnvIf Request_URI "^/(index\.html)?$" !DEAREST_NOINDEX
+SetEnvIf Request_URI "^/(terms|privacy|refunds|delivery|contact)/" !DEAREST_NOINDEX
+SetEnvIf Request_URI "^/(assets|brand)/" !DEAREST_NOINDEX
+SetEnvIf Request_URI "^/(robots\.txt|sitemap\.xml)$" !DEAREST_NOINDEX
+Header always set X-Robots-Tag "noindex, nofollow" env=DEAREST_NOINDEX
 <FilesMatch "(\.html|sw\.js)$">
 Header set Cache-Control "no-cache, must-revalidate"
 </FilesMatch>
 </IfModule>
-<IfModule mod_rewrite.c>
-RewriteEngine On
-RewriteCond %{HTTPS} !=on
-RewriteCond %{HTTP:X-Forwarded-Proto} !https
-RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
-</IfModule>
-
-# BEGIN WordPress
-<IfModule mod_rewrite.c>
-RewriteEngine On
-RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
-RewriteBase /
-RewriteRule ^index\.php$ - [L]
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule . /index.php [L]
-</IfModule>
-# END WordPress

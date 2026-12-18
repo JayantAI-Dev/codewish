@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /api/
+Disallow: /admin/
+Disallow: /revise/
+
+Sitemap: https://fromdearest.tech/sitemap.xml

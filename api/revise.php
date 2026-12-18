@@ -3,10 +3,11 @@
 declare(strict_types=1);
 require __DIR__ . '/lib.php';
 
+rate_limit($_SERVER['REQUEST_METHOD'] === 'POST' ? 'revise-post' : 'revise-get', $_SERVER['REQUEST_METHOD'] === 'POST' ? 10 : 60, $_SERVER['REQUEST_METHOD'] === 'POST' ? 3600 : 600);
 $in = $_SERVER['REQUEST_METHOD'] === 'POST' ? (json_decode((string)file_get_contents('php://input'), true) ?: []) : $_GET;
 $ref = (string)($in['o'] ?? ''); $tok = (string)($in['t'] ?? '');
 $o = load_order($ref);
-if (!$o || !hash_equals($o['token'], $tok)) fail('This link is not valid. Please use the link from your email.', 404);
+if (!preg_match('/^[a-f0-9]{32}$/', $tok) || !$o || !hash_equals($o['token'], $tok) || !empty($o['refunded'])) fail('This link is not valid. Please use the link from your email.', 404);
 
 $usedOf = fn(array $o) => count(array_filter($o['revisions'], fn($r) => empty($r['paid']) && $r['status'] !== 'awaiting_payment'));
 $pendingOf = fn(array $o) => array_values(array_filter($o['revisions'], fn($r) => in_array($r['status'], ['requested', 'synced'], true)));
@@ -18,7 +19,7 @@ $view = fn(array $o) => ['ok' => true, 'ref' => $o['ref'], 'recipient' => $o['re
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') json_out($view($o));
 
-$text = trim(mb_substr((string)($in['text'] ?? ''), 0, 3000));
+$text = clean((string)($in['text'] ?? ''), 3000);
 if ($o['status'] !== 'delivered') fail('You can ask for changes once your page has been delivered.');
 if ($pending) fail('Your last change is still being made. You can send the next one once it is live.');
 if (mb_strlen($text) < 10) fail('Please describe the change in a bit more detail.');

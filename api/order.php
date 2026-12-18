@@ -5,22 +5,33 @@ require __DIR__ . '/lib.php';
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail('Use POST', 405);
 if (!cfg('rzp_key_id')) fail('Payments are not set up yet. Please try again soon.', 503);
 
-$p = fn(string $k, int $max = 200) => trim(mb_substr((string)($_POST[$k] ?? ''), 0, $max));
-$name = $p('name', 80); $email = $p('email', 120); $phone = $p('phone', 30);
+$p = fn(string $k, int $max = 200) => clean((string)($_POST[$k] ?? ''), $max);
+
+/* bots: a hidden field real people never see, and a form filled in impossibly fast */
+if (trim((string)($_POST['website'] ?? '')) !== '' || (isset($_POST['elapsed']) && (int)$_POST['elapsed'] < 2500)) fail('Something went wrong. Please refresh the page and try again.');
+rate_limit('order', 8, 3600, 'Too many orders from this connection. Please wait a while and try again, or email hello@fromdearest.tech.');
+
+$name = $p('name', 80); $email = strtolower($p('email', 120)); $phone = $p('phone', 30);
 $occasion = $p('occasion', 60); $occOther = $p('occasion_other', 120);
 $recipient = $p('recipient', 80); $needed = $p('needed_by', 20); $vibe = $p('vibe', 40);
 $story = $p('story', 6000); $slugIn = $p('slug', 60);
+$refSource = $p('ref_source', 40); $refDetail = $p('ref_detail', 60); $landing = $p('landing', 120);
 $sections = json_decode((string)($_POST['sections'] ?? '[]'), true);
 
-if ($name === '') fail('Please add your name.');
-if (!filter_var($email, FILTER_VALIDATE_EMAIL)) fail('Please add a valid email. Your website link is sent there.');
-if (!preg_match('/^[0-9+\-\s()]{7,20}$/', $phone)) fail('Please add a valid WhatsApp number.');
+if (mb_strlen($name) < 2 || !preg_match('/\p{L}/u', $name)) fail('Please add your name.');
+if (!filter_var($email, FILTER_VALIDATE_EMAIL) || !preg_match('/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i', $email)) fail('Please add a valid email. Your website link is sent there.');
+$digits = preg_replace('/\D/', '', $phone);
+if (!preg_match('/^\+?[0-9\-\s()]{10,20}$/', $phone) || strlen($digits) < 10 || strlen($digits) > 15) fail('Please add a valid WhatsApp number.');
 if (!in_array($occasion, OCCASIONS, true)) fail('Please choose the occasion.');
-if ($recipient === '') fail('Please tell us who the page is for.');
-if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $needed)) fail('Please choose the date you need it by.');
+if ($occasion === 'Something else' && mb_strlen($occOther) < 2) fail('Please tell us the occasion.');
+if (mb_strlen($recipient) < 2) fail('Please tell us who the page is for.');
+$d = DateTime::createFromFormat('!Y-m-d', $needed);
+if (!$d || $d->format('Y-m-d') !== $needed || $needed < date('Y-m-d', time() - 86400) || $needed > date('Y-m-d', time() + 400 * 86400)) fail('Please choose the date you need it by.');
+if (!in_array($vibe, VIBES, true)) $vibe = 'Surprise me';
 if (mb_strlen($story) < 20) fail('Please share a little more of your story (at least a couple of lines).');
+if ($refSource !== '' && !in_array($refSource, REF_SOURCES, true)) $refSource = 'Other';
 if (!is_array($sections)) $sections = [];
-$sections = array_values(array_unique(array_filter($sections, fn($s) => in_array($s, SECTIONS, true))));
+$sections = array_values(array_unique(array_filter($sections, fn($s) => is_string($s) && in_array($s, SECTIONS, true))));
 if (!$sections) fail('Please pick at least one section.');
 if (($_POST['agree'] ?? '') !== '1') fail('Please tick the box to confirm the price and revision policy.');
 
@@ -69,7 +80,8 @@ $amount = price_for(count($sections));
 $order = ['ref'=>$ref,'token'=>bin2hex(random_bytes(16)),'created'=>time(),'status'=>'created',
   'name'=>$name,'email'=>$email,'phone'=>$phone,'occasion'=>$occasion,'occasion_other'=>$occOther,'recipient'=>$recipient,
   'needed_by'=>$needed,'vibe'=>$vibe,'sections'=>$sections,'story'=>$story,'slug'=>$slug,'files'=>$saved,'music'=>$music,
-  'amount'=>$amount,'revisions'=>[],'emails'=>[]];
+  'amount'=>$amount,'revisions'=>[],'emails'=>[],
+  'ref_source'=>$refSource,'ref_detail'=>$refDetail,'landing'=>$landing,'ip_hash'=>substr(hash('sha256', client_ip()), 0, 12)];
 try {
   $rz = rzp('POST', 'orders', ['amount'=>$amount * 100,'currency'=>'INR','receipt'=>$ref,'notes'=>['ref'=>$ref,'page'=>$slug]]);
 } catch (RuntimeException $e) { fail('We could not start the payment. Please try again in a minute.', 502); }

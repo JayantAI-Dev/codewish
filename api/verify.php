@@ -3,6 +3,7 @@
 declare(strict_types=1);
 require __DIR__ . '/lib.php';
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail('Use POST', 405);
+rate_limit('verify', 30, 600);
 $in = json_decode((string)file_get_contents('php://input'), true) ?: [];
 $ref = (string)($in['ref'] ?? ''); $oid = (string)($in['razorpay_order_id'] ?? '');
 $pid = (string)($in['razorpay_payment_id'] ?? ''); $sig = (string)($in['razorpay_signature'] ?? '');

@@ -2,6 +2,7 @@
 /* Dearest order system: shared helpers.
    Secrets and customer data live OUTSIDE public_html, in ../private (next to public_html). */
 declare(strict_types=1);
+if (PHP_SAPI !== 'cli' && realpath((string)($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) { http_response_code(404); exit; }
 
 const BASE_PRICE = 149;      // rupees, includes 3 sections
 const BASE_SECTIONS = 3;
@@ -37,8 +38,48 @@ function fail(string $msg, int $code = 400): void { json_out(['ok' => false, 'er
 
 function price_for(int $n): int { return BASE_PRICE + EXTRA_PRICE * max(0, $n - BASE_SECTIONS); }
 
+const VIBES = ['Fun and playful','Romantic','Emotional and heartfelt','Elegant and minimal','Surprise me'];
+const REF_SOURCES = ['Instagram','WhatsApp','A friend or family','Google search','YouTube','Saw a Dearest page','Referral link','Other'];
+
+/* Strip control characters (keeps line breaks and tabs) and stray HTML tags from customer text. */
+function clean(string $s, int $max): string {
+  $s = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F\x{200B}-\x{200F}\x{202A}-\x{202E}]/u', '', $s) ?? '';
+  $s = strip_tags($s);
+  return trim(mb_substr($s, 0, $max));
+}
+
+/* ---------- abuse protection ---------- */
+function client_ip(): string {
+  $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
+  $fwd = trim(explode(',', (string)($_SERVER['HTTP_X_FORWARDED_FOR'] ?? ''))[0]);
+  return $fwd !== '' && filter_var($fwd, FILTER_VALIDATE_IP) ? "$ip|$fwd" : $ip;
+}
+/* Allow at most $max hits per $window seconds for this visitor (and 20x that for everyone together). */
+function rate_limit(string $bucket, int $max, int $window, string $msg = 'Too many attempts. Please wait a few minutes and try again.'): void {
+  $d = priv_dir() . '/ratelimit'; if (!is_dir($d)) @mkdir($d, 0700, true);
+  foreach ([[$bucket . '|' . client_ip(), $max], [$bucket . '|ALL', $max * 20]] as [$key, $lim]) {
+    $f = "$d/" . hash('sha256', $key) . '.json';
+    $h = fopen($f, 'c+'); if (!$h) continue; flock($h, LOCK_EX);
+    $now = time(); $hits = array_values(array_filter(json_decode((string)stream_get_contents($h), true) ?: [], fn($t) => $t > $now - $window));
+    $over = count($hits) >= $lim;
+    if (!$over) $hits[] = $now;
+    ftruncate($h, 0); rewind($h); fwrite($h, json_encode($hits)); flock($h, LOCK_UN); fclose($h);
+    if ($over) { header('Retry-After: ' . $window); fail($msg, 429); }
+  }
+  if (mt_rand(1, 200) === 1) foreach (glob("$d/*.json") ?: [] as $x) if (filemtime($x) < time() - 86400) @unlink($x);
+}
+
+/* ---------- settings (changed from the admin dashboard) ---------- */
+function settings(): array { $f = priv_dir() . '/settings.json'; return is_file($f) ? (json_decode((string)file_get_contents($f), true) ?: []) : []; }
+function save_settings(array $s): void { $f = priv_dir() . '/settings.json'; file_put_contents("$f.tmp", json_encode($s, JSON_PRETTY_PRINT), LOCK_EX); rename("$f.tmp", $f); @chmod($f, 0600); }
+function owner_emails(): array {
+  $list = settings()['alert_emails'] ?? preg_split('/[\s,;]+/', (string)cfg('owner_email', ''));
+  return array_values(array_unique(array_filter($list, fn($e) => filter_var($e, FILTER_VALIDATE_EMAIL))));
+}
+function notify_owner(string $subject, string $html): void { foreach (owner_emails() as $e) send_mail($e, $subject, $html); }
+
 /* ---------- slugs (page addresses) ---------- */
-const RESERVED = ['api','assets','vendor','brand','revise','private','index','sw','wp-admin','wp-content','wp-includes','wp-json','admin','login','cgi-bin','order','orders','thanks','terms','privacy','refunds','delivery','contact','about','arya-mallika','adesh-rashmi','stories'];
+const RESERVED = ['api','assets','vendor','brand','revise','private','index','sw','wp-admin','wp-content','wp-includes','wp-json','admin','login','cgi-bin','order','orders','thanks','terms','privacy','refunds','delivery','contact','about','arya-mallika','adesh-rashmi','stories','404','dashboard','setup','test','www','mail','email','static','files','uploads','checkout','pay','payment'];
 function slugify(string $s): string {
   $s = strtolower(trim($s));
   $s = preg_replace('/[^a-z0-9]+/', '-', $s);
@@ -167,7 +208,7 @@ function gh_commit(array $files, string $message): void {
 
 /* What the builder sees: everything except internal payment/token fields. */
 function public_brief(array $o): array {
-  $keep = ['ref','created','name','email','phone','occasion','occasion_other','recipient','needed_by','vibe','sections','section_notes','story','slug','files','music','amount','revisions'];
+  $keep = ['ref','created','name','occasion','occasion_other','recipient','needed_by','vibe','sections','section_notes','story','slug','files','music','amount','revisions'];
   $b = array_intersect_key($o, array_flip($keep));
   $b['url'] = SITE . '/' . $o['slug'] . '/';
   $b['revisions'] = array_map(fn($r) => array_intersect_key($r, array_flip(['n','text','created','paid'])),
@@ -189,8 +230,10 @@ function mark_paid(string $ref, string $rzpOrderId, string $paymentId): array {
           . '<p>You will receive another email with the link as soon as it is ready, within 24 to 48 hours and usually much sooner.</p>'
           . '<p style="background:#fff0e6;border-radius:12px;padding:14px 16px;font-size:15px">Order: <b>' . h($ref) . '</b><br>Page address: <b>' . h($url) . '</b><br>Sections: ' . h(implode(', ', $o['sections'])) . '</p>'
           . '<p>After it is delivered you can ask for up to ' . FREE_REVISIONS . ' rounds of changes for free. Extra rounds are ₹' . REVISION_PRICE . ' each.</p>'));
-        if ($owner = cfg('owner_email')) send_mail($owner, "New order $ref: ₹{$o['amount']} for {$o['recipient']}", mail_layout('New paid order',
-          '<p><b>' . h($o['name']) . '</b> (' . h($o['email']) . ', ' . h($o['phone']) . ') ordered a <b>' . h($o['occasion']) . '</b> page for <b>' . h($o['recipient']) . '</b>.</p><p>Address: ' . h($url) . '<br>Needed by: ' . h($o['needed_by']) . '<br>Sections: ' . h(implode(', ', $o['sections'])) . '</p><p>It will be picked up by the builder automatically.</p>'));
+        $src = trim(($o['ref_source'] ?? '') . (($o['ref_detail'] ?? '') !== '' ? ' · ' . $o['ref_detail'] : ''));
+        notify_owner("💰 New order $ref: ₹{$o['amount']} for {$o['recipient']}", mail_layout('New paid order',
+          '<p><b>' . h($o['name']) . '</b> (' . h($o['email']) . ', ' . h($o['phone']) . ') ordered a <b>' . h($o['occasion']) . '</b> page for <b>' . h($o['recipient']) . '</b>.</p><p>Address: ' . h($url) . '<br>Needed by: ' . h($o['needed_by']) . '<br>Sections: ' . h(implode(', ', $o['sections'])) . '<br>Came from: ' . h($src ?: 'not given') . '</p><p>It will be picked up by the builder automatically.</p>',
+          'Open dashboard', SITE . '/admin/'));
       }
       return $o;
     }
@@ -208,4 +251,31 @@ function revision_ack(array $o, array $r): void {
   send_mail($o['email'], 'We got your changes for ' . $o['recipient'] . "'s page", mail_layout('Your changes are on their way',
     '<p>Hi ' . h($o['name']) . ', we received revision #' . $r['n'] . ' and will update your page soon. You will get an email as soon as it is live.</p>'
     . '<p style="background:#fff0e6;border-radius:12px;padding:14px 16px;font-size:15px;white-space:pre-wrap">' . h($r['text']) . '</p>'));
+  notify_owner("✏️ Revision #{$r['n']} requested: {$o['ref']}" . (!empty($r['paid']) ? ' (paid ₹' . REVISION_PRICE . ')' : ' (free)'), mail_layout('Change requested',
+    '<p><b>' . h($o['name']) . '</b> asked for a change to ' . h(SITE . '/' . $o['slug'] . '/') . ':</p><p style="background:#fff0e6;border-radius:12px;padding:14px 16px;font-size:15px;white-space:pre-wrap">' . h($r['text']) . '</p>',
+    'Open dashboard', SITE . '/admin/'));
+}
+/* Owner-facing view of an order for the admin dashboard (no tokens or secrets except the revise link). */
+function admin_row(array $o): array {
+  $st = $o['status'] ?? 'created';
+  $revs = $o['revisions'] ?? [];
+  $paidRevs = count(array_filter($revs, fn($r) => !empty($r['paid'])));
+  $revPending = count(array_filter($revs, fn($r) => in_array($r['status'] ?? '', ['requested','synced'], true)));
+  if (!empty($o['refunded'])) { $g = 'refunded'; $label = 'Refunded'; }
+  elseif ($st === 'created') { $g = 'unpaid'; $label = time() - (int)$o['created'] < 7200 ? 'Awaiting payment' : 'Payment not completed'; }
+  elseif ($st === 'abandoned') { $g = 'unpaid'; $label = 'Abandoned'; }
+  elseif (in_array($st, ['paid','synced'], true)) { $g = !empty($o['needs_help']) ? 'failed' : 'progress'; $label = $g === 'failed' ? 'Needs attention' : ($st === 'paid' ? 'Paid, queued' : 'Being built'); }
+  else { $g = 'delivered'; $label = $revPending ? 'Revision in progress' : 'Delivered'; }
+  $paid = !empty($o['paid_at']);
+  $revenue = empty($o['refunded']) && $paid ? (int)$o['amount'] + $paidRevs * REVISION_PRICE : 0;
+  $late = in_array($g, ['progress','failed'], true) && ($o['needed_by'] ?? '9999') < date('Y-m-d');
+  return ['ref'=>$o['ref'],'created'=>$o['created'],'paid_at'=>$o['paid_at'] ?? null,'delivered_at'=>$o['delivered_at'] ?? null,
+    'group'=>$g,'label'=>$label,'late'=>$late,'needs_help'=>$o['needs_help'] ?? null,'refunded'=>!empty($o['refunded']),
+    'name'=>$o['name'],'email'=>$o['email'],'phone'=>$o['phone'],'occasion'=>$o['occasion'],'occasion_other'=>$o['occasion_other'] ?? '',
+    'recipient'=>$o['recipient'],'needed_by'=>$o['needed_by'],'vibe'=>$o['vibe'] ?? '','sections'=>$o['sections'],'story'=>$o['story'],
+    'photos'=>count($o['files'] ?? []),'music'=>!empty($o['music']),'slug'=>$o['slug'],'url'=>SITE . '/' . $o['slug'] . '/',
+    'amount'=>(int)$o['amount'],'revenue'=>$revenue,'payment_id'=>$o['payment_id'] ?? null,
+    'ref_source'=>$o['ref_source'] ?? '','ref_detail'=>$o['ref_detail'] ?? '','landing'=>$o['landing'] ?? '',
+    'revisions'=>array_map(fn($r) => ['n'=>$r['n'],'text'=>$r['text'],'created'=>$r['created'],'paid'=>!empty($r['paid']),'status'=>$r['status']], $revs),
+    'revise_url'=>$paid ? revise_url($o) : null];
 }

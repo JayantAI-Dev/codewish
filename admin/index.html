@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Dashboard · Dearest</title>
+<link rel="icon" type="image/webp" href="/assets/logo-heart.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--wine:#5b1230;--wine2:#7a1d42;--rose:#a3174a;--blush:#f9c6d3;--bg:#fffaf6;--paper:#fff0e6;--ink:#2a0d18;--mute:#6b4a55;--line:#f0d9cc;
+  --green:#1f7a4d;--greenbg:#e3f4ea;--amber:#9a5b00;--amberbg:#fff1d6;--red:#b4232f;--redbg:#fde4e4;--blue:#2c4f9e;--bluebg:#e5ecfb;--grey:#6e6268;--greybg:#f1ebe8}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Figtree,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--rose)}
+[hidden]{display:none!important}
+header{background:var(--wine);color:#fff;position:sticky;top:0;z-index:5}
+.hd{max-width:1240px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:21px 'Young Serif',Georgia,serif}
+.brand img{width:28px;height:28px}.brand small{font:600 12px Figtree,sans-serif;opacity:.7;letter-spacing:.06em;text-transform:uppercase;margin-left:4px}
+.hd .sp{flex:1}
+.hbtn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:99px;padding:7px 14px;cursor:pointer;font-weight:600;font-size:14px}
+.hbtn:hover{background:rgba(255,255,255,.2)}
+.upd{font-size:13px;opacity:.75}
+main{max-width:1240px;margin:0 auto;padding:22px 18px 60px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:20px}
+h1{font:clamp(24px,3.4vw,32px)/1.2 'Young Serif',Georgia,serif;margin:0}
+h2{font:19px/1.3 'Young Serif',Georgia,serif;margin:0 0 12px}
+.mute{color:var(--mute)}
+.btn{border:0;background:var(--wine);color:#fff;border-radius:99px;padding:11px 20px;font-weight:700;cursor:pointer}
+.btn:hover{background:var(--wine2)}.btn:disabled{opacity:.6;cursor:default}
+.btn.ghost{background:transparent;color:var(--wine);border:1.5px solid var(--line)}.btn.ghost:hover{border-color:var(--wine)}
+.btn.sm{padding:7px 14px;font-size:13.5px}
+input[type=text],input[type=password],input[type=email],input[type=search],select,textarea{width:100%;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--rose);box-shadow:0 0 0 3px rgba(163,23,74,.12)}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+.err{color:var(--red);font-weight:600;min-height:1.4em;margin:8px 0 0;font-size:14px}
+.okmsg{color:var(--green);font-weight:600;font-size:14px}
+/* auth */
+.auth{max-width:400px;margin:8vh auto 0}.auth .card{padding:28px}.auth h1{margin-bottom:6px}.auth p{margin:0 0 18px}
+.auth form>div{margin-bottom:14px}
+/* toolbar */
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:4px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;border-radius:99px;padding:7px 14px;cursor:pointer;font-weight:600;font-size:14px;color:var(--mute)}
+.seg button.on{background:var(--wine);color:#fff}
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:16px 18px;cursor:default;position:relative}
+.kpi.click{cursor:pointer}.kpi.click:hover{border-color:var(--rose)}
+.kpi .k{font-size:13px;font-weight:600;color:var(--mute);display:flex;align-items:center;gap:7px}
+.kpi .v{font:30px/1.15 'Young Serif',Georgia,serif;margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:12.5px;color:var(--mute);margin-top:2px}
+.kpi.hero{background:var(--wine);color:#fff;border-color:var(--wine)}.kpi.hero .k,.kpi.hero .s{color:rgba(255,255,255,.75)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+/* grid */
+.grid2{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-bottom:16px}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}}
+/* chart */
+.chart{display:flex;align-items:flex-end;gap:3px;height:170px;padding-top:8px;border-bottom:1px solid var(--line)}
+.bar{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative}
+.bar i{display:block;background:var(--wine);border-radius:4px 4px 0 0;min-height:0;transition:height .4s}
+.bar i.z{background:var(--line);min-height:2px}
+.bar:hover i{background:var(--rose)}
+.bar .tip{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:12px;padding:4px 8px;border-radius:8px;white-space:nowrap;pointer-events:none;opacity:0;z-index:2}
+.bar:hover .tip{opacity:1}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:6px}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-top:4px}
+/* sources */
+.src{display:grid;grid-template-columns:1fr auto auto;gap:8px 14px;align-items:center;font-size:14px}
+.src .nm{display:flex;flex-direction:column;gap:4px;min-width:0}
+.src .nm b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.src .track{height:6px;background:var(--greybg);border-radius:9px;overflow:hidden}.src .track i{display:block;height:100%;background:var(--rose);border-radius:9px}
+.src .n,.src .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.src .r{color:var(--mute)}
+.src .hd2{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.codes{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:13.5px}
+.codes span{display:inline-block;background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:3px 10px;margin:3px 4px 0 0}
+/* table */
+.tbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.tbar .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tbar input[type=search]{width:240px;padding:8px 12px;border-radius:99px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-size:13.5px;font-weight:600;cursor:pointer;color:var(--mute)}
+.tabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.tabs button em{font-style:normal;opacity:.7;margin-left:4px}
+.tw{overflow-x:auto;margin:0 -20px;padding:0 20px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:820px}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{cursor:pointer}tbody tr:hover td{background:#fff}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}th.num{text-align:right}
+td .sub{display:block;font-size:12.5px;color:var(--mute)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.g-progress{background:var(--bluebg);color:var(--blue)}.g-delivered{background:var(--greenbg);color:var(--green)}
+.g-failed{background:var(--redbg);color:var(--red)}.g-unpaid{background:var(--greybg);color:var(--grey)}.g-refunded{background:var(--amberbg);color:var(--amber)}
+.late{background:var(--redbg);color:var(--red);font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:4px}
+.empty{text-align:center;color:var(--mute);padding:36px 10px}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(42,13,24,.35);z-index:10;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(560px,100%);background:var(--bg);z-index:11;transform:translateX(100%);transition:transform .25s cubic-bezier(.2,.8,.2,1);overflow-y:auto;box-shadow:-20px 0 60px rgba(42,13,24,.18)}
+.drawer.on{transform:none}
+.dh{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:16px 20px;display:flex;align-items:start;gap:12px;z-index:1}
+.dh h2{margin:0}.dh .sp{flex:1}
+.x{border:0;background:var(--paper);border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:16px;flex:none}
+.db{padding:18px 20px 40px}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;font-size:14px;margin:0 0 18px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;word-break:break-word}
+.story{background:var(--paper);border-radius:14px;padding:14px 16px;white-space:pre-wrap;font-size:14.5px;margin:0 0 18px;word-break:break-word}
+.rev{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px;font-size:14px}
+.rev b{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}.rev p{margin:0;white-space:pre-wrap;word-break:break-word}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 20px}
+.chipl{display:flex;flex-wrap:wrap;gap:6px}.chipl span{background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:13px}
+.note{background:var(--redbg);color:var(--red);border-radius:12px;padding:10px 14px;font-size:14px;margin:0 0 16px}
+/* settings */
+.set>div{margin-bottom:22px}
+.emrow{display:flex;gap:8px;margin-bottom:8px}.emrow input{flex:1}
+.emrow button{flex:none}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;font-size:14px;opacity:0;transition:.25s;z-index:20;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media (max-width:600px){.hd .upd{display:none}.tbar input[type=search]{width:100%}.tbar .r{width:100%}.kpi .v{font-size:26px}}
+</style></head>
+<body>
+<header><div class="hd">
+  <a class="brand" href="/admin/"><img src="/assets/logo-heart.webp" alt="">Dearest <small>Admin</small></a>
+  <span class="sp"></span>
+  <span class="upd" id="upd"></span>
+  <button class="hbtn" id="bSet" hidden>Settings</button>
+  <button class="hbtn" id="bOut" hidden>Log out</button>
+</div></header>
+
+<main>
+  <!-- setup (first time) -->
+  <section class="auth" id="vSetup" hidden><div class="card">
+    <h1>Set your password</h1><p class="mute">This is a one-time step. Choose a password for the Dearest dashboard (10+ characters). Save it in your password manager.</p>
+    <form id="fSetup"><div><label for="sp1">New password</label><input type="password" id="sp1" autocomplete="new-password" minlength="10" required></div>
+      <div><label for="sp2">Type it again</label><input type="password" id="sp2" autocomplete="new-password" minlength="10" required></div>
+      <button class="btn" style="width:100%">Save and open dashboard</button><p class="err" id="eSetup" role="alert"></p></form>
+  </div></section>
+
+  <!-- login -->
+  <section class="auth" id="vLogin" hidden><div class="card">
+    <h1>Welcome back</h1><p class="mute">Log in to see Dearest orders.</p>
+    <form id="fLogin"><input type="text" name="username" value="admin" autocomplete="username" hidden>
+      <div><label for="lp">Password</label><input type="password" id="lp" autocomplete="current-password" required></div>
+      <button class="btn" style="width:100%">Log in</button><p class="err" id="eLogin" role="alert"></p></form>
+  </div></section>
+
+  <!-- dashboard -->
+  <section id="vDash" hidden>
+    <div class="top">
+      <div><h1>Orders &amp; revenue</h1><p class="mute" style="margin:4px 0 0" id="sub"></p></div>
+      <div class="seg" id="range">
+        <button data-r="today">Today</button><button data-r="7">7 days</button><button data-r="30">30 days</button><button data-r="month">This month</button><button data-r="all" class="on">All time</button>
+      </div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid2">
+      <div class="card"><h2>Daily orders &amp; revenue</h2><div class="chart" id="chart"></div><div class="axis" id="axis"></div>
+        <div class="legend" id="chartSum"></div></div>
+      <div class="card"><h2>Where customers come from</h2><div id="sources"></div></div>
+    </div>
+    <div class="card">
+      <div class="tbar">
+        <div class="tabs" id="tabs"></div>
+        <div class="r"><input type="search" id="q" placeholder="Search name, email, order, page…" aria-label="Search orders"><button class="btn ghost sm" id="csv">Export CSV</button></div>
+      </div>
+      <div class="tw"><table><thead><tr><th>Date</th><th>Order</th><th>Customer</th><th>For</th><th>Source</th><th class="num">Amount</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
+    </div>
+  </section>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-modal="true" role="dialog"><div class="dh"><div><h2 id="dT"></h2><div id="dS" class="mute" style="font-size:13.5px"></div></div><span class="sp"></span><button class="x" id="dX" aria-label="Close">✕</button></div><div class="db" id="dB"></div></aside>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+Math.round(n||0).toLocaleString('en-IN');
+const fmtD=t=>t?new Date(t*1000).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'';
+const fmtDT=t=>t?new Date(t*1000).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}):'—';
+const GROUPS={progress:['In progress','#2c4f9e'],delivered:['Delivered','#1f7a4d'],failed:['Needs attention','#b4232f'],unpaid:['Unpaid','#6e6268'],refunded:['Refunded','#9a5b00']};
+const params=new URLSearchParams(location.search), setupKey=params.get('setup')||'';
+if(setupKey) history.replaceState(null,'','/admin/');
+let DATA=null, range='all', tab='paid', q='', openRef=null, timer=null;
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2400)}
+async function api(a,body){
+  const r=await fetch('/api/admin.php?a='+a,body?{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Dearest':'admin'},body:JSON.stringify(body)}:{credentials:'same-origin',cache:'no-store'});
+  const j=await r.json().catch(()=>({ok:false,error:'Server error ('+r.status+')'}));
+  if(r.status===401&&a!=='login'&&a!=='password'){show('login');throw new Error(j.error)}
+  if(!j.ok) throw new Error(j.error||'Something went wrong');
+  return j;
+}
+function show(v){
+  ['vSetup','vLogin','vDash'].forEach(id=>$(id).hidden=id!=='v'+v[0].toUpperCase()+v.slice(1));
+  $('bSet').hidden=$('bOut').hidden=v!=='dash';
+  if(v!=='dash'){clearInterval(timer);$('upd').textContent=''}
+  if(v==='login')setTimeout(()=>$('lp').focus(),50);
+}
+async function boot(){
+  try{const m=await api('me');
+    if(m.setup_needed){ if(setupKey){show('setup');setTimeout(()=>$('sp1').focus(),50)} else {show('login');$('eLogin').textContent='No password set yet. Open the setup link you were given.'} return }
+    if(m.logged){show('dash');load()} else show('login');
+  }catch(e){show('login');$('eLogin').textContent=e.message}
+}
+$('fSetup').onsubmit=async e=>{e.preventDefault();const a=$('sp1').value,b=$('sp2').value;$('eSetup').textContent='';
+  if(a.length<10)return $('eSetup').textContent='Use at least 10 characters.'; if(a!==b)return $('eSetup').textContent='The two passwords do not match.';
+  try{await api('setup',{key:setupKey,password:a});show('dash');load()}catch(x){$('eSetup').textContent=x.message}};
+$('fLogin').onsubmit=async e=>{e.preventDefault();$('eLogin').textContent='';const b=e.submitter;b.disabled=true;
+  try{await api('login',{password:$('lp').value});$('lp').value='';show('dash');load()}catch(x){$('eLogin').textContent=x.message}finally{b.disabled=false}};
+$('bOut').onclick=async()=>{await api('logout',{}).catch(()=>{});DATA=null;closeDrawer();show('login')};
+
+async function load(quiet){
+  try{DATA=await api('orders');render();$('upd').textContent='Updated '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+    if(openRef&&!$('drawer').classList.contains('set')){const o=DATA.orders.find(x=>x.ref===openRef);if(o)openOrder(o.ref,true)}
+  }catch(e){if(!quiet)toast(e.message)}
+  clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)load(true)},60000);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&DATA)load(true)});
+
+function inRange(t){
+  if(!t)return false; if(range==='all')return true;
+  const now=new Date(), d=new Date(t*1000);
+  if(range==='today')return d.toDateString()===now.toDateString();
+  if(range==='month')return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
+  const start=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(+range-1)); return d>=start;
+}
+function render(){
+  const all=DATA.orders, R=all.filter(o=>inRange(o.paid_at||o.created));
+  const paid=R.filter(o=>o.paid_at), live=paid.filter(o=>!o.refunded);
+  const cnt=g=>R.filter(o=>o.group===g).length;
+  const rev=live.reduce((s,o)=>s+o.revenue,0), revRev=live.reduce((s,o)=>s+o.revisions.filter(r=>r.paid).length*DATA.prices.revision,0);
+  const unpaid=cnt('unpaid'), conv=(paid.length+unpaid)?Math.round(paid.length/(paid.length+unpaid)*100):0;
+  const allLive=all.filter(o=>o.paid_at&&!o.refunded); const lateN=all.filter(o=>o.late).length;
+  const revCount=R.reduce((s,o)=>s+o.revisions.length,0);
+  const K=[
+    ['hero','Revenue',inr(rev),revRev?`incl. ${inr(revRev)} from paid changes`:(live.length?`avg ${inr(rev/live.length)} per order`:'No paid orders yet'),null],
+    ['','Paid orders',paid.length,`${conv}% of checkouts paid`,'paid','#5b1230'],
+    ['','In progress',cnt('progress'),lateN?`${lateN} past the needed-by date`:'being built now','progress'],
+    ['','Delivered',cnt('delivered'),revCount?`${revCount} change request${revCount>1?'s':''}`:'pages live','delivered'],
+    ['','Needs attention',cnt('failed'),'builder asked for help','failed'],
+    ['','Unpaid / abandoned',unpaid,'started but did not pay','unpaid'],
+    ['','Refunded',cnt('refunded'),'excluded from revenue','refunded'],
+  ];
+  $('kpis').innerHTML=K.map(([c,k,v,s,g,col])=>`<div class="kpi ${c} ${g?'click':''}" ${g?`data-g="${g}"`:''}><div class="k">${g&&GROUPS[g]?`<span class="dot" style="background:${GROUPS[g][1]}"></span>`:g==='paid'?`<span class="dot" style="background:${col}"></span>`:''}${esc(k)}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('');
+  $('kpis').querySelectorAll('[data-g]').forEach(el=>el.onclick=()=>{tab=el.dataset.g;renderTable();$('rows').closest('.card').scrollIntoView({behavior:'smooth',block:'start'})});
+  {const pc=all.filter(o=>o.paid_at).length;$('sub').textContent=`${pc} paid order${pc===1?'':'s'} all time · ${inr(allLive.reduce((s,o)=>s+o.revenue,0))} total revenue`;}
+  renderChart(); renderSources(live); renderTable();
+}
+function renderChart(){
+  const days=range==='today'?1:range==='7'?7:range==='month'?new Date().getDate():30, n=Math.max(days,range==='today'?1:7);
+  const now=new Date(), b=[];
+  for(let i=n-1;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);b.push({d,key:d.toDateString(),orders:0,rev:0})}
+  DATA.orders.forEach(o=>{if(!o.paid_at||o.refunded)return;const k=new Date(o.paid_at*1000).toDateString();const x=b.find(y=>y.key===k);if(x){x.orders++;x.rev+=o.revenue}});
+  const max=Math.max(1,...b.map(x=>x.rev));
+  $('chart').innerHTML=b.map(x=>`<div class="bar"><span class="tip">${x.d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})}: ${x.orders} order${x.orders===1?'':'s'} · ${inr(x.rev)}</span><i class="${x.rev?'':'z'}" style="height:${x.rev?Math.max(4,x.rev/max*100):0}%"></i></div>`).join('');
+  const f=d=>d.toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+  $('axis').innerHTML=`<span>${f(b[0].d)}</span>${b.length>2?`<span>${f(b[Math.floor(b.length/2)].d)}</span>`:''}<span>${b.length>1?f(b[b.length-1].d):''}</span>`;
+  const to=b.reduce((s,x)=>s+x.orders,0), tr=b.reduce((s,x)=>s+x.rev,0);
+  $('chartSum').innerHTML=`<span>Last ${b.length} day${b.length>1?'s':''}: <b>${to}</b> paid order${to===1?'':'s'}</span><span><b>${inr(tr)}</b> revenue</span>`;
+}
+function renderSources(live){
+  const m={}; live.forEach(o=>{const k=o.ref_source||'Not given';(m[k]=m[k]||{n:0,r:0});m[k].n++;m[k].r+=o.revenue});
+  const rows=Object.entries(m).sort((a,b)=>b[1].n-a[1].n||b[1].r-a[1].r), tot=live.length||1;
+  const codes={}; live.forEach(o=>{const c=(o.ref_detail||'').trim();if(c){const k=c.toLowerCase();(codes[k]=codes[k]||{c,n:0});codes[k].n++}});
+  const cl=Object.values(codes).sort((a,b)=>b.n-a.n).slice(0,20);
+  $('sources').innerHTML=rows.length?`<div class="src"><span class="hd2">Source</span><span class="hd2 n">Orders</span><span class="hd2 r">Revenue</span>${rows.map(([k,v])=>`<div class="nm"><b>${esc(k)}</b><span class="track"><i style="width:${v.n/tot*100}%"></i></span></div><span class="n">${v.n} <small class="mute">(${Math.round(v.n/tot*100)}%)</small></span><span class="r">${inr(v.r)}</span>`).join('')}</div>`
+    +(cl.length?`<div class="codes"><b>Referred by / codes</b><br>${cl.map(x=>`<span>${esc(x.c)} · ${x.n}</span>`).join('')}</div>`:'')
+    :`<p class="mute">No paid orders in this period yet. When customers pick "How did you find Dearest?" in the form, it shows up here.</p>`;
+}
+function renderTable(){
+  const R=DATA.orders.filter(o=>inRange(o.paid_at||o.created));
+  const T=[['paid','Paid',o=>!!o.paid_at],['progress','In progress',o=>o.group==='progress'],['delivered','Delivered',o=>o.group==='delivered'],['failed','Needs attention',o=>o.group==='failed'],['unpaid','Unpaid',o=>o.group==='unpaid'],['refunded','Refunded',o=>o.group==='refunded'],['all','Everything',()=>true]];
+  if(!T.find(t=>t[0]===tab))tab='paid';
+  $('tabs').innerHTML=T.map(([k,l,fn])=>`<button data-t="${k}" class="${k===tab?'on':''}">${l}<em>${R.filter(fn).length}</em></button>`).join('');
+  $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;renderTable()});
+  const fn=T.find(t=>t[0]===tab)[2], qq=q.trim().toLowerCase();
+  const rows=R.filter(fn).filter(o=>!qq||[o.ref,o.name,o.email,o.phone,o.recipient,o.slug,o.occasion,o.ref_source,o.ref_detail].join(' ').toLowerCase().includes(qq));
+  renderTable.rows=rows;
+  $('rows').innerHTML=rows.length?rows.map(o=>`<tr data-r="${esc(o.ref)}" tabindex="0">
+    <td>${fmtD(o.paid_at||o.created)}<span class="sub">${new Date((o.paid_at||o.created)*1000).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}</span></td>
+    <td><span class="mono">${esc(o.ref)}</span><span class="sub">/${esc(o.slug)}</span></td>
+    <td>${esc(o.name)}<span class="sub">${esc(o.email)}</span></td>
+    <td>${esc(o.recipient)}<span class="sub">${esc(o.occasion)} · ${o.sections.length} sections</span></td>
+    <td>${esc(o.ref_source||'—')}${o.ref_detail?`<span class="sub">${esc(o.ref_detail)}</span>`:''}</td>
+    <td class="num">${inr(o.paid_at?o.revenue||o.amount:o.amount)}${o.revisions.some(r=>r.paid)?`<span class="sub">incl. changes</span>`:''}</td>
+    <td><span class="pill g-${o.group}">${esc(o.label)}</span>${o.late?'<span class="late">LATE</span>':''}</td></tr>`).join('')
+    :`<tr><td colspan="7" class="empty">${qq?'No orders match your search.':'No orders here yet.'}</td></tr>`;
+}
+$('rows').addEventListener('click',e=>{const tr=e.target.closest('tr[data-r]');if(tr)openOrder(tr.dataset.r)});
+$('rows').addEventListener('keydown',e=>{if(e.key==='Enter'){const tr=e.target.closest('tr[data-r]');if(tr)openOrder(tr.dataset.r)}});
+$('q').addEventListener('input',e=>{q=e.target.value;renderTable()});
+$('range').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;range=b.dataset.r;$('range').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));render()});
+
+/* drawer */
+function openDrawer(){$('drawer').classList.add('on');$('scrim').classList.add('on')}
+function closeDrawer(){$('drawer').classList.remove('on','set');$('scrim').classList.remove('on');openRef=null}
+$('dX').onclick=closeDrawer;$('scrim').onclick=closeDrawer;addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
+function openOrder(ref,refresh){
+  const o=DATA.orders.find(x=>x.ref===ref);if(!o)return;openRef=ref;$('drawer').classList.remove('set');
+  $('dT').textContent=`${o.recipient} · ${o.occasion}`;
+  $('dS').innerHTML=`<span class="mono">${esc(o.ref)}</span> · <span class="pill g-${o.group}">${esc(o.label)}</span>${o.late?'<span class="late">LATE</span>':''}`;
+  const kv=(k,v)=>v===''||v==null?'':`<dt>${k}</dt><dd>${v}</dd>`;
+  $('dB').innerHTML=(o.needs_help?`<div class="note"><b>Builder message:</b> ${esc(o.needs_help)}</div>`:'')+
+  `<div class="acts">${o.paid_at?`<a class="btn sm" href="${esc(o.url)}" target="_blank" rel="noopener">Open page</a>`:''}
+    <a class="btn ghost sm" href="mailto:${esc(o.email)}?subject=${encodeURIComponent('Your Dearest page for '+o.recipient)}">Email customer</a>
+    ${o.phone?`<a class="btn ghost sm" href="https://wa.me/${esc(o.phone.replace(/\D/g,'').replace(/^(\d{10})$/,'91$1'))}" target="_blank" rel="noopener">WhatsApp</a>`:''}
+    ${o.revise_url?`<button class="btn ghost sm" data-copy="${esc(o.revise_url)}">Copy changes link</button>`:''}
+    ${o.paid_at?`<button class="btn ghost sm" id="bRef">${o.refunded?'Undo refunded':'Mark as refunded'}</button>`:''}</div>
+  <dl class="kv">
+    ${kv('Customer',`${esc(o.name)}<br><a href="mailto:${esc(o.email)}">${esc(o.email)}</a><br>${esc(o.phone)}`)}
+    ${kv('Page',o.paid_at?`<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.url.replace('https://',''))}</a>`:esc(o.url.replace('https://','')))}
+    ${kv('Occasion',esc(o.occasion)+(o.occasion_other?` (${esc(o.occasion_other)})`:''))}
+    ${kv('Feel',esc(o.vibe))}
+    ${kv('Needed by',esc(o.needed_by))}
+    ${kv('Amount',`${inr(o.amount)}${o.revisions.some(r=>r.paid)?` + ${inr(o.revisions.filter(r=>r.paid).length*DATA.prices.revision)} for changes`:''}`)}
+    ${kv('Payment',o.payment_id?`<span class="mono">${esc(o.payment_id)}</span>`:'Not paid')}
+    ${kv('Came from',esc(o.ref_source||'Not given')+(o.ref_detail?` · <b>${esc(o.ref_detail)}</b>`:''))}
+    ${kv('Landing',o.landing?`<span class="mono">${esc(o.landing)}</span>`:'')}
+    ${kv('Uploads',`${o.photos} photo${o.photos===1?'':'s'}${o.music?' · 1 song':''}`)}
+    ${kv('Created',fmtDT(o.created))}${kv('Paid',o.paid_at?fmtDT(o.paid_at):'')}${kv('Delivered',o.delivered_at?fmtDT(o.delivered_at):'')}
+  </dl>
+  <h2>Sections</h2><div class="chipl" style="margin-bottom:18px">${o.sections.map(s=>`<span>${esc(s)}</span>`).join('')}</div>
+  <h2>Story</h2><div class="story">${esc(o.story)}</div>
+  <h2>Change requests <small class="mute" style="font:500 14px Figtree">${o.revisions.length} of 3 free used</small></h2>
+  ${o.revisions.length?o.revisions.map(r=>`<div class="rev"><b><span>#${r.n} · ${fmtDT(r.created)}${r.paid?' · paid':''}</span><span class="mute">${esc({requested:'Received',synced:'Being made',done:'Done',emailed:'Live',awaiting_payment:'Awaiting payment'}[r.status]||r.status)}</span></b><p>${esc(r.text)}</p></div>`).join(''):'<p class="mute">None yet.</p>'}`;
+  $('dB').querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>navigator.clipboard.writeText(b.dataset.copy).then(()=>toast('Link copied')));
+  const br=$('bRef'); if(br) br.onclick=async()=>{
+    if(!o.refunded&&!confirm(`Mark ${o.ref} as refunded?\n\nThis only updates the dashboard and stops further work on the page. Make the actual refund in your Razorpay dashboard.`))return;
+    try{await api('refund',{ref:o.ref,on:!o.refunded});toast(o.refunded?'Marked as not refunded':'Marked as refunded');await load(true);openOrder(o.ref)}catch(x){toast(x.message)}};
+  if(!refresh)openDrawer();
+}
+
+/* settings */
+$('bSet').onclick=()=>{openRef=null;$('drawer').classList.add('set');$('dT').textContent='Settings';$('dS').textContent='';
+  const em=DATA?.settings.alert_emails||[];
+  $('dB').innerHTML=`<div class="set">
+   <div><h2>Order alert emails</h2><p class="mute" style="margin:-6px 0 12px;font-size:14px">New paid orders, change requests, deliveries and builder problems are emailed here. Up to 5 addresses.</p>
+     <div id="ems">${(em.length?em:['']).map(e=>`<div class="emrow"><input type="email" value="${esc(e)}" placeholder="name@example.com" aria-label="Alert email"><button class="btn ghost sm" data-rm>Remove</button></div>`).join('')}</div>
+     <div class="acts"><button class="btn ghost sm" id="emAdd">+ Add email</button><button class="btn sm" id="emSave">Save</button><button class="btn ghost sm" id="emTest">Send test email</button></div><p class="err" id="emErr"></p></div>
+   <div><h2>Change password</h2>
+     <div style="margin-bottom:10px"><label for="pc">Current password</label><input type="password" id="pc" autocomplete="current-password"></div>
+     <div style="margin-bottom:10px"><label for="pn">New password (10+ characters)</label><input type="password" id="pn" autocomplete="new-password"></div>
+     <button class="btn sm" id="pSave">Update password</button><p class="err" id="pErr"></p></div>
+   <div><h2>Good to know</h2><ul class="mute" style="font-size:14px;padding-left:18px;margin:0">
+     <li>Refunds are made in the Razorpay dashboard. Then mark the order as refunded here so revenue stays right.</li>
+     <li>Share referral links like <span class="mono">fromdearest.tech/?ref=yourname</span>. Orders from them show the name under "Referred by".</li>
+     <li>This page logs you out after 8 hours without use.</li></ul></div></div>`;
+  const ems=$('ems');
+  ems.onclick=e=>{if(e.target.matches('[data-rm]')){e.target.closest('.emrow').remove();if(!ems.children.length)$('emAdd').click()}};
+  $('emAdd').onclick=()=>{if(ems.children.length>=5)return;ems.insertAdjacentHTML('beforeend','<div class="emrow"><input type="email" placeholder="name@example.com" aria-label="Alert email"><button class="btn ghost sm" data-rm>Remove</button></div>');ems.lastElementChild.querySelector('input').focus()};
+  $('emSave').onclick=async()=>{$('emErr').textContent='';const list=[...ems.querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean);
+    const bad=list.find(e=>!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(e)); if(bad)return $('emErr').textContent=`"${bad}" does not look like an email.`;
+    try{const r=await api('settings',{alert_emails:list});DATA.settings=r.settings;toast('Alert emails saved')}catch(x){$('emErr').textContent=x.message}};
+  $('emTest').onclick=async()=>{$('emErr').textContent='';try{const r=await api('test_email',{});toast('Test sent to '+r.sent_to.length+' address'+(r.sent_to.length>1?'es':''))}catch(x){$('emErr').textContent=x.message}};
+  $('pSave').onclick=async()=>{$('pErr').textContent='';if($('pn').value.length<10)return $('pErr').textContent='Use at least 10 characters.';
+    try{await api('password',{current:$('pc').value,password:$('pn').value});$('pc').value=$('pn').value='';toast('Password updated')}catch(x){$('pErr').textContent=x.message}};
+  openDrawer();
+};
+
+/* CSV */
+$('csv').onclick=()=>{
+  const rows=renderTable.rows||[], cols=[['Order','ref'],['Created',o=>fmtDT(o.created)],['Paid',o=>o.paid_at?fmtDT(o.paid_at):''],['Status','label'],['Name','name'],['Email','email'],['Phone','phone'],['For','recipient'],['Occasion','occasion'],['Sections',o=>o.sections.join('; ')],['Needed by','needed_by'],['Page','url'],['Amount','amount'],['Revenue','revenue'],['Changes',o=>o.revisions.length],['Source','ref_source'],['Referred by','ref_detail'],['Payment ID','payment_id']];
+  const cell=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const csv=[cols.map(c=>c[0]).join(','),...rows.map(o=>cols.map(([,k])=>cell(typeof k==='function'?k(o):o[k])).join(','))].join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download=`dearest-orders-${new Date().toISOString().slice(0,10)}.csv`;a.click();
+};
+boot();
+</script>
+</body></html>

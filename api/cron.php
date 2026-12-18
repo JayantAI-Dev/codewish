@@ -34,6 +34,7 @@ foreach (glob(orders_dir() . '/*/order.json') ?: [] as $f) {
   try {
     with_lock($ref, function () use ($ref, $log) {
       $o = load_order($ref); if (!$o) return;
+      if (!empty($o['refunded'])) return;   // refunded from the dashboard: stop working on it
       $dir = order_path($ref);
 
       if ($o['status'] === 'created' && time() - $o['created'] > 2 * 86400) {   // abandoned checkout: remove uploads
@@ -50,7 +51,8 @@ foreach (glob(orders_dir() . '/*/order.json') ?: [] as $f) {
       if ($o['status'] === 'synced') {
         $st = builder_status($ref);
         if (($st['status'] ?? '') === 'needs_help' && empty($o['emails']['help'])) {
-          if ($owner = cfg('owner_email')) send_mail($owner, "Order $ref needs you", mail_layout('The builder needs help', '<p>' . h($st['message'] ?? 'No message') . '</p>'));
+          $o['needs_help'] = clean((string)($st['message'] ?? 'No message'), 500);
+          notify_owner("⚠️ Order $ref needs you", mail_layout('The builder needs help', '<p>Order <b>' . h($ref) . '</b> for ' . h($o['recipient']) . ' (' . h($o['name']) . ', ' . h($o['email']) . ') could not be built automatically.</p><p style="background:#fff0e6;border-radius:12px;padding:14px 16px">' . h($o['needs_help']) . '</p>', 'Open dashboard', SITE . '/admin/'));
           $o['emails']['help'] = time(); save_order($o); return;
         }
         if (($st['status'] ?? '') === 'delivered' && page_live($o['slug'])) {
@@ -62,7 +64,8 @@ foreach (glob(orders_dir() . '/*/order.json') ?: [] as $f) {
             . '<p>Open it on your phone first, then share the link on WhatsApp or Instagram, or print it as a QR code on a card.</p>'
             . '<p>Want something changed? You have <b>' . FREE_REVISIONS . ' free rounds of changes</b>. After that, each round is ₹' . REVISION_PRICE . '. <a href="' . h(revise_url($o)) . '" style="color:#a3174a;font-weight:700">Ask for a change here</a>.</p>',
             'Open the page', $url));
-          $o['status'] = 'delivered'; $o['delivered_at'] = time(); save_order($o); $log("$ref delivered and emailed");
+          $o['status'] = 'delivered'; $o['delivered_at'] = time(); unset($o['needs_help']); save_order($o); $log("$ref delivered and emailed");
+          notify_owner("✅ Delivered $ref: {$o['recipient']}", mail_layout('Page delivered', '<p>The page for <b>' . h($o['recipient']) . '</b> (ordered by ' . h($o['name']) . ', ' . h($o['email']) . ') is live and the customer has been emailed.</p><p><a href="' . h($url) . '" style="color:#a3174a;font-weight:700">' . h($url) . '</a></p>', 'Open dashboard', SITE . '/admin/'));
         }
         return;
       }
@@ -81,6 +84,7 @@ foreach (glob(orders_dir() . '/*/order.json') ?: [] as $f) {
                 '<p>Hi ' . h($o['name']) . ', revision #' . $r['n'] . ' is now live on the page for <b>' . h($o['recipient']) . '</b>. Refresh the page to see it.</p><p><a href="' . h(revise_url($o)) . '" style="color:#a3174a;font-weight:700">Ask for another change</a></p>',
                 'See the update', $url));
               $o['revisions'][$i]['status'] = 'emailed'; $changed = true; $log("$ref revision {$r['n']} emailed");
+              notify_owner("✅ Revision #{$r['n']} live: $ref", mail_layout('Change delivered', '<p>Revision #' . $r['n'] . ' for <b>' . h($o['recipient']) . '</b> is live and ' . h($o['name']) . ' has been emailed.</p><p><a href="' . h($url) . '" style="color:#a3174a;font-weight:700">' . h($url) . '</a></p>'));
             }
           }
         }

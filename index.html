@@ -596,7 +596,7 @@ textarea{min-height:120px;resize:vertical}
 .done .donebig{font-size:44px;line-height:1}
 .done{background:var(--paper);border-radius:20px;padding:22px;text-align:center;justify-items:center}
 .done h3{font:26px "Young Serif",serif;margin:0}
-#f [hidden]{display:none!important}
+#f [hidden]{display:none!important}.hpf{position:absolute!important;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}#f [aria-invalid=true]{border-color:#c8365f!important;box-shadow:0 0 0 3px rgba(200,54,95,.15)}
 .done{display:none;gap:14px}
 .done.show{display:grid}
 .done pre{white-space:pre-wrap;background:var(--paper);border-radius:12px;padding:16px;font:14px/1.5 ui-monospace,monospace;max-height:260px;overflow:auto;margin:0}
@@ -614,24 +614,29 @@ textarea{min-height:120px;resize:vertical}
   </div>
   <form id="f" novalidate class="rv">
     <div class="row">
-      <div><label for="name">Your name <i>*</i></label><input id="name" autocomplete="name" required></div>
-      <div><label for="email">Email <i>*</i></label><input id="email" type="email" autocomplete="email" required placeholder="Your website link is sent here"></div>
+      <div><label for="name">Your name <i>*</i></label><input id="name" autocomplete="name" required minlength="2" maxlength="80"></div>
+      <div><label for="email">Email <i>*</i></label><input id="email" type="email" autocomplete="email" required maxlength="120" placeholder="Your website link is sent here"></div>
     </div>
     <div class="row">
-      <div><label for="phone">WhatsApp number <i>*</i></label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210" required></div>
+      <div><label for="phone">WhatsApp number <i>*</i></label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210" required maxlength="20"></div>
       <div><label for="date">Needed by <i>*</i></label><input id="date" type="date" required></div>
     </div>
     <div><span class="lbl">The occasion <i>*</i></span><div class="chips" id="occChips"></div></div>
-    <div id="otherWrap" hidden><label for="other">Tell us the occasion</label><input id="other"></div>
+    <div id="otherWrap" hidden><label for="other">Tell us the occasion</label><input id="other" maxlength="120"></div>
     <div class="row">
-      <div><label for="for">Who is it for? <i>*</i></label><input id="for" placeholder="e.g. My best friend, Riya" required></div>
+      <div><label for="for">Who is it for? <i>*</i></label><input id="for" placeholder="e.g. My best friend, Riya" required minlength="2" maxlength="80"></div>
       <div><label for="vibe">The feel</label><select id="vibe"><option>Fun and playful</option><option>Romantic</option><option>Emotional and heartfelt</option><option>Elegant and minimal</option><option>Surprise me</option></select></div>
     </div>
     <div><span class="lbl">Sections you'd like <i>*</i> <em class="secCount" id="secCount">3 included</em></span><div class="chips" id="secChips"></div>
       <p class="fhint">Pick as many as you like. The first 3 are included, each extra one is ₹50. Motion sections use the phone's camera or mic, fully offline.</p></div>
     <div id="upWrap" hidden><span class="lbl">Add photos <small>(optional, 1 per section, up to 4 for the gallery)</small></span><div class="ups" id="ups"></div></div>
     <div><span class="lbl">Add a song <small>(optional, 1 file, MP3 or M4A up to 10 MB)</small></span><div class="ups" id="musicUp"></div></div>
-    <div><label for="msg">Your story and ideas <i>*</i></label><textarea id="msg" placeholder="Inside jokes, memories, how you met, the words you want them to read, what should make them smile…" required></textarea></div>
+    <div><label for="msg">Your story and ideas <i>*</i></label><textarea id="msg" placeholder="Inside jokes, memories, how you met, the words you want them to read, what should make them smile…" required minlength="20" maxlength="6000"></textarea></div>
+    <div class="row">
+      <div><label for="refsrc">How did you find Dearest? <small>(optional)</small></label><select id="refsrc"><option value="">Choose one</option><option>Instagram</option><option>WhatsApp</option><option>A friend or family</option><option>Google search</option><option>YouTube</option><option>Saw a Dearest page</option><option>Referral link</option><option>Other</option></select></div>
+      <div><label for="refby">Referred by or code <small>(optional)</small></label><input id="refby" maxlength="60" autocomplete="off" placeholder="e.g. a friend's name or a code"></div>
+    </div>
+    <div class="hpf" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
     <div><label for="slug">Page address <small>(optional)</small></label>
       <div class="slugbox"><span>fromdearest.tech/</span><input id="slug" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="riya-birthday" maxlength="40"></div>
       <p class="fhint" id="slugMsg">Leave it empty and we'll make one from their name.</p></div>
@@ -842,6 +847,12 @@ $('secChips').addEventListener('change',paint);
 /* minimum date = today (local) */
 const t=new Date(), pad=n=>String(n).padStart(2,'0');
 $('date').min = `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`;
+{ const m=new Date(Date.now()+365*864e5); $('date').max=`${m.getFullYear()}-${pad(m.getMonth()+1)}-${pad(m.getDate())}`; }
+/* referral links: fromdearest.tech/?ref=name (also utm_source) */
+const FORM_T0=Date.now();
+try{ const u=new URLSearchParams(location.search), rc=(u.get('ref')||'').replace(/[^\w .@-]/g,'').slice(0,60), us=(u.get('utm_source')||'').replace(/[^\w .-]/g,'').slice(0,40);
+  if(rc||us){ localStorage.setItem('dearest-ref',JSON.stringify({code:rc,landing:(us?'utm:'+us+' ':'')+(rc?'ref:'+rc:''),t:Date.now()})); history.replaceState(null,'',location.pathname+location.hash); } }catch(e){}
+const REFD=(()=>{try{const r=JSON.parse(localStorage.getItem('dearest-ref')||'null');return r&&Date.now()-r.t<30*864e5?r:null}catch(e){return null}})();
 
 /* page address: tidy as you type, check if it's free */
 let slugTimer, slugOK=true;
@@ -858,9 +869,10 @@ $('slug').addEventListener('input',()=>{
 });
 
 /* draft (text only, files are not saved) */
-const read = () => ({name:$('name').value,phone:$('phone').value,email:$('email').value,date:$('date').value,occ:document.querySelector('input[name=occ]:checked')?.value||'',other:$('other').value,for:$('for').value,vibe:$('vibe').value,secs:picked(),msg:$('msg').value,slug:$('slug').value});
+const read = () => ({name:$('name').value,phone:$('phone').value,email:$('email').value,date:$('date').value,occ:document.querySelector('input[name=occ]:checked')?.value||'',other:$('other').value,for:$('for').value,vibe:$('vibe').value,secs:picked(),msg:$('msg').value,slug:$('slug').value,refsrc:$('refsrc').value,refby:$('refby').value});
 function save(){ try{localStorage.setItem(KEY,JSON.stringify(read()))}catch(e){} }
-try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d){ ['name','phone','email','date','other','for','vibe','msg','slug'].forEach(k=>{if(d[k])$(k).value=d[k]}); document.querySelectorAll('input[name=occ],input[name=sec]').forEach(i=>{ if(i.name==='occ'&&i.value===d.occ)i.checked=true; if(i.name==='sec'&&(d.secs||[]).includes(i.value))i.checked=true; }); otherToggle(); } }catch(e){}
+try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d){ ['name','phone','email','date','other','for','vibe','msg','slug','refsrc','refby'].forEach(k=>{if(d[k])$(k).value=d[k]}); document.querySelectorAll('input[name=occ],input[name=sec]').forEach(i=>{ if(i.name==='occ'&&i.value===d.occ)i.checked=true; if(i.name==='sec'&&(d.secs||[]).includes(i.value))i.checked=true; }); otherToggle(); } }catch(e){}
+if(REFD&&REFD.code&&!$('refby').value){ $('refby').value=REFD.code; if(!$('refsrc').value)$('refsrc').value='Referral link'; }
 paint();
 f.addEventListener('input',e=>{ if(e.target.type!=='file') save(); }); f.addEventListener('change',e=>{ if(e.target.type!=='file') save(); });
 
@@ -870,18 +882,23 @@ const loadRzp=()=>rzpReady||(rzpReady=new Promise((ok,no)=>{ if(window.Razorpay)
 f.addEventListener('focusin',()=>loadRzp().catch(()=>{}),{once:true});
 f.addEventListener('submit',async e=>{
   e.preventDefault();
-  const d=read(), miss=[];
-  if(!d.name.trim())miss.push('your name'); if(!/^\S+@\S+\.\S+$/.test(d.email.trim()))miss.push('a valid email');
-  if(d.phone.replace(/\D/g,'').length<10)miss.push('a valid WhatsApp number'); if(!d.date)miss.push('the date');
-  if(!d.occ)miss.push('the occasion'); if(!d.for.trim())miss.push('who it is for'); if(!d.secs.length)miss.push('at least one section');
-  if(d.msg.trim().length<20)miss.push('a little more of your story');
-  if(!$('ok').checked)miss.push('a tick on the pricing note');
-  if(miss.length){$('err').textContent='Please add '+miss.join(', ')+'.';return}
+  const d=read(), miss=[], bad=[];
+  const need=(ok,label,id)=>{ if(!ok){miss.push(label); if(id)bad.push(id);} };
+  f.querySelectorAll('[aria-invalid]').forEach(el=>el.removeAttribute('aria-invalid'));
+  need(d.name.trim().length>=2&&/\p{L}/u.test(d.name),'your name','name');
+  need(/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(d.email.trim()),'a valid email','email');
+  const pd=d.phone.replace(/\D/g,''); need(pd.length>=10&&pd.length<=15&&/^\+?[0-9\-\s()]+$/.test(d.phone.trim()),'a valid WhatsApp number','phone');
+  need(d.date&&d.date>=$('date').min&&d.date<=$('date').max,'a valid date','date');
+  need(!!d.occ,'the occasion'); if(d.occ==='Something else') need(d.other.trim().length>=2,'the occasion name','other');
+  need(d.for.trim().length>=2,'who it is for','for'); need(d.secs.length>0,'at least one section');
+  need(d.msg.trim().length>=20,'a little more of your story','msg');
+  need($('ok').checked,'a tick on the pricing note');
+  if(miss.length){ bad.forEach(id=>$(id).setAttribute('aria-invalid','true')); $('err').textContent='Please add '+miss.join(', ')+'.'; if(bad[0])$(bad[0]).focus(); return }
   if(!slugOK){$('err').textContent='Please choose a different page address, or leave it empty.';$('slug').focus();return}
   $('err').textContent=''; const btn=$('payBtn'), label=btn.innerHTML; btn.disabled=true; btn.textContent='Uploading your details…';
   try{
     const fd=new FormData();
-    Object.entries({name:d.name,email:d.email,phone:d.phone,occasion:d.occ,occasion_other:d.other,recipient:d.for,needed_by:d.date,vibe:d.vibe,story:d.msg,slug:d.slug.replace(/-$/,''),agree:'1'}).forEach(([k,v])=>fd.append(k,v));
+    Object.entries({name:d.name,email:d.email,phone:d.phone,occasion:d.occ,occasion_other:d.other,recipient:d.for,needed_by:d.date,vibe:d.vibe,story:d.msg,slug:d.slug.replace(/-$/,''),agree:'1',ref_source:d.refsrc,ref_detail:d.refby.trim(),landing:REFD?.landing||'',website:$('website').value,elapsed:String(Date.now()-FORM_T0)}).forEach(([k,v])=>fd.append(k,v));
     fd.append('sections',JSON.stringify(d.secs));
     Object.entries(files).forEach(([k,v])=>fd.append(k,v,v.name));
     const [res]=await Promise.all([fetch('/api/order.php',{method:'POST',body:fd}),loadRzp()]);
