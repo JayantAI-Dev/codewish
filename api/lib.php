@@ -12,7 +12,7 @@ const BASE_SECTIONS = 3;
 const EXTRA_PRICE = 50;      // rupees per extra section
 const REVISION_PRICE = 49;   // rupees per revision after the free ones
 const FREE_REVISIONS = 3;
-const SECTIONS = ["Photo gallery","Love letter","Memory timeline","Countdown","Background music","Mini game","Quiz about you two","Reasons I love you","Friends' wishes wall","Blow out the candles","Smile to reveal","Clap to pop","Run to unlock"];
+const SECTIONS = ["Photo gallery","Love letter","Memory timeline","Countdown","Background music","Mini game","Quiz about you two","Reasons I love you","Friends' wishes wall","Wave out the candles","Smile to reveal","Clap to pop","Run to unlock"];
 const OCCASIONS = ["Birthday surprise","Proposal","Anniversary","Best friend","Apology","Farewell & thank you","Wedding invite","Something else"];
 const GALLERY = "Photo gallery";
 const GALLERY_MAX = 4;
@@ -382,7 +382,7 @@ function mail_ready(array $o): void {
     'Open the page', $url,
     ['kicker' => 'Delivered', 'hero' => 'gift', 'steps' => 3, 'pre' => 'Your Dearest page for ' . $o['recipient'] . ' is live. Tap to open it.',
      'after' => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:26px 0 0;background:#fff0e6;border-radius:16px"><tr><td style="padding:18px 20px;font-family:Helvetica,Arial,sans-serif;font-size:14.5px;line-height:1.7;color:#2a0d18">'
-       . '<b style="font-size:15px">Tips for the big moment</b><br>💬 Share the link on WhatsApp or Instagram, or print it as a QR code on a card.<br>📶 Motion sections (candles, smile, clap, run) ask them to turn off the internet first. That\'s part of the magic.<br>🔒 Only people with the link can open it, and it is hidden from Google.</td></tr></table>'
+       . '<b style="font-size:15px">Tips for the big moment</b><br>💬 Share the link on WhatsApp or Instagram, or print it as a QR code on a card.<br>📶 Motion sections (wave, smile, clap, run) ask them to turn off the internet first. That\'s part of the magic.<br>🔒 Only people with the link can open it, and it is hidden from Google.</td></tr></table>'
        . '<p style="margin:22px 0 0;font-size:14.5px;color:#6b4a55;text-align:center">Want something changed? You have <b>' . FREE_REVISIONS . ' free rounds of changes</b>.<br><a href="' . h(revise_url($o)) . '" style="color:#a3174a;font-weight:700">Ask for a change</a></p>']));
 }
 function mail_owner_delivered(array $o): void {

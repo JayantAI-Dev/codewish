@@ -260,10 +260,10 @@ nav .btn{min-height:42px;padding:0 18px}
 <section class="band" id="motion"><div class="wrap">
   <div class="mo-top">
     <div class="rv">
-      <h2>Blow out the candles. For real.</h2>
-      <p class="lead2">A Dearest page can come alive with their own moves. They blow at the phone and the candles go out. They jog on the spot and a secret message unlocks. Try all four right here, with your own camera, completely offline.</p>
+      <h2>Wave out the candles. For real.</h2>
+      <p class="lead2">A Dearest page can come alive with their own moves. They wave at the phone and the candles go out. They jog on the spot and a secret message unlocks. Try all four right here, with your own camera, completely offline.</p>
       <div class="acts2" id="acts">
-        <div class="act"><img src="assets/cake.webp" alt=""><div><b>Blow the candles</b><span>Blow at your phone to put out every candle.</span><button class="try" type="button" data-act="blow" disabled>Try now</button></div></div>
+        <div class="act"><img src="assets/cake.webp" alt=""><div><b>Wave out the candles</b><span>Wave your hand at the camera to fan out every candle.</span><button class="try" type="button" data-act="wave" disabled>Try now</button></div></div>
         <div class="act"><img src="assets/step-link.webp" alt=""><div><b>Run to unlock</b><span>Jog on the spot, knees up, for 30 steps to open a hidden letter.</span><button class="try" type="button" data-act="run" disabled>Try now</button></div></div>
         <div class="act"><img src="assets/balloon.webp" alt=""><div><b>Clap to pop</b><span>Every clap pops a balloon with a photo inside.</span><button class="try" type="button" data-act="clap" disabled>Try now</button></div></div>
         <div class="act"><img src="assets/polaroid.webp" alt=""><div><b>Smile to reveal</b><span>A big smile reveals the final surprise.</span><button class="try" type="button" data-act="smile" disabled>Try now</button></div></div>
@@ -295,7 +295,7 @@ nav .btn{min-height:42px;padding:0 18px}
     <div class="psteps rv">
       <div class="pst"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></div><b>Everything gets ready first</b><p>While they're online, the page quietly downloads the games onto their phone, like saving a song for offline listening.</p></div>
       <div class="pst"><div class="ico"><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></div><b>They turn on airplane mode</b><p>The page asks them to switch the internet off. Only then does the special section open.</p></div>
-      <div class="pst"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg></div><b>The phone does the watching</b><p>Their phone spots the blow, the steps or the smile by itself. With no internet, nothing can be sent anywhere.</p></div>
+      <div class="pst"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg></div><b>The phone does the watching</b><p>Their phone spots the wave, the clap, the steps or the smile by itself. With no internet, nothing can be sent anywhere.</p></div>
       <div class="pst"><div class="ico"><svg viewBox="0 0 24 24"><path d="M5 12.5 10 17 19 7"/></svg></div><b>Camera off when they're back</b><p>The moment the internet returns, the camera switches off on its own. No video is ever saved or seen by anyone.</p></div>
     </div>
     <div class="plain rv"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><p><b>Think of it like your phone's own camera app finding faces.</b> It works on the phone, in the moment, and nothing goes online. Your video never leaves your phone, and we never see it.</p></div>
@@ -775,7 +775,7 @@ const OCC = [
   ["Wedding invite","From ₹499. Every function with venue, time and map, a countdown, RSVP on WhatsApp and your song.","wedding"],
   ["Something else","Baby announcement, graduation, festival wishes. Just tell me.","mystery"]
 ];
-const SECS = ["Photo gallery","Love letter","Memory timeline","Countdown","Background music","Mini game","Quiz about you two","Reasons I love you","Friends' wishes wall","Blow out the candles","Smile to reveal","Clap to pop","Run to unlock"]; /* same order as api/lib.php */
+const SECS = ["Photo gallery","Love letter","Memory timeline","Countdown","Background music","Mini game","Quiz about you two","Reasons I love you","Friends' wishes wall","Wave out the candles","Smile to reveal","Clap to pop","Run to unlock"]; /* same order as api/lib.php */
 const FAQ = [
   ["What counts as one section?","One screen-sized part of the page with one purpose, such as a photo gallery, a letter or a countdown. The starter page has three."],
   ["How are extra sections priced?","Every extra section is a flat ₹50, whatever it is: a photo wall, a countdown or a mini game. Your total is shown before you pay."],
@@ -803,7 +803,7 @@ function paintMusic(){
   const secs=picked().filter(x=>x!=='Background music'), show=!!files.music||picked().includes('Background music');
   $('mwWrap').hidden=!show; if(!show) return;
   const w=document.querySelector('input[name=mw]:checked')?.value||'';
-  const games=['Mini game','Quiz about you two','Blow out the candles','Smile to reveal','Clap to pop','Run to unlock','Love letter','Reasons I love you'];
+  const games=['Mini game','Quiz about you two','Wave out the candles','Smile to reveal','Clap to pop','Run to unlock','Love letter','Reasons I love you'];
   const need=w==='After a game or reveal'||w==='When a section appears';
   $('mwAfterWrap').hidden=!need; if(!need) return;
   const list=w==='After a game or reveal'?secs.filter(x=>games.includes(x)):secs;
@@ -869,7 +869,7 @@ if (STORIES.length){
 }
 
 /* ===== order form: sections, uploads, page address, payment ===== */
-const f=$('f'), KEY='keepsake-brief', GALLERY='Photo gallery', ICON={"Photo gallery":"🖼️","Love letter":"💌","Memory timeline":"🕰️","Countdown":"⏳","Background music":"🎵","Mini game":"🎮","Quiz about you two":"❓","Reasons I love you":"💗","Friends' wishes wall":"🎉","Blow out the candles":"🕯️","Smile to reveal":"😊","Clap to pop":"👏","Run to unlock":"🏃"};
+const f=$('f'), KEY='keepsake-brief', GALLERY='Photo gallery', ICON={"Photo gallery":"🖼️","Love letter":"💌","Memory timeline":"🕰️","Countdown":"⏳","Background music":"🎵","Mini game":"🎮","Quiz about you two":"❓","Reasons I love you":"💗","Friends' wishes wall":"🎉","Wave out the candles":"🕯️","Smile to reveal":"😊","Clap to pop":"👏","Run to unlock":"🏃"};
 const files = {};            /* field name -> File (already resized) */
 const picked = () => [...document.querySelectorAll('input[name=sec]:checked')].map(i=>i.value);
 const isWed = () => document.querySelector('input[name=occ]:checked')?.value==='Wedding invite';
@@ -1239,28 +1239,39 @@ function hear(){
   return {rms,flat:Math.exp(lg/n)/(ar/n),hf:hi/ar};
 }
 
-/* --- blow the candles (microphone) --- */
-function blow(){
-  openStage('Blow the candles',true);
+/* --- wave out the candles (camera: counts how much of the picture moves between frames) --- */
+function wave(){
+  openStage('Wave out the candles',true); const id=active={};
   const N=5,xs=[60,105,150,195,240];
-  body.innerHTML=`<span class="hint" id="bh">Stay quiet for a second…</span>
+  body.innerHTML=`<span class="hint" id="bh">Hold still for a second…</span>
   <svg class="bcake" viewBox="0 0 300 230"><ellipse cx="150" cy="218" rx="130" ry="10" fill="#5b1230" opacity=".15"/>
   <path d="M40 130h220v70c0 12-50 20-110 20S40 212 40 200z" fill="#f9c6d3"/><ellipse cx="150" cy="130" rx="110" ry="20" fill="#fffaf6"/>
   <path d="M40 130c14 16 28 0 42 13s28-3 42 10 28-5 42 8 30-10 44 2 16-8 30-14" fill="none" stroke="#c8365f" stroke-width="9" stroke-linecap="round"/>
   ${xs.map((x,i)=>`<rect x="${x-6}" y="${i%2?62:72}" width="12" height="${i%2?62:52}" rx="4" fill="${i%2?'#5b1230':'#c8365f'}"/>
   <path class="bflame" id="fl${i}" d="M${x} ${i%2?18:28}c9 12 10 20 0 30-10-10-9-18 0-30z" fill="#ff9aa8"/>
   <circle class="bsmoke" id="sm${i}" cx="${x}" cy="${i%2?40:50}" r="7" fill="#cdb7be"/>`).join('')}</svg>
-  <div class="lvl"><i id="blv"></i></div><p id="bp">Then blow at your phone, like a real birthday cake.</p>`;
-  let floor=0,cal=0,t0=performance.now(),out=0,acc=0,last=t0,done=false;
+  <div class="lvl"><i id="blv"></i></div><p id="bp">Then wave your hand in front of the camera, like you're fanning the flames.</p>`;
+  const v=$('cam'), W=48, H=36, cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d',{willReadFrequently:true});
+  let prev=null,floor=0,cal=0,t0=performance.now(),out=0,acc=0,last=t0,done=false,lv=0,vt=-1;
   const step=now=>{
-    const dt=(now-last)/1000;last=now; const {rms,flat}=hear();
-    if(now-t0<900){floor+=rms;cal++;loop=requestAnimationFrame(step);return}
-    if(cal){floor=Math.max(.004,floor/cal);cal=0;$('bh').textContent='Now blow!'}
-    const lvl=Math.min(1,rms/Math.max(floor*10,.09)); $('blv').style.width=(lvl*100)+'%';
-    const blowing=rms>Math.max(floor*3.5,.02)&&flat>.2;
-    for(let i=out;i<N;i++){const f=$('fl'+i);f.style.transform=`scale(${1-lvl*.4},${1+lvl*.25}) rotate(${(Math.random()-.5)*lvl*30}deg)`}
-    if(blowing&&!done){acc+=dt;if(acc>.28){acc=0;$('fl'+out).classList.add('out');$('sm'+out).classList.add('on');out++;
-      if(out>=N){done=true;$('bh').textContent='All out!';$('bp').innerHTML='<b>Happy birthday, Golu!</b> Make a wish.';confettiIn(body)}}}
+    if(active!==id)return;
+    if(v.readyState>=2&&v.currentTime!==vt){ vt=v.currentTime; const dt=Math.min(.2,(now-last)/1000); last=now; /* only fresh camera frames */
+      g.drawImage(v,0,0,W,H); const d=g.getImageData(0,0,W,H).data, cur=new Uint8Array(W*H);
+      for(let i=0,j=0;i<d.length;i+=4,j++)cur[j]=(d[i]*3+d[i+1]*4+d[i+2])>>3;
+      if(prev){
+        let moved=0; for(let j=0;j<cur.length;j++) if(Math.abs(cur[j]-prev[j])>26) moved++;
+        const m=moved/cur.length;
+        if(now-t0<900){floor+=m;cal++}
+        else{
+          if(cal){floor=Math.min(.08,floor/cal);cal=0;$('bh').textContent='Now wave!'}
+          lv=lv*.7+Math.min(1,Math.max(0,(m-floor)/.16))*.3; $('blv').style.width=(lv*100)+'%';
+          for(let i=out;i<N;i++)$('fl'+i).style.transform=`scale(${1-lv*.4},${1+lv*.2}) rotate(${(Math.random()-.5)*lv*34}deg)`;
+          if(lv>.25&&!done){acc+=dt;if(acc>.22){acc=0;$('fl'+out).classList.add('out');$('sm'+out).classList.add('on');out++;
+            if(out>=N){done=true;$('bh').textContent='All out!';$('bp').innerHTML='<b>Happy birthday, Golu!</b> Make a wish.';confettiIn(body)}}}
+        }
+      }
+      prev=cur;
+    }
     loop=requestAnimationFrame(step);
   };
   loop=requestAnimationFrame(step);
@@ -1347,12 +1358,12 @@ async function smile(){
   feed(f,id);
 }
 
-const ACT={blow,run,clap,smile};
+const ACT={wave,run,clap,smile};
 tries.forEach(b=>b.onclick=async()=>{
   if(state==='nolive'){location.href='https://fromdearest.tech/#motion';return}
   if(navigator.onLine){$('motion').scrollIntoView({behavior:'smooth'});return}
   if(!stream&&!(await askCam()))return;
-  if(b.dataset.act==='blow'||b.dataset.act==='clap'){getAudio();audio.ctx.resume()}
+  if(b.dataset.act==='clap'){getAudio();audio.ctx.resume()}
   active=null; ACT[b.dataset.act]();
   if(audio)audio.ctx.resume();
 });
