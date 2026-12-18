@@ -1,6 +1,7 @@
 # Dearest: static site + small PHP order API
 DirectoryIndex index.html index.php
 AddType application/wasm .wasm
+AddType application/manifest+json .webmanifest
 Options -Indexes
 ServerSignature Off
 ErrorDocument 404 /404.html
