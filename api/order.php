@@ -27,6 +27,33 @@ foreach (['inspo_1', 'inspo_2'] as $k) {
   $inspo[] = $u;
 }
 $inspo = array_values(array_unique($inspo));
+$wedding = null;
+if ($occasion === WEDDING) {
+  $w1 = $p('w_name1', 40); $w2 = $p('w_name2', 40);
+  if (mb_strlen($w1) < 2 || mb_strlen($w2) < 2) fail("Please add both names for the wedding invite.");
+  $evIn = json_decode((string)($_POST['w_events'] ?? '[]'), true); $events = [];
+  foreach (is_array($evIn) ? array_slice($evIn, 0, 8) : [] as $e) {
+    if (!is_array($e)) continue;
+    $nm = clean((string)($e['name'] ?? ''), 40); $dt = clean((string)($e['date'] ?? ''), 10); $tm = clean((string)($e['time'] ?? ''), 5);
+    $venue = clean((string)($e['venue'] ?? ''), 200); $map = clean((string)($e['map'] ?? ''), 300);
+    if ($nm === '' && $venue === '' && $dt === '') continue;
+    $d = DateTime::createFromFormat('!Y-m-d', $dt);
+    if ($nm === '' || !$d || $d->format('Y-m-d') !== $dt) fail('Please add the name and date for each wedding function.');
+    if ($tm !== '' && !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $tm)) $tm = '';
+    if (mb_strlen($venue) < 3) fail("Please add the venue for $nm.");
+    if ($map !== '') {
+      if (!preg_match('~^https?://~i', $map)) $map = 'https://' . $map;
+      if (!filter_var($map, FILTER_VALIDATE_URL) || !preg_match('/^([a-z0-9-]+\.)+[a-z]{2,}$/', strtolower((string)parse_url($map, PHP_URL_HOST)))) fail("Please check the map link for $nm.");
+    }
+    $events[] = ['name' => $nm, 'date' => $dt, 'time' => $tm, 'venue' => $venue, 'map' => $map];
+  }
+  if (!$events) fail('Please add at least one wedding function with its date and venue.');
+  usort($events, fn($a, $b) => strcmp($a['date'] . $a['time'], $b['date'] . $b['time']));
+  $rsvp = preg_replace('/[^\d+]/', '', $p('w_rsvp', 20)); if ($rsvp !== '' && (strlen(preg_replace('/\D/', '', $rsvp)) < 10)) fail('Please check the RSVP WhatsApp number.');
+  $lang = $p('w_lang', 40); $dress = $p('w_dress', 120); $hosts = $p('w_hosts', 200);
+  $wedding = ['names' => [$w1, $w2], 'hosts' => $hosts, 'events' => $events, 'rsvp' => $rsvp ?: preg_replace('/[^\d+]/', '', $phone), 'language' => $lang ?: 'English', 'dress_code' => $dress];
+  $recipient = "$w1 & $w2";
+}
 $mWhen = $p('music_when', 40); $mAfter = $p('music_after', 60); $mNote = $p('music_note', 200);
 if ($mWhen !== '' && !in_array($mWhen, MUSIC_WHEN, true)) $mWhen = 'You decide';
 if (!in_array($mWhen, ['After a game or reveal', 'When a section appears'], true) || !in_array($mAfter, $sections, true)) $mAfter = '';
@@ -38,7 +65,7 @@ $digits = preg_replace('/\D/', '', $phone);
 if (!preg_match('/^\+?[0-9\-\s()]{10,20}$/', $phone) || strlen($digits) < 10 || strlen($digits) > 15) fail('Please add a valid WhatsApp number.');
 if (!in_array($occasion, OCCASIONS, true)) fail('Please choose the occasion.');
 if ($occasion === 'Something else' && mb_strlen($occOther) < 2) fail('Please tell us the occasion.');
-if (mb_strlen($recipient) < 2) fail('Please tell us who the page is for.');
+if ($occasion !== WEDDING && mb_strlen($recipient) < 2) fail('Please tell us who the page is for.');
 $d = DateTime::createFromFormat('!Y-m-d', $needed);
 if (!$d || $d->format('Y-m-d') !== $needed || $needed < date('Y-m-d', time() - 86400) || $needed > date('Y-m-d', time() + 400 * 86400)) fail('Please choose the date you need it by.');
 if (!in_array($vibe, VIBES, true)) $vibe = 'Surprise me';
@@ -56,8 +83,9 @@ if ($slugIn !== '') {
   if (slug_taken($slug)) fail("fromdearest.tech/$slug is already taken. Please try another address.");
 } else {
   $short = ['Birthday surprise'=>'birthday','Proposal'=>'proposal','Anniversary'=>'anniversary','Best friend'=>'bestie','Apology'=>'sorry','Farewell & thank you'=>'thank-you','Wedding invite'=>'wedding','Something else'=>''][$occasion];
+  if ($occasion === WEDDING) { $slug = free_slug($wedding['names'][0] . ' weds ' . $wedding['names'][1]); } else {
   $first = explode(' ', preg_replace('/^(my|our)\s+(best\s+friend|friend|love|wife|husband|girlfriend|boyfriend|mom|dad|sister|brother)[,\s]*/i', '', $recipient))[0] ?? $recipient;
-  $slug = free_slug(trim(($first ?: $recipient) . ' ' . $short));
+  $slug = free_slug(trim(($first ?: $recipient) . ' ' . $short)); }
 }
 
 /* uploads */
@@ -91,10 +119,10 @@ try {
   fail($e->getMessage());
 }
 
-$amount = price_for(count($sections));
+$amount = price_for(count($sections), $occasion);
 $order = ['ref'=>$ref,'token'=>bin2hex(random_bytes(16)),'created'=>time(),'status'=>'created',
   'name'=>$name,'email'=>$email,'phone'=>$phone,'occasion'=>$occasion,'occasion_other'=>$occOther,'recipient'=>$recipient,
-  'needed_by'=>$needed,'vibe'=>$vibe,'sections'=>$sections,'story'=>$story,'slug'=>$slug,'files'=>$saved,'music'=>$music,'music_plan'=>['when'=>$mWhen,'after'=>$mAfter,'note'=>$mNote],'inspiration'=>['links'=>$inspo,'note'=>$inspoNote,'screenshot'=>$inspoFile],
+  'needed_by'=>$needed,'vibe'=>$vibe,'sections'=>$sections,'story'=>$story,'slug'=>$slug,'files'=>$saved,'music'=>$music,'wedding'=>$wedding,'music_plan'=>['when'=>$mWhen,'after'=>$mAfter,'note'=>$mNote],'inspiration'=>['links'=>$inspo,'note'=>$inspoNote,'screenshot'=>$inspoFile],
   'amount'=>$amount,'revisions'=>[],'emails'=>[],
   'ref_source'=>$refSource,'ref_detail'=>$refDetail,'landing'=>$landing,'ip_hash'=>substr(hash('sha256', client_ip()), 0, 12)];
 try {

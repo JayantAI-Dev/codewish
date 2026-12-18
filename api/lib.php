@@ -5,6 +5,9 @@ declare(strict_types=1);
 if (PHP_SAPI !== 'cli' && realpath((string)($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) { http_response_code(404); exit; }
 
 const BASE_PRICE = 149;      // rupees, includes 3 sections
+const WEDDING_PRICE = 499;   // wedding invite: invite essentials (events + maps, countdown, RSVP) + 3 sections
+const WEDDING = 'Wedding invite';
+const WEDDING_EVENTS = ['Haldi','Mehendi','Sangeet','Engagement','Wedding','Reception','Cocktail','Puja','Other'];
 const BASE_SECTIONS = 3;
 const EXTRA_PRICE = 50;      // rupees per extra section
 const REVISION_PRICE = 49;   // rupees per revision after the free ones
@@ -36,7 +39,7 @@ function json_out($data, int $code = 200): void {
 }
 function fail(string $msg, int $code = 400): void { json_out(['ok' => false, 'error' => $msg], $code); }
 
-function price_for(int $n): int { return BASE_PRICE + EXTRA_PRICE * max(0, $n - BASE_SECTIONS); }
+function price_for(int $n, string $occasion = ''): int { return ($occasion === WEDDING ? WEDDING_PRICE : BASE_PRICE) + EXTRA_PRICE * max(0, $n - BASE_SECTIONS); }
 
 const MUSIC_WHEN = ['As the page opens','After a game or reveal','When a section appears','At the very end','You decide'];
 const VIBES = ['Fun and playful','Romantic','Emotional and heartfelt','Elegant and minimal','Surprise me'];
@@ -305,7 +308,7 @@ function gh_commit(array $files, string $message): void {
 
 /* What the builder sees: everything except internal payment/token fields. */
 function public_brief(array $o): array {
-  $keep = ['ref','created','name','occasion','occasion_other','recipient','needed_by','vibe','sections','section_notes','story','slug','files','music','music_plan','inspiration','amount','revisions'];
+  $keep = ['ref','created','name','occasion','occasion_other','recipient','needed_by','vibe','sections','section_notes','story','slug','files','music','music_plan','wedding','inspiration','amount','revisions'];
   $b = array_intersect_key($o, array_flip($keep));
   $b['url'] = SITE . '/' . $o['slug'] . '/';
   $b['revisions'] = array_map(fn($r) => array_intersect_key($r, array_flip(['n','text','created','paid'])),
@@ -366,6 +369,7 @@ function mail_owner_new_order(array $o): void {
     ['owner' => true, 'kicker' => 'Owner alert', 'quote' => mb_substr($o['story'], 0, 600) . (mb_strlen($o['story']) > 600 ? '…' : ''),
      'card' => ['Order' => h($o['ref']), 'Customer' => h($o['name']) . '<br>' . h($o['email']) . '<br>' . h($o['phone']), 'Page' => h(page_url($o)),
                 'Sections' => h(implode(', ', $o['sections'])), 'Uploads' => count($o['files'] ?? []) . ' photos' . (!empty($o['music']) ? ' · 1 song' : ''),
+                'Wedding' => !empty($o['wedding']) ? implode('<br>', array_map(fn($e) => h($e['name'] . ' · ' . date('j M', strtotime($e['date'])) . ($e['time'] ? ' ' . $e['time'] : '') . ' · ' . $e['venue']), $o['wedding']['events'])) : '—',
                 'Song plays' => !empty($o['music_plan']['when']) ? h($o['music_plan']['when'] . ($o['music_plan']['after'] ? ': ' . $o['music_plan']['after'] : '') . ($o['music_plan']['note'] ? ' (' . $o['music_plan']['note'] . ')' : '')) : '—',
                 'Needed by' => h($o['needed_by']), 'Came from' => h($src ?: 'Not given'),
                 'Inspiration' => ($o['inspiration']['links'] ?? []) || !empty($o['inspiration']['screenshot']) ? implode('<br>', array_map('h', $o['inspiration']['links'] ?? [])) . (!empty($o['inspiration']['screenshot']) ? '<br>+ screenshot' : '') . (($o['inspiration']['note'] ?? '') !== '' ? '<br><i>' . h($o['inspiration']['note']) . '</i>' : '') : 'None']]));
@@ -414,7 +418,7 @@ function admin_row(array $o): array {
     'group'=>$g,'label'=>$label,'late'=>$late,'needs_help'=>$o['needs_help'] ?? null,'refunded'=>!empty($o['refunded']),
     'name'=>$o['name'],'email'=>$o['email'],'phone'=>$o['phone'],'occasion'=>$o['occasion'],'occasion_other'=>$o['occasion_other'] ?? '',
     'recipient'=>$o['recipient'],'needed_by'=>$o['needed_by'],'vibe'=>$o['vibe'] ?? '','sections'=>$o['sections'],'story'=>$o['story'],
-    'photos'=>count($o['files'] ?? []),'music_plan'=>$o['music_plan'] ?? null,'inspiration'=>['links'=>$o['inspiration']['links'] ?? [],'note'=>$o['inspiration']['note'] ?? '','screenshot'=>!empty($o['inspiration']['screenshot'])],'music'=>!empty($o['music']),'slug'=>$o['slug'],'url'=>SITE . '/' . $o['slug'] . '/',
+    'photos'=>count($o['files'] ?? []),'wedding'=>$o['wedding'] ?? null,'music_plan'=>$o['music_plan'] ?? null,'inspiration'=>['links'=>$o['inspiration']['links'] ?? [],'note'=>$o['inspiration']['note'] ?? '','screenshot'=>!empty($o['inspiration']['screenshot'])],'music'=>!empty($o['music']),'slug'=>$o['slug'],'url'=>SITE . '/' . $o['slug'] . '/',
     'amount'=>(int)$o['amount'],'revenue'=>$revenue,'payment_id'=>$o['payment_id'] ?? null,
     'ref_source'=>$o['ref_source'] ?? '','ref_detail'=>$o['ref_detail'] ?? '','landing'=>$o['landing'] ?? '',
     'revisions'=>array_map(fn($r) => ['n'=>$r['n'],'text'=>$r['text'],'created'=>$r['created'],'paid'=>!empty($r['paid']),'status'=>$r['status']], $revs),
