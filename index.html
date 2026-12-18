@@ -489,13 +489,21 @@ a.dbtn{display:inline-block;text-decoration:none}
 .trust{display:flex;flex-wrap:wrap;gap:10px;margin:-6px 0 34px}
 .trust span{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.22);border-radius:99px;padding:7px 14px;font-size:14px;background:rgba(255,255,255,.06)}
 .trust img{width:16px;height:16px;image-rendering:pixelated}
-.tales{display:grid;gap:clamp(28px,5vw,56px)}
+.slider{position:relative}
+.tales{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:4px 2px 8px}
+.tales::-webkit-scrollbar{display:none}
+.tales>.tale{flex:0 0 100%;scroll-snap-align:center}
+.snav{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:22px}
+.snav button.arw{width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(255,255,255,.06);color:#fff;font-size:20px;cursor:pointer;transition:background .2s,border-color .2s,opacity .2s}
+.snav button.arw:hover{background:#f9c6d3;color:#3a0a1d;border-color:#f9c6d3}
+.snav button.arw:disabled{opacity:.3;cursor:default;background:none;color:#fff;border-color:rgba(255,255,255,.5)}
+.sdots{display:flex;gap:8px}
+.sdots button{width:10px;height:10px;border-radius:99px;border:0;padding:0;background:rgba(255,255,255,.35);cursor:pointer;transition:width .3s,background .3s}
+.sdots button.on{width:30px;background:#f9c6d3}
+.scount{font-size:14px;opacity:.75;min-width:3.5em;text-align:center}
 .tale{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(24px,5vw,64px);align-items:center;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14);border-radius:32px;padding:clamp(20px,4vw,44px)}
-.tale:nth-child(even){grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr)}
-.tale:nth-child(even) .tphone{order:2}
 .tphone{position:relative;justify-self:center;width:min(270px,100%)}
 .tphone .frame{position:relative;aspect-ratio:9/18.5;border-radius:44px;background:#14050b;padding:11px;box-shadow:0 50px 70px -30px rgba(0,0,0,.7),inset 0 0 0 2px rgba(255,255,255,.08);transform:rotate(-3deg);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
-.tale:nth-child(even) .tphone .frame{transform:rotate(3deg)}
 .tale:hover .tphone .frame{transform:rotate(0) translateY(-6px)}
 .tphone .frame::before{content:"";position:absolute;top:19px;left:50%;width:84px;height:22px;margin-left:-42px;border-radius:20px;background:#14050b;z-index:3}
 .tphone .scr{position:relative;height:100%;border-radius:34px;overflow:hidden;background:#fff}
@@ -525,7 +533,7 @@ a.dbtn{display:inline-block;text-decoration:none}
 .empty p{opacity:.9;margin-top:8px;max-width:36em}
 .tcta{margin-top:clamp(32px,5vw,56px);text-align:center}
 .tcta p{opacity:.85;margin:0 0 14px;font-size:17px}
-@media(max-width:820px){.tale,.tale:nth-child(even){grid-template-columns:1fr}.tale:nth-child(even) .tphone{order:0}.tphone{width:min(240px,72vw);margin:8px 0 18px}.tphone .badge.b1{left:-10%}.tphone .badge.b2{right:-8%}}
+@media(max-width:820px){.tale{grid-template-columns:1fr}.tphone{width:min(240px,72vw);margin:8px 0 18px}.tphone .badge.b1{left:-10%}.tphone .badge.b2{right:-8%}}
 @media(max-width:640px){.empty{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.tphone .frame{transition:none}}
 </style>
@@ -698,7 +706,7 @@ chips($('assetChips'),'assets',["Photos ready","Song chosen","Need help choosing
 /* stories */
 const box = $('storyBox');
 if (STORIES.length){
-  box.innerHTML = `<div class="tales">${STORIES.map((s,i)=>`<article class="tale rv">
+  box.innerHTML = `<div class="slider" role="region" aria-roledescription="carousel" aria-label="Client stories"><div class="tales" id="tales" tabindex="0">${STORIES.map((s,i)=>`<article class="tale rv">
     <div class="tphone"><div class="glow"></div><div class="frame"><div class="scr"><img src="${esc(s.shot)}" alt="${esc(s.alt)}" loading="lazy"></div></div>
       ${s.badges.map((b,j)=>`<div class="badge b${j+1}" aria-hidden="true"><i>${b[0]}</i>${esc(b[1])}</div>`).join('')}</div>
     <div class="tbody"><span class="qm" aria-hidden="true">“</span>
@@ -708,9 +716,32 @@ if (STORIES.length){
       <div class="tact"><a class="btn coral" href="${esc(s.link)}" target="_blank" rel="noopener">Preview the website ↗</a>
         ${s.passcode?`<button type="button" class="pass" data-code="${esc(s.passcode)}" aria-label="Copy passcode ${esc(s.passcode)}">Passcode <code>${esc(s.passcode)}</code><span class="pc">Copy</span></button>`:''}</div>
       ${s.note?`<p class="tnote"><span aria-hidden="true">🔒</span>${esc(s.note)}</p>`:''}
-    </div></article>`).join('')}</div>`;
+    </div></article>`).join('')}</div>${STORIES.length>1?`<div class="snav"><button type="button" class="arw" id="sPrev" aria-label="Previous story">←</button><div class="sdots">${STORIES.map((_,i)=>`<button type="button" aria-label="Story ${i+1}"></button>`).join('')}</div><span class="scount" id="sCount"></span><button type="button" class="arw" id="sNext" aria-label="Next story">→</button></div>`:''}</div>`;
+  initSlider();
   box.querySelectorAll('.pass').forEach(b=>b.onclick=()=>{const c=b.dataset.code,t=b.querySelector('.pc');
     (navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>{t.textContent='Copied!'},()=>{t.textContent='Use '+c}).finally(()=>setTimeout(()=>t.textContent='Copy',1800))});
+  function initSlider(){
+    const rail=$('tales'); if(!rail||STORIES.length<2) return;
+    const slides=[...rail.children], dots=[...box.querySelectorAll('.sdots button')], N=slides.length;
+    let cur=0, auto=null, touched=false;
+    const go=i=>{i=Math.max(0,Math.min(N-1,i)); rail.scrollTo({left:slides[i].offsetLeft-rail.offsetLeft,behavior:'smooth'})};
+    const mark=()=>{const i=Math.round(rail.scrollLeft/rail.clientWidth); if(i===cur&&dots[i].classList.contains('on'))return; cur=i;
+      dots.forEach((d,k)=>{d.classList.toggle('on',k===i);d.setAttribute('aria-current',k===i?'true':'false')});
+      slides.forEach((s,k)=>s.setAttribute('aria-hidden',k===i?'false':'true'));
+      $('sPrev').disabled=i===0; $('sNext').disabled=i===N-1; $('sCount').textContent=`${i+1} / ${N}`};
+    const stop=()=>{touched=true;clearInterval(auto)};
+    $('sPrev').onclick=()=>{stop();go(cur-1)}; $('sNext').onclick=()=>{stop();go(cur+1)};
+    dots.forEach((d,k)=>d.onclick=()=>{stop();go(k)});
+    rail.addEventListener('scroll',()=>requestAnimationFrame(mark),{passive:true});
+    rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){stop();go(cur+1)}if(e.key==='ArrowLeft'){stop();go(cur-1)}});
+    ['pointerdown','touchstart','wheel'].forEach(ev=>rail.addEventListener(ev,e=>{if(ev!=='wheel'||Math.abs(e.deltaX)>Math.abs(e.deltaY))stop()},{passive:true}));
+    addEventListener('resize',()=>go(cur));
+    mark();
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      let hov=false; rail.addEventListener('mouseenter',()=>hov=true); rail.addEventListener('mouseleave',()=>hov=false);
+      new IntersectionObserver(es=>{clearInterval(auto); if(es[0].isIntersecting&&!touched) auto=setInterval(()=>{if(!hov)go(cur===N-1?0:cur+1)},11000)},{threshold:.4}).observe(rail);
+    }
+  }
   /* slow auto-scroll of each phone screen while it is on screen */
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   box.querySelectorAll('.tale').forEach(tale=>{
