@@ -572,6 +572,7 @@ textarea{min-height:120px;resize:vertical}
 .agree a{color:var(--coral-ink)}
 .agree input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px;accent-color:var(--coral)}
 .err{color:var(--coral-ink);font-size:14px;min-height:1em}
+.inspo{background:rgba(255,255,255,.55);border:1.5px dashed var(--line,#f0d9cc);border-radius:18px;padding:16px}.inspoMore{background:none;border:0;color:var(--rose,#a3174a);font-weight:700;font-size:14px;padding:8px 0 0;cursor:pointer}#inspoUp{margin-top:10px}#inspoUp:empty{display:none}
 .fhint{font-size:14px;color:var(--mute);margin:8px 0 0;font-weight:500}
 .lbl small,label small{font-weight:500;color:var(--mute)}
 .secCount{font-style:normal;font-size:13px;font-weight:700;color:var(--coral-ink);margin-left:6px}
@@ -632,6 +633,15 @@ textarea{min-height:120px;resize:vertical}
     <div id="upWrap" hidden><span class="lbl">Add photos <small>(optional, 1 per section, up to 4 for the gallery)</small></span><div class="ups" id="ups"></div></div>
     <div><span class="lbl">Add a song <small>(optional, 1 file, MP3 or M4A up to 10 MB)</small></span><div class="ups" id="musicUp"></div></div>
     <div><label for="msg">Your story and ideas <i>*</i></label><textarea id="msg" placeholder="Inside jokes, memories, how you met, the words you want them to read, what should make them smile…" required minlength="20" maxlength="6000"></textarea></div>
+    <div class="inspo">
+      <span class="lbl">Design inspiration <small>(optional)</small></span>
+      <p class="fhint" style="margin:0 0 10px">Love the look of a website or page? Paste the link and we'll match its feel: colours, layout and mood. We never copy another site's logos, words or photos.</p>
+      <input id="inspo1" type="text" inputmode="url" maxlength="300" autocomplete="off" placeholder="https://a-website-you-like.com" aria-label="Inspiration link">
+      <div id="inspo2Wrap" hidden style="margin-top:10px"><input id="inspo2" type="text" inputmode="url" maxlength="300" autocomplete="off" placeholder="Another link (optional)" aria-label="Second inspiration link"></div>
+      <button type="button" class="inspoMore" id="inspoMore">+ Add another link</button>
+      <div class="ups" id="inspoUp"></div>
+      <textarea id="inspoNote" rows="2" maxlength="400" placeholder="What do you like about it? e.g. the dark background, big photos, the handwritten font" aria-label="What you like about it" style="margin-top:10px;min-height:0"></textarea>
+    </div>
     <div class="row">
       <div><label for="refsrc">How did you find Dearest? <small>(optional)</small></label><select id="refsrc"><option value="">Choose one</option><option>Instagram</option><option>WhatsApp</option><option>A friend or family</option><option>Google search</option><option>YouTube</option><option>Saw a Dearest page</option><option>Referral link</option><option>Other</option></select></div>
       <div><label for="refby">Referred by or code <small>(optional)</small></label><input id="refby" maxlength="60" autocomplete="off" placeholder="e.g. a friend's name or a code"></div>
@@ -813,9 +823,10 @@ function renderUps(){
   secs.forEach(sec=>{ const i=SECS.indexOf(sec);
     if(sec===GALLERY){ for(let g=0;g<4;g++) h+=slotHTML(`gallery_${g}`,`Gallery photo ${g+1}`,'🖼️'); }
     else if(sec!=='Background music') h+=slotHTML(`img_${i}`,sec,ICON[sec]||'📷'); });
-  Object.keys(files).forEach(k=>{ if(k==='music')return; const ok=k.startsWith('gallery_')?secs.includes(GALLERY):secs.includes(SECS[+k.split('_')[1]]); if(!ok)delete files[k]; });
+  Object.keys(files).forEach(k=>{ if(k==='music'||k==='inspo_img')return; const ok=k.startsWith('gallery_')?secs.includes(GALLERY):secs.includes(SECS[+k.split('_')[1]]); if(!ok)delete files[k]; });
   $('ups').innerHTML=h; $('upWrap').hidden=!h;
   $('musicUp').innerHTML=slotHTML('music','Your song','🎵','music');
+  $('inspoUp').innerHTML=slotHTML('inspo_img','Or add a screenshot of it','🖼️');
 }
 async function shrink(file){                       /* resize photos on the phone so uploads are fast */
   if(!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error('Please choose a JPG, PNG or WebP photo.');
@@ -843,6 +854,7 @@ const otherToggle = () => { const v=document.querySelector('input[name=occ]:chec
 $('occChips').addEventListener('change',otherToggle);
 document.querySelectorAll('[data-occ]').forEach(b=>b.onclick=()=>{ $('occ-'+b.dataset.occ).checked=true; otherToggle(); $('brief').scrollIntoView({behavior:'smooth'}); save(); });
 $('secChips').addEventListener('change',paint);
+$('inspoMore').onclick=()=>{ $('inspo2Wrap').hidden=false; $('inspoMore').hidden=true; $('inspo2').focus(); };
 
 /* minimum date = today (local) */
 const t=new Date(), pad=n=>String(n).padStart(2,'0');
@@ -869,9 +881,9 @@ $('slug').addEventListener('input',()=>{
 });
 
 /* draft (text only, files are not saved) */
-const read = () => ({name:$('name').value,phone:$('phone').value,email:$('email').value,date:$('date').value,occ:document.querySelector('input[name=occ]:checked')?.value||'',other:$('other').value,for:$('for').value,vibe:$('vibe').value,secs:picked(),msg:$('msg').value,slug:$('slug').value,refsrc:$('refsrc').value,refby:$('refby').value});
+const read = () => ({name:$('name').value,phone:$('phone').value,email:$('email').value,date:$('date').value,occ:document.querySelector('input[name=occ]:checked')?.value||'',other:$('other').value,for:$('for').value,vibe:$('vibe').value,secs:picked(),msg:$('msg').value,slug:$('slug').value,refsrc:$('refsrc').value,refby:$('refby').value,inspo1:$('inspo1').value,inspo2:$('inspo2').value,inspoNote:$('inspoNote').value});
 function save(){ try{localStorage.setItem(KEY,JSON.stringify(read()))}catch(e){} }
-try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d){ ['name','phone','email','date','other','for','vibe','msg','slug','refsrc','refby'].forEach(k=>{if(d[k])$(k).value=d[k]}); document.querySelectorAll('input[name=occ],input[name=sec]').forEach(i=>{ if(i.name==='occ'&&i.value===d.occ)i.checked=true; if(i.name==='sec'&&(d.secs||[]).includes(i.value))i.checked=true; }); otherToggle(); } }catch(e){}
+try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d){ ['name','phone','email','date','other','for','vibe','msg','slug','refsrc','refby','inspo1','inspo2','inspoNote'].forEach(k=>{if(d[k])$(k).value=d[k]}); document.querySelectorAll('input[name=occ],input[name=sec]').forEach(i=>{ if(i.name==='occ'&&i.value===d.occ)i.checked=true; if(i.name==='sec'&&(d.secs||[]).includes(i.value))i.checked=true; }); otherToggle(); if(d.inspo2){ $('inspo2Wrap').hidden=false; $('inspoMore').hidden=true; } } }catch(e){}
 if(REFD&&REFD.code&&!$('refby').value){ $('refby').value=REFD.code; if(!$('refsrc').value)$('refsrc').value='Referral link'; }
 paint();
 f.addEventListener('input',e=>{ if(e.target.type!=='file') save(); }); f.addEventListener('change',e=>{ if(e.target.type!=='file') save(); });
@@ -892,13 +904,15 @@ f.addEventListener('submit',async e=>{
   need(!!d.occ,'the occasion'); if(d.occ==='Something else') need(d.other.trim().length>=2,'the occasion name','other');
   need(d.for.trim().length>=2,'who it is for','for'); need(d.secs.length>0,'at least one section');
   need(d.msg.trim().length>=20,'a little more of your story','msg');
+  const okUrl=u=>{ if(!u.trim())return true; try{ const x=new URL(/^https?:\/\//i.test(u.trim())?u.trim():'https://'+u.trim()); return /^https?:$/.test(x.protocol)&&/\.[a-z]{2,}$/i.test(x.hostname) }catch(e){ return false } };
+  need(okUrl(d.inspo1),'a valid inspiration link (like https://example.com)','inspo1'); need(okUrl(d.inspo2),'a valid second inspiration link','inspo2');
   need($('ok').checked,'a tick on the pricing note');
   if(miss.length){ bad.forEach(id=>$(id).setAttribute('aria-invalid','true')); $('err').textContent='Please add '+miss.join(', ')+'.'; if(bad[0])$(bad[0]).focus(); return }
   if(!slugOK){$('err').textContent='Please choose a different page address, or leave it empty.';$('slug').focus();return}
   $('err').textContent=''; const btn=$('payBtn'), label=btn.innerHTML; btn.disabled=true; btn.textContent='Uploading your details…';
   try{
     const fd=new FormData();
-    Object.entries({name:d.name,email:d.email,phone:d.phone,occasion:d.occ,occasion_other:d.other,recipient:d.for,needed_by:d.date,vibe:d.vibe,story:d.msg,slug:d.slug.replace(/-$/,''),agree:'1',ref_source:d.refsrc,ref_detail:d.refby.trim(),landing:REFD?.landing||'',website:$('website').value,elapsed:String(Date.now()-FORM_T0)}).forEach(([k,v])=>fd.append(k,v));
+    Object.entries({name:d.name,email:d.email,phone:d.phone,occasion:d.occ,occasion_other:d.other,recipient:d.for,needed_by:d.date,vibe:d.vibe,story:d.msg,slug:d.slug.replace(/-$/,''),agree:'1',ref_source:d.refsrc,ref_detail:d.refby.trim(),landing:REFD?.landing||'',website:$('website').value,elapsed:String(Date.now()-FORM_T0),inspo_1:d.inspo1.trim(),inspo_2:d.inspo2.trim(),inspo_note:d.inspoNote.trim()}).forEach(([k,v])=>fd.append(k,v));
     fd.append('sections',JSON.stringify(d.secs));
     Object.entries(files).forEach(([k,v])=>fd.append(k,v,v.name));
     const [res]=await Promise.all([fetch('/api/order.php',{method:'POST',body:fd}),loadRzp()]);

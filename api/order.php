@@ -17,6 +17,16 @@ $recipient = $p('recipient', 80); $needed = $p('needed_by', 20); $vibe = $p('vib
 $story = $p('story', 6000); $slugIn = $p('slug', 60);
 $refSource = $p('ref_source', 40); $refDetail = $p('ref_detail', 60); $landing = $p('landing', 120);
 $sections = json_decode((string)($_POST['sections'] ?? '[]'), true);
+$inspoNote = $p('inspo_note', 400); $inspo = [];
+foreach (['inspo_1', 'inspo_2'] as $k) {
+  $u = $p($k, 300); if ($u === '') continue;
+  if (!preg_match('~^https?://~i', $u)) $u = 'https://' . $u;
+  $host = strtolower((string)parse_url($u, PHP_URL_HOST));
+  if (!filter_var($u, FILTER_VALIDATE_URL) || !preg_match('/^([a-z0-9-]+\.)+[a-z]{2,}$/', $host) || preg_match('/(^|\.)(localhost|local|internal)$/', $host))
+    fail('Please check the inspiration link. It should look like https://example.com');
+  $inspo[] = $u;
+}
+$inspo = array_values(array_unique($inspo));
 
 if (mb_strlen($name) < 2 || !preg_match('/\p{L}/u', $name)) fail('Please add your name.');
 if (!filter_var($email, FILTER_VALIDATE_EMAIL) || !preg_match('/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i', $email)) fail('Please add a valid email. Your website link is sent there.');
@@ -71,6 +81,7 @@ try {
     } elseif ($n = $take("img_$i", $imgT, IMG_MAX_BYTES, slugify($s))) $saved[] = ['file' => $n, 'section' => $s];
   }
   $music = $take('music', $audT, MUSIC_MAX_BYTES, 'song');
+  $inspoFile = $take('inspo_img', $imgT, IMG_MAX_BYTES, 'inspiration-screenshot');
 } catch (RuntimeException $e) {
   array_map('unlink', glob("$dir/files/*") ?: []); @rmdir("$dir/files"); @rmdir($dir);
   fail($e->getMessage());
@@ -79,7 +90,7 @@ try {
 $amount = price_for(count($sections));
 $order = ['ref'=>$ref,'token'=>bin2hex(random_bytes(16)),'created'=>time(),'status'=>'created',
   'name'=>$name,'email'=>$email,'phone'=>$phone,'occasion'=>$occasion,'occasion_other'=>$occOther,'recipient'=>$recipient,
-  'needed_by'=>$needed,'vibe'=>$vibe,'sections'=>$sections,'story'=>$story,'slug'=>$slug,'files'=>$saved,'music'=>$music,
+  'needed_by'=>$needed,'vibe'=>$vibe,'sections'=>$sections,'story'=>$story,'slug'=>$slug,'files'=>$saved,'music'=>$music,'inspiration'=>['links'=>$inspo,'note'=>$inspoNote,'screenshot'=>$inspoFile],
   'amount'=>$amount,'revisions'=>[],'emails'=>[],
   'ref_source'=>$refSource,'ref_detail'=>$refDetail,'landing'=>$landing,'ip_hash'=>substr(hash('sha256', client_ip()), 0, 12)];
 try {
