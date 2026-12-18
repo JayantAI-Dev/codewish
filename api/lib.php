@@ -353,7 +353,7 @@ function mail_order_received(array $o): void {
   $url = page_url($o); $n = count($o['sections']);
   send_mail($o['email'], "We're making something special for " . $o['recipient'] . ' 💌', mail_layout("Thank you, " . first_name($o['name']) . '!',
     '<p style="margin:0 0 10px">Your payment is confirmed and we have started on <b>' . h($o['recipient']) . '\'s</b> page. We read every word of your story, and it shows.</p>'
-    . '<p style="margin:0">You\'ll get another email with the link as soon as it\'s ready: <b>within 24 to 48 hours</b>, usually much sooner.</p>',
+    . '<p style="margin:0">You\'ll get another email with the link as soon as it\'s ready: <b>within 4 hours</b>, usually much sooner.</p>',
     '', '', ['kicker' => 'Order confirmed', 'hero' => 'envelope', 'steps' => 2, 'pre' => 'Payment confirmed. Your page for ' . $o['recipient'] . ' is being made.',
       'card' => ['Order' => h($o['ref']), 'For' => h($o['recipient']) . ' · ' . h($o['occasion']), 'Page address' => h(str_replace('https://', '', $url)),
                  'Sections' => h(implode(', ', $o['sections'])), 'Needed by' => h(date('j M Y', strtotime($o['needed_by']))), 'Paid' => '₹' . (int)$o['amount']],
@@ -409,7 +409,7 @@ function admin_row(array $o): array {
   else { $g = 'delivered'; $label = $revPending ? 'Revision in progress' : 'Delivered'; }
   $paid = !empty($o['paid_at']);
   $revenue = empty($o['refunded']) && $paid ? (int)$o['amount'] + $paidRevs * REVISION_PRICE : 0;
-  $late = in_array($g, ['progress','failed'], true) && ($o['needed_by'] ?? '9999') < date('Y-m-d');
+  $late = in_array($g, ['progress','failed'], true) && (($o['needed_by'] ?? '9999') < date('Y-m-d') || (int)($o['paid_at'] ?? time()) < time() - 4 * 3600);
   return ['ref'=>$o['ref'],'created'=>$o['created'],'paid_at'=>$o['paid_at'] ?? null,'delivered_at'=>$o['delivered_at'] ?? null,
     'group'=>$g,'label'=>$label,'late'=>$late,'needs_help'=>$o['needs_help'] ?? null,'refunded'=>!empty($o['refunded']),
     'name'=>$o['name'],'email'=>$o['email'],'phone'=>$o['phone'],'occasion'=>$o['occasion'],'occasion_other'=>$o['occasion_other'] ?? '',

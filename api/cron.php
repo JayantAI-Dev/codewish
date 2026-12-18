@@ -35,6 +35,11 @@ foreach (glob(orders_dir() . '/*/order.json') ?: [] as $f) {
     with_lock($ref, function () use ($ref, $log) {
       $o = load_order($ref); if (!$o) return;
       if (!empty($o['refunded'])) return;   // refunded from the dashboard: stop working on it
+      if (in_array($o['status'], ['paid', 'synced'], true) && !empty($o['paid_at']) && $o['paid_at'] < time() - 3 * 3600 && empty($o['emails']['slow'])) {
+        $o['emails']['slow'] = time(); save_order($o); $log("$ref slow alert");
+        notify_owner("⏰ Not delivered after 3 hours: {$o['recipient']} ($ref)", mail_layout('An order is running late', '<p style="margin:0">This order was paid ' . round((time() - $o['paid_at']) / 3600, 1) . ' hours ago and the page is not live yet. Customers are promised delivery within 4 hours.</p><p style="margin:12px 0 0">Check that the scheduled builder task is running, or build it yourself.</p>', 'Open dashboard', SITE . '/admin/',
+          ['owner' => true, 'kicker' => 'Owner alert', 'card' => ['Order' => h($ref), 'For' => h($o['recipient']), 'Customer' => h($o['name']) . '<br>' . h($o['email']) . '<br>' . h($o['phone']), 'Page' => h(page_url($o))]]));
+      }
       $dir = order_path($ref);
 
       if ($o['status'] === 'created' && time() - $o['created'] > 2 * 86400) {   // abandoned checkout: remove uploads
