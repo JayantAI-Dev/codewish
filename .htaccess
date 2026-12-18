@@ -2,9 +2,9 @@
 DirectoryIndex index.html index.php
 AddType application/wasm .wasm
 <IfModule mod_headers.c>
-<Files "sw.js">
-Header set Cache-Control "no-cache"
-</Files>
+<FilesMatch "(\.html|sw\.js)$">
+Header set Cache-Control "no-cache, must-revalidate"
+</FilesMatch>
 </IfModule>
 <IfModule mod_rewrite.c>
 RewriteEngine On
