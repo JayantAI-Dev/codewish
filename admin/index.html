@@ -370,7 +370,7 @@ function renderJourneys(){
   $('jTip').innerHTML=top?`<b>Most people leave at "${esc(top.name)}".</b><br>${esc(TIPS[top.name]||'')}`:'Once a few people have used the form, the most common stopping point appears here with a suggestion.';
   const ago=t=>{const m=Math.round((Date.now()/1000-t)/60);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
   $('jRows').innerHTML=R.length?R.map(r=>`<tr>
-    <td><b>${esc(r.name||r.first||'—')}</b>${r.order?`<span class="sub mono">${esc(r.order)}</span>`:''}</td>
+    <td>${(r.name||r.first)?`<b>${esc(r.name||r.first)}</b>`:'<span class="sub" style="margin:0">Name not typed yet</span>'}${r.order?`<span class="sub mono">${esc(r.order)}</span>`:''}</td>
     <td>${fmtD(r.created)}<span class="sub">active ${ago(r.updated)}</span></td>
     <td>${esc(r.source||'—')}<span class="sub">${esc(r.device||'')}</span></td>
     <td>${esc(r.occ||'—')}<span class="sub">${r.nsec?r.nsec+' section'+(r.nsec>1?'s':''):'no sections yet'}</span></td>
