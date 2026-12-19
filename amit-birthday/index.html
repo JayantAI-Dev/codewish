@@ -651,20 +651,60 @@ function start() {
     if (el) song.src = 'data:audio/mpeg;base64,' + el.textContent.trim();
     return !!song.src;
   }
-  let songReady = false;
-  // Phones only allow sound after a tap, so unlock it silently when "Try now" is tapped.
+  /* Sound. iPhones block sound that starts without a tap, and switching the camera on can interrupt it.
+     So on the "Try now" tap we start a Web Audio engine (it stays allowed afterwards) and also
+     really start the song element and pause it at once. If the phone still blocks the song at the
+     reveal, a "Play the song" button appears, since one more tap always works. */
+  let actx = null, abuf = null, asrc = null, songReady = false;
+  function b64ToBytes(b64) { const bin = atob(b64); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
   function unlockSong() {
-    if (songReady || !loadSong()) return;
-    song.muted = true;
-    song.play().then(() => { song.pause(); song.currentTime = 0; song.muted = false; songReady = true; })
-      .catch(() => { song.muted = false; });
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}   // play even with the ringer switch on silent (iOS 17+)
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC && !actx) {
+        actx = new AC();
+        const el = document.getElementById('song-mp3');
+        if (el) { const bytes = b64ToBytes(el.textContent.trim()); actx.decodeAudioData(bytes.buffer, b => { abuf = b; }, e => console.warn('Song decode', e)); }
+      }
+      if (actx && actx.state !== 'running') actx.resume().catch(() => {});
+      if (actx) { const s = actx.createBufferSource(); s.buffer = actx.createBuffer(1, 1, 22050); s.connect(actx.destination); s.start(0); }   // silent blip in the tap
+    } catch (e) { console.warn(e); }
+    if (!songReady && loadSong()) {   // the element too: a real (unmuted) play inside the tap, paused straight away
+      const p = song.play(); song.pause();
+      if (p && p.then) p.then(() => { song.pause(); song.currentTime = 0; songReady = true; }).catch(() => {});
+    }
   }
-  function playSong() {
+  function songBtn(show) {
+    let b = document.getElementById('songBtn');
+    if (!show) { if (b) b.hidden = true; return; }
+    if (!b) {
+      b = document.createElement('button'); b.id = 'songBtn'; b.type = 'button'; b.textContent = '🔊 Play the song';
+      b.style.cssText = 'position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;border:0;border-radius:99px;padding:14px 24px;font:800 18px Baloo,system-ui,sans-serif;background:#f5b72e;color:#1a1a1a;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer';
+      b.addEventListener('click', () => { b.hidden = true; unlockSong(); playSong(true); });
+      document.body.appendChild(b);
+    }
+    b.hidden = false;
+  }
+  function playElement(fromTap) {
     if (!loadSong()) return;
     song.muted = false; song.currentTime = 0; song.volume = 1;
-    song.play().catch(e => console.warn('Song could not play', e));
+    song.play().then(() => songBtn(false)).catch(e => { console.warn('Song could not play', e); if (!fromTap) songBtn(true); });
   }
-  function stopSong() { song.pause(); song.currentTime = 0; }
+  async function playSong(fromTap) {
+    stopSong();
+    try {
+      if (actx && actx.state !== 'running') await Promise.race([actx.resume(), new Promise(r => setTimeout(r, 400))]);
+      if (actx && abuf && actx.state === 'running') {
+        asrc = actx.createBufferSource(); asrc.buffer = abuf; asrc.connect(actx.destination); asrc.start(0);
+        songBtn(false); return;
+      }
+    } catch (e) { console.warn(e); }
+    playElement(fromTap);
+  }
+  function stopSong() {
+    try { if (asrc) { asrc.stop(); asrc.disconnect(); } } catch (e) {}
+    asrc = null; song.pause(); song.currentTime = 0; songBtn(false);
+  }
 
   async function allCached() { return FILES.every(f => blobs[f]); }
 
