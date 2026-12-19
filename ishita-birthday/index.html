@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>For Ishita 💌</title>
+<meta name="description" content="Someone made something special for you. Open it when you're ready. Sound on.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Dearest"><meta property="og:locale" content="en_IN">
+<meta property="og:url" content="https://fromdearest.tech/ishita-birthday/">
+<meta property="og:title" content="A little something for Ishita 💌">
+<meta property="og:description" content="Someone made something special for you. Open it when you're ready. Sound on.">
+<meta property="og:image" content="https://fromdearest.tech/assets/og-gift.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A sealed envelope with a heart">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://fromdearest.tech/assets/og-gift.jpg">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#ffb3d1">
+<link rel="preload" href="bagel.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Bagel;src:url(bagel.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Figtree;src:url(figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:Gaegu;src:url(gaegu.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--milk:#fff5f9;--pink:#ffb3d1;--bubble:#ff86b6;--berry:#cf1259;--wine:#4a0d2f;--lilac:#dccbfb;--grape:#5b3a9a;--butter:#ffe694;--sky:#b9d4ff;--ink:#43132c;--tile:34px}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;font:500 17px/1.55 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--milk);overflow-x:hidden}
+body.asleep{overflow:hidden;height:100svh}
+img,svg{display:block;max-width:100%}
+main{overflow-x:clip}
+h1,h2,h3{font-family:Bagel,system-ui,sans-serif;font-weight:400;line-height:1;margin:0;text-wrap:balance}
+h2{font-size:clamp(42px,11.5vw,78px);color:var(--berry)}
+p{margin:0;text-wrap:pretty}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--grape);outline-offset:3px}
+[hidden]{display:none!important}
+section{position:relative;padding:104px 20px 112px}
+.in{max-width:1040px;margin:0 auto;position:relative}
+.head{max-width:620px;margin:0 auto 40px;text-align:center}
+.head p{font-size:18px;margin-top:16px}
+.gingham{background-color:#ffd6e6;background-image:linear-gradient(90deg,#ff9dc466 50%,transparent 50%),linear-gradient(#ff9dc466 50%,transparent 50%);background-size:calc(var(--tile)*2) calc(var(--tile)*2)}
+/* scalloped lace edge: sits on top of the section above */
+.lace::before{content:"";position:absolute;left:0;right:0;top:-15px;height:16px;background:radial-gradient(circle at 50% 100%,var(--bg) 15.5px,transparent 16px) 50% 0/32px 16px repeat-x;z-index:2}
+.lace{background:var(--bg)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 26px;border:0;border-radius:99px;background:var(--berry);color:#fff;font-weight:700;font-size:17px;text-decoration:none;box-shadow:0 5px 0 #8f0a3d;transition:transform .12s,box-shadow .12s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #8f0a3d}
+.btn.soft{background:#fff;color:var(--berry);box-shadow:0 5px 0 #f3a9c6}.btn.soft:active{box-shadow:0 1px 0 #f3a9c6}
+.link{background:none;border:0;padding:12px 8px;text-decoration:underline;text-underline-offset:4px;font-weight:600;font-size:15.5px}
+#snd{position:fixed;z-index:60;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;border:3px solid #fff;background:var(--berry);color:#fff;display:grid;place-items:center;box-shadow:0 4px 14px #4a0d2f55}
+#snd svg{width:24px;height:24px}#snd .x{display:none}#snd.off{background:#8a5a72}#snd.off .x{display:block}#snd.off .w{display:none}
+#snd.playing::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:3px solid var(--berry);animation:ring 1.6s ease-out infinite}
+@keyframes ring{to{transform:scale(1.5);opacity:0}}
+
+/* ---- hero ---- */
+.hero{min-height:100svh;padding:0;overflow:hidden;display:flex;flex-direction:column;align-items:center}
+.night{position:absolute;inset:0;background:linear-gradient(#33205f,#7a4f9f 60%,#c77fb4);transition:opacity 1.1s;z-index:0}
+.night i{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff3c9;animation:tw 2.6s ease-in-out infinite alternate}
+@keyframes tw{to{opacity:.2}}
+.htop{position:relative;z-index:2;width:100%;flex:1 1 auto;min-height:0;display:grid;place-items:center;padding:34px 16px 10px;text-align:center}
+.htop>*{grid-area:1/1}
+.sleepy{color:#fff;transition:opacity .4s}.sleepy b{display:block;font:400 clamp(40px,11vw,74px)/1 Bagel;margin-bottom:14px}.sleepy span{font-size:18px}
+.hi{opacity:0;transform:scale(.6);transition:opacity .4s .5s,transform .8s cubic-bezier(.3,1.6,.5,1) .5s;pointer-events:none}
+.hi h1{color:var(--berry);font-size:clamp(50px,14.5vw,124px);line-height:.88;-webkit-text-stroke:10px #fff;paint-order:stroke fill;filter:drop-shadow(0 5px 0 #f58db6)}
+.hi h1 span{display:block;font-size:1.28em}
+.hi p{display:inline-block;margin-top:18px;background:#fff;border-radius:22px;padding:9px 18px;font-weight:600;font-size:16.5px;max-width:350px}
+.bed{position:relative;z-index:1;flex:none;width:min(100%,620px,66svh);background:none;border:0;padding:0;margin:0 auto}
+.bed svg{width:100%;height:auto;overflow:visible}
+.zz text{font-family:Bagel;fill:#fff;animation:zz 3s ease-in infinite}.zz text:nth-child(2){animation-delay:1s}.zz text:nth-child(3){animation-delay:2s}
+@keyframes zz{0%{opacity:0;transform:translate(0,20px)}35%{opacity:1}100%{opacity:0;transform:translate(16px,-34px)}}
+.mask{transition:transform .9s cubic-bezier(.4,1.5,.5,1)}
+.head-g{transform-origin:200px 250px;animation:breathe 3.4s ease-in-out infinite}
+@keyframes breathe{50%{transform:translateY(5px)}}
+.eo{opacity:0;transition:opacity .1s .35s}.ec{transition:opacity .1s .35s}
+.awake .night{opacity:0}.awake .sleepy,.awake .zz{opacity:0}.awake .hi{opacity:1;transform:none;pointer-events:auto}
+.awake .mask{transform:translateY(-74px)}.awake .eo{opacity:1}.awake .ec{opacity:0}
+.awake .eo g{animation:blink 4.6s infinite}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}.eo g{transform-box:fill-box;transform-origin:center}
+.nudge{position:absolute;z-index:3;bottom:18px;left:50%;transform:translateX(-50%);opacity:0;transition:opacity .5s 1.4s;background:#fff;color:var(--berry);border-radius:99px;padding:9px 20px;font-weight:700;font-size:15.5px;text-decoration:none;white-space:nowrap}
+.awake .nudge{opacity:1}
+
+/* ---- gallery ---- */
+#gallery{--bg:#fff5f9}
+.line{position:relative;margin:0 -20px}
+.line .rib{position:absolute;top:0;left:0;width:100%;height:46px;pointer-events:none}
+.hang{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:22px 13vw 26px;scrollbar-width:none;margin:0}.hang::-webkit-scrollbar{display:none}
+.pol{flex:0 0 min(74vw,300px);scroll-snap-align:center;background:none;border:0;padding:30px 0 0;position:relative;perspective:1100px;text-align:center;transform:rotate(var(--r));transform-origin:50% 0}
+.pol>.bow{position:absolute;top:2px;left:50%;width:74px;margin-left:-37px;z-index:3}
+.flip{display:block;position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.4,1.3,.5,1)}
+.pol[aria-pressed=true] .flip{transform:rotateY(180deg)}
+.f,.b{display:flex;flex-direction:column;background:#fff;border-radius:10px;padding:12px 12px 0;box-shadow:0 10px 24px #a7205a2e;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.f img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:5px}
+.f span{font:700 22px/1.1 Gaegu;min-height:74px;display:grid;place-items:center;padding:8px 4px}
+.b{position:absolute;inset:0;transform:rotateY(180deg);background:repeating-linear-gradient(#fff 0 33px,#ffd0e1 33px 34px);justify-content:center;padding:24px;font:700 27px/34px Gaegu;color:var(--berry)}
+.tip{text-align:center;font-size:15.5px;font-weight:600;color:var(--berry);margin-top:4px}
+
+/* ---- timeline as a streaming show ---- */
+#story{--bg:#4a0d2f;color:#ffe6f0}
+#story h2{color:var(--pink)}
+.eps{position:relative;max-width:760px;margin:0 auto;padding:0;list-style:none}
+.eps::before,.thread{content:"";position:absolute;left:21px;top:20px;bottom:60px;width:6px;border-radius:6px;background:#75264f}
+.thread{background:var(--bubble);transform-origin:top;transform:scaleY(var(--p,0))}
+.ep{position:relative;padding:0 0 26px 62px}
+.ep>.bow{position:absolute;left:0;top:26px;width:48px;z-index:1}
+.ep button{display:grid;grid-template-columns:92px 1fr;gap:4px 16px;width:100%;text-align:left;background:#651841;border:0;border-radius:20px;padding:14px;position:relative;overflow:hidden;align-items:start}
+.ep .th{grid-row:1/4;border-radius:13px;background:var(--c);aspect-ratio:3/4;display:grid;place-items:center;position:relative}
+.ep .th svg{width:76%}
+.ep small{font-size:14.5px;font-weight:700;color:var(--pink)}
+.ep h3{font-size:25px;color:#fff}
+.ep p{font-size:16px;line-height:1.45}
+.ep .tw{grid-column:1/-1;display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s}.ep .tw>span{overflow:hidden;font:700 22px/1.2 Gaegu;color:var(--butter)}.ep .tw em{display:block;font-style:normal;padding-top:10px}
+.ep [aria-expanded=true] .tw{grid-template-rows:1fr}
+.ep .go{display:block;margin-top:8px;font-size:15px;font-weight:700;color:var(--butter)}
+.ep .bar{position:absolute;left:0;bottom:0;height:5px;width:100%;background:var(--bubble);transform:scaleX(0);transform-origin:left;transition:transform .9s}
+.ep [aria-expanded=true] .bar{transform:none}
+.ep [aria-expanded=true] .go{opacity:.65}
+@media(min-width:760px){.ep button{grid-template-columns:130px 1fr;padding:18px;gap:4px 24px}.ep h3{font-size:32px}.ep p{font-size:17.5px}.ep .tw{grid-column:2}}
+
+/* ---- quiz ---- */
+#quiz{--bg:#dccbfb}
+#quiz h2{color:var(--grape)}
+.ledger{max-width:680px;margin:0 auto;background:#fffdf6;border-radius:14px;position:relative;box-shadow:0 14px 34px #5b3a9a3b;padding:26px 20px 26px 42px;background-image:linear-gradient(90deg,transparent 26px,#ff9dc4 26px 27.5px,transparent 27.5px 30px,#ff9dc4 30px 31.5px,transparent 31.5px)}
+.ledger .bow{position:absolute;width:92px;top:-34px;left:50%;margin-left:-46px}
+.tally{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:15.5px;border-bottom:2px dashed #cdb9f2;padding-bottom:12px;margin-bottom:16px;font-variant-numeric:tabular-nums}
+.qz{min-height:430px;display:flex;flex-direction:column;align-items:flex-start}
+.paper{display:inline-block;background:var(--butter);border-radius:8px;padding:3px 11px;font-weight:700;font-size:14.5px}
+.qz h3{font:700 21px/1.32 Figtree;margin:12px 0 16px;text-wrap:pretty}
+.opts{display:grid;gap:10px;width:100%}
+.opts button{text-align:left;border:2px solid #cdb9f2;background:#fff;border-radius:14px;padding:12px 15px;min-height:50px;font-weight:600;font-size:16.5px;line-height:1.35}
+.opts button:disabled{cursor:default;opacity:.6;color:inherit}
+.opts button.ok{background:#d6f3dc;border-color:#2e8b57;opacity:1}.opts button.no{background:#ffd9e4;border-color:var(--berry);opacity:1}
+.why{margin-top:14px;font-size:16px;line-height:1.45}.why b{display:block;font:700 23px/1.2 Gaegu;color:var(--berry)}
+.qz .btn{margin-top:18px}
+.stamp{align-self:center;margin:8px 0 18px;border:5px double var(--berry);color:var(--berry);font:400 28px/1.05 Bagel;padding:14px 20px;border-radius:14px;transform:rotate(-5deg);text-align:center;animation:st .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes st{from{transform:scale(1.5) rotate(9deg);opacity:0}}
+.rev{margin:14px 0 0;padding:0 0 0 20px;font-size:16px}.rev li{margin-bottom:9px}
+.fine{font-size:14px;text-align:center;margin:18px auto 0;max-width:520px}
+
+/* ---- motion sections ---- */
+.play{display:grid;gap:28px;max-width:980px;margin:0 auto;align-items:center}
+@media(min-width:860px){.play{grid-template-columns:1fr 1fr;gap:52px}}
+.pan{background:#fff;border-radius:26px;padding:24px 22px;box-shadow:0 12px 30px #4a0d2f22}
+.pan h3{font-size:27px;color:var(--berry);margin-bottom:10px}
+.pan p+p{margin-top:10px}.pan .btn{margin-top:18px;width:100%}
+.net{display:inline-flex;gap:8px;align-items:center;font-weight:700;font-size:14.5px;margin-bottom:12px}.net::before{content:"";width:10px;height:10px;border-radius:50%;background:#e0245e}.net.off::before{background:#2e8b57}
+.prog{height:14px;border-radius:9px;background:#ffe0ec;overflow:hidden;margin:16px 0 8px}.prog i{display:block;height:100%;width:0;background:var(--bubble);border-radius:9px;transition:width .15s}
+.pan .alt{border-top:2px dashed #ffc6da;margin-top:20px;padding-top:8px;text-align:center}
+.stagebox{position:relative;scroll-margin:24px}
+.camw{position:absolute;right:10px;top:10px;width:30%;aspect-ratio:3/4;border-radius:16px;overflow:hidden;border:4px solid #fff;background:#333;z-index:4;box-shadow:0 5px 16px #0004}
+.camw video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+
+#smile{--bg:#b9d4ff;transition:background-color 1.2s}
+#smile.sun{--bg:#ffcadf}
+#smile .girl{width:min(100%,420px);margin:0 auto;overflow:visible}
+.tears path{animation:drip 1.5s ease-in infinite;transform-box:fill-box}.tears path:nth-child(2n){animation-delay:.7s}
+@keyframes drip{0%{transform:translateY(-8px);opacity:0}25%{opacity:1}100%{transform:translateY(46px);opacity:0}}
+.cloud{transition:transform 1s,opacity .8s}.sun .cloud{transform:translateX(-90px);opacity:0}
+.sunny{opacity:0;transform:scale(.3);transform-origin:320px 70px;transition:all .9s cubic-bezier(.3,1.5,.5,1)}.sun .sunny{opacity:1;transform:none}
+.wipe{position:absolute;inset:0;z-index:3}
+.wipe button{position:absolute;width:62px;height:62px;margin:-31px;border:0;background:none;padding:9px;animation:bob 1.4s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(7px)}}
+
+#run{--bg:#ffe694}
+.gift{position:relative;width:min(100%,400px);margin:0 auto;border-radius:20px;overflow:hidden;border:8px solid #fff;box-shadow:0 14px 34px #a3701538;aspect-ratio:3/4;background:#fff}
+.gift>img{width:100%;height:100%;object-fit:cover}
+.tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(6,1fr)}
+.tiles i{background:#ffc3da;transition:transform .7s ease-in,opacity .7s ease-in;margin:-.5px}.tiles i:nth-child(odd){background:#ff8dba}.tiles i.gone{transform:translateY(140px) rotate(50deg) scale(.5);opacity:0}
+.cnt{position:absolute;left:0;right:0;bottom:8px;text-align:center;color:#fff;font:400 clamp(92px,27vw,132px)/.9 Bagel;-webkit-text-stroke:12px var(--berry);paint-order:stroke fill;z-index:3;font-variant-numeric:tabular-nums;pointer-events:none}
+.cnt small{display:block;font-size:22px;-webkit-text-stroke:7px var(--berry)}
+.bow{aspect-ratio:120/84;height:auto}
+@media(max-width:859px){.byhand .gift{width:min(78vw,40svh,320px)}.byhand .cnt{font-size:84px}}
+.feet{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.feet button{min-height:96px;border:0;border-radius:20px;background:var(--pink);font:400 23px Bagel;color:var(--wine)}.feet button.next{background:var(--berry);color:#fff}
+.feet button.next:active{transform:scale(.97)}
+
+#end{--bg:#cf1259;color:#fff;text-align:center;padding-bottom:60px}
+#end h2{color:#fff}
+#end .card{background:#fff;color:var(--ink);max-width:560px;margin:66px auto 36px;border-radius:24px;padding:56px 26px 32px;position:relative;font:700 25px/1.3 Gaegu;text-align:left}
+#end .card p+p{margin-top:14px}
+#end .card .bow{position:absolute;width:130px;top:-44px;left:50%;margin-left:-65px}
+.ans{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:26px}
+footer{margin-top:64px;font-size:15px}footer a{color:#fff;padding:12px;display:inline-block}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}.conf svg{position:absolute;top:-50px;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),112vh) rotate(var(--rot))}}
+.js .up{opacity:0;transform:translateY(34px)}.js .up.on{opacity:1;transform:none;transition:opacity .7s,transform .7s cubic-bezier(.3,1.3,.5,1)}
+@media(min-width:900px){section{padding:130px 40px 140px}
+.line{margin:0}.hang{overflow:visible;padding:22px 0 26px;gap:26px}.pol{flex:1 1 0}.hi h1 span{font-size:1.2em}.hi h1{font-size:min(124px,13svh)}
+.bed{width:min(560px,60svh)}}
+@media(max-height:720px){.hi h1{font-size:min(14vw,11svh)}.hi p{margin-top:10px;font-size:15px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}html{scroll-behavior:auto}.zz text{animation:none}}
+</style>
+</head>
+<body class="asleep">
+<script>document.documentElement.classList.add('js')</script>
+<script>
+/* Dearest sound kit: gentle sound effects made with Web Audio (no files, works offline). Inline this whole file in every page.
+   Use:  SFX.play('tap' | 'pop' | 'win' | 'reveal' | 'wrong' | 'whoosh' | 'puff' | 'coin' | 'tick' | 'open')
+   Any <button>, <a class="btn"> or element with data-sfx plays a sound on tap automatically:
+     data-sfx="pop"  picks the sound,  data-sfx="none"  keeps an element silent.
+   SFX.setMuted(true/false) and SFX.muted;  SFX.ctx is the shared AudioContext (use it for the song too, one context is best on iPhone).
+   SFX.hold(ms) silences effects for a while (use it while a microphone game is listening, so effects can't trigger a "clap"). */
+(function () {
+  'use strict';
+  const AC = window.AudioContext || window.webkitAudioContext;
+  let ctx = null, master = null, muted = false, holdUntil = 0, last = {};
+  try { muted = localStorage.getItem('dearest-sfx-muted') === '1'; } catch (e) {}
+
+  function ensure() {
+    if (!AC) return null;
+    if (!ctx) {
+      ctx = new AC();
+      master = ctx.createGain(); master.gain.value = 0.32;
+      const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 4;
+      master.connect(comp); comp.connect(ctx.destination);
+    }
+    if (ctx.state !== 'running') ctx.resume().catch(() => {});
+    return ctx;
+  }
+  // Unlock on the first touch: iPhones only allow sound that starts inside a tap.
+  function unlock() {
+    const c = ensure(); if (!c) return;
+    const b = c.createBufferSource(); b.buffer = c.createBuffer(1, 1, 22050); b.connect(c.destination); b.start(0);
+  }
+  ['pointerdown', 'touchstart', 'keydown'].forEach(ev => addEventListener(ev, unlock, { capture: true, passive: true }));
+
+  function tone(f, t0, dur, { type = 'sine', vol = 0.6, to = null, attack = 0.005 } = {}) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t0);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  let noiseBuf = null;
+  function noise(t0, dur, { vol = 0.5, type = 'bandpass', f = 1200, to = null, q = 1 } = {}) {
+    if (!noiseBuf) { noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = noiseBuf; fl.type = type; fl.frequency.setValueAtTime(f, t0); fl.Q.value = q;
+    if (to) fl.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+    g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    s.connect(fl); fl.connect(g); g.connect(master); s.start(t0); s.stop(t0 + dur + 0.05);
+  }
+  const N = { C5: 523.25, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, E6: 1318.5, G6: 1568, C7: 2093 };
+  const SOUNDS = {
+    tap:    t => tone(900, t, 0.06, { type: 'triangle', vol: 0.35, to: 1300 }),                       // buttons
+    tick:   t => tone(1800, t, 0.03, { type: 'square', vol: 0.08 }),                                 // small steps, toggles
+    pop:    t => { noise(t, 0.09, { vol: 0.7, f: 2200, to: 400, q: 0.8 }); tone(420, t, 0.12, { vol: 0.4, to: 140 }); },  // balloon, bubble
+    puff:   t => noise(t, 0.35, { vol: 0.55, type: 'lowpass', f: 1400, to: 200 }),                  // candle out, blow
+    whoosh: t => noise(t, 0.45, { vol: 1.4, f: 300, to: 3000, q: 1.2 }),                               // page turn, slide, open envelope
+    coin:   t => { tone(N.E6 * 0.75, t, 0.08, { type: 'square', vol: 0.2 }); tone(N.E6, t + 0.07, 0.22, { type: 'square', vol: 0.2 }); },  // point scored
+    win:    t => [N.C5, N.E5, N.G5, N.C6].forEach((f, i) => tone(f, t + i * 0.09, i === 3 ? 0.6 : 0.2, { type: 'triangle', vol: 0.45 })),  // game won
+    reveal: t => { [N.C6, N.E6, N.G6, N.C7].forEach((f, i) => tone(f, t + i * 0.07, 0.9, { vol: 0.22 })); noise(t, 0.8, { vol: 0.12, type: 'highpass', f: 6000 }); },  // secret unlocked
+    open:   t => { noise(t, 0.3, { vol: 0.3, f: 500, to: 2500, q: 1.5 }); tone(N.G5, t + 0.12, 0.5, { vol: 0.25 }); tone(N.C6, t + 0.2, 0.7, { vol: 0.25 }); },  // tap-to-open intro
+    wrong:  t => { tone(330, t, 0.16, { type: 'triangle', vol: 0.35 }); tone(247, t + 0.13, 0.28, { type: 'triangle', vol: 0.35 }); },  // gentle "try again"
+  };
+  function play(name) {
+    if (muted || performance.now() < holdUntil) return;
+    const fn = SOUNDS[name]; if (!fn || !ensure()) return;
+    const now = performance.now(); if (last[name] && now - last[name] < 45) return; last[name] = now;   // no machine-gun repeats
+    try { fn(ctx.currentTime + 0.005); } catch (e) {}
+  }
+  // Buttons sound on tap by default
+  addEventListener('pointerdown', e => {
+    const el = e.target.closest && e.target.closest('[data-sfx], button, a.btn, [role="button"], summary, input[type="checkbox"], input[type="radio"]');
+    if (!el || el.disabled) return;
+    const s = el.getAttribute('data-sfx') || 'tap';
+    if (s !== 'none') play(s);
+  }, { passive: true });
+
+  window.SFX = {
+    play,
+    get ctx() { return ensure(); },
+    get muted() { return muted; },
+    setMuted(m) { muted = !!m; try { localStorage.setItem('dearest-sfx-muted', muted ? '1' : '0'); } catch (e) {} },
+    setLevel(v) { if (master) master.gain.value = v; },   // quieter while the song plays
+    hold(ms) { holdUntil = Math.max(holdUntil, performance.now() + ms); },
+  };
+})();
+
+</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="bow" viewBox="0 0 120 84"><path d="M54 40C42 54 32 66 22 80l13-3 7 6c7-14 13-26 18-38zM66 40c12 14 22 26 32 40l-13-3-7 6C71 69 65 57 60 45z" fill="#cf1259"/><path d="M58 30C40 6 14-2 7 8s-4 38 5 46 32 0 46-14zM62 30C80 6 106-2 113 8s4 38-5 46-32 0-46-14z" fill="#ff5f9e"/><path d="M50 33C36 26 24 25 15 29M51 38c-12 1-20 5-26 12M70 33c14-7 26-8 35-4M69 38c12 1 20 5 26 12" stroke="#cf1259" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="48" y="23" width="24" height="24" rx="9" fill="#ff86b6" stroke="#cf1259" stroke-width="3"/></symbol>
+<pattern id="gh" width="36" height="36" patternUnits="userSpaceOnUse"><rect width="36" height="36" fill="#fff"/><rect width="18" height="36" fill="#ff86b6" opacity=".5"/><rect width="36" height="18" fill="#ff86b6" opacity=".5"/></pattern>
+<symbol id="tear" viewBox="0 0 40 48"><path d="M20 3c9 14 15 20 15 28a15 15 0 0 1-30 0C5 23 11 17 20 3z" fill="#3f8cff" stroke="#fff" stroke-width="3"/><path d="M12 31c0 5 3 8 7 9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<button id="snd" type="button" aria-pressed="true" aria-label="Sound on" data-sfx="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+
+<main>
+<section class="hero gingham" id="hero">
+  <div class="night" id="night" aria-hidden="true"></div>
+  <div class="htop">
+    <div class="sleepy" id="sleepy"><b>Shhh.</b><span>Ishita is sleeping. Again.<br>Tap her to wake her up.</span></div>
+    <div class="hi" id="hi" aria-hidden="true"><h1>Happy Birthday <span>Ishita!</span></h1><p>CA Finalist. Full-time sleepyhead. My favourite chatterbox for six years.</p></div>
+  </div>
+  <button class="bed" id="bed" type="button" aria-label="Wake Ishita up" data-sfx="open">
+  <svg viewBox="0 0 400 350" aria-hidden="true">
+    <rect x="30" y="112" width="340" height="190" rx="60" fill="#fff"/><path d="M62 150c-8 30-8 70 0 104M338 150c8 30 8 70 0 104" stroke="#f3c4d8" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <g class="head-g">
+      <path d="M200 66c-76 0-108 52-110 112-2 46-18 70-16 112h252c2-42-14-66-16-112-2-60-34-112-110-112z" fill="#3b1a28"/>
+      <path d="M124 176c0-58 34-84 76-84s76 26 76 84c0 56-36 92-76 92s-76-36-76-92z" fill="#cf9069"/>
+      <path d="M118 188c-2-66 34-100 82-100s84 34 82 100c-12-30-34-48-58-56-34 22-76 22-106 56z" fill="#3b1a28"/>
+      <ellipse cx="148" cy="219" rx="15" ry="9" fill="#f0708f" opacity=".6"/><ellipse cx="252" cy="219" rx="15" ry="9" fill="#f0708f" opacity=".6"/>
+      <g class="ec" stroke="#3b1a28" stroke-width="5" fill="none" stroke-linecap="round"><path d="M152 194q14 10 28 0M220 194q14 10 28 0"/></g>
+      <g class="eo"><g><ellipse cx="166" cy="194" rx="11" ry="14" fill="#3b1a28"/><circle cx="170" cy="188" r="4" fill="#fff"/></g><g><ellipse cx="234" cy="194" rx="11" ry="14" fill="#3b1a28"/><circle cx="238" cy="188" r="4" fill="#fff"/></g></g>
+      <path id="hm" d="M188 234Q200 240 212 234" stroke="#8e2744" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <g class="mask"><path d="M122 178q78-24 156 0" stroke="#8f0a3d" stroke-width="7" fill="none"/><path d="M132 176c22-12 48-12 68 0 20-12 46-12 68 0 8 26-6 44-30 44-18 0-28-8-38-20-10 12-20 20-38 20-24 0-38-18-30-44z" fill="#ff6fa8" stroke="#fff" stroke-width="5"/><path d="M148 192q17 14 34 0M218 192q17 14 34 0M153 200l-4 7M165 203v8M177 200l4 7M223 200l-4 7M235 203v8M247 200l4 7" stroke="#8f0a3d" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+    </g>
+    <path d="M-1200 290H1v62H-1200zM399 290H1600v62H399z" fill="url(#gh)"/><path d="M-1200 290H1v18H-1200zM399 290H1600v18H399z" fill="#fff"/>
+    <path d="M0 290c40-26 80-30 120-22 50 10 110 10 160 0 40-8 80-4 120 22v62H0z" fill="url(#gh)"/><path d="M0 290c40-26 80-30 120-22 50 10 110 10 160 0 40-8 80-4 120 22v18c-40-24-80-28-120-20-50 10-110 10-160 0-40-8-80-4-120 20z" fill="#fff"/>
+    <ellipse cx="136" cy="274" rx="21" ry="15" fill="#cf9069"/><ellipse cx="264" cy="274" rx="21" ry="15" fill="#cf9069"/>
+    <g class="zz"><text x="296" y="112" font-size="30">z</text><text x="318" y="84" font-size="42">z</text><text x="344" y="48" font-size="56">Z</text></g>
+  </svg></button>
+  <a class="nudge" id="nudge" href="#gallery">Scroll before she naps again ↓</a>
+</section>
+
+<section class="lace" id="gallery"><div class="in">
+  <div class="head up"><h2>Us, on film</h2><p>Four photos, one friendship, and proof that we do leave the house.</p></div>
+  <div class="line"><svg class="rib" viewBox="0 0 1000 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14Q125 48 250 22T500 22T750 22T1000 14" fill="none" stroke="#ff86b6" stroke-width="7" vector-effect="non-scaling-stroke"/></svg>
+  <div class="hang" id="hang">
+    <button class="pol" type="button" aria-pressed="false" data-sfx="whoosh" style="--r:-2deg"><svg class="bow"><use href="#bow"/></svg><span class="flip"><span class="f"><img src="g1.jpg" alt="The two of us at a restaurant at night, in front of trees full of fairy lights"><span>Dressed up, lights on, syllabus off</span></span><span class="b">Every girl needs one friend who shows up, dresses up and talks the whole way there. I got mine in class 11.</span></span></button>
+    <button class="pol" type="button" aria-pressed="false" data-sfx="whoosh" style="--r:1.6deg"><svg class="bow"><use href="#bow"/></svg><span class="flip"><span class="f"><img src="g2.jpg" alt="The two of us on a park bench making peace signs" style="object-position:50% 92%"><span>One bench, two chatterboxes, zero silence</span></span><span class="b">Agenda for this meeting: gossip. Minutes of this meeting: far too many to record.</span></span></button>
+    <button class="pol" type="button" aria-pressed="false" data-sfx="whoosh" style="--r:-1.4deg"><svg class="bow"><use href="#bow"/></svg><span class="flip"><span class="f"><img src="g3.jpg" alt="The two of us dressed up in front of a glowing lotus wall"><span>Main characters. Both of us.</span></span><span class="b">If life is a web series, this is the poster. You get top billing today. Only today.</span></span></button>
+    <button class="pol" type="button" aria-pressed="false" data-sfx="whoosh" style="--r:2deg"><svg class="bow"><use href="#bow"/></svg><span class="flip"><span class="f"><img src="g4.jpg" alt="A big laughing hug"><span>My favourite sound is in this photo</span></span><span class="b">For a certified cry baby, you have the loudest, happiest laugh I know. Keep this one forever.</span></span></button>
+  </div></div>
+  <p class="tip">Tap a photo to read the back</p>
+</div></section>
+
+<section class="lace" id="story"><div class="in">
+  <div class="head up"><h2>Ishita, the series</h2><p>For a web series addict, there is only one way to tell our story. Six years, streaming since class 11. Tap an episode for the spoiler.</p></div>
+  <ol class="eps" id="eps"><li class="thread" id="thread" aria-hidden="true"></li></ol>
+</div></section>
+
+<section class="lace" id="quiz"><div class="in">
+  <div class="head up"><h2>The mock audit</h2><p>A game that counts as studying. Ten quick questions from the CA Final papers, with the reason behind every answer. Tissues are provided.</p></div>
+  <div class="ledger up"><svg class="bow" aria-hidden="true"><use href="#bow"/></svg>
+    <div class="tally"><span id="tq">10 questions</span><span id="tr">Right: 0</span><span id="tt">Tissues: 0</span></div>
+    <div class="qz" id="qz" aria-live="polite"></div>
+  </div>
+  <p class="fine">Concept revision only. For the exam, your ICAI study material always wins.</p>
+</div></section>
+
+<section class="lace" id="smile"><div class="in">
+  <div class="head up"><h2>Cheer up, cry baby</h2><p>She's crying. Nobody knows why. Possibly episode 8. She only stops if you smile at her.</p></div>
+  <div class="play">
+    <div class="stagebox" id="sStage">
+      <svg class="girl" viewBox="0 0 400 350" aria-hidden="true">
+        <g class="sunny"><circle cx="320" cy="70" r="34" fill="#ffd23f"/><g stroke="#ffd23f" stroke-width="9" stroke-linecap="round"><path d="M320 16V4M320 136v-12M266 70h-12M386 70h-12M282 32l-9-9M367 117l-9-9M358 32l9-9M273 117l9-9"/></g></g>
+        <path d="M200 66c-76 0-108 52-110 112-2 46-18 70-16 122h252c2-52-14-76-16-122-2-60-34-112-110-112z" fill="#3b1a28"/>
+        <path d="M70 350c4-48 50-70 98-74h64c48 4 94 26 98 74z" fill="#ff86b6"/><path d="M172 250h56v30q-28 26-56 0z" fill="#b87a55"/>
+        <path d="M124 176c0-58 34-84 76-84s76 26 76 84c0 56-36 92-76 92s-76-36-76-92z" fill="#cf9069"/>
+        <path d="M118 188c-2-66 34-100 82-100s84 34 82 100c-12-30-34-48-58-56-34 22-76 22-106 56z" fill="#3b1a28"/>
+        <ellipse cx="148" cy="216" rx="17" ry="10" fill="#f0708f" opacity=".65"/><ellipse cx="252" cy="216" rx="17" ry="10" fill="#f0708f" opacity=".65"/>
+        <path id="brow" d="" stroke="#3b1a28" stroke-width="5" fill="none" stroke-linecap="round"/><path id="eyes" d="" stroke="#3b1a28" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path id="mouth" d="" fill="#8e2744" stroke="#8e2744" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+        <g class="tears" id="tears" fill="#3f8cff"><path d="M150 204c6 9 9 13 9 18a9 9 0 0 1-18 0c0-5 3-9 9-18z"/><path d="M250 204c6 9 9 13 9 18a9 9 0 0 1-18 0c0-5 3-9 9-18z"/><path d="M168 208c5 7 7 10 7 14a7 7 0 0 1-14 0c0-4 2-7 7-14z"/><path d="M232 208c5 7 7 10 7 14a7 7 0 0 1-14 0c0-4 2-7 7-14z"/></g>
+        <svg x="214" y="52" width="92" height="64"><use href="#bow"/></svg>
+        <g class="cloud"><path d="M36 84a26 26 0 0 1 8-50 38 38 0 0 1 70-8 30 30 0 0 1 22 58z" fill="#6f8fd0"/><path d="M58 98l-6 16M86 98l-6 16M114 98l-6 16" stroke="#3f8cff" stroke-width="6" stroke-linecap="round"/></g>
+      </svg>
+      <div class="camw" hidden><video playsinline muted></video></div>
+      <div class="wipe" hidden></div>
+    </div>
+    <div class="pan" id="sPan" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<section class="lace" id="run"><div class="in">
+  <div class="head up"><h2>Out of bed, please</h2><p>You have been sitting with those books all day. Jog 30 steps on the spot. Every step takes one piece of wrapping off your photo.</p></div>
+  <div class="play">
+    <div class="stagebox"><div class="gift"><img src="run.jpg" alt="Ishita smiling on a rooftop at night, hands in her hair"><div class="tiles" id="tiles"></div><div class="cnt" id="cnt">0<small>of 30 steps</small></div><div class="camw" hidden><video playsinline muted></video></div></div></div>
+    <div class="pan" id="rPan" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<section class="lace" id="end"><div class="in">
+  <h2 class="up">Are you still watching?</h2>
+  <div class="ans" id="ans"><button class="btn soft" type="button" data-sfx="pop">Yes, obviously</button><button class="btn soft" type="button" data-sfx="pop">Yes, but sleepily</button></div>
+  <div id="fin" hidden>
+    <div class="card"><svg class="bow" aria-hidden="true"><use href="#bow"/></svg>
+      <p>Dear Ishita,</p>
+      <p>Good, because this friendship is renewed for life.</p>
+      <p>Final is a big exam, but I have watched you for six years and I know who is sitting it. So study, nap, cry a little, call me and talk for two hours, then study again.</p>
+      <p>I'll bring the tissues. And when you sign your name with "CA" in front of it, I get to cry first.</p>
+      <p>Happy birthday, my favourite chatterbox.</p>
+      <p>Love,<br>Kavya</p></div>
+  </div>
+  <footer><a href="https://fromdearest.tech" data-sfx="none">Made with ♥ on Dearest</a></footer>
+</div></section>
+</main>
+
+<script>
+(function(){'use strict';
+const $=id=>document.getElementById(id),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+/* ---- confetti: little bows and hearts ---- */
+function party(n){if(RM)return;const c=document.createElement('div');c.className='conf';
+  for(let i=0;i<(n||46);i++){const w=14+Math.random()*24,cols=['#ff5f9e','#ffd23f','#b592f5','#fff'];
+    c.insertAdjacentHTML('beforeend',`<svg width="${w}" height="${w}" viewBox="${i%3?'0 0 24 24':'0 0 120 84'}" style="left:${Math.random()*100}%;--dx:${(Math.random()-.5)*160}px;--rot:${(Math.random()-.5)*720}deg;animation-duration:${2+Math.random()*1.8}s;animation-delay:${Math.random()*.6}s">${i%3?`<path d="M12 21C3 14 2 9 4 6s6-3 8 1c2-4 6-4 8-1s1 8-8 15z" fill="${cols[i%4]}"/>`:'<use href="#bow"/>'}</svg>`)}
+  document.body.appendChild(c);setTimeout(()=>c.remove(),4800)}
+
+/* ---- the song (bass softened in the file, as asked) ---- */
+const Song=(()=>{const VOL=.62;let raw=null,buf=null,dec=null,src=null,gain=null,at=0,off=0,on=false,unlocked=false;
+  const el=new Audio('song.mp3');el.preload='auto';el.loop=true;el.volume=VOL;let viaEl=false;
+  const load=()=>raw||(raw=fetch('song.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(e=>{raw=null;throw e}));
+  function decode(){if(buf)return Promise.resolve(buf);if(dec)return dec;const c=SFX.ctx;if(!c)return Promise.reject();
+    return dec=load().then(a=>new Promise((ok,no)=>c.decodeAudioData(a.slice(0),ok,no))).then(b=>buf=b).catch(e=>{dec=null;throw e})}
+  function prime(){ /* inside the tap that starts the game, so iPhones allow the song later */
+    try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+    const c=SFX.ctx;if(c){const s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start(0);decode().catch(()=>{})}
+    if(!on)try{const p=el.play();el.pause();el.currentTime=0;p&&p.catch(()=>{})}catch(e){}}
+  function ui(){$('snd').classList.toggle('playing',on);SFX.setLevel(on?.19:.32);document.querySelectorAll('[data-song]').forEach(b=>b.textContent=on?'Pause the song':'🔊 Play the song')}
+  async function play(){unlocked=true;if(on)return true;
+    try{const c=SFX.ctx;if(c.state!=='running')await Promise.race([c.resume(),new Promise(r=>setTimeout(r,700))]);
+      const b=await decode();if(on)return true;if(c.state!=='running')throw 0;
+      gain=c.createGain();gain.gain.setValueAtTime(.0001,c.currentTime);gain.gain.linearRampToValueAtTime(VOL,c.currentTime+1.6);gain.connect(c.destination);
+      src=c.createBufferSource();src.buffer=b;src.loop=true;src.connect(gain);src.start(0,off%b.duration);at=c.currentTime;on=true;viaEl=false;ui();return true
+    }catch(e){try{await el.play();on=true;viaEl=true;ui();return true}catch(x){ui();return false}}}
+  function pause(){if(!on)return;on=false;if(viaEl)el.pause();else{const c=SFX.ctx;off=(off+c.currentTime-at)%buf.duration;const s=src,g=gain;g.gain.cancelScheduledValues(c.currentTime);g.gain.setTargetAtTime(0,c.currentTime,.06);setTimeout(()=>{try{s.stop()}catch(e){}},300)}ui()}
+  let hid=false;document.addEventListener('visibilitychange',()=>{if(document.hidden){if(on){hid=true;pause()}}else if(hid){hid=false;play()}});
+  return{prime,play,pause,load,get on(){return on},get unlocked(){return unlocked}}})();
+function sndUI(){const m=SFX.muted,b=$('snd');b.classList.toggle('off',m);b.setAttribute('aria-pressed',!m);b.setAttribute('aria-label',m?'Sound off':'Sound on')}
+$('snd').onclick=()=>{const m=!SFX.muted;SFX.setMuted(m);if(Song.unlocked){m?Song.pause():Song.play()}sndUI()};sndUI();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-song]');if(!b)return;if(Song.on)Song.pause();else{SFX.setMuted(false);sndUI();Song.play()}});
+
+/* ---- wake up ---- */
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+{let s='';for(let i=0;i<26;i++)s+=`<i style="left:${(i*61.8+7)%97}%;top:${(i*i*7.3+i*13)%60}%;animation-delay:${(i%7)*.4}s"></i>`;$('night').innerHTML=s}
+let awake=false;
+$('bed').onclick=()=>{if(awake){SFX.play('pop');return party(16)}awake=true;Song.prime();$('hero').classList.add('awake');document.body.classList.remove('asleep');$('hi').removeAttribute('aria-hidden');$('sleepy').setAttribute('aria-hidden','true');
+  $('bed').setAttribute('aria-label','Ishita is awake. Tap for confetti');setTimeout(()=>{$('hm').setAttribute('d','M178 228Q200 256 222 228');SFX.play('win');party(40)},650)};
+$('sleepy').onclick=()=>$('bed').click();
+
+/* ---- gallery ---- */
+document.querySelectorAll('.pol').forEach(p=>p.onclick=()=>p.setAttribute('aria-pressed',p.getAttribute('aria-pressed')!=='true'));
+
+/* ---- episodes ---- */
+const I={
+ school:'<rect x="16" y="30" width="68" height="78" rx="18" fill="#cf1259"/><path d="M36 30V20a14 14 0 0 1 28 0v10" fill="none" stroke="#8f0a3d" stroke-width="7"/><rect x="26" y="66" width="48" height="32" rx="8" fill="#ff86b6"/><path d="M50 60l5 9 10 1-7 7 2 10-10-5-10 5 2-10-7-7 10-1z" fill="#ffe694"/>',
+ talk:'<path d="M14 18h56a12 12 0 0 1 12 12v22a12 12 0 0 1-12 12H40L22 80V64h-8A12 12 0 0 1 4 52V30a12 12 0 0 1 10-12z" fill="#fff"/><path d="M18 34h48M18 47h34" stroke="#cf1259" stroke-width="6" stroke-linecap="round"/><path d="M44 78h40a10 10 0 0 1 10 10v14a10 10 0 0 1-10 10v12l-14-12H44a10 10 0 0 1-10-10V88a10 10 0 0 1 10-10z" fill="#5b3a9a"/><circle cx="50" cy="95" r="4" fill="#fff"/><circle cx="64" cy="95" r="4" fill="#fff"/><circle cx="78" cy="95" r="4" fill="#fff"/>',
+ cry:'<path d="M28 60c0-30 14-44 30-50-4 14 6 20 12 30 6 10 4 20 4 24z" fill="#fff"/><rect x="10" y="58" width="80" height="50" rx="10" fill="#ff86b6"/><ellipse cx="50" cy="60" rx="28" ry="7" fill="#8f0a3d"/><path d="M34 60c2-16 10-24 18-30 0 12 10 16 14 30z" fill="#fff"/><path d="M50 74c7 10 10 13 10 18a10 10 0 0 1-20 0c0-5 3-8 10-18z" fill="#fff"/>',
+ sleep:'<path d="M66 12A40 40 0 1 0 92 70 34 34 0 0 1 66 12z" fill="#ffe694"/><path d="M34 60q7 6 14 0M58 70q7 6 14 0M44 82q6 5 12 2" stroke="#43132c" stroke-width="4.5" fill="none" stroke-linecap="round"/><text x="70" y="38" font-family="Bagel" font-size="26" fill="#fff">z</text>',
+ show:'<rect x="6" y="28" width="88" height="62" rx="10" fill="#43132c"/><rect x="14" y="36" width="72" height="46" rx="5" fill="#ff86b6"/><path d="M42 46l22 13-22 13z" fill="#fff"/><path d="M30 104h40" stroke="#43132c" stroke-width="8" stroke-linecap="round"/><path d="M34 12l16 16 16-16" stroke="#43132c" stroke-width="6" fill="none" stroke-linecap="round"/>',
+ ca:'<rect x="18" y="10" width="64" height="98" rx="12" fill="#5b3a9a"/><rect x="27" y="20" width="46" height="20" rx="5" fill="#d9f5dd"/><g fill="#fff"><rect x="27" y="50" width="12" height="11" rx="3"/><rect x="44" y="50" width="12" height="11" rx="3"/><rect x="27" y="67" width="12" height="11" rx="3"/><rect x="44" y="67" width="12" height="11" rx="3"/><rect x="27" y="84" width="29" height="11" rx="3"/></g><rect x="61" y="50" width="12" height="28" rx="3" fill="#ff86b6"/><rect x="61" y="84" width="12" height="11" rx="3" fill="#ffe694"/>',
+ crown:'<path d="M12 40l20 20 18-36 18 36 20-20-8 54H20z" fill="#ffd23f" stroke="#8f0a3d" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="76" r="7" fill="#cf1259"/><circle cx="31" cy="78" r="5" fill="#ff86b6"/><circle cx="69" cy="78" r="5" fill="#ff86b6"/>'};
+const EPS=[
+ ['Season 1 · Class 11','The pilot','Two girls, one class, and a friendship that needed no audition.','Spoiler: it gets renewed. Every single year.','school','#ffd6e6'],
+ ['Season 2','The chatterbox','"Two minutes, I just have to tell you something." Runtime: two hours.','Spoiler: there is no Skip Intro button. I have looked.','talk','#b592f5'],
+ ['Season 3','The cry baby','She cries when it is sad. She cries when it is happy. She cries at trailers.','Spoiler: she is fine. She just has very hydrated feelings.','cry','#b9d4ff'],
+ ['Season 4','The long nap','The lead actress sleeps through the whole season. Critics call it her best work.','Spoiler: the alarm rings in every episode. It never wins.','sleep','#5b3a9a'],
+ ['Season 5','Just one episode','She said it at 11 pm. Then the next one auto-played, and she is too polite to say no.','Spoiler: she has finished more Indian web series than mock tests.','show','#ffe694'],
+ ['Season 6 · Streaming now','CA Final','Books open, highlighters out, pillow dangerously close. The biggest season so far.','Spoiler: she has got this. I have seen her work.','ca','#ffd6e6'],
+ ['Season 7 · Coming soon','CA Ishita','Same sleepy girl. Two new letters in front of her name.','Spoiler: there will be happy tears. Mostly hers.','crown','#ff86b6']];
+EPS.forEach((e,i)=>$('eps').insertAdjacentHTML('beforeend',`<li class="ep up"><svg class="bow" viewBox="0 0 120 84" aria-hidden="true"><use href="#bow"/></svg><button type="button" aria-expanded="false" data-sfx="${i===6?'reveal':'pop'}"><span class="th" style="--c:${e[5]}"><svg viewBox="0 0 100 118" aria-hidden="true">${I[e[4]]}</svg></span><small>${e[0]}</small><h3>${e[1]}</h3><div><p>${e[2]}</p><span class="go">▶ Play spoiler</span></div><span class="tw"><span><em>${e[3]}</em></span></span><i class="bar"></i></button></li>`));
+$('eps').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{const o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',o);b.querySelector('.go').textContent=o?'Watched':'▶ Play spoiler';if(o&&i===6)party(30)});
+let tick=false;addEventListener('scroll',()=>{if(tick)return;tick=true;requestAnimationFrame(()=>{tick=false;const r=$('eps').getBoundingClientRect();$('thread').style.setProperty('--p',Math.max(0,Math.min(1,(innerHeight*.62-r.top)/r.height)).toFixed(3))})},{passive:true});
+
+/* ---- the CA quiz. First option is the right one; options are shuffled on screen ---- */
+const Q=[
+ ['FR','Under Ind AS 115, what is step 2 of the five-step revenue model?',['Identify the performance obligations','Determine the transaction price','Identify the contract','Allocate the transaction price'],'Contract, performance obligations, price, allocate, recognise. In that order.'],
+ ['FR','Goodwill from a business combination: what happens after initial recognition under Ind AS?',['Not amortised, tested for impairment at least every year','Amortised over 10 years','Amortised over 5 years','Written off to retained earnings at once'],'Ind AS 103 and Ind AS 36: no amortisation, but an annual impairment test even without any indicator.'],
+ ['FR','Which leases can a lessee choose to keep off the balance sheet under Ind AS 116?',['Short-term leases and leases of low-value assets','All operating leases','Only property leases','Leases under 3 years'],'Short-term means 12 months or less with no purchase option. The lease payments then go to expense.'],
+ ['FR','Potential ordinary shares turn out to be anti-dilutive. For diluted EPS under Ind AS 33, you:',['Ignore them','Include them anyway','Include half of them','Restate basic EPS'],'Diluted EPS only counts shares that reduce EPS or increase loss per share from continuing operations.'],
+ ['FR','An asset\'s carrying amount is higher than its tax base. This normally gives rise to a:',['Deferred tax liability','Deferred tax asset','Permanent difference with no tax effect','Current tax asset'],'You will recover more than you can deduct, so it is a taxable temporary difference: a DTL under Ind AS 12.'],
+ ['FR','A final dividend is declared after the reporting date but before accounts are approved. At the reporting date it is:',['Not a liability, only disclosed','Recognised as a liability','Deducted from revenue','Recognised as a provision'],'Ind AS 10: no obligation existed at the period end, so it is a disclosure in the notes.'],
+ ['AFM','Interest rates go up. What happens to the price of an existing fixed-coupon bond?',['It falls','It rises','It stays the same','It goes back to face value'],'Same cash flows, higher discount rate, lower present value.'],
+ ['AFM','The Macaulay duration of a zero-coupon bond is:',['Equal to its time to maturity','Always zero','Half its maturity','Longer than its maturity'],'There is just one cash flow, and it arrives at maturity.'],
+ ['AFM','Put-call parity for European options with the same strike and expiry (no dividends) says:',['Call + PV of strike = Put + Spot','Call + Spot = Put + PV of strike','Call = Put always','Call + Put = Spot'],'C + PV(K) = P + S. Both sides are worth the higher of share price or strike at expiry.'],
+ ['AFM','Under interest rate parity, the currency with the higher interest rate trades at a:',['Forward discount','Forward premium','Fixed rate forever','Price equal to its spot rate'],'The forward discount cancels the extra interest, so there is no free arbitrage.'],
+ ['AFM','You buy a call option and hold it to expiry. The most you can lose is:',['The premium paid','The strike price','Unlimited','The spot price'],'A buyer can let the option lapse. It is the writer of a naked call who faces unlimited loss.'],
+ ['Audit','Misstatements are material and pervasive, and you have sufficient appropriate evidence. Which opinion?',['Adverse','Qualified','Disclaimer','Unmodified with emphasis of matter'],'SA 705. You have the evidence and it is bad everywhere: adverse.'],
+ ['Audit','You cannot get sufficient evidence and the possible effects could be material and pervasive. You give a:',['Disclaimer of opinion','Adverse opinion','Qualified opinion','Clean opinion'],'SA 705 again. No evidence means no opinion. If it was material but not pervasive, it would be qualified.'],
+ ['Audit','Which Standard on Auditing deals with going concern?',['SA 570','SA 530','SA 701','SA 240'],'530 is sampling, 701 is key audit matters, 240 is fraud.'],
+ ['Audit','Assessed risk of material misstatement is high. Acceptable detection risk should be:',['Lower, so more substantive work','Higher, so less work','Unchanged','Zero'],'Audit risk = risk of material misstatement × detection risk. When one goes up, push the other down.'],
+ ['Audit','Emphasis of matter paragraph: does it modify the auditor\'s opinion?',['No','Yes, always','Only for listed companies','Only if pervasive'],'SA 706: it points readers to something already properly presented or disclosed. The opinion stays the same.'],
+ ['Direct tax','Which single term does the Income-tax Act, 2025 use in place of "previous year" and "assessment year"?',['Tax year','Financial year','Fiscal period','Income year'],'One term, the tax year. Check which Act applies to your own attempt.'],
+ ['Direct tax','India has a tax treaty with the other country. The taxpayer may generally apply:',['Whichever of the Act or the treaty is more beneficial','Only the Act','Only the treaty','Whichever gives more tax'],'The Act applies only to the extent it is more beneficial. GAAR and the tax residency certificate still matter.'],
+ ['IDT','Under GST law, the export of goods is a:',['Zero-rated supply','Exempt supply','Nil-rated supply','Non-taxable supply'],'Zero-rated matters because input tax credit stays available. With ordinary exempt supplies it does not.'],
+ ['IDT','Under reverse charge, who pays the GST to the government?',['The recipient of the supply','The supplier','The transporter, always','The consumer\'s bank'],'The liability flips to the recipient, who can then claim credit if eligible.'],
+ ['IDT','A regular trader under the GST composition scheme can:',['Neither collect GST from customers nor claim input tax credit','Collect GST but not claim credit','Claim credit but not collect GST','Do both'],'Pay a small percentage of turnover from your own pocket and issue a bill of supply.']];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const PN={FR:'Financial Reporting',AFM:'Advanced Financial Management',Audit:'Advanced Auditing','Direct tax':'Direct Tax',IDT:'Indirect Tax'};
+const YAY=['Clean. No adjustments.','Tick mark granted.','Correct! Nap credit: 5 minutes.','Partner signs off on this one.','Wide awake, are we?'],OOPS=['Here, take a tissue.','No crying. Okay, a little crying.','Plot twist. Read the reason.','We will call that a rounding error.'];
+let round=[],qi=0,ok=0,wrong=[],seen=[];
+function tally(){$('tq').textContent=round.length&&qi<round.length?`Question ${qi+1} of ${round.length}`:round.length?'Audit closed':'10 questions';$('tr').textContent='Right: '+ok;$('tt').textContent='Tissues: '+wrong.length}
+function startQ(){let pool=shuf(Q.filter(q=>!seen.includes(q)));if(pool.length<10)pool=pool.concat(shuf(Q.filter(q=>seen.includes(q))));
+  round=pool.slice(0,10);seen=round.slice();qi=ok=0;wrong=[];ask()}
+function ask(){tally();const q=round[qi],z=$('qz');z.innerHTML=`<span class="paper">${PN[q[0]]}</span><h3>${esc(q[1])}</h3><div class="opts">${shuf(q[2]).map(o=>`<button type="button" data-sfx="none">${esc(o)}</button>`).join('')}</div>`;
+  z.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const good=b.textContent===q[2][0];z.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(x.textContent===q[2][0])x.classList.add('ok')});
+    if(good){ok++;SFX.play('coin')}else{b.classList.add('no');wrong.push(q);SFX.play('wrong')}tally();
+    z.insertAdjacentHTML('beforeend',`<div class="why"><b>${good?YAY[qi%YAY.length]:OOPS[(wrong.length-1)%OOPS.length]}</b>${esc(q[3])}</div><button class="btn" type="button">${qi<9?'Next question':'Get the audit report'}</button>`);
+    const n=z.querySelector('.btn');n.onclick=()=>{qi++;qi<round.length?ask():endQ();const t=z.getBoundingClientRect().top;if(t<0||t>innerHeight*.6)z.parentNode.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})};n.focus({preventScroll:true})})}
+function endQ(){tally();const r=ok>=9?['Unmodified opinion','In our opinion, Ishita presents a true and fair view of a future CA.']:ok>=6?['Qualified opinion','Except for a few small matters, Ishita is going to be a brilliant CA. The exceptions are listed below.']:['Emphasis of matter','Ishita is brilliant. We draw attention to the fact that she may need a nap and one more try.'];
+  SFX.play('win');party(ok>=6?46:20);
+  $('qz').innerHTML=`<div class="stamp">${r[0]}<br>${ok} / ${round.length}</div><p>${r[1]}</p><p style="margin-top:10px">Signed, your best friend and statutory cheerleader since class 11. Whatever the score, I'd sign off on you every time.</p>${wrong.length?`<h3 style="margin-bottom:8px">Revise these before your next nap</h3><ul class="rev">${wrong.map(q=>`<li><b>${esc(q[1])}</b><br>${esc(q[2][0])}</li>`).join('')}</ul>`:''}<button class="btn" type="button" id="again">Ten more questions</button>`;
+  $('again').onclick=startQ}
+$('qz').innerHTML=`<h3 style="margin-top:4px">Auditor on duty: Ishita</h3><p>The rules are simple.</p><ul class="rev"><li>Pick an answer. The reason shows up straight away.</li><li>Every wrong answer gets you one tissue.</li><li>At the end you receive an audit opinion, and a list of what to revise.</li><li>Play again for new questions.</li></ul><button class="btn" type="button" id="qs">Start the audit</button>`;
+$('qs').onclick=startQ;
+
+/* ---- motion games: saved while online, camera only while offline ---- */
+const SIMD=(()=>{try{return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,10,9,1,7,0,65,0,253,15,26,11]))}catch(e){return false}})(),V=SIMD?'simd_wasm_bin':'wasm_bin';
+const FILES=[['/vendor/face/face_mesh.js',64913],['/vendor/face/face_mesh_solution_packed_assets_loader.js',8928],['/vendor/face/face_mesh_solution_packed_assets.data',3986256],['/vendor/face/face_mesh.binarypb',939],[`/vendor/face/face_mesh_solution_${V}.js`,330166],[`/vendor/face/face_mesh_solution_${V}.wasm`,SIMD?6161697:6084312],
+ ['/vendor/pose/pose.js',47089],['/vendor/pose/pose_solution_packed_assets_loader.js',8002],['/vendor/pose/pose_solution_packed_assets.data',2962288],['/vendor/pose/pose_web.binarypb',1007],['/vendor/pose/pose_landmark_lite.tflite',2819824],[`/vendor/pose/pose_solution_${V}.js`,276478],[`/vendor/pose/pose_solution_${V}.wasm`,SIMD?6104372:5994571]];
+const MEM={},MT={js:'text/javascript',wasm:'application/wasm'},vurl=p=>MEM[p]||p;
+const can=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.WebAssembly);
+let saved=0,ready=false,failed=false,stream=null,act=null,loop=0;
+const G={s:{pan:$('sPan'),box:$('smile'),name:'smile',st:''},r:{pan:$('rPan'),box:$('run'),name:'run',st:''}};
+const alt={s:'Wipe her tears by hand instead',r:'Tap the steps with my fingers instead'};
+function panel(g,k){ // what the card shows when no game is running
+  const a=`<div class="alt"><button class="link" type="button" data-alt="${k}">${alt[k]}</button></div>`,net=`<span class="net ${navigator.onLine?'':'off'}">${navigator.onLine?'Internet is on':'You are offline'}</span>`;
+  let st=!can?'nocam':failed?'fail':!ready?'prep':navigator.onLine?'online':g.denied?'denied':'go';
+  if(g.st===st)return;g.st=st;
+  g.pan.innerHTML=net+({
+   nocam:`<h3>Play it by hand</h3><p>This app's browser can't use the camera. Open this page in Chrome or Safari for the camera version, or just play by tapping.</p>`,
+   fail:`<h3>The camera game couldn't be saved</h3><p>Check the internet and try again, or play by tapping.</p><button class="btn" type="button" data-retry>Try again</button>`,
+   prep:`<h3>Getting the game ready</h3><p>Saving it on this phone so it can run without internet. Only needed once.</p><div class="prog"><i></i></div><p class="pct"></p>`,
+   online:`<h3>Now switch off your internet</h3><p>Turn on airplane mode, or turn off Wi-Fi and mobile data, then come back here. The camera only works while you're offline, so nothing it sees can leave this phone.</p>`,
+   go:k==='s'?`<h3>Ready for your close-up?</h3><p>Keep a straight face for a second, then give her your biggest smile. Sound on for this one.</p><button class="btn" type="button" data-go="s">Start the camera</button>`
+            :`<h3>On your marks</h3><p>Stand the phone up and step back about 2 metres, so it can see you down to your knees. Then jog on the spot, knees up.</p><button class="btn" type="button" data-go="r">Start the camera</button>`,
+   denied:`<h3>The camera is blocked</h3><p>Allow the camera for this site in your browser settings and try again, or play by tapping.</p><button class="btn" type="button" data-go="${k}">Try again</button>`})[st]+a;
+  if(st==='prep')bar()}
+function bar(){const t=FILES.reduce((a,f)=>a+f[1],0),p=Math.min(100,Math.round(saved/t*100));document.querySelectorAll('.prog i').forEach(i=>i.style.width=p+'%');document.querySelectorAll('.pct').forEach(i=>i.textContent=p+'% saved')}
+function refresh(){for(const k in G){const g=G[k];if(g.done||g.hand||act===k)continue;panel(g,k)}}
+let prepping=false;
+async function prepare(){if(prepping||ready||!can)return;prepping=true;failed=false;saved=0;refresh();
+  try{
+    Song.load().catch(()=>{});
+    if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+    let c=null;try{if(window.caches)c=await caches.open('cw-ml-v1')}catch(e){}
+    for(const [p,size] of FILES){
+      if(!MEM[p]){const url=new URL(p,location.origin).href;let r=null;if(c)try{r=await c.match(url)}catch(e){}
+        if(!r){r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw new Error(p);if(c)try{await c.put(url,r.clone())}catch(e){}}
+        MEM[p]=URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:MT[p.split('.').pop()]||'application/octet-stream'}))}
+      saved+=size;bar()}
+    await Promise.race([Song.load().catch(()=>{}),new Promise(r=>setTimeout(r,8000))]);
+    ready=true}catch(e){failed=true}
+  prepping=false;refresh()}
+new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();prepare()}},{rootMargin:'2600px 0px'}).observe($('quiz'));
+addEventListener('offline',refresh);
+addEventListener('online',()=>{stopCam();refresh();if(failed)prepare()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream){stopCam();refresh()}});
+
+function stopCam(){cancelAnimationFrame(loop);const k=act;act=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+  document.querySelectorAll('.camw').forEach(c=>{c.hidden=true;c.querySelector('video').srcObject=null});if(k&&!G[k].done){G[k].st='';if(k==='s')face(-1)}}
+const trk={};
+const script=s=>new Promise((y,n)=>{const e=document.createElement('script');e.src=s;e.onload=y;e.onerror=n;document.head.appendChild(e)});
+async function tracker(k){if(trk[k])return trk[k];const d=k==='s'?'/vendor/face/':'/vendor/pose/';
+  await script(vurl(d+(k==='s'?'face_mesh.js':'pose.js')));
+  const m=k==='s'?new FaceMesh({locateFile:f=>vurl(d+f)}):new Pose({locateFile:f=>vurl(d+f)});
+  m.setOptions(k==='s'?{maxNumFaces:1,refineLandmarks:false,minDetectionConfidence:.5,minTrackingConfidence:.5}:{modelComplexity:0,smoothLandmarks:true,minDetectionConfidence:.5,minTrackingConfidence:.5});
+  await m.initialize();return trk[k]=m}
+async function go(k){const g=G[k];if(act||navigator.onLine||g.done)return;Song.prime();act=k;let s;
+  try{s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false})}
+  catch(e){act=null;g.denied=true;g.st='';return refresh()}
+  if(navigator.onLine||act!==k){s.getTracks().forEach(t=>t.stop());if(act===k)act=null;return refresh()}
+  g.denied=false;stream=s;const w=g.box.querySelector('.camw'),v=w.querySelector('video');w.hidden=false;v.srcObject=s;v.play().catch(()=>{});
+  g.pan.innerHTML=`<span class="net off">Offline. The camera stays on this phone</span><h3 class="hint">Waking up the tracker…</h3><p class="sub">This can take a few seconds the first time.</p><div class="prog"><i></i></div><div class="alt"><button class="link" type="button" data-alt="${k}">${alt[k]}</button></div>`;
+  g.box.querySelector('.stagebox').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});
+  let m;try{m=await tracker(k)}catch(e){if(act!==k)return;g.pan.querySelector('.hint').textContent='The tracker could not start';g.pan.querySelector('.sub').textContent='No problem, play by tapping instead.';return}
+  if(act!==k||stream!==s)return;
+  (k==='s'?smileGame:runGame)(m,v,s);
+  let busy=false;const step=async()=>{if(stream!==s||act!==k)return;if(!busy&&v.readyState>=2){busy=true;try{await m.send({image:v})}catch(e){}busy=false}if(stream===s)loop=requestAnimationFrame(step)};loop=requestAnimationFrame(step)}
+const say=(k,h,s)=>{const p=G[k].pan,a=p.querySelector('.hint'),b=p.querySelector('.sub');if(a&&h!=null&&a.textContent!==h)a.textContent=h;if(b&&s!=null&&b.textContent!==s)b.textContent=s};
+const fill=(k,v)=>{const i=G[k].pan.querySelector('.prog i');if(i)i.style.width=v*100+'%'};
+
+/* the crying face follows the smile: t goes from -1 (bawling) to 1 (beaming) */
+function face(t){const y=236,c=y+t*24,o=Math.abs(t)*.5;
+  $('mouth').setAttribute('d',t<0?`M178 ${y+8}Q200 ${c-2} 222 ${y+8}Q200 ${c+8*-t} 178 ${y+8}z`:`M174 ${y-6}Q200 ${c+8} 226 ${y-6}Q200 ${y-6+o*10} 174 ${y-6}z`);
+  const e=-t*13;$('eyes').setAttribute('d',`M150 196q16 ${-t*15-2} 32 0M218 196q16 ${-t*15-2} 32 0`);
+  $('brow').setAttribute('d',`M148 ${172-e*.5}L178 ${172-Math.max(0,e)}M252 ${172-e*.5}L222 ${172-Math.max(0,e)}`);
+  $('tears').style.opacity=Math.max(0,Math.min(1,.5-t*.9))}
+face(-1);
+function smileGame(f,v,s){let base=0,bn=0,t0=performance.now(),last=t0,held=0,cal=false;say('s','Straight face first…','Look into the camera. No giggling.');
+  f.onResults(r=>{if(stream!==s||G.s.done)return;const m=r.multiFaceLandmarks&&r.multiFaceLandmarks[0],now=performance.now(),dt=Math.min(.25,(now-last)/1000);last=now;
+    if(!m){say('s','I can\'t see you','Bring your face into view.');return}
+    const ar=(v.videoWidth||4)/(v.videoHeight||3),D=(a,b)=>Math.hypot((a.x-b.x)*ar,a.y-b.y),q=D(m[61],m[291])/D(m[234],m[454]);
+    if(!cal){base+=q;bn++;if(now-t0>1400&&bn>3){base/=bn;cal=true;t0=now;SFX.play('tick')}return}
+    say('s','Now smile! Big one!','Hold it until she stops crying.');
+    const need=now-t0>12000?.09:.15,x=Math.max(0,Math.min(1,(q/base-1)/need));fill('s',x);face(-1+x*1.7);
+    held=x>=1?held+dt:Math.max(0,held-dt);if(held>.6)smileDone()})}
+function smileDone(){const g=G.s;if(g.done)return;g.done=true;stopCam();g.box.querySelector('.wipe').hidden=true;face(1);$('smile').classList.add('sun');SFX.play('reveal');party(46);
+  g.pan.innerHTML=`<h3>There it is.</h3><p>That smile has been fixing my bad days since class 11. Cry whenever you need to, you're allowed. But please know that the whole room gets brighter when you stop.</p><p>This song is for you, drama queen.</p><button class="btn" type="button" data-song data-sfx="none">🔊 Play the song</button>`;
+  if(!SFX.muted)Song.play();refresh()}
+
+/* counts jogging steps: one knee lifts while the other leg stays down, alternating */
+function stepCounter(){const legs=[{h:23,k:25,base:0,up:false},{h:24,k:26,base:0,up:false}];let last=-1,lt=-1e9,n=0;
+  return(l,t)=>{const vis=i=>l[i]&&(l[i].visibility==null||l[i].visibility>.65);if(!l||![23,24,25,26].every(vis))return{steps:n,ok:false};
+    const r=legs.map(g=>{const d=l[g.k].y-l[g.h].y;g.base=Math.max(g.base*.997,d);return g.base>.04?d/g.base:1});
+    for(let i=0;i<2;i++){const g=legs[i];if(!g.up&&r[i]<.8&&r[1-i]>.9){g.up=true;if(last!==i&&t-lt>180){n++;last=i;lt=t}}else if(g.up&&r[i]>.92)g.up=false}
+    return{steps:n,ok:true}}}
+const GOAL=30,order=shuf([...Array(GOAL).keys()]);$('tiles').innerHTML='<i></i>'.repeat(GOAL);let steps=0;
+function setSteps(n){n=Math.min(GOAL,n);while(steps<n){$('tiles').children[order[steps]].classList.add('gone');steps++;if(steps<GOAL)SFX.play(steps%10?'tick':'coin')}
+  $('cnt').firstChild.nodeValue=steps;if(steps>=GOAL)runDone()}
+function runGame(p,v,s){const count=stepCounter(),from=steps;let miss=0;say('r','Step back a little','I need to see you down to your knees.');
+  p.onResults(r=>{if(stream!==s||G.r.done)return;const c=count(r.poseLandmarks,performance.now());
+    if(!c.ok){if(++miss>15)say('r','Step back a little','I need to see you down to your knees.');return}miss=0;say('r','Jog! Knees up!','Sleepyheads can run too.');
+    if(from+c.steps!==steps){setSteps(from+c.steps);fill('r',steps/GOAL)}})}
+function runDone(){const g=G.r;if(g.done)return;g.done=true;stopCam();SFX.play('win');party(60);$('cnt').hidden=true;g.box.classList.remove('byhand');
+  g.pan.innerHTML=`<h3>Unwrapped!</h3><p>Look at you, birthday girl. Glowing brighter than the building behind you.</p><p>30 steps done. That is cardio for the whole attempt, so you may now go back to bed with a clear conscience.</p>${navigator.onLine?'':'<p><b>You can turn your internet back on now.</b></p>'}`;refresh()}
+
+/* tap versions */
+function hand(k){const g=G[k];if(g.done)return;if(act)stopCam();g.hand=true;Song.prime();
+  if(k==='s'){const w=g.box.querySelector('.wipe'),pos=[[37,56],[63,56],[31,72],[69,72],[42,86],[58,86]];let left=pos.length;w.hidden=false;
+    w.innerHTML=pos.map(p=>`<button type="button" aria-label="Wipe a tear" data-sfx="puff" style="left:${p[0]}%;top:${p[1]}%"><svg viewBox="0 0 40 48"><use href="#tear"/></svg></button>`).join('');
+    g.pan.innerHTML='<h3 class="hint">Wipe away her tears</h3><p class="sub">Tap each big tear. She feels better with every one.</p><div class="prog"><i></i></div>';
+    w.querySelectorAll('button').forEach(b=>b.onclick=()=>{b.remove();left--;fill('s',1-left/6);face(-1+(1-left/6)*1.6);if(!left)smileDone()});
+    g.box.querySelector('.stagebox').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})}
+  else{g.box.classList.add('byhand');g.pan.innerHTML='<h3 class="hint">Left, right, left, right</h3><p class="sub">Tap the bright foot. 30 steps and the photo is yours.</p><div class="feet"><button type="button" class="next" data-sfx="none">Left</button><button type="button" data-sfx="none">Right</button></div>';
+    const b=[...g.pan.querySelectorAll('.feet button')];let n=0;b.forEach((x,i)=>x.onclick=()=>{if(i!==n||g.done)return;n=1-n;b.forEach((y,j)=>y.classList.toggle('next',j===n));setSteps(steps+1)});
+    g.box.querySelector('.stagebox').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-alt],[data-retry]');if(!t)return;if(t.dataset.go)go(t.dataset.go);else if(t.dataset.alt)hand(t.dataset.alt);else prepare()});
+refresh();
+
+/* ---- the end ---- */
+$('ans').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('ans').hidden=true;$('fin').hidden=false;SFX.play('win');party(70)});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});document.querySelectorAll('.up').forEach(x=>io.observe(x));
+})();
+</script>
+</body>
+</html>
