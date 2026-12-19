@@ -266,7 +266,7 @@ function playSong(soft){want=true;au.muted=false;clearInterval(fade);$('song').c
 function pauseSong(){want=false;clearInterval(fade);au.pause();songUI()}
 $('song').onclick=e=>{e.stopPropagation();want&&!au.paused?pauseSong():playSong()};
 /* phones only let sound start later if the visitor has tapped once, so any tap quietly prepares it */
-addEventListener('click',()=>{if(unlocked||want)return;unlocked=true;au.muted=true;const p=au.play();if(p)p.then(()=>{if(!want){au.pause();au.currentTime=0}au.muted=false}).catch(()=>{au.muted=false;unlocked=false})});
+addEventListener('click',()=>{if(unlocked||want)return;unlocked=true;au.muted=false;const p=au.play();if(!want)au.pause();if(p)p.then(()=>{if(!want){au.pause();au.currentTime=0}}).catch(()=>{unlocked=false})});  /* a real (unmuted) play inside the tap: iPhones don't count a muted one */
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(want)au.pause()}else if(want)au.play().catch(()=>{})});
 
 /* ---------- hero: ball at the stumps ---------- */
@@ -302,7 +302,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(want)au
    out=a<60?6:a<115?4:a<160?2:a<215?1:0;D.dir=e<0?-1:1;D.err=e}
  cv.addEventListener('pointerdown',e=>{tap()});
  cv.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(!e.repeat)tap()}});
- function settle(r,w){st='after';t0=performance.now();const el=bs[n];el.textContent=w?'W':r||'•';el.className=w?'w':r>=4?'f':'d';runs+=r;$('runs').textContent=runs;
+ function settle(r,w){st='after';window.SFX&&SFX.play(w?'wrong':r>=4?'win':r?'coin':'tick');t0=performance.now();const el=bs[n];el.textContent=w?'W':r||'•';el.className=w?'w':r>=4?'f':'d';runs+=r;$('runs').textContent=runs;
    txt=w?'Bowled!':r===6?'SIX!':r===4?'FOUR!':r===0?'Dot ball':r===1?'One run':'Two runs';txtT=t0;if(r>=4)flash=t0;
    if(r===6&&!RM)for(let i=0;i<60;i++)sparks.push({x:W*Math.random(),y:hz-H*.04,vx:(Math.random()-.5)*2,vy:-2-Math.random()*4,c:['#f3a765','#ffe3ae','#a8272d','#f8f1e3'][i%4],l:t0});
    li[n].classList.add('on');$('live').textContent=txt+' '+MISS[n];n++}
@@ -373,7 +373,7 @@ cake.innerHTML=`<ellipse cx="250" cy="416" rx="236" ry="18" fill="#0b0916"/><ell
 <path d="M66 282c10 26 26 6 40 22s26 4 44 16 30-2 50 6 32-4 50 2 32-8 50-2 30-12 50-6 26-16 44-16 30-2 40-22" fill="none" stroke="#4d8a68" stroke-width="13" stroke-linecap="round"/>`+
 [...WORD].map((c,i)=>{const x=130+i*60,y=i%2?176:162;return`<g class="cd" tabindex="0" role="button" aria-label="Put out candle ${i+1}"><circle class="halo" cx="${x}" cy="${y-32}" r="62" fill="url(#gh)"/><rect x="${x-8}" y="${y}" width="16" height="${282-y}" rx="6" fill="url(#gs)"/><path d="M${x-8} ${y+26}h16M${x-8} ${y+34}h16" stroke="#a8272d" stroke-width="4"/><path d="M${x} ${y}v-9" stroke="#463a44" stroke-width="3"/><g class="fw"><path class="flame" d="M${x} ${y-60}c15 22 17 34 9 45-4 7-14 7-18 0-8-11-6-23 9-45z" fill="#ffb14e"/><path class="flame" d="M${x} ${y-38}c7 11 8 17 4 23-2 3-6 3-8 0-4-6-3-12 4-23z" fill="#fff3cf"/></g><circle class="smk" cx="${x}" cy="${y-14}" r="8"/><text class="ltr" x="${x}" y="${y-24}" text-anchor="middle" aria-hidden="true">${c}</text><rect x="${x-29}" y="${y-70}" width="58" height="${350-y}" fill="transparent"/></g>`}).join('');
 const cds=[...cake.querySelectorAll('.cd')];
-function snuff(el){if(!el||el.classList.contains('out')||finished)return;el.classList.add('out');el.setAttribute('aria-label','Candle out');el.querySelector('.fw').style.transform='';outN++;$('dark').style.setProperty('--lit',1-outN/5);
+function snuff(el){if(!el||el.classList.contains('out')||finished)return;el.classList.add('out');el.setAttribute('aria-label','Candle out');el.querySelector('.fw').style.transform='';outN++;window.SFX&&SFX.play('puff');$('dark').style.setProperty('--lit',1-outN/5);
   if(outN===5){finished=true;finale()}}
 cds.forEach(c=>{c.onclick=()=>snuff(c);c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();snuff(c)}}});
 
@@ -417,7 +417,7 @@ if('serviceWorker' in navigator&&window.caches&&navigator.mediaDevices&&navigato
 }else set('tap');
 
 /* ---------- the sorry card ---------- */
-async function finale(){stopCam();set('done');$('pP').textContent='There’s a card for you.';playSong(true);
+async function finale(){stopCam();window.SFX&&SFX.play('reveal');set('done');$('pP').textContent='There’s a card for you.';playSong(true);
   await wait(RM?300:1900);$('dawn').hidden=false;$('foot').classList.remove('locked');await wait(60);
   $('st3').scrollIntoView({block:'center',behavior:RM?'auto':'smooth'});await wait(RM?100:1500);toggle(true)}
 function toggle(v){const s=$('st3'),h=$('letter').offsetHeight;s.classList.toggle('open',v);s.style.paddingTop=v?h+'px':'0';setTimeout(()=>{if(v){const r=s.getBoundingClientRect();scrollTo({top:scrollY+r.top-Math.max(30,(innerHeight-r.height)/2),behavior:RM?'auto':'smooth'})}roll()},RM?0:500)}
@@ -425,5 +425,94 @@ $('cover').onclick=()=>toggle(!$('st3').classList.contains('open'));
 addEventListener('resize',()=>{if($('st3').classList.contains('open'))$('st3').style.paddingTop=$('letter').offsetHeight+'px'});
 })();
 </script>
+<script>
+/* Dearest sound kit: gentle sound effects made with Web Audio (no files, works offline). Inline this whole file in every page.
+   Use:  SFX.play('tap' | 'pop' | 'win' | 'reveal' | 'wrong' | 'whoosh' | 'puff' | 'coin' | 'tick' | 'open')
+   Any <button>, <a class="btn"> or element with data-sfx plays a sound on tap automatically:
+     data-sfx="pop"  picks the sound,  data-sfx="none"  keeps an element silent.
+   SFX.setMuted(true/false) and SFX.muted;  SFX.ctx is the shared AudioContext (use it for the song too, one context is best on iPhone).
+   SFX.hold(ms) silences effects for a while (use it while a microphone game is listening, so effects can't trigger a "clap"). */
+(function () {
+  'use strict';
+  const AC = window.AudioContext || window.webkitAudioContext;
+  let ctx = null, master = null, muted = false, holdUntil = 0, last = {};
+  try { muted = localStorage.getItem('dearest-sfx-muted') === '1'; } catch (e) {}
+
+  function ensure() {
+    if (!AC) return null;
+    if (!ctx) {
+      ctx = new AC();
+      master = ctx.createGain(); master.gain.value = 0.32;
+      const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 4;
+      master.connect(comp); comp.connect(ctx.destination);
+    }
+    if (ctx.state !== 'running') ctx.resume().catch(() => {});
+    return ctx;
+  }
+  // Unlock on the first touch: iPhones only allow sound that starts inside a tap.
+  function unlock() {
+    const c = ensure(); if (!c) return;
+    const b = c.createBufferSource(); b.buffer = c.createBuffer(1, 1, 22050); b.connect(c.destination); b.start(0);
+  }
+  ['pointerdown', 'touchstart', 'keydown'].forEach(ev => addEventListener(ev, unlock, { capture: true, passive: true }));
+
+  function tone(f, t0, dur, { type = 'sine', vol = 0.6, to = null, attack = 0.005 } = {}) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t0);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  let noiseBuf = null;
+  function noise(t0, dur, { vol = 0.5, type = 'bandpass', f = 1200, to = null, q = 1 } = {}) {
+    if (!noiseBuf) { noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = noiseBuf; fl.type = type; fl.frequency.setValueAtTime(f, t0); fl.Q.value = q;
+    if (to) fl.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+    g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    s.connect(fl); fl.connect(g); g.connect(master); s.start(t0); s.stop(t0 + dur + 0.05);
+  }
+  const N = { C5: 523.25, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, E6: 1318.5, G6: 1568, C7: 2093 };
+  const SOUNDS = {
+    tap:    t => tone(900, t, 0.06, { type: 'triangle', vol: 0.35, to: 1300 }),                       // buttons
+    tick:   t => tone(1800, t, 0.03, { type: 'square', vol: 0.08 }),                                 // small steps, toggles
+    pop:    t => { noise(t, 0.09, { vol: 0.7, f: 2200, to: 400, q: 0.8 }); tone(420, t, 0.12, { vol: 0.4, to: 140 }); },  // balloon, bubble
+    puff:   t => noise(t, 0.35, { vol: 0.55, type: 'lowpass', f: 1400, to: 200 }),                  // candle out, blow
+    whoosh: t => noise(t, 0.45, { vol: 1.4, f: 300, to: 3000, q: 1.2 }),                               // page turn, slide, open envelope
+    coin:   t => { tone(N.E6 * 0.75, t, 0.08, { type: 'square', vol: 0.2 }); tone(N.E6, t + 0.07, 0.22, { type: 'square', vol: 0.2 }); },  // point scored
+    win:    t => [N.C5, N.E5, N.G5, N.C6].forEach((f, i) => tone(f, t + i * 0.09, i === 3 ? 0.6 : 0.2, { type: 'triangle', vol: 0.45 })),  // game won
+    reveal: t => { [N.C6, N.E6, N.G6, N.C7].forEach((f, i) => tone(f, t + i * 0.07, 0.9, { vol: 0.22 })); noise(t, 0.8, { vol: 0.12, type: 'highpass', f: 6000 }); },  // secret unlocked
+    open:   t => { noise(t, 0.3, { vol: 0.3, f: 500, to: 2500, q: 1.5 }); tone(N.G5, t + 0.12, 0.5, { vol: 0.25 }); tone(N.C6, t + 0.2, 0.7, { vol: 0.25 }); },  // tap-to-open intro
+    wrong:  t => { tone(330, t, 0.16, { type: 'triangle', vol: 0.35 }); tone(247, t + 0.13, 0.28, { type: 'triangle', vol: 0.35 }); },  // gentle "try again"
+  };
+  function play(name) {
+    if (muted || performance.now() < holdUntil) return;
+    const fn = SOUNDS[name]; if (!fn || !ensure()) return;
+    const now = performance.now(); if (last[name] && now - last[name] < 45) return; last[name] = now;   // no machine-gun repeats
+    try { fn(ctx.currentTime + 0.005); } catch (e) {}
+  }
+  // Buttons sound on tap by default
+  addEventListener('pointerdown', e => {
+    const el = e.target.closest && e.target.closest('[data-sfx], button, a.btn, [role="button"], summary, input[type="checkbox"], input[type="radio"]');
+    if (!el || el.disabled) return;
+    const s = el.getAttribute('data-sfx') || 'tap';
+    if (s !== 'none') play(s);
+  }, { passive: true });
+
+  window.SFX = {
+    play,
+    get ctx() { return ensure(); },
+    get muted() { return muted; },
+    setMuted(m) { muted = !!m; try { localStorage.setItem('dearest-sfx-muted', muted ? '1' : '0'); } catch (e) {} },
+    hold(ms) { holdUntil = Math.max(holdUntil, performance.now() + ms); },
+  };
+})();
+</script>
+<script>(function(){if(!window.SFX)return;const $=id=>document.getElementById(id),tag=(el,n)=>el&&el.setAttribute('data-sfx',n);
+document.querySelectorAll('.cd').forEach(c=>tag(c,'none'));          // candles make their own puff
+document.querySelectorAll('.note').forEach(n=>tag(n,'pop'));         // the wall of notes
+tag($('hbtn'),'whoosh'); tag($('cover'),'open'); tag($('song'),'tick');
+})();</script>
 </body>
 </html>
