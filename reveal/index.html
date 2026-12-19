@@ -9,37 +9,41 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@500;700&family=Permanent+Marker&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@500;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <style>
-  /* Logo reveal for the launch reel. Space (or a tap) sprays graffiti, then the live site opens. R restarts, M mutes. */
+  /* Logo reveal for the launch reel. Space (or a tap) draws calm hand-drawn doodles, then the live site opens softly. R restarts, M mutes. */
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;overflow:hidden;background:#2a0714}
-  body{font-family:Figtree,system-ui,sans-serif;color:#fff;-webkit-tap-highlight-color:transparent;cursor:default}
+  body{font-family:Figtree,system-ui,sans-serif;color:#fff;-webkit-tap-highlight-color:transparent}
   #site{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff4ec;z-index:1;visibility:hidden}
-  #stage{position:fixed;inset:0;z-index:2;overflow:hidden;
+  #stage{position:fixed;inset:0;z-index:2;overflow:hidden;--r:0px;
     background:radial-gradient(90% 70% at 50% 48%,#6e1a3c 0%,#4a0f27 45%,#2a0714 100%)}
-  #stage::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.08;mix-blend-mode:overlay;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
-  #paint{position:absolute;inset:0;width:100%;height:100%;z-index:1}
-  .logo{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vmin;pointer-events:none}
-  .heart{width:clamp(120px,24vmin,280px);filter:drop-shadow(0 2vmin 5vmin rgba(255,95,162,.35));animation:float 3.6s ease-in-out infinite}
-  .glow{position:absolute;width:60vmin;height:60vmin;border-radius:50%;background:radial-gradient(circle,rgba(249,198,211,.28),rgba(249,198,211,0) 65%);animation:breathe 3.6s ease-in-out infinite;z-index:-1}
+  #stage.open{-webkit-mask-image:radial-gradient(circle at 50% 50%,transparent var(--r),#000 calc(var(--r) + 160px));
+    mask-image:radial-gradient(circle at 50% 50%,transparent var(--r),#000 calc(var(--r) + 160px))}
+  #doodles{position:absolute;inset:0;width:100%;height:100%;z-index:1;overflow:visible}
+  #doodles .d{fill:none;stroke-linecap:round;stroke-linejoin:round;filter:url(#soft)}
+  #doodles text{font-family:Caveat,"Segoe Print","Bradley Hand",cursive;font-weight:600;fill-opacity:0;stroke-linecap:round;stroke-linejoin:round;filter:url(#soft)}
+  .logo{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vmin;pointer-events:none;transition:transform 1.6s cubic-bezier(.2,.7,.2,1),opacity 1.2s ease}
+  .heart{width:clamp(120px,24vmin,280px);filter:drop-shadow(0 2vmin 5vmin rgba(255,95,162,.35));animation:float 4.2s ease-in-out infinite}
+  .glow{position:absolute;width:60vmin;height:60vmin;border-radius:50%;background:radial-gradient(circle,rgba(249,198,211,.26),rgba(249,198,211,0) 65%);animation:breathe 4.2s ease-in-out infinite;z-index:-1}
   .word{font-family:"Young Serif",Georgia,serif;font-size:clamp(64px,15vmin,200px);line-height:.95;letter-spacing:-.02em;margin:0}
   .tag{font-size:clamp(16px,2.6vmin,30px);color:#f9c6d3;letter-spacing:.04em;margin:0;font-weight:500}
   .hint{position:absolute;left:50%;bottom:5vh;transform:translateX(-50%);z-index:3;font:700 14px Figtree,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(249,198,211,.75);transition:opacity .8s}
   .hint.gone{opacity:0}
-  @keyframes float{50%{transform:translateY(-1.6vmin) rotate(-2deg)}}
-  @keyframes breathe{50%{transform:scale(1.12);opacity:.75}}
-  .go .heart{animation:thump .5s cubic-bezier(.3,1.6,.5,1) both}
-  @keyframes thump{0%{transform:scale(1)}35%{transform:scale(1.28)}60%{transform:scale(.92)}100%{transform:scale(1)}}
-  #ring{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+  @keyframes float{50%{transform:translateY(-1.4vmin)}}
+  @keyframes breathe{50%{transform:scale(1.1);opacity:.75}}
+  .go .heart{animation:beat 1.4s ease-in-out both}
+  @keyframes beat{0%,100%{transform:scale(1)}25%{transform:scale(1.1)}45%{transform:scale(.98)}65%{transform:scale(1.06)}}
+  .leaving .logo{transform:scale(1.06);opacity:0}
   @media (prefers-reduced-motion:reduce){.heart,.glow{animation:none}}
 </style>
 </head>
 <body>
 <iframe id="site" title="Dearest website" src="/?ref=reveal" loading="eager"></iframe>
 <div id="stage">
-  <canvas id="paint"></canvas>
+  <svg id="doodles" aria-hidden="true">
+    <defs><filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  </svg>
   <div class="logo">
     <div class="glow"></div>
     <img class="heart" src="/assets/logo-heart.webp" alt="Dearest heart logo">
@@ -48,200 +52,117 @@
   </div>
   <div class="hint" id="hint">Press space</div>
 </div>
-<canvas id="ring"></canvas>
 
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const stage = $('stage'), cv = $('paint'), g = cv.getContext('2d'), rc = $('ring'), rg = rc.getContext('2d'), site = $('site');
-  let W = 0, H = 0, DPR = 1, running = false, done = false, muted = false;
-  function size() {
-    DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
-    for (const c of [cv, rc]) { c.width = W * DPR; c.height = H * DPR; }
-    g.setTransform(DPR, 0, 0, DPR, 0, 0); rg.setTransform(DPR, 0, 0, DPR, 0, 0);
-  }
-  size(); addEventListener('resize', size);
-  try { document.fonts.load('60px "Permanent Marker"'); document.fonts.load('60px "Young Serif"'); } catch (e) {}
-  setTimeout(() => $('hint').classList.add('gone'), 3000);   // out of the shot by the time you start recording
+  const stage = $('stage'), svg = $('doodles'), site = $('site'), NS = 'http://www.w3.org/2000/svg';
+  let running = false, muted = false;
+  setTimeout(() => $('hint').classList.add('gone'), 3000);
+  try { document.fonts.load('60px Caveat'); document.fonts.load('60px "Young Serif"'); } catch (e) {}
 
-  /* ---------- sound: spray hiss, splats, final burst (made in the browser) ---------- */
-  let ac = null, out = null, noiseBuf = null;
+  /* ---------- gentle sound: soft chimes as each doodle draws, a warm swell at the reveal ---------- */
+  let ac = null, out = null;
   function audio() {
     if (ac) return ac;
     const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
-    ac = new A(); out = ac.createGain(); out.gain.value = .55; out.connect(ac.destination);
-    noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
-    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    ac = new A(); out = ac.createGain(); out.gain.value = .4;
+    const echo = ac.createDelay(); echo.delayTime.value = .23; const fb = ac.createGain(); fb.gain.value = .32;
+    out.connect(ac.destination); out.connect(echo); echo.connect(fb); fb.connect(echo); echo.connect(ac.destination);
     return ac;
   }
-  function hiss(t, dur, vol = .35) {   // a spray-can "psssht"
+  function chime(t, f, vol = .12, len = 1.8) {
     if (muted || !ac) return; t += ac.currentTime;
-    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g2 = ac.createGain();
-    s.buffer = noiseBuf; s.loop = true; f.type = 'bandpass'; f.frequency.value = 5200 + Math.random() * 1500; f.Q.value = .7;
-    g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(vol, t + .04);
-    g2.gain.setValueAtTime(vol, t + dur - .08); g2.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    s.connect(f); f.connect(g2); g2.connect(out); s.start(t, Math.random()); s.stop(t + dur + .05);
-  }
-  function rattle(t) {   // can shake: click-clack
-    if (muted || !ac) return;
-    for (let i = 0; i < 4; i++) {
-      const tt = ac.currentTime + t + i * .085, o = ac.createOscillator(), gg = ac.createGain();
-      o.type = 'square'; o.frequency.value = 2400 + Math.random() * 600;
-      gg.gain.setValueAtTime(.12, tt); gg.gain.exponentialRampToValueAtTime(.0001, tt + .03);
-      o.connect(gg); gg.connect(out); o.start(tt); o.stop(tt + .04);
-    }
-  }
-  function splat(t) {
-    if (muted || !ac) return; t += ac.currentTime;
-    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), gg = ac.createGain();
-    s.buffer = noiseBuf; f.type = 'lowpass'; f.frequency.setValueAtTime(1800, t); f.frequency.exponentialRampToValueAtTime(200, t + .18);
-    gg.gain.setValueAtTime(.7, t); gg.gain.exponentialRampToValueAtTime(.0001, t + .22);
-    s.connect(f); f.connect(gg); gg.connect(out); s.start(t, Math.random()); s.stop(t + .25);
-  }
-  function burst(t) {   // the big reveal
-    if (muted || !ac) return; t += ac.currentTime;
-    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), gg = ac.createGain();
-    s.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(4000, t + .7); f.Q.value = 1;
-    gg.gain.setValueAtTime(.0001, t); gg.gain.exponentialRampToValueAtTime(.9, t + .08); gg.gain.exponentialRampToValueAtTime(.0001, t + .9);
-    s.connect(f); f.connect(gg); gg.connect(out); s.start(t); s.stop(t + 1);
-    [1046.5, 1318.5, 1568, 2093].forEach((fr, i) => {
-      const o = ac.createOscillator(), g3 = ac.createGain(), tt = t + .25 + i * .08;
-      o.frequency.value = fr; g3.gain.setValueAtTime(.0001, tt); g3.gain.exponentialRampToValueAtTime(.18, tt + .01); g3.gain.exponentialRampToValueAtTime(.0001, tt + 1.1);
-      o.connect(g3); g3.connect(out); o.start(tt); o.stop(tt + 1.2);
+    [[f, vol], [f * 2, vol * .25]].forEach(([fr, v]) => {
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = fr;
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + len + .1);
     });
   }
+  function swell(t) {
+    if (muted || !ac) return;
+    [261.6, 329.6, 392, 523.3].forEach((f, i) => {
+      const tt = ac.currentTime + t + i * .05, o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, tt); g.gain.exponentialRampToValueAtTime(.07, tt + .5); g.gain.exponentialRampToValueAtTime(.0001, tt + 2.4);
+      o.connect(g); g.connect(out); o.start(tt); o.stop(tt + 2.5);
+    });
+    [1046.5, 1318.5, 1568].forEach((f, i) => chime(t + .35 + i * .14, f, .07, 2.2));
+  }
+  const SCALE = [523.3, 587.3, 659.3, 784, 880, 1046.5];   // C major pentatonic: always sounds sweet together
 
-  /* ---------- the spray-paint engine ---------- */
-  const COLS = ['#f9c6d3', '#ff5fa2', '#c8365f', '#ffd36e', '#fff4ec', '#ff8fb8', '#7ee0c3'];
-  const R = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
-  const jobs = [];
-  function sprayDot(x, y, rad, col, n) {
-    g.fillStyle = col;
-    for (let i = 0; i < n; i++) {
-      const a = Math.random() * 6.283, r = rad * Math.pow(Math.random(), .55);
-      const s = Math.random() < .9 ? R(.6, 1.7) : R(1.8, 3.4);
-      g.globalAlpha = R(.35, .95); g.beginPath(); g.arc(x + Math.cos(a) * r, y + Math.sin(a) * r, s, 0, 6.283); g.fill();
-    }
-    g.globalAlpha = .9; g.beginPath(); g.arc(x, y, rad * .42, 0, 6.283); g.fill(); g.globalAlpha = 1;
-  }
-  // a stroke follows a wavy curve across the screen, drawn over `dur` seconds, with paint drips
-  function stroke(start, dur) {
-    const col = pick(COLS), w = R(.022, .045) * Math.min(W, H) + 8;
-    const side = Math.random() < .5;
-    const p0 = side ? [R(-.1, .2) * W, R(.05, .95) * H] : [R(.05, .95) * W, R(-.1, .15) * H];
-    const p3 = side ? [R(.8, 1.1) * W, R(.05, .95) * H] : [R(.05, .95) * W, R(.85, 1.1) * H];
-    const p1 = [R(.15, .85) * W, R(0, 1) * H], p2 = [R(.15, .85) * W, R(0, 1) * H];
-    const bez = t => { const u = 1 - t; return [u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0], u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1]]; };
-    const drips = Array.from({length: R(2, 5) | 0}, () => ({at: R(.1, .9), len: R(30, 140), x: 0, y: 0, grown: 0, w: w * R(.12, .22)}));
-    let last = 0;
-    jobs.push({start, dur: dur + 1.2, step(t) {
-      const k = Math.min(1, t / dur);
-      for (let s = last; s <= k; s += .004) { const [x, y] = bez(s); sprayDot(x, y, w * R(.85, 1.15), col, 9); }
-      for (const d of drips) {
-        if (k >= d.at && !d.x) { [d.x, d.y] = bez(d.at); d.y += w * .3; }
-        if (d.x && d.grown < d.len) {
-          const add = Math.min(d.len - d.grown, 2.6);
-          g.fillStyle = col; g.globalAlpha = .92; g.fillRect(d.x - d.w / 2, d.y + d.grown, d.w, add + .5);
-          d.grown += add; if (d.grown >= d.len) { g.beginPath(); g.arc(d.x, d.y + d.grown, d.w * .75, 0, 6.283); g.fill(); }
-          g.globalAlpha = 1;
-        }
+  /* ---------- the doodles: drawn in a small local space, placed around the logo ---------- */
+  const SHAPES = {
+    swirl: 'M -60 20 c 40 -60 140 -40 120 30 c -15 50 -90 40 -80 -10 c 8 -35 70 -30 60 10',
+    heart: 'M 0 -20 c -30 -50 -110 -20 -80 40 c 20 40 80 70 80 70 c 0 0 60 -30 80 -70 c 30 -60 -50 -90 -80 -40',
+    star: 'M 0 -46 C 4 -14 14 -4 46 0 C 14 4 4 14 0 46 C -4 14 -14 4 -46 0 C -14 -4 -4 -14 0 -46',
+    wave: 'M -200 0 q 50 -40 100 0 t 100 0 t 100 0 t 100 0',
+    curl: 'M -120 20 c 60 -80 160 -10 100 40 c -50 40 -90 -30 -30 -60 c 70 -35 150 20 200 -20',
+    loop: 'M -150 10 c 40 -10 60 -60 30 -60 c -30 0 -10 60 30 60 c 40 0 60 -60 30 -60 c -30 0 -10 60 30 60 c 40 0 60 -60 30 -60 c -30 0 -10 60 30 60',
+    dots: 'M -40 0 h 1 M 0 0 h 1 M 40 0 h 1'
+  };
+  const COLS = ['#f9c6d3', '#ffd9a8', '#fde8ee', '#ffb3c9', '#e9c8ff'];
+  // [kind, x, y, scale, rotation°, colour] in fractions of the screen; one layout for wide screens, one for tall
+  const WIDE = [
+    ['text:love', .16, .2, 1, -8, 0], ['swirl', .09, .46, 1, 0, 1], ['star', .25, .63, .8, 0, 2], ['text:always', .17, .84, .9, -4, 3],
+    ['heart', .85, .19, .9, 8, 3], ['text:for you', .85, .42, .9, 6, 0], ['curl', .8, .67, 1, 0, 4], ['text:xoxo', .88, .86, .8, -6, 1],
+    ['heart', .63, .11, .35, -10, 0], ['star', .37, .12, .45, 0, 1], ['loop', .5, .92, .8, 0, 2], ['dots', .3, .36, 1, 0, 2]
+  ];
+  const TALL = [
+    ['text:love', .26, .1, .8, -8, 0], ['heart', .8, .09, .7, 8, 3], ['star', .5, .2, .5, 0, 1], ['swirl', .16, .27, .7, 0, 1],
+    ['heart', .86, .28, .3, -10, 0], ['text:for you', .3, .76, .75, 5, 0], ['curl', .76, .73, .7, 0, 4],
+    ['text:always', .68, .89, .75, -4, 3], ['wave', .3, .91, .5, 0, 2], ['star', .12, .68, .45, 0, 2], ['dots', .82, .63, .7, 0, 2]
+  ];
+  let items = [];
+  function build() {
+    const W = innerWidth, H = innerHeight, tall = H > W * 1.1, S = Math.min(W, H) / 900;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    [...svg.querySelectorAll('g.doodle')].forEach(n => n.remove()); items = [];
+    (tall ? TALL : WIDE).forEach(([kind, fx, fy, sc, rot, ci]) => {
+      const gEl = document.createElementNS(NS, 'g'); gEl.setAttribute('class', 'doodle');
+      gEl.setAttribute('transform', `translate(${fx * W} ${fy * H}) rotate(${rot}) scale(${sc * S})`);
+      const col = COLS[ci % COLS.length], text = kind.startsWith('text:'); let el, len;
+      if (text) {
+        el = document.createElementNS(NS, 'text'); el.textContent = kind.slice(5);
+        el.setAttribute('text-anchor', 'middle'); el.setAttribute('dominant-baseline', 'middle'); el.setAttribute('font-size', 86);
+        el.setAttribute('stroke', col); el.setAttribute('fill', col); el.setAttribute('stroke-width', 1.6); len = 900;
+        gEl.appendChild(el); svg.appendChild(gEl);
+      } else {
+        el = document.createElementNS(NS, 'path'); el.setAttribute('d', SHAPES[kind]); el.setAttribute('class', 'd');
+        el.setAttribute('stroke', col); el.setAttribute('stroke-width', (kind === 'dots' ? 9 : 4.5) / Math.max(.35, sc));
+        gEl.appendChild(el); svg.appendChild(gEl); len = el.getTotalLength() + 2;
       }
-      last = k;
-    }});
-    hiss(start, dur * .95);
+      el.style.strokeDasharray = len; el.style.strokeDashoffset = len;
+      items.push({el, text});
+    });
   }
-  function splatAt(start, x, y) {
-    const col = pick(COLS), r = R(28, 70);
-    jobs.push({start, dur: .05, step() {
-      g.fillStyle = col; g.globalAlpha = .95;
-      g.beginPath(); for (let i = 0; i <= 24; i++) { const a = i / 24 * 6.283, rr = r * R(.7, 1.15); g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.fill();
-      for (let i = 0; i < 26; i++) { const a = R(0, 6.283), d = r * R(1.1, 2.6); g.beginPath(); g.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, R(2, 9), 0, 6.283); g.fill(); }
-      for (let i = 0; i < 4; i++) { const a = R(0, 6.283); g.beginPath(); g.ellipse(x + Math.cos(a) * r * 1.5, y + Math.sin(a) * r * 1.5, R(8, 18), R(3, 6), a, 0, 6.283); g.fill(); }
-      g.globalAlpha = 1;
-    }});
-    splat(start);
-  }
-  // a sprayed word: fills the letters left to right with spray dots
-  function tagWord(start, dur, text, x, y, sizePx, rot, col) {
-    const off = document.createElement('canvas'), o = off.getContext('2d');
-    const font = `${sizePx}px "Permanent Marker", "Marker Felt", cursive`;
-    o.font = font; const tw = Math.ceil(o.measureText(text).width) + 20, th = Math.ceil(sizePx * 1.4);
-    off.width = tw; off.height = th; o.font = font; o.textBaseline = 'middle'; o.fillStyle = '#000'; o.fillText(text, 10, th / 2);
-    const data = o.getImageData(0, 0, tw, th).data, pts = [];
-    const stepPx = Math.max(3, sizePx / 22);
-    for (let px = 0; px < tw; px += stepPx) for (let py = 0; py < th; py += stepPx) if (data[((py | 0) * tw + (px | 0)) * 4 + 3] > 128) pts.push([px, py]);
-    const outline = pick(['#3a0a1d', '#1f0510']);
-    let i = 0;
-    jobs.push({start, dur: dur + .2, step(t) {
-      const k = Math.min(1, t / dur), upto = Math.floor(k * pts.length);
-      g.save(); g.translate(x, y); g.rotate(rot); g.translate(-tw / 2, -th / 2);
-      for (; i < upto; i++) { const [px, py] = pts[i]; sprayDot(px, py, stepPx * 1.25, col, 3); }
-      if (k >= 1 && !this.out) { this.out = 1; g.globalAlpha = .55; g.lineWidth = Math.max(2, sizePx / 28); g.strokeStyle = outline; g.font = font; g.textBaseline = 'middle'; g.strokeText(text, 10, th / 2); g.globalAlpha = 1; }
-      g.restore();
-    }});
-    hiss(start, dur, .28);
-  }
-  function hearts(start) {   // little sprayed hearts and stars
-    for (let n = 0; n < 7; n++) {
-      const x = R(.06, .94) * W, y = R(.08, .92) * H, s = R(16, 34), col = pick(COLS), shape = Math.random() < .6 ? 'h' : 's', t0 = start + n * .12;
-      jobs.push({start: t0, dur: .3, step(t) {
-        const k = Math.min(1, t / .3); if (this.d && this.d >= k) return;
-        const steps = 40, from = Math.floor((this.d || 0) * steps), to = Math.floor(k * steps); this.d = k;
-        for (let i = from; i < to; i++) {
-          const a = i / steps * 6.283;
-          let px, py;
-          if (shape === 'h') { px = 16 * Math.pow(Math.sin(a), 3); py = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)); px *= s / 16; py *= s / 16; }
-          else { const r = i % 2 ? s * .45 : s; const aa = i / steps * 6.283 * 5 / 5; px = Math.cos(aa * 1) * r; py = Math.sin(aa * 1) * r; }
-          sprayDot(x + px, y + py, s * .16, col, 4);
-        }
-      }});
-    }
-  }
+  build(); addEventListener('resize', () => { if (!running) build(); });
 
   /* ---------- the sequence ---------- */
-  let t0 = 0, raf = 0;
-  function loop(now) {
-    const t = (now - t0) / 1000;
-    for (const j of jobs) { if (t >= j.start && !j.fin) { j.step(t - j.start); if (t - j.start >= j.dur) j.fin = 1; } }
-    if (t < 5.2) raf = requestAnimationFrame(loop);
-  }
   function play() {
     if (running) return; running = true; $('hint').classList.add('gone');
     audio(); if (ac && ac.state !== 'running') ac.resume();
-    stage.classList.add('go');
-    rattle(0);
-    const S = Math.min(W, H);
-    // strokes sweep in, overlapping
-    [0.25, 0.45, 0.7, 0.9, 1.15, 1.35, 1.6, 1.85].forEach((s, i) => stroke(s, R(.45, .75)));
-    [0.55, 1.05, 1.5, 2.0, 2.3].forEach(s => splatAt(s, R(.08, .92) * W, R(.1, .9) * H));
-    hearts(1.2);
-    // graffiti tags around the logo
-    const tags = [['love', .2, .2, -.18], ['xoxo', .8, .22, .14], ['for you', .2, .8, .1], ['magic!', .8, .8, -.12]];
-    tags.forEach(([w, fx, fy, rot], i) => tagWord(1.0 + i * .32, .55, w, fx * W, fy * H, S * R(.1, .14), rot, pick(['#fff4ec', '#ffd36e', '#f9c6d3', '#7ee0c3'])));
-    t0 = performance.now(); raf = requestAnimationFrame(loop);
-    site.style.visibility = 'visible';
-    setTimeout(reveal, 2900);
+    stage.classList.add('go'); site.style.visibility = 'visible';
+    const order = items.map((it, i) => i).sort(() => Math.random() - .5);
+    order.forEach((idx, k) => {
+      const it = items[idx], delay = .15 + k * .2, dur = it.text ? 1.4 : 1.1;
+      it.el.style.transition = `stroke-dashoffset ${dur}s cubic-bezier(.45,.05,.3,1) ${delay}s, fill-opacity .9s ease ${delay + dur * .6}s`;
+      requestAnimationFrame(() => requestAnimationFrame(() => { it.el.style.strokeDashoffset = 0; if (it.text) it.el.style.fillOpacity = .9; }));
+      chime(delay, SCALE[k % SCALE.length] * (k % 2 ? 1 : .5), .1);
+    });
+    setTimeout(reveal, 3600);
   }
 
-  /* the paint bursts open from the heart and the live site is underneath */
+  /* a soft glowing circle opens from the heart onto the live website */
   function reveal() {
-    burst(0);
-    const cx = W / 2, cy = H / 2, maxR = Math.hypot(W, H) * .6, start = performance.now(), dur = 1300;
-    const blobs = Array.from({length: 46}, () => ({a: R(0, 6.283), j: R(.85, 1.2), s: R(5, 18), c: pick(COLS)}));
-    stage.style.webkitMaskImage = stage.style.maskImage = 'none';
-    function frame(now) {
-      const k = Math.min(1, (now - start) / dur), e = 1 - Math.pow(1 - k, 3), r = e * maxR;
-      // cut a growing hole in the stage, with a wobbly paint edge
-      const pts = []; for (let i = 0; i <= 60; i++) { const a = i / 60 * 6.283; const rr = r * (1 + .05 * Math.sin(a * 7 + k * 9) + .03 * Math.sin(a * 13)); pts.push(`${(cx + Math.cos(a) * rr).toFixed(1)}px ${(cy + Math.sin(a) * rr).toFixed(1)}px`); }
-      stage.style.clipPath = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${pts.join(',')})`;
-      // splashes flying off the edge
-      rg.clearRect(0, 0, W, H);
-      if (k < 1) for (const b of blobs) { const d = r * b.j + 20; rg.fillStyle = b.c; rg.globalAlpha = 1 - k; rg.beginPath(); rg.arc(cx + Math.cos(b.a) * d, cy + Math.sin(b.a) * d, b.s * (1 - k * .6), 0, 6.283); rg.fill(); }
-      rg.globalAlpha = 1;
+    swell(0);
+    stage.classList.add('leaving', 'open');
+    const maxR = Math.hypot(innerWidth, innerHeight) * .6, start = performance.now(), dur = 1700;
+    (function frame(now) {
+      const k = Math.min(1, (now - start) / dur), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      stage.style.setProperty('--r', (e * maxR - 160 * (1 - e)) + 'px');
       if (k < 1) requestAnimationFrame(frame);
-      else { stage.style.display = 'none'; rc.style.display = 'none'; done = true; try { history.replaceState(null, '', '/'); } catch (e) {} site.focus(); }
-    }
-    requestAnimationFrame(frame);
+      else { stage.style.display = 'none'; try { history.replaceState(null, '', '/'); } catch (x) {} site.focus(); }
+    })(start);
   }
 
   addEventListener('keydown', e => {
