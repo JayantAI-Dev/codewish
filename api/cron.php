@@ -16,6 +16,15 @@ if (isset($_GET['push_diag'])) {   // push check: device count, push service ans
   if (($_GET['push_diag'] ?? '') === 'send') { [$ok, $bad] = push_all('🔔 Dearest test', 'Push check from the server.', '/admin/', 'test'); echo "sent $ok, failed $bad\n"; $show(); }
   exit;
 }
+if (isset($_GET['mail_diag'])) {   // email check: alert list, how mail is sent, recent sends (addresses masked)
+  echo 'alert emails: ' . implode(', ', array_map('mask_email', owner_emails())) . (owner_emails() ? '' : '(none!)') . "\n";
+  echo 'source: ' . (isset(settings()['alert_emails']) ? 'dashboard settings' : 'secrets owner_email') . "\n";
+  echo 'sending via: ' . (cfg('smtp_pass') ? 'SMTP ' . cfg('smtp_host', '?') . ':' . cfg('smtp_port', '?') : 'PHP mail()') . ' from ' . cfg('mail_from', 'hello@fromdearest.tech') . "\n";
+  if (($_GET['mail_diag'] ?? '') === 'send') foreach (owner_emails() as $e) { $ok = send_mail($e, '🔔 Dearest test alert', mail_layout('Test alert', '<p style="margin:0">If you can read this, owner alerts reach this inbox.</p>', '', '', ['owner' => true, 'kicker' => 'Owner alert'])); echo mask_email($e) . ': ' . ($ok ? 'sent' : 'FAILED ' . $GLOBALS['MAIL_LAST_ERROR']) . "\n"; }
+  $f = priv_dir() . '/mail.log'; echo "\nrecent sends:\n";
+  foreach (array_slice(is_file($f) ? file($f, FILE_IGNORE_NEW_LINES) : [], -25) as $l) echo preg_replace_callback('/[\w.+-]+@[\w.-]+/', fn($m) => mask_email($m[0]), $l) . "\n";
+  exit;
+}
 if (!cfg('github_token')) { echo "GitHub is not configured\n"; exit; }
 
 $lock = fopen(orders_dir() . '/.cron.lock', 'c');

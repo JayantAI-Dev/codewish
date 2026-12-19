@@ -217,12 +217,19 @@ function send_mail(string $to, string $subject, string $html): bool {
   [$headers, $body] = build_mime($from, $to, $subject, $html);
   if ($m = cfg('mock')) { @mkdir("$m/_mail", 0777, true); file_put_contents("$m/_mail/" . sprintf('%.6f', microtime(true)) . '-' . bin2hex(random_bytes(3)) . '.html', "To: $to\nSubject: $subject\n\n$html"); return true; }
   try {
-    if (cfg('smtp_pass')) { smtp_send($from, $to, $headers, $body); return true; }
+    if (cfg('smtp_pass')) { smtp_send($from, $to, $headers, $body); mail_log($to, $subject, 'ok'); return true; }
     $extra = implode("\r\n", array_filter($headers, fn($h) => !preg_match('/^(To|Subject):/', $h)));
     if (!@mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $extra, '-f' . $from)) throw new RuntimeException('PHP mail() refused the message');
-    return true;
-  } catch (Throwable $e) { $GLOBALS['MAIL_LAST_ERROR'] = $e->getMessage(); error_log("mail to $to failed: " . $e->getMessage()); return false; }
+    mail_log($to, $subject, 'ok (php mail)'); return true;
+  } catch (Throwable $e) { $GLOBALS['MAIL_LAST_ERROR'] = $e->getMessage(); error_log("mail to $to failed: " . $e->getMessage()); mail_log($to, $subject, 'FAILED: ' . $e->getMessage()); return false; }
 }
+/* private send log (last 200 lines), so failed emails can be traced */
+function mail_log(string $to, string $subject, string $result): void {
+  $f = priv_dir() . '/mail.log'; $lines = is_file($f) ? file($f, FILE_IGNORE_NEW_LINES) : [];
+  $lines[] = date('d M H:i:s') . ' | ' . $to . ' | ' . mb_substr($subject, 0, 70) . ' | ' . mb_substr(preg_replace('/\s+/', ' ', $result), 0, 200);
+  @file_put_contents($f, implode("\n", array_slice($lines, -200)) . "\n", LOCK_EX); @chmod($f, 0600);
+}
+function mask_email(string $e): string { return preg_replace('/^(.{2}).*(@.*)$/', '$1***$2', $e); }
 function h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 
 /* Email template. $opt: pre (inbox preview text), kicker, hero (assets/email/<name>.png), steps (1-3), card (label => value rows),
