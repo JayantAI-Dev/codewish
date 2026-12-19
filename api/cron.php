@@ -6,6 +6,7 @@
    Run: php cron.php   or   https://fromdearest.tech/api/cron.php?key=CRON_KEY */
 declare(strict_types=1);
 require __DIR__ . '/lib.php';
+require __DIR__ . '/stats.php';
 if (PHP_SAPI !== 'cli') { if (!hash_equals((string)cfg('cron_key', bin2hex(random_bytes(8))), (string)($_GET['key'] ?? ''))) fail('Forbidden', 403); header('Content-Type: text/plain'); }
 if (isset($_GET['push_diag'])) {   // push check: device count, push service answers (no keys or endpoints shown)
   $show = function () { foreach (push_subs() as $i => $s) printf("#%d %s | %s | added %s | last ok %s | last error %s\n", $i + 1,
@@ -99,4 +100,5 @@ foreach (glob(orders_dir() . '/*/order.json') ?: [] as $f) {
     });
   } catch (Throwable $e) { $log("$ref ERROR " . $e->getMessage()); }
 }
+try { journey_reminders($log); } catch (Throwable $e) { $log('reminders ERROR ' . $e->getMessage()); }
 $log('done');

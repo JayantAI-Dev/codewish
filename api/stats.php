@@ -101,3 +101,53 @@ function stats_summary(int $days): array {
   return ['ok' => true, 'days' => $days, 'totals' => $tot + ['live' => count($live)], 'daily' => $daily,
           'sources' => array_slice($pairs($src), 0, 12), 'pages' => array_slice($pl, 0, 10), 'devices' => $pairs($dev), 'countries' => array_slice($pairs($cty), 0, 8)];
 }
+
+/* ---------- form journeys (see journey.php) ---------- */
+const JOURNEY_STEPS = ['details' => 'Name & contact', 'occasion' => 'Occasion & date', 'who' => 'Who it’s for & the feel', 'sections' => 'Sections',
+                       'media' => 'Photos & song', 'story' => 'Their story', 'extras' => 'Final details', 'agree' => 'Ready to pay'];
+function journeys_dir(): string { $d = priv_dir() . '/journeys'; if (!is_dir($d)) @mkdir($d, 0700, true); return $d; }
+
+/* Journeys active in the last $days days, newest first, with their order status. Older than 45 days are removed. */
+function journeys_list(int $days): array {
+  $days = max(1, min(366, $days)); $now = time();
+  $since = (new DateTime('@' . ($now - ($days - 1) * 86400)))->setTimezone(stats_tz())->setTime(0, 0)->getTimestamp();
+  $orders = [];
+  foreach (glob(orders_dir() . '/*/order.json') ?: [] as $f) { $o = json_decode((string)file_get_contents($f), true); if ($o) $orders[$o['ref']] = $o; }
+  $rows = []; $stop = array_fill_keys(array_keys(JOURNEY_STEPS), 0);
+  foreach (glob(journeys_dir() . '/*.json') ?: [] as $f) {
+    $j = json_decode((string)file_get_contents($f), true); if (!$j) continue;
+    if (($j['updated'] ?? 0) < $now - 45 * 86400) { @unlink($f); continue; }
+    if (($j['updated'] ?? 0) < $since) continue;
+    $o = !empty($j['order']) ? ($orders[$j['order']] ?? null) : null;
+    $status = $o && !empty($o['paid_at']) ? 'paid' : ($o ? 'payment' : ($now - $j['updated'] < 1800 ? 'active' : (!empty($j['reminded']) ? 'reminded' : 'left')));
+    $keys = array_keys(JOURNEY_STEPS); $reached = (int)($j['reached'] ?? -1);
+    if ($status === 'left' || $status === 'reminded') { $k = $keys[max(0, min(count($keys) - 1, $reached + 1))] ?? 'details'; $stop[$k]++; }
+    $rows[] = ['first' => $j['first'] ?? '', 'created' => $j['created'], 'updated' => $j['updated'], 'source' => $j['source'] ?? '', 'device' => $j['device'] ?? '',
+               'occ' => $j['occ'] ?? '', 'nsec' => $j['nsec'] ?? 0, 'steps' => $j['steps'] ?? [], 'reached' => $reached, 'status' => $status,
+               'remind' => !empty($j['remind']), 'reminded' => $j['reminded'] ?? null, 'order' => $o ? $j['order'] : null, 'name' => $o['name'] ?? null];
+  }
+  usort($rows, fn($a, $b) => $b['updated'] <=> $a['updated']);
+  return ['ok' => true, 'steps' => JOURNEY_STEPS, 'rows' => array_slice($rows, 0, 300), 'stops' => $stop];
+}
+
+/* One gentle reminder to people who ticked "Email me a reminder" and left without ordering:
+   sent 2 hours after they were last active, never after 3 days, never twice, never to someone who already paid. */
+function journey_reminders(callable $log): void {
+  $now = time(); $paidEmails = [];
+  foreach (glob(orders_dir() . '/*/order.json') ?: [] as $f) { $o = json_decode((string)file_get_contents($f), true); if ($o && !empty($o['paid_at'])) $paidEmails[strtolower($o['email'])] = 1; }
+  foreach (glob(journeys_dir() . '/*.json') ?: [] as $f) {
+    $j = json_decode((string)file_get_contents($f), true);
+    if (!$j || empty($j['remind']) || empty($j['email']) || !empty($j['reminded']) || !empty($j['order'])) continue;
+    $idle = $now - (int)$j['updated']; if ($idle < 7200 || $idle > 3 * 86400) continue;
+    if (isset($paidEmails[strtolower($j['email'])])) { $j['reminded'] = $now; $j['remind_skipped'] = 'already ordered'; file_put_contents($f, json_encode($j), LOCK_EX); continue; }
+    $name = $j['first'] ?: 'there';
+    $body = '<p>Hi ' . htmlspecialchars($name) . ',</p><p>You started a Dearest page and asked us to remind you. Your answers are saved on the phone or computer you used, so you can pick up right where you left off.</p>'
+          . '<p>Once you place it, your page arrives within 4 hours.</p>';
+    $html = mail_layout('Your page is waiting 💌', $body, 'Finish my page', SITE . '/?ref=reminder#brief', ['pre' => 'Pick up right where you left off.', 'hero' => 'envelope']);
+    if (send_mail($j['email'], 'Your Dearest page is waiting 💌', $html)) {
+      $j['reminded'] = $now; unset($j['email']);   // the email address is no longer needed, so it isn't kept
+      file_put_contents($f, json_encode($j, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
+      $log('reminder sent to a form journey');
+    }
+  }
+}

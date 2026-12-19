@@ -129,6 +129,13 @@ td .sub{display:block;font-size:12.5px;color:var(--mute)}
 .emrow button{flex:none}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;font-size:14px;opacity:0;transition:.25s;z-index:20;pointer-events:none}
 .toast.on{opacity:1;transform:translateX(-50%)}
+/* form journeys */
+.jsum{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.jsum span{background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:13.5px}
+.jsum b{font-variant-numeric:tabular-nums}
+.jprog{display:flex;gap:3px;margin-top:5px}.jprog i{width:14px;height:6px;border-radius:3px;background:var(--greybg)}.jprog i.on{background:var(--rose)}
+.pill.g-active{background:var(--bluebg);color:var(--blue)}.pill.g-left{background:var(--greybg);color:var(--grey)}.pill.g-reminded{background:var(--amberbg);color:var(--amber)}.pill.g-payment{background:var(--amberbg);color:var(--amber)}.pill.g-paid{background:var(--greenbg);color:var(--green)}
+#jTable td{vertical-align:top}
 /* traffic */
 .trf{margin-bottom:16px}.trf .kpis{margin:6px 0 14px}
 .th{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px}.th h2{margin:0}
@@ -214,6 +221,16 @@ td .sub{display:block;font-size:12.5px;color:var(--mute)}
       </div>
       <p class="mute tnote">Counted without cookies. A visitor is one person on one day, so someone who comes back tomorrow counts again. Bots and link previews (WhatsApp, Instagram) are left out.</p>
     </div>
+    <div class="card trf" id="jrn">
+      <div class="th"><h2>Form journeys</h2><span class="mute" style="font-size:13.5px">Everyone who started the order form</span></div>
+      <div class="jsum" id="jSum"></div>
+      <div class="grid2" style="margin-bottom:14px;grid-template-columns:1fr 1.6fr">
+        <div class="sub2"><h3>Where people stop</h3><div id="jStops"></div></div>
+        <div class="sub2"><h3>What to look at</h3><div id="jTip" style="font-size:14px;line-height:1.55"></div></div>
+      </div>
+      <div class="tw"><table id="jTable"><thead><tr><th>First name</th><th>Started</th><th>Came from</th><th>Occasion</th><th>How far</th><th>Status</th></tr></thead><tbody id="jRows"></tbody></table></div>
+      <p class="mute tnote">Before an order is placed only the first name and choices are kept, never contact details or the story. "Left" means no activity for 30 minutes. People who ticked the reminder get one email 2 hours after leaving.</p>
+    </div>
     <div class="card">
       <div class="tbar">
         <div class="tabs" id="tabs"></div>
@@ -275,7 +292,7 @@ $('fReset').onsubmit=async e=>{e.preventDefault();const a=$('rp1').value,c=$('rp
 $('bOut').onclick=async()=>{await api('logout',{}).catch(()=>{});DATA=null;closeDrawer();show('login')};
 
 async function load(quiet){
-  try{DATA=await api('orders');TR=null;render();paintAppbar();openFromHash();$('upd').textContent='Updated '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+  try{DATA=await api('orders');TR=null;JR=null;render();paintAppbar();openFromHash();$('upd').textContent='Updated '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
     if(openRef&&!$('drawer').classList.contains('set')){const o=DATA.orders.find(x=>x.ref===openRef);if(o)openOrder(o.ref,true)}
   }catch(e){if(!quiet)toast(e.message)}
   clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)load(true)},60000);
@@ -309,7 +326,7 @@ function render(){
   $('kpis').innerHTML=K.map(([c,k,v,s,g,col])=>`<div class="kpi ${c} ${g?'click':''}" ${g?`data-g="${g}"`:''}><div class="k">${g&&GROUPS[g]?`<span class="dot" style="background:${GROUPS[g][1]}"></span>`:g==='paid'?`<span class="dot" style="background:${col}"></span>`:''}${esc(k)}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('');
   $('kpis').querySelectorAll('[data-g]').forEach(el=>el.onclick=()=>{tab=el.dataset.g;renderTable();$('rows').closest('.card').scrollIntoView({behavior:'smooth',block:'start'})});
   {const pc=all.filter(o=>o.paid_at).length;$('sub').textContent=`${pc} paid order${pc===1?'':'s'} all time · ${inr(allLive.reduce((s,o)=>s+o.revenue,0))} total revenue`;}
-  renderChart(); renderSources(live); renderTable(); loadTraffic();
+  renderChart(); renderSources(live); renderTable(); loadTraffic(); loadJourneys();
 }
 function renderChart(){
   const days=range==='today'?1:range==='7'?7:range==='month'?new Date().getDate():30, n=Math.max(days,range==='today'?1:7);
@@ -333,6 +350,34 @@ function renderSources(live){
     :`<p class="mute">No paid orders in this period yet. When customers pick "How did you find Dearest?" in the form, it shows up here.</p>`;
 }
 
+
+/* ---- form journeys ---- */
+let JR=null, jrFor='';
+async function loadJourneys(force){
+  const d=rangeDays(); if(!force&&JR&&jrFor===String(d)){renderJourneys();return}
+  try{JR=await api('journeys&days='+d);jrFor=String(d);renderJourneys()}catch(e){$('jSum').innerHTML=`<span>${esc(e.message)}</span>`}
+}
+const JST={active:'Filling it in now',left:'Left',reminded:'Left · reminder sent',payment:'Opened payment',paid:'Paid'};
+function renderJourneys(){
+  if(!JR)return; const R=JR.rows, keys=Object.keys(JR.steps), labels=Object.values(JR.steps);
+  const c=k=>R.filter(r=>r.status===k).length;
+  $('jSum').innerHTML=[['Started',R.length],['Filling it in now',c('active')],['Left',c('left')+c('reminded')],['Opened payment',c('payment')],['Paid',c('paid')],['Asked for a reminder',R.filter(r=>r.remind||r.reminded).length]]
+    .map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join('');
+  const st=JR.stops, tot=Object.values(st).reduce((a,b)=>a+b,0);
+  const rows=keys.map((k,i)=>({name:labels[i],n:st[k]||0})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n);
+  $('jStops').innerHTML=rows.length?`<div class="src"><span class="hd2">They left at</span><span class="hd2 n">People</span><span class="hd2 r">Share</span>${rows.map(r=>`<div class="nm"><b>${esc(r.name)}</b><span class="track"><i style="width:${r.n/tot*100}%"></i></span></div><span class="n">${r.n}</span><span class="r">${Math.round(r.n/tot*100)}%</span>`).join('')}</div>`:'<p class="mute" style="margin:0;font-size:14px">Nobody has left the form in this period.</p>';
+  const top=rows[0], TIPS={'Name & contact':'Many leave before giving contact details. Consider a friendlier first step, or ask for the WhatsApp number later.','Occasion & date':'People stop at the occasion and date. Check the occasion chips are clear, and that the date picker works on phones.','Who it’s for & the feel':'People stop at "who it\'s for". A short example placeholder can help.','Sections':'People stop at sections, often because of the price. The live total bar helps; a "most popular" hint could too.','Photos & song':'People stop at photos and song: they may not have them ready. Make it clear these can be sent later.','Their story':'People stop at the story. Add example prompts ("How did you meet?") to make it easier.','Final details':'People get almost to the end. Keep the last fields optional and short.','Ready to pay':'People reach the end but don\'t pay. Check the Unpaid orders tab and the price note.'};
+  $('jTip').innerHTML=top?`<b>Most people leave at "${esc(top.name)}".</b><br>${esc(TIPS[top.name]||'')}`:'Once a few people have used the form, the most common stopping point appears here with a suggestion.';
+  const ago=t=>{const m=Math.round((Date.now()/1000-t)/60);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+  $('jRows').innerHTML=R.length?R.map(r=>`<tr>
+    <td><b>${esc(r.name||r.first||'—')}</b>${r.order?`<span class="sub mono">${esc(r.order)}</span>`:''}</td>
+    <td>${fmtD(r.created)}<span class="sub">active ${ago(r.updated)}</span></td>
+    <td>${esc(r.source||'—')}<span class="sub">${esc(r.device||'')}</span></td>
+    <td>${esc(r.occ||'—')}<span class="sub">${r.nsec?r.nsec+' section'+(r.nsec>1?'s':''):'no sections yet'}</span></td>
+    <td>${r.reached>=0?esc(labels[r.reached]):'Just opened it'}<span class="jprog">${keys.map(k=>`<i class="${r.steps[k]?'on':''}" title="${esc(JR.steps[k])}"></i>`).join('')}</span></td>
+    <td><span class="pill g-${r.status}">${JST[r.status]||r.status}</span>${r.remind&&!r.reminded&&r.status==='left'?'<span class="sub">reminder due</span>':''}</td></tr>`).join('')
+    :'<tr><td colspan="6" class="mute">Nobody has started the form in this period.</td></tr>';
+}
 /* ---- visitors & traffic ---- */
 let TR=null, trFor='';
 const rangeDays=()=>range==='today'?1:range==='7'?7:range==='30'?30:range==='month'?new Date().getDate():366;

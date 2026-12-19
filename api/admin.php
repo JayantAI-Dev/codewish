@@ -105,6 +105,9 @@ switch ($a) {
     json_out(['ok' => true, 'orders' => $rows, 'now' => time(), 'settings' => ['alert_emails' => owner_emails()],
       'prices' => ['base' => BASE_PRICE, 'extra' => EXTRA_PRICE, 'revision' => REVISION_PRICE]]);
 
+  case 'journeys':  // how far people got in the order form
+    $need(); json_out(journeys_list((int)($_GET['days'] ?? 30)));
+
   case 'traffic':   // visitors and traffic for the last N days
     $need(); json_out(stats_summary((int)($_GET['days'] ?? 30)));
 

@@ -8,6 +8,7 @@
       else fetch('/api/hit.php', { method: 'POST', body: b, keepalive: true, credentials: 'omit' });
     };
     var u = new URL(window.__dlu || location.href), q = u.searchParams;
+    window.__dsrc = { ref: q.get('ref') || '', us: q.get('utm_source') || '', r: document.referrer || '' };
     send({ e: 'view', p: u.pathname, r: document.referrer || '', ref: q.get('ref') || '', us: q.get('utm_source') || '' });
     var done = {};
     window.dearestStep = function (e) { if (done[e]) return; done[e] = 1; send({ e: e, p: location.pathname }); };

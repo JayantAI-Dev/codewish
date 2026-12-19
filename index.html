@@ -600,6 +600,9 @@ textarea{min-height:120px;resize:vertical}
 .igbtn:hover{opacity:1;transform:translateY(-2px)}
 .agree a{color:var(--coral-ink)}
 .agree input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px;accent-color:var(--coral)}
+.agree.remind{font-size:14.5px;margin-top:-4px}.agree.remind small{color:var(--mute);font-weight:500}
+.savednote{margin:0 0 4px;font-size:13.5px;line-height:1.5;color:var(--mute);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.savednote a{color:var(--coral-ink)}
 .err{color:var(--coral-ink);font-size:14px;min-height:1em}
 .wev{border:1.5px solid var(--line);border-radius:14px;padding:30px 12px 12px;margin-bottom:10px;background:var(--bg);display:grid;gap:10px;position:relative}.wev .g3{display:grid;grid-template-columns:1.2fr 1fr .8fr;gap:10px}.wev .x{position:absolute;right:8px;top:6px;border:0;background:none;color:var(--mute);font-size:16px;cursor:pointer}.wev input{min-height:44px;padding:10px 12px}@media(max-width:560px){.wev .g3{grid-template-columns:1fr 1fr}.wev .g3 input:first-child{grid-column:1/-1}}
 .inspo{background:var(--paper);border:1.5px dashed var(--line);border-radius:18px;padding:16px}.inspoMore{background:none;border:0;color:var(--coral-ink);font-weight:700;font-size:14px;padding:8px 0 0;cursor:pointer}#inspoUp{margin-top:10px}#inspoUp:empty{display:none}
@@ -660,6 +663,7 @@ textarea{min-height:120px;resize:vertical}
     <p class="note">Each extra section is a flat ₹50. Your total updates as you choose.</p>
   </div>
   <form id="f" novalidate class="rv" onfocusin="window.dearestStep&&dearestStep('form')">
+    <p class="savednote">🔒 Your progress is saved as you go, so you can come back to it. Until you place your order we keep only your first name and your choices. <a href="/privacy/#progress" target="_blank">How we use it</a></p>
     <div class="row">
       <div><label for="name">Your name <i>*</i></label><input id="name" autocomplete="name" required minlength="2" maxlength="80"></div>
       <div><label for="email">Email <i>*</i></label><input id="email" type="email" autocomplete="email" required maxlength="120" placeholder="Your website link is sent here"></div>
@@ -668,6 +672,7 @@ textarea{min-height:120px;resize:vertical}
       <div><label for="phone">WhatsApp number <i>*</i></label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210" required maxlength="20"></div>
       <div><label for="date">Needed by <i>*</i></label><input id="date" type="date" required></div>
     </div>
+    <label class="agree remind"><input type="checkbox" id="remind"> <span>✉️ Email me a reminder if I don't finish today <small>(just one, and only if you leave without ordering)</small></span></label>
     <div><span class="lbl">The occasion <i>*</i></span><div class="chips" id="occChips"></div></div>
     <div id="otherWrap" hidden><label for="other">Tell us the occasion</label><input id="other" maxlength="120"></div>
     <div id="wedWrap" class="inspo wed" hidden>
@@ -997,7 +1002,23 @@ function save(){ try{localStorage.setItem(KEY,JSON.stringify(read()))}catch(e){}
 try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d){ ['name','phone','email','date','other','for','vibe','msg','slug','refsrc','refby','inspo1','inspo2','inspoNote','mwNote','wn1','wn2','whosts','wrsvp','wlang','wdress'].forEach(k=>{if(d[k])$(k).value=d[k]}); document.querySelectorAll('input[name=occ],input[name=sec]').forEach(i=>{ if(i.name==='occ'&&i.value===d.occ)i.checked=true; }); if(d.mw){ const r=[...document.querySelectorAll('input[name=mw]')].find(x=>x.value===d.mw); if(r)r.checked=true; } if(d.mwAfter)$('mwAfter').dataset.want=d.mwAfter; if(Array.isArray(d.wevs)&&d.wevs.length){ $('wevs').innerHTML=''; d.wevs.slice(0,8).forEach(addWev); } otherToggle(); if(d.inspo2){ $('inspo2Wrap').hidden=false; $('inspoMore').hidden=true; } } }catch(e){}
 if(REFD&&REFD.code&&!$('refby').value){ $('refby').value=REFD.code; if(!$('refsrc').value)$('refsrc').value='Referral link'; }
 paint();
-f.addEventListener('input',e=>{ if(e.target.type!=='file') save(); }); f.addEventListener('change',e=>{ if(e.target.type!=='file') save(); });
+f.addEventListener('input',e=>{ if(e.target.type!=='file') save(); journeySoon(); }); f.addEventListener('change',e=>{ if(e.target.type!=='file') save(); journeySoon(); });
+
+/* Form journeys: how far people get, so the form can be improved. Only the first name, choices and which
+   steps have something in them are sent; the email only if "Email me a reminder" is ticked. */
+const JID=(()=>{ try{ let j=localStorage.getItem('dearest-jid'); if(!/^[a-f0-9]{16}$/.test(j||'')){ j=[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join(''); localStorage.setItem('dearest-jid',j); } return j; }catch(e){ return [...Array(16)].map(()=>(Math.random()*16|0).toString(16)).join(''); } })();
+let jTimer=0, jOrder='';
+function journeyData(){
+  const d=read(), photos=Object.keys(files).filter(k=>k!=='music'&&k!=='inspo_img').length, wed=d.occ==='Wedding invite';
+  const steps={details:d.name.trim().length>1&&(!!d.email.trim()||!!d.phone.trim()), occasion:!!d.occ, who:wed?!!(d.wn1.trim()||d.wn2.trim()):!!d.for.trim(),
+    sections:d.secs.length>0, media:photos>0||!!files.music, story:d.msg.trim().length>=20, extras:!!((d.refby.trim()&&!(typeof REFD!=='undefined'&&REFD&&REFD.code===d.refby.trim()))||d.inspo1.trim()||d.inspoNote.trim()||files.inspo_img), agree:$('ok').checked};
+  const keys=Object.keys(steps); let reached=-1; keys.forEach((k,i)=>{ if(steps[k]) reached=i; });
+  let src=window.__dsrc; if(!src){ try{ const q=new URL(window.__dlu||location.href).searchParams; src={ref:q.get('ref')||'',us:q.get('utm_source')||'',r:document.referrer||''}; }catch(e){ src={}; } } const remind=$('remind').checked;
+  return {jid:JID, first:d.name.trim().split(/\s+/)[0]||'', occ:d.occ, nsec:d.secs.length, steps, reached, remind, email:remind?d.email.trim():'', order:jOrder, ref:src.ref||'', us:src.us||'', r:src.r||''};
+}
+function journeySend(){ clearTimeout(jTimer); jTimer=0; try{ const b=JSON.stringify(journeyData()); if(navigator.sendBeacon) navigator.sendBeacon('/api/journey.php',new Blob([b],{type:'text/plain'})); else fetch('/api/journey.php',{method:'POST',body:b,keepalive:true}); }catch(e){} }
+function journeySoon(){ clearTimeout(jTimer); jTimer=setTimeout(journeySend,2500); }
+addEventListener('pagehide',()=>{ if(jTimer) journeySend(); }); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'&&jTimer) journeySend(); });
 
 /* place the order: upload, pay, confirm */
 let rzpReady=null;
@@ -1037,6 +1058,7 @@ f.addEventListener('submit',async e=>{
     const [res]=await Promise.all([fetch('/api/order.php',{method:'POST',body:fd}),loadRzp()]);
     const o=await res.json().catch(()=>({ok:false,error:'Something went wrong. Please try again.'}));
     if(!o.ok) throw new Error(o.error);
+    jOrder=o.ref; journeySend();
     btn.textContent='Opening secure payment…';
     await new Promise((ok,no)=>new Razorpay({key:o.key,order_id:o.rzp_order_id,amount:o.amount*100,currency:'INR',name:'Dearest',
       description:d.occ==='Wedding invite'?`Wedding invite for ${d.wn1} & ${d.wn2}`:`A page for ${d.for}`,image:location.origin+'/assets/logo-heart.webp',prefill:o.prefill,notes:{ref:o.ref},theme:{color:'#5b1230'},
