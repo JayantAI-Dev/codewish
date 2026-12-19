@@ -47,12 +47,18 @@ function push_brief(array $o, array $extra = []): void {
   gh_commit($files + $extra, "Order {$o['ref']} update");
 }
 
+$GLOBALS['OWED_MAIL'] = [];
 foreach (glob(orders_dir() . '/*/order.json') ?: [] as $f) {
   $ref = basename(dirname($f));
   try {
     with_lock($ref, function () use ($ref, $log) {
       $o = load_order($ref); if (!$o) return;
       if (!empty($o['refunded'])) return;   // refunded from the dashboard: stop working on it
+      /* paid orders whose emails haven't gone yet (cut off, mail server hiccup): retry for a day */
+      if (!empty($o['paid_at']) && $o['paid_at'] > time() - 86400) {
+        if (!isset($o['mail_pending']) && empty($o['emails']['owner_new'])) { $o['mail_pending'] = ['owner_new']; save_order($o); }   // orders from before this check: owner alert only
+        if (!empty($o['mail_pending'])) { $log("$ref sending owed emails: " . implode(',', $o['mail_pending'])); $GLOBALS['OWED_MAIL'][] = $ref; }
+      }
       if (in_array($o['status'], ['paid', 'synced'], true) && !empty($o['paid_at']) && $o['paid_at'] < time() - 3 * 3600 && empty($o['emails']['slow'])) {
         $o['emails']['slow'] = time(); save_order($o); $log("$ref slow alert");
         notify_owner("⏰ Not delivered after 3 hours: {$o['recipient']} ($ref)", mail_layout('An order is running late', '<p style="margin:0">This order was paid ' . round((time() - $o['paid_at']) / 3600, 1) . ' hours ago and the page is not live yet. Customers are promised delivery within 4 hours.</p><p style="margin:12px 0 0">Check that the scheduled builder task is running, or build it yourself.</p>', 'Open dashboard', SITE . '/admin/',
@@ -109,5 +115,6 @@ foreach (glob(orders_dir() . '/*/order.json') ?: [] as $f) {
     });
   } catch (Throwable $e) { $log("$ref ERROR " . $e->getMessage()); }
 }
+foreach ($GLOBALS['OWED_MAIL'] as $r) { try { send_pending_mails($r); } catch (Throwable $e) { $log("$r owed mail ERROR " . $e->getMessage()); } }
 try { journey_reminders($log); } catch (Throwable $e) { $log('reminders ERROR ' . $e->getMessage()); }
 $log('done');

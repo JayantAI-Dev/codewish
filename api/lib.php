@@ -215,12 +215,12 @@ function send_mail(string $to, string $subject, string $html): bool {
   $from = (string)cfg('mail_from', 'hello@fromdearest.tech'); $GLOBALS['MAIL_LAST_ERROR'] = '';
   if (!filter_var($to, FILTER_VALIDATE_EMAIL)) { $GLOBALS['MAIL_LAST_ERROR'] = 'invalid address'; return false; }
   [$headers, $body] = build_mime($from, $to, $subject, $html);
-  if ($m = cfg('mock')) { @mkdir("$m/_mail", 0777, true); file_put_contents("$m/_mail/" . sprintf('%.6f', microtime(true)) . '-' . bin2hex(random_bytes(3)) . '.html', "To: $to\nSubject: $subject\n\n$html"); return true; }
+  if ($m = cfg('mock')) { $GLOBALS['MAIL_SENT'] = ($GLOBALS['MAIL_SENT'] ?? 0) + 1; @mkdir("$m/_mail", 0777, true); file_put_contents("$m/_mail/" . sprintf('%.6f', microtime(true)) . '-' . bin2hex(random_bytes(3)) . '.html', "To: $to\nSubject: $subject\n\n$html"); return true; }
   try {
-    if (cfg('smtp_pass')) { smtp_send($from, $to, $headers, $body); mail_log($to, $subject, 'ok'); return true; }
+    if (cfg('smtp_pass')) { smtp_send($from, $to, $headers, $body); mail_log($to, $subject, 'ok'); $GLOBALS['MAIL_SENT'] = ($GLOBALS['MAIL_SENT'] ?? 0) + 1; return true; }
     $extra = implode("\r\n", array_filter($headers, fn($h) => !preg_match('/^(To|Subject):/', $h)));
     if (!@mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $extra, '-f' . $from)) throw new RuntimeException('PHP mail() refused the message');
-    mail_log($to, $subject, 'ok (php mail)'); return true;
+    mail_log($to, $subject, 'ok (php mail)'); $GLOBALS['MAIL_SENT'] = ($GLOBALS['MAIL_SENT'] ?? 0) + 1; return true;
   } catch (Throwable $e) { $GLOBALS['MAIL_LAST_ERROR'] = $e->getMessage(); error_log("mail to $to failed: " . $e->getMessage()); mail_log($to, $subject, 'FAILED: ' . $e->getMessage()); return false; }
 }
 /* private send log (last 200 lines), so failed emails can be traced */
@@ -335,9 +335,8 @@ function mark_paid(string $ref, string $rzpOrderId, string $paymentId): array {
     $o = load_order($ref); if (!$o) throw new RuntimeException('Order not found');
     if (($o['rzp_order_id'] ?? '') === $rzpOrderId) {
       if ($o['status'] === 'created') {
-        $o['status'] = 'paid'; $o['paid_at'] = time(); $o['payment_id'] = $paymentId; save_order($o);
-        mail_order_received($o);
-        mail_owner_new_order($o);
+        $o['status'] = 'paid'; $o['paid_at'] = time(); $o['payment_id'] = $paymentId; $o['mail_pending'] = ['received', 'owner_new']; save_order($o);
+        after_response(fn() => send_pending_mails($ref));   // emails go out after the customer's browser has its answer
       }
       return $o;
     }
@@ -366,6 +365,30 @@ function revision_ack(array $o, array $r): void {
 }
 function page_url(array $o): string { return SITE . '/' . $o['slug'] . '/'; }
 function first_name(string $n): string { $f = trim(explode(' ', trim($n))[0] ?? ''); return $f !== '' ? $f : 'there'; }
+/* Work to do after the reply has been sent, so slow email never holds up (or gets cut off with) the checkout request. */
+function after_response(callable $fn): void {
+  static $q = null;
+  if ($q === null) { $q = []; register_shutdown_function(function () use (&$q) {
+    ignore_user_abort(true); @set_time_limit(120);
+    if (function_exists('litespeed_finish_request')) litespeed_finish_request(); elseif (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+    foreach ($q as $f) { try { $f(); } catch (Throwable $e) { error_log('after_response: ' . $e->getMessage()); } }
+  }); }
+  $q[] = $fn;
+}
+/* Sends the order emails still owed; each is ticked off only once it has gone. Cron retries anything left. */
+function send_pending_mails(string $ref): void {
+  with_lock($ref, function () use ($ref) {
+    $o = load_order($ref); if (!$o || empty($o['mail_pending'])) return;
+    foreach ($o['mail_pending'] as $k) {
+      $GLOBALS['MAIL_OK'] = 0;
+      if ($k === 'received') { if (send_mail_ok(fn() => mail_order_received($o))) $o['emails']['received'] = time(); else continue; }
+      if ($k === 'owner_new') { if (send_mail_ok(fn() => mail_owner_new_order($o))) $o['emails']['owner_new'] = time(); else continue; }
+      $o['mail_pending'] = array_values(array_diff($o['mail_pending'], [$k])); save_order($o);
+    }
+  });
+}
+/* true if at least one email inside $fn was accepted by the mail server */
+function send_mail_ok(callable $fn): bool { $before = $GLOBALS['MAIL_SENT'] ?? 0; $fn(); return ($GLOBALS['MAIL_SENT'] ?? 0) > $before; }
 function mail_order_received(array $o): void {
   $url = page_url($o); $n = count($o['sections']);
   send_mail($o['email'], "We're making something special for " . $o['recipient'] . ' 💌', mail_layout("Thank you, " . first_name($o['name']) . '!',
