@@ -1160,6 +1160,11 @@ const FILES=[
  ['vendor/face/face_mesh.js',64913],['vendor/face/face_mesh_solution_packed_assets_loader.js',8928],['vendor/face/face_mesh_solution_packed_assets.data',3986256],['vendor/face/face_mesh.binarypb',939],
  [`vendor/face/face_mesh_solution_${V}.js`,330166],[`vendor/face/face_mesh_solution_${V}.wasm`,SIMD?6161697:6084312]];
 const ML_CACHE='cw-ml-v1';
+/* The motion files are kept in memory (blob links) so the games run offline even in browsers without
+   service workers: Chrome, Edge and Firefox on iPhone, and the Instagram, Facebook and WhatsApp in-app browsers.
+   Where the browser allows it, a copy is also saved on the device so the next visit is instant. */
+const MEM={}, MTYPE={js:'text/javascript',wasm:'application/wasm'};
+const vurl=p=>MEM[p]||p;
 const stages=[...document.querySelectorAll('#dscreen .dstage')];
 const tries=[...document.querySelectorAll('.try')];
 let ready=false, stream=null, state='', audio=null;
@@ -1168,7 +1173,7 @@ function setState(s){
   stages.forEach(x=>x.classList.toggle('on',x.dataset.s===s));
   $('dscreen').classList.toggle('off',['allow','ready','denied'].includes(s));
   const open=s==='ready';
-  tries.forEach(b=>{b.disabled=!(open||s==='allow');b.textContent=b.disabled?(s==='nolive'?'Try on live site':'Go offline to try'):'Try now'});
+  tries.forEach(b=>{b.disabled=!(open||s==='allow');b.textContent=b.disabled?(s==='nolive'?(/claude/.test(location.hostname)?'Try on live site':'Open in your browser'):'Go offline to try'):'Try now'});
 }
 function update(){
   if(state==='nolive'||state==='error')return;
@@ -1179,13 +1184,17 @@ function update(){
 /* 1. save everything on the device while online */
 async function prepare(){
   try{
-    await navigator.serviceWorker.register('sw.js');
-    const cache=await caches.open(ML_CACHE), total=FILES.reduce((a,f)=>a+f[1],0); let got=0;
+    try{if('serviceWorker' in navigator)await navigator.serviceWorker.register('sw.js')}catch(e){}
+    let cache=null; try{if(window.caches)cache=await caches.open(ML_CACHE)}catch(e){cache=null}
+    const total=FILES.reduce((a,f)=>a+f[1],0); let got=0;
     for(const [path,size] of FILES){
+      if(MEM[path]){got+=size;bar(got,total);continue}
       const url=BASE+path;
-      if(await cache.match(url)){got+=size;bar(got,total);continue}
-      const r=await fetch(url,{cache:'no-cache'}); if(!r.ok)throw new Error(path);
-      await cache.put(url,r.clone()); await r.arrayBuffer(); got+=size; bar(got,total);
+      let r=null; if(cache){try{r=await cache.match(url)}catch(e){r=null}}
+      if(!r){r=await fetch(url,{cache:'no-cache'}); if(!r.ok)throw new Error(path); if(cache){try{await cache.put(url,r.clone())}catch(e){}}}
+      const buf=await r.arrayBuffer();
+      MEM[path]=URL.createObjectURL(new Blob([buf],{type:MTYPE[path.split('.').pop()]||'application/octet-stream'}));
+      got+=size; bar(got,total);
     }
     ready=true; update();
   }catch(e){
@@ -1213,8 +1222,17 @@ $('allowBtn').onclick=askCam; $('retryBtn').onclick=askCam;
 $('camOff').onclick=()=>{stopCam();state='';setState('allow');$('statusNote').textContent='Camera switched off.'};
 setInterval(()=>{const d=new Date();$('clock').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')},10000);
 
-const supported=('serviceWorker' in navigator)&&window.caches&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&!/claude|claudeusercontent/.test(location.hostname);
-if(!supported) setState('nolive');
+const inPreview=/claude|claudeusercontent/.test(location.hostname);
+const supported=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&!!window.WebAssembly&&!inPreview;
+if(!supported){
+  if(!inPreview){   // a browser that can't use the camera, usually an app's built-in browser
+    const app=/Instagram/i.test(navigator.userAgent)?'Instagram':/FBAN|FBAV/i.test(navigator.userAgent)?'Facebook':/WhatsApp/i.test(navigator.userAgent)?'WhatsApp':'this app';
+    const st=document.querySelector('#dscreen .dstage[data-s="nolive"]');
+    st.innerHTML=`<h4>Open in your browser to try</h4><p>The camera can't be used inside ${app}'s built-in browser. Tap ⋯ and choose <b>Open in browser</b>, or copy the link into Safari or Chrome.</p><button class="dbtn" type="button" id="copyLink">Copy link</button>`;
+    document.getElementById('copyLink').onclick=async e=>{try{await navigator.clipboard.writeText('https://fromdearest.tech/#motion');e.target.textContent='Copied! Paste it in Safari or Chrome'}catch(x){e.target.textContent='fromdearest.tech/#motion'}};
+  }
+  setState('nolive');
+}
 else{
   setState('prep');
   const ioL=new IntersectionObserver(es=>{if(es[0].isIntersecting){ioL.disconnect();prepare()}},{rootMargin:'2000px 0px'});
@@ -1301,10 +1319,10 @@ function clap(){
 /* trackers load from the copies saved on this device */
 const trk={};
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
-async function getPose(){if(trk.pose)return trk.pose;await loadScript('vendor/pose/pose.js');
-  const p=new Pose({locateFile:f=>'vendor/pose/'+f});p.setOptions({modelComplexity:0,smoothLandmarks:true,minDetectionConfidence:.5,minTrackingConfidence:.5});await p.initialize();return trk.pose=p}
-async function getFace(){if(trk.face)return trk.face;await loadScript('vendor/face/face_mesh.js');
-  const f=new FaceMesh({locateFile:x=>'vendor/face/'+x});f.setOptions({maxNumFaces:1,refineLandmarks:false,minDetectionConfidence:.5,minTrackingConfidence:.5});await f.initialize();return trk.face=f}
+async function getPose(){if(trk.pose)return trk.pose;await loadScript(vurl('vendor/pose/pose.js'));
+  const p=new Pose({locateFile:f=>vurl('vendor/pose/'+f)});p.setOptions({modelComplexity:0,smoothLandmarks:true,minDetectionConfidence:.5,minTrackingConfidence:.5});await p.initialize();return trk.pose=p}
+async function getFace(){if(trk.face)return trk.face;await loadScript(vurl('vendor/face/face_mesh.js'));
+  const f=new FaceMesh({locateFile:x=>vurl('vendor/face/'+x)});f.setOptions({maxNumFaces:1,refineLandmarks:false,minDetectionConfidence:.5,minTrackingConfidence:.5});await f.initialize();return trk.face=f}
 function feed(model,id){const v=$('cam');let busy=false;const go=async()=>{if(active!==id)return;if(!busy&&v.readyState>=2){busy=true;try{await model.send({image:v})}catch(e){}busy=false}loop=requestAnimationFrame(go)};loop=requestAnimationFrame(go)}
 
 /* --- run to unlock (body tracking) --- */
