@@ -88,6 +88,13 @@ foreach (glob(orders_dir() . '/*/order.json') ?: [] as $f) {
             mb_substr('Builder: ' . $o['needs_help'], 0, 140), $ref);
           $o['emails']['help'] = time(); save_order($o); return;
         }
+        if (($st['status'] ?? '') === 'building' && empty($o['emails']['building'])) {
+          $o['building_at'] = time(); $o['emails']['building'] = time(); save_order($o); $log("$ref being built");
+          notify_owner("🛠️ Being built: {$o['recipient']} ($ref)", mail_layout('Your order is being built', '<p style="margin:0">The builder has started on ' . h($o['recipient']) . '\'s page. You\'ll get another alert the moment it\'s live.</p>', 'Open dashboard', SITE . '/admin/#order=' . rawurlencode($ref),
+            ['owner' => true, 'kicker' => 'Owner alert', 'card' => ['Order' => h($ref), 'For' => h($o['recipient']) . ' · ' . h($o['occasion']), 'Customer' => h($o['name']), 'Page' => h(page_url($o)), 'Paid' => '₹' . (int)$o['amount'] . (!empty($o['paid_at']) ? ' · ' . round((time() - $o['paid_at']) / 60) . ' min ago' : '')]]),
+            "Building {$o['recipient']}'s page now.", $ref);
+          return;
+        }
         if (($st['status'] ?? '') === 'delivered' && page_live($o['slug'])) {
           mail_ready($o);
           $o['status'] = 'delivered'; $o['delivered_at'] = time(); unset($o['needs_help']); save_order($o); $log("$ref delivered and emailed");

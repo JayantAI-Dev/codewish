@@ -449,7 +449,7 @@ function admin_row(array $o): array {
   if (!empty($o['refunded'])) { $g = 'refunded'; $label = 'Refunded'; }
   elseif ($st === 'created') { $g = 'unpaid'; $label = time() - (int)$o['created'] < 7200 ? 'Awaiting payment' : 'Payment not completed'; }
   elseif ($st === 'abandoned') { $g = 'unpaid'; $label = 'Abandoned'; }
-  elseif (in_array($st, ['paid','synced'], true)) { $g = !empty($o['needs_help']) ? 'failed' : 'progress'; $label = $g === 'failed' ? 'Needs attention' : ($st === 'paid' ? 'Paid, queued' : 'Being built'); }
+  elseif (in_array($st, ['paid','synced'], true)) { $g = !empty($o['needs_help']) ? 'failed' : 'progress'; $label = $g === 'failed' ? 'Needs attention' : ($st === 'paid' ? 'Paid, queued' : (!empty($o['building_at']) ? 'Being built' : 'Received, waiting for builder')); }
   else { $g = 'delivered'; $label = $revPending ? 'Revision in progress' : 'Delivered'; }
   $paid = !empty($o['paid_at']);
   $revenue = empty($o['refunded']) && $paid ? (int)$o['amount'] + $paidRevs * REVISION_PRICE : 0;
