@@ -21,7 +21,7 @@
   #stage.open{-webkit-mask-image:radial-gradient(circle at 50% 50%,transparent var(--r),#000 calc(var(--r) + 140px));
     mask-image:radial-gradient(circle at 50% 50%,transparent var(--r),#000 calc(var(--r) + 140px))}
   #fx{position:fixed;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
-  .logo{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vmin;pointer-events:none;transition:transform 1.4s cubic-bezier(.2,.7,.2,1),opacity 1.1s ease}
+  .logo{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vmin;pointer-events:none;transition:transform 2.2s cubic-bezier(.2,.7,.2,1),opacity 1.8s ease}
   .heart{width:clamp(120px,24vmin,280px);filter:drop-shadow(0 2vmin 5vmin rgba(255,95,162,.35));animation:float 4s ease-in-out infinite}
   .glow{position:absolute;width:60vmin;height:60vmin;border-radius:50%;background:radial-gradient(circle,rgba(249,198,211,.26),rgba(249,198,211,0) 65%);animation:breathe 4s ease-in-out infinite;z-index:-1}
   .word{font-family:"Young Serif",Georgia,serif;font-size:clamp(64px,15vmin,200px);line-height:.95;letter-spacing:-.02em;margin:0}
@@ -30,7 +30,7 @@
   .hint.gone{opacity:0}
   @keyframes float{50%{transform:translateY(-1.4vmin)}}
   @keyframes breathe{50%{transform:scale(1.1);opacity:.75}}
-  .go .heart{animation:pop .7s cubic-bezier(.3,1.7,.5,1) both}
+  .go .heart{animation:pop 1.1s cubic-bezier(.3,1.5,.5,1) both}
   @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.22) rotate(-4deg)}70%{transform:scale(.96) rotate(2deg)}100%{transform:scale(1)}}
   .leaving .logo{transform:scale(1.06);opacity:0}
   @media (prefers-reduced-motion:reduce){.heart,.glow{animation:none}}
@@ -98,15 +98,15 @@
   const bits = [];
   function piece(x, y, vx, vy, noRibbon) {
     const kind = !noRibbon && Math.random() < .16 ? 'ribbon' : Math.random() < .2 ? 'dot' : Math.random() < .1 ? 'heart' : 'rect';
-    bits.push({x, y, vx, vy, kind, c: pick(COLS), w: R(8, 15), h: R(12, 20), a: R(0, 6.28), va: R(-.25, .25),
-      flip: R(0, 6.28), vf: R(.12, .3), sway: R(0, 6.28), life: 0, trail: kind === 'ribbon' ? [] : null});
+    bits.push({x, y, vx, vy, kind, c: pick(COLS), w: R(8, 15), h: R(12, 20), a: R(0, 6.28), va: R(-.12, .12),
+      flip: R(0, 6.28), vf: R(.06, .16), sway: R(0, 6.28), life: 0, trail: kind === 'ribbon' ? [] : null});
   }
   function shoot(fromLeft) {   // a party popper from a bottom corner
     const tall = H > W * 1.1, x = fromLeft ? W * .04 : W * .96, y = H * 1.02, tilt = tall ? 1.22 : Math.PI / 3.2, base = fromLeft ? -tilt : -Math.PI + tilt;
     const n = Math.round(120 * Math.min(1.4, Math.max(1, W * H / 1e6)));
-    for (let i = 0; i < n; i++) { const a = base + R(-.32, .32), sp = R(.55, 1.05) * (tall ? H * .04 : Math.max(H, W * .7) * .045); piece(x, y, Math.cos(a) * sp, Math.sin(a) * sp, true); }
+    for (let i = 0; i < n; i++) { const a = base + R(-.32, .32), sp = R(.5, .95) * (tall ? H * .032 : Math.max(H, W * .7) * .034); piece(x, y, Math.cos(a) * sp, Math.sin(a) * sp, true); }
   }
-  function shower(n) { for (let i = 0; i < n; i++) piece(R(0, W), R(-H * .5, -10), R(-1, 1), R(1, 3)); }
+  function shower(n) { for (let i = 0; i < n; i++) piece(R(0, W), R(-H * .6, -10), R(-.6, .6), R(.5, 1.5)); }
   function drawHeart(s) { g.beginPath(); g.moveTo(0, s * .3); g.bezierCurveTo(-s, -s * .3, -s * .5, -s, 0, -s * .45); g.bezierCurveTo(s * .5, -s, s, -s * .3, 0, s * .3); g.fill(); }
   let raf = 0, last = 0;
   function tick(now) {
@@ -114,9 +114,9 @@
     g.clearRect(0, 0, W, H);
     for (let i = bits.length - 1; i >= 0; i--) {
       const b = bits[i]; b.life += dt;
-      b.vx *= Math.pow(.985, dt); b.vy = b.vy * Math.pow(.985, dt) + .22 * dt;   // air drag and gravity
-      if (b.vy > 3.2) b.vy = 3.2 + (b.vy - 3.2) * .9;                       // gentle terminal speed so it floats
-      b.sway += .06 * dt; b.x += (b.vx + Math.sin(b.sway) * .9) * dt; b.y += b.vy * dt; b.a += b.va * dt; b.flip += b.vf * dt;
+      b.vx *= Math.pow(.985, dt); b.vy = b.vy * Math.pow(.985, dt) + .12 * dt;   // air drag and gravity
+      if (b.vy > 1.9) b.vy = 1.9 + (b.vy - 1.9) * .9;                       // gentle terminal speed so it floats
+      b.sway += .035 * dt; b.x += (b.vx + Math.sin(b.sway) * .9) * dt; b.y += b.vy * dt; b.a += b.va * dt; b.flip += b.vf * dt;
       if (b.y > H + 40) { bits.splice(i, 1); continue; }
       g.fillStyle = b.c;
       if (b.kind === 'ribbon') {
@@ -143,19 +143,19 @@
     audio(); if (ac && ac.state !== 'running') ac.resume();
     stage.classList.add('go'); site.style.visibility = 'visible';
     popper(0); shoot(true);
-    setTimeout(() => { popper(0); shoot(false); }, 160);
-    hooray(.25); rustle(.3, 3.2);
-    setTimeout(() => shower(W < 700 ? 110 : 90), 700);
-    setTimeout(() => shower(70), 1500);
+    setTimeout(() => { popper(0); shoot(false); }, 260);
+    hooray(.3); rustle(.4, 5.2);
+    setTimeout(() => shower(W < 700 ? 110 : 90), 1100);
+    setTimeout(() => shower(70), 2400);
     if (!raf) raf = requestAnimationFrame(tick);
-    setTimeout(reveal, 2700);
+    setTimeout(reveal, 4800);
   }
 
   /* the logo fades, a soft circle opens onto the live website, and the confetti keeps falling over it */
   function reveal() {
     sparkle(0); shower(60);
     stage.classList.add('leaving', 'open');
-    const maxR = Math.hypot(W, H) * .6, start = performance.now(), dur = 1500;
+    const maxR = Math.hypot(W, H) * .6, start = performance.now(), dur = 2500;
     (function frame(now) {
       const k = Math.min(1, (now - start) / dur), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
       stage.style.setProperty('--r', (e * maxR - 140 * (1 - e)) + 'px');
