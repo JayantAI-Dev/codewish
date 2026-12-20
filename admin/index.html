@@ -129,6 +129,56 @@ td .sub{display:block;font-size:12.5px;color:var(--mute)}
 .emrow button{flex:none}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;font-size:14px;opacity:0;transition:.25s;z-index:20;pointer-events:none}
 .toast.on{opacity:1;transform:translateX(-50%)}
+/* sections + navigation */
+.hbtn{display:inline-flex;align-items:center;gap:6px}
+.secnav{display:flex;gap:6px;margin:-4px 0 16px;flex-wrap:wrap}
+.secnav button,.secnav a{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--bg);color:var(--mute);border-radius:99px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;position:relative}
+.secnav button.on{background:var(--wine);border-color:var(--wine);color:#fff}
+.secnav .i{font-size:15px;line-height:1}
+.secnav em{font-style:normal;background:var(--rose);color:#fff;font-size:11px;font-weight:800;min-width:18px;height:18px;border-radius:9px;display:inline-grid;place-items:center;padding:0 5px}
+.linkb{border:0;background:none;color:var(--rose);font-weight:700;cursor:pointer;padding:4px 0;font-size:14px}
+.latest{margin-bottom:16px}.latest .th{margin-bottom:8px}
+.lrow{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:11px 2px;cursor:pointer;font-size:14.5px}
+.lrow:first-child{border-top:0}.lrow:hover{background:#fff}
+.lrow .lt{min-width:0}.lrow .sub{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
+.lrow .lr{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.jgrid{grid-template-columns:1fr 1.6fr}
+.mfor{display:none}
+main{overflow-x:clip}
+@media (max-width:760px){
+  body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+  .hd{padding:10px 14px;gap:8px}.hcircle{display:none}
+  .hbtn .tx{display:none}.hbtn{padding:7px 10px}
+  .top{margin-bottom:12px}.top h1{font-size:24px}
+  .seg{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}.seg::-webkit-scrollbar{display:none}
+  .seg button{white-space:nowrap;padding:7px 12px;font-size:13.5px}
+  .secnav{position:fixed;left:0;right:0;bottom:0;z-index:9;margin:0;display:grid;grid-template-columns:repeat(5,1fr);gap:0;background:var(--bg);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px -18px rgba(42,13,24,.35)}
+  .secnav button,.secnav a{flex-direction:column;gap:3px;border:0;background:none;border-radius:14px;padding:6px 2px;font-size:11.5px;color:var(--mute)}
+  .secnav button.on{background:var(--paper);color:var(--wine)}
+  .secnav .i{font-size:20px}
+  .secnav em{position:absolute;top:2px;left:calc(50% + 6px)}
+  .kpis{grid-template-columns:1fr 1fr;gap:10px}.kpi{padding:12px 14px}.kpi.hero{grid-column:1/-1}
+  .card{padding:16px;border-radius:18px}
+  .jgrid{grid-template-columns:1fr}
+  .tw{margin:0;padding:0;overflow:visible}
+  #rows,#jRows{display:block}
+  .tw table{min-width:0}.tw thead{display:none}.tw table,.tw tbody{display:block}
+  #rows tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"for amt" "cust st" "date order";gap:4px 10px;padding:12px 2px;border-bottom:1px solid var(--line)}
+  #rows td{border:0;padding:0;background:none!important}
+  #rows .c-for{grid-area:for;font-weight:700}.c-for .sub{font-weight:400}.mfor{display:inline;font-weight:500;color:var(--mute)}
+  #rows .c-amt{grid-area:amt;font-weight:800}#rows .c-cust{grid-area:cust;font-size:13.5px}#rows .c-st{grid-area:st;text-align:right}
+  #rows .c-date{grid-area:date;font-size:12.5px;color:var(--mute)}#rows .c-date .sub{display:inline;margin-left:4px}
+  #rows .c-order{grid-area:order;text-align:right;font-size:12px}#rows .c-order .sub{display:none}#rows .c-src{display:none}
+  #rows td[colspan],#jRows td[colspan]{grid-column:1/-1}
+  #jRows tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name st" "occ occ" "far far" "start src";gap:6px 10px;padding:12px 2px;border-bottom:1px solid var(--line)}
+  #jRows td{border:0;padding:0}
+  #jRows .c-name{grid-area:name}#jRows .c-st{grid-area:st;text-align:right}#jRows .c-occ{grid-area:occ;font-size:13.5px}#jRows .c-occ .sub{display:inline;margin-left:6px}
+  #jRows .c-far{grid-area:far;font-size:13.5px}#jRows .c-start{grid-area:start;font-size:12.5px;color:var(--mute)}#jRows .c-start .sub{display:inline;margin-left:4px}
+  #jRows .c-src{grid-area:src;text-align:right;font-size:12.5px}#jRows .c-src .sub{display:inline;margin-left:4px}
+  .jsum{gap:6px}.jsum span{padding:5px 10px;font-size:13px}
+  .src{font-size:13.5px}
+  .toast{bottom:calc(88px + env(safe-area-inset-bottom))}
+}
 /* form journeys */
 .jsum{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
 .jsum span{background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:13.5px}
@@ -160,9 +210,9 @@ td .sub{display:block;font-size:12.5px;color:var(--mute)}
   <a class="brand" href="/admin/"><img src="/assets/logo-heart.webp" alt="">Dearest <small>Admin</small></a>
   <span class="sp"></span>
   <span class="upd" id="upd"></span>
-  <a class="hbtn" id="bCupid" href="/admin/circle/" hidden style="text-decoration:none">💌 Dearest Circle</a>
-  <button class="hbtn" id="bSet" hidden>Settings</button>
-  <button class="hbtn" id="bOut" hidden>Log out</button>
+  <a class="hbtn hcircle" id="bCupid" href="/admin/circle/" hidden style="text-decoration:none">💌 Dearest Circle</a>
+  <button class="hbtn" id="bSet" hidden aria-label="Settings"><span class="ic">⚙️</span><span class="tx">Settings</span></button>
+  <button class="hbtn" id="bOut" hidden aria-label="Log out"><span class="ic">↪</span><span class="tx">Log out</span></button>
 </div></header>
 
 <main>
@@ -201,14 +251,24 @@ td .sub{display:block;font-size:12.5px;color:var(--mute)}
         <button data-r="today">Today</button><button data-r="7">7 days</button><button data-r="30">30 days</button><button data-r="month">This month</button><button data-r="all" class="on">All time</button>
       </div>
     </div>
+    <nav class="secnav" id="secnav" aria-label="Dashboard sections">
+      <button data-s="overview" class="on"><span class="i">🏠</span><span class="l">Overview</span></button>
+      <button data-s="orders"><span class="i">📦</span><span class="l">Orders</span><em id="navOrd" hidden></em></button>
+      <button data-s="visitors"><span class="i">📈</span><span class="l">Visitors</span></button>
+      <button data-s="journeys"><span class="i">📝</span><span class="l">Form</span><em id="navJr" hidden></em></button>
+      <a href="/admin/circle/"><span class="i">💌</span><span class="l">Circle</span></a>
+    </nav>
+    <div data-sec="overview">
     <div class="appbar" id="appbar" hidden></div>
     <div class="kpis" id="kpis"></div>
+    <div class="card latest"><div class="th"><h2>Latest orders</h2><button class="linkb" data-go="orders">See all orders →</button></div><div id="latest"></div></div>
     <div class="grid2">
       <div class="card"><h2>Daily orders &amp; revenue</h2><div class="chart" id="chart"></div><div class="axis" id="axis"></div>
         <div class="legend" id="chartSum"></div></div>
       <div class="card"><h2>Where customers come from</h2><div id="sources"></div></div>
     </div>
-    <div class="card trf" id="trf">
+    </div>
+    <div class="card trf" id="trf" data-sec="visitors">
       <div class="th"><h2>Visitors &amp; traffic</h2><span class="livep off" id="tLive"><i></i>Checking…</span></div>
       <div class="kpis" id="tK"></div>
       <div class="grid2" style="margin-bottom:14px">
@@ -222,17 +282,17 @@ td .sub{display:block;font-size:12.5px;color:var(--mute)}
       </div>
       <p class="mute tnote">Counted without cookies. A visitor is one person on one day, so someone who comes back tomorrow counts again. Bots and link previews (WhatsApp, Instagram) are left out.</p>
     </div>
-    <div class="card trf" id="jrn">
+    <div class="card trf" id="jrn" data-sec="journeys">
       <div class="th"><h2>Form journeys</h2><span class="mute" style="font-size:13.5px">Everyone who started the order form</span></div>
       <div class="jsum" id="jSum"></div>
-      <div class="grid2" style="margin-bottom:14px;grid-template-columns:1fr 1.6fr">
+      <div class="grid2 jgrid" style="margin-bottom:14px">
         <div class="sub2"><h3>Where people stop</h3><div id="jStops"></div></div>
         <div class="sub2"><h3>What to look at</h3><div id="jTip" style="font-size:14px;line-height:1.55"></div></div>
       </div>
       <div class="tw"><table id="jTable"><thead><tr><th>First name</th><th>Started</th><th>Came from</th><th>Occasion</th><th>How far</th><th>Status</th></tr></thead><tbody id="jRows"></tbody></table></div>
       <p class="mute tnote">Before an order is placed only the first name and choices are kept, never contact details or the story. "Left" means no activity for 30 minutes. People who ticked the reminder get one email 2 hours after leaving.</p>
     </div>
-    <div class="card">
+    <div class="card" data-sec="orders">
       <div class="tbar">
         <div class="tabs" id="tabs"></div>
         <div class="r"><input type="search" id="q" placeholder="Search name, email, order, page…" aria-label="Search orders"><button class="btn ghost sm" id="csv">Export CSV</button></div>
@@ -325,9 +385,10 @@ function render(){
     ['','Refunded',cnt('refunded'),'excluded from revenue','refunded'],
   ];
   $('kpis').innerHTML=K.map(([c,k,v,s,g,col])=>`<div class="kpi ${c} ${g?'click':''}" ${g?`data-g="${g}"`:''}><div class="k">${g&&GROUPS[g]?`<span class="dot" style="background:${GROUPS[g][1]}"></span>`:g==='paid'?`<span class="dot" style="background:${col}"></span>`:''}${esc(k)}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('');
-  $('kpis').querySelectorAll('[data-g]').forEach(el=>el.onclick=()=>{tab=el.dataset.g;renderTable();$('rows').closest('.card').scrollIntoView({behavior:'smooth',block:'start'})});
+  $('kpis').querySelectorAll('[data-g]').forEach(el=>el.onclick=()=>{tab=el.dataset.g;renderTable();goSec('orders')});
   {const pc=all.filter(o=>o.paid_at).length;$('sub').textContent=`${pc} paid order${pc===1?'':'s'} all time · ${inr(allLive.reduce((s,o)=>s+o.revenue,0))} total revenue`;}
-  renderChart(); renderSources(live); renderTable(); loadTraffic(); loadJourneys();
+  renderChart(); renderSources(live); renderTable(); loadTraffic(); loadJourneys(); renderLatest();
+  { const n=all.filter(o=>o.group==='progress'||o.group==='failed').length; $('navOrd').hidden=!n; $('navOrd').textContent=n; }
 }
 function renderChart(){
   const days=range==='today'?1:range==='7'?7:range==='month'?new Date().getDate():30, n=Math.max(days,range==='today'?1:7);
@@ -362,6 +423,7 @@ const JST={active:'Filling it in now',left:'Left',reminded:'Left · reminder sen
 function renderJourneys(){
   if(!JR)return; const R=JR.rows, keys=Object.keys(JR.steps), labels=Object.values(JR.steps);
   const c=k=>R.filter(r=>r.status===k).length;
+  { const act=R.filter(r=>r.status==='active').length; $('navJr').hidden=!act; $('navJr').textContent=act; }
   $('jSum').innerHTML=[['Started',R.length],['Filling it in now',c('active')],['Left',c('left')+c('reminded')],['Opened payment',c('payment')],['Paid',c('paid')],['Asked for a reminder',R.filter(r=>r.remind||r.reminded).length]]
     .map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join('');
   const st=JR.stops, tot=Object.values(st).reduce((a,b)=>a+b,0);
@@ -371,12 +433,12 @@ function renderJourneys(){
   $('jTip').innerHTML=top?`<b>Most people leave at "${esc(top.name)}".</b><br>${esc(TIPS[top.name]||'')}`:'Once a few people have used the form, the most common stopping point appears here with a suggestion.';
   const ago=t=>{const m=Math.round((Date.now()/1000-t)/60);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
   $('jRows').innerHTML=R.length?R.map(r=>`<tr>
-    <td>${(r.name||r.first)?`<b>${esc(r.name||r.first)}</b>`:'<span class="sub" style="margin:0">Name not typed yet</span>'}${r.order?`<span class="sub mono">${esc(r.order)}</span>`:''}</td>
-    <td>${fmtD(r.created)}<span class="sub">active ${ago(r.updated)}</span></td>
-    <td>${esc(r.source||'—')}<span class="sub">${esc(r.device||'')}</span></td>
-    <td>${esc(r.occ||'—')}<span class="sub">${r.nsec?r.nsec+' section'+(r.nsec>1?'s':''):'no sections yet'}</span></td>
-    <td>${r.reached>=0?esc(labels[r.reached]):'Just opened it'}<span class="jprog">${keys.map(k=>`<i class="${r.steps[k]?'on':''}" title="${esc(JR.steps[k])}"></i>`).join('')}</span></td>
-    <td><span class="pill g-${r.status}">${JST[r.status]||r.status}</span>${r.remind&&!r.reminded&&r.status==='left'?'<span class="sub">reminder due</span>':''}</td></tr>`).join('')
+    <td class="c-name">${(r.name||r.first)?`<b>${esc(r.name||r.first)}</b>`:'<span class="sub" style="margin:0">Name not typed yet</span>'}${r.order?`<span class="sub mono">${esc(r.order)}</span>`:''}</td>
+    <td class="c-start">${fmtD(r.created)}<span class="sub">active ${ago(r.updated)}</span></td>
+    <td class="c-src">${esc(r.source||'—')}<span class="sub">${esc(r.device||'')}</span></td>
+    <td class="c-occ">${esc(r.occ||'—')}<span class="sub">${r.nsec?r.nsec+' section'+(r.nsec>1?'s':''):'no sections yet'}</span></td>
+    <td class="c-far">${r.reached>=0?esc(labels[r.reached]):'Just opened it'}<span class="jprog">${keys.map(k=>`<i class="${r.steps[k]?'on':''}" title="${esc(JR.steps[k])}"></i>`).join('')}</span></td>
+    <td class="c-st"><span class="pill g-${r.status}">${JST[r.status]||r.status}</span>${r.remind&&!r.reminded&&r.status==='left'?'<span class="sub">reminder due</span>':''}</td></tr>`).join('')
     :'<tr><td colspan="6" class="mute">Nobody has started the form in this period.</td></tr>';
 }
 /* ---- visitors & traffic ---- */
@@ -412,6 +474,24 @@ function renderTraffic(){
   $('tPages').innerHTML=TR.pages.length?`<div class="src"><span class="hd2">Page</span><span class="hd2 n">Views</span><span class="hd2 r">Visitors</span>${TR.pages.map(p=>`<div class="nm"><b>${esc(p.page)}</b><span class="track"><i style="width:${pv?p.views/pv*100:0}%"></i></span></div><span class="n">${num(p.views)}</span><span class="r">${num(p.visitors)}</span>`).join('')}</div>`:`<p class="mute" style="margin:0;font-size:14px">No visits yet in this period.</p>`;
   $('tDev').innerHTML=listRows(TR.devices,T.visitors,'Device')+(TR.countries.length?`<div class="codes"><b>Countries</b><br>${TR.countries.map(c=>`<span>${esc(c.name)} · ${num(c.n)}</span>`).join('')}</div>`:'');
 }
+function renderLatest(){
+  const L=DATA.orders.filter(o=>o.paid_at).sort((a,b)=>b.paid_at-a.paid_at).slice(0,5);
+  $('latest').innerHTML=L.length?L.map(o=>`<button class="lrow" data-r="${esc(o.ref)}"><span class="lt"><b>${esc(o.recipient)}</b> <span class="mute">· ${esc(o.occasion)}</span><span class="sub">${esc(o.name)} · ${fmtDT(o.paid_at)}</span></span><span class="lr"><b>${inr(o.revenue||o.amount)}</b><span class="pill g-${o.group}">${esc(o.label)}</span></span></button>`).join('')
+    :'<p class="mute" style="margin:0">No paid orders yet. They will show up here the moment someone pays.</p>';
+}
+/* ---- sections: Overview · Orders · Visitors · Form journeys ---- */
+let SEC=(()=>{try{return localStorage.getItem('dearest-sec')||'overview'}catch(e){return 'overview'}})();
+const SEC_T={overview:'Orders & revenue',orders:'All orders',visitors:'Visitors & traffic',journeys:'Form journeys'};
+function goSec(s,noScroll){
+  SEC=SEC_T[s]?s:'overview'; try{localStorage.setItem('dearest-sec',SEC)}catch(e){}
+  document.querySelectorAll('[data-sec]').forEach(el=>el.hidden=el.dataset.sec!==SEC);
+  document.querySelectorAll('#secnav button').forEach(b=>b.classList.toggle('on',b.dataset.s===SEC));
+  document.querySelector('#vDash .top h1').textContent=SEC_T[SEC];
+  if(!noScroll) scrollTo({top:0,behavior:'smooth'});
+}
+$('secnav').addEventListener('click',e=>{const b=e.target.closest('button[data-s]'); if(b) goSec(b.dataset.s);});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]'); if(g) goSec(g.dataset.go); const l=e.target.closest('.lrow[data-r]'); if(l) openOrder(l.dataset.r);});
+goSec(SEC,true);
 function renderTable(){
   const R=DATA.orders.filter(o=>inRange(o.paid_at||o.created));
   const T=[['paid','Paid',o=>!!o.paid_at],['progress','In progress',o=>o.group==='progress'],['delivered','Delivered',o=>o.group==='delivered'],['failed','Needs attention',o=>o.group==='failed'],['unpaid','Unpaid',o=>o.group==='unpaid'],['refunded','Refunded',o=>o.group==='refunded'],['all','Everything',()=>true]];
@@ -422,13 +502,13 @@ function renderTable(){
   const rows=R.filter(fn).filter(o=>!qq||[o.ref,o.name,o.email,o.phone,o.recipient,o.slug,o.occasion,o.ref_source,o.ref_detail].join(' ').toLowerCase().includes(qq));
   renderTable.rows=rows;
   $('rows').innerHTML=rows.length?rows.map(o=>`<tr data-r="${esc(o.ref)}" tabindex="0">
-    <td>${fmtD(o.paid_at||o.created)}<span class="sub">${new Date((o.paid_at||o.created)*1000).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}</span></td>
-    <td><span class="mono">${esc(o.ref)}</span><span class="sub">/${esc(o.slug)}</span></td>
-    <td>${esc(o.name)}<span class="sub">${esc(o.email)}</span></td>
-    <td>${esc(o.recipient)}<span class="sub">${esc(o.occasion)} · ${o.sections.length} sections</span></td>
-    <td>${esc(o.ref_source||'—')}${o.ref_detail?`<span class="sub">${esc(o.ref_detail)}</span>`:''}</td>
-    <td class="num">${inr(o.paid_at?o.revenue||o.amount:o.amount)}${o.revisions.some(r=>r.paid)?`<span class="sub">incl. changes</span>`:''}</td>
-    <td><span class="pill g-${o.group}">${esc(o.label)}</span>${o.late?'<span class="late">LATE</span>':''}</td></tr>`).join('')
+    <td class="c-date">${fmtD(o.paid_at||o.created)}<span class="sub">${new Date((o.paid_at||o.created)*1000).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}</span></td>
+    <td class="c-order"><span class="mono">${esc(o.ref)}</span><span class="sub">/${esc(o.slug)}</span></td>
+    <td class="c-cust">${esc(o.name)}<span class="sub">${esc(o.email)}</span></td>
+    <td class="c-for"><b class="mfor">For </b>${esc(o.recipient)}<span class="sub">${esc(o.occasion)} · ${o.sections.length} sections</span></td>
+    <td class="c-src">${esc(o.ref_source||'—')}${o.ref_detail?`<span class="sub">${esc(o.ref_detail)}</span>`:''}</td>
+    <td class="num c-amt">${inr(o.paid_at?o.revenue||o.amount:o.amount)}${o.revisions.some(r=>r.paid)?`<span class="sub">incl. changes</span>`:''}</td>
+    <td class="c-st"><span class="pill g-${o.group}">${esc(o.label)}</span>${o.late?'<span class="late">LATE</span>':''}</td></tr>`).join('')
     :`<tr><td colspan="7" class="empty">${qq?'No orders match your search.':'No orders here yet.'}</td></tr>`;
 }
 $('rows').addEventListener('click',e=>{const tr=e.target.closest('tr[data-r]');if(tr)openOrder(tr.dataset.r)});
