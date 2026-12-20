@@ -16,6 +16,11 @@ if (isset($_GET['push_diag'])) {   // push check: device count, push service ans
   if (($_GET['push_diag'] ?? '') === 'send') { [$ok, $bad] = push_all('🔔 Dearest test', 'Push check from the server.', '/admin/', 'test'); echo "sent $ok, failed $bad\n"; $show(); }
   exit;
 }
+if (($_GET['stats_reset'] ?? '') === 'yes') {   // start visitor counts from zero (old numbers are kept aside, not deleted)
+  $d = priv_dir() . '/stats';
+  if (is_dir($d)) { $to = priv_dir() . '/stats-before-' . date('Ymd-His'); rename($d, $to); echo 'old visitor stats moved to ' . basename($to) . "\n"; }
+  @mkdir($d, 0700, true); echo "visitor counts now start from zero\n"; exit;
+}
 if (isset($_GET['mail_diag'])) {   // email check: alert list, how mail is sent, recent sends (addresses masked)
   echo 'alert emails: ' . implode(', ', array_map('mask_email', owner_emails())) . (owner_emails() ? '' : '(none!)') . "\n";
   echo 'source: ' . (isset(settings()['alert_emails']) ? 'dashboard settings' : 'secrets owner_email') . "\n";
