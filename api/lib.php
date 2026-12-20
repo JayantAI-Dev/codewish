@@ -43,7 +43,7 @@ function fail(string $msg, int $code = 400): void { json_out(['ok' => false, 'er
 const PRICE_REGULAR = ['Birthday surprise' => 199, 'Best friend' => 199, 'Apology' => 199, 'Farewell & thank you' => 199,
   'Anniversary' => 499, 'Proposal' => 499, 'Wedding invite' => 1499, 'Something else' => 299];
 const PRICE_LAUNCH = ['Birthday surprise' => 149, 'Best friend' => 149, 'Apology' => 149, 'Farewell & thank you' => 149,
-  'Anniversary' => 249, 'Proposal' => 249, 'Wedding invite' => 499, 'Something else' => 299];
+  'Anniversary' => 249, 'Proposal' => 249, 'Wedding invite' => 999, 'Something else' => 299];
 const PRICE_CAP = 1999;                 // no page costs more than this, however many sections
 const LAUNCH_SPOTS = 10;
 const LAUNCH_FROM = 1797773400;         // Sun 20 Dec 2026, 7:00 pm IST

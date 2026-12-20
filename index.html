@@ -953,7 +953,7 @@ const picked = () => [...document.querySelectorAll('input[name=sec]:checked')].m
 const isWed = () => document.querySelector('input[name=occ]:checked')?.value==='Wedding invite';
 /* prices come from the server (api/pricing.php); these are the same numbers, used until it answers */
 let PR={regular:{"Birthday surprise":199,"Best friend":199,"Apology":199,"Farewell & thank you":199,"Anniversary":499,"Proposal":499,"Wedding invite":1499,"Something else":299},
-  launch:{"Birthday surprise":149,"Best friend":149,"Apology":149,"Farewell & thank you":149,"Anniversary":249,"Proposal":249,"Wedding invite":499,"Something else":299},spots:10,left:null,active:true,cap:1999};
+  launch:{"Birthday surprise":149,"Best friend":149,"Apology":149,"Farewell & thank you":149,"Anniversary":249,"Proposal":249,"Wedding invite":999,"Something else":299},spots:10,left:null,active:true,cap:1999};
 const occNow = () => document.querySelector('input[name=occ]:checked')?.value||'';
 const baseFor = (o,launch=PR.active) => (launch?PR.launch:PR.regular)[o] ?? Math.min(...Object.values(launch?PR.launch:PR.regular));
 const total = (n,launch=PR.active) => Math.min(PR.cap, baseFor(occNow(),launch) + Math.max(0,n-CONFIG.baseSections)*CONFIG.extraPrice);
