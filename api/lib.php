@@ -11,6 +11,10 @@ const WEDDING_EVENTS = ['Haldi','Mehendi','Sangeet','Engagement','Wedding','Rece
 const BASE_SECTIONS = 3;
 const EXTRA_PRICE = 50;      // rupees per extra section
 const REVISION_PRICE = 49;   // rupees per revision after the free ones
+const CHANGE_WINDOW = 2 * 3600;   // changes and refund requests are possible for 2 hours after delivery; after that the page is final
+function change_deadline(array $o): int { return (int)($o['delivered_at'] ?? 0) + CHANGE_WINDOW; }
+function changes_open(array $o): bool { return ($o['status'] ?? '') === 'delivered' && !empty($o['delivered_at']) && time() <= change_deadline($o); }
+function ist_time(int $t): string { return (new DateTimeImmutable('@' . $t))->setTimezone(new DateTimeZone('Asia/Kolkata'))->format('g:i a, j M'); }
 const FREE_REVISIONS = 3;
 const SECTIONS = ["Photo gallery","Love letter","Memory timeline","Countdown","Background music","Mini game","Quiz about you two","Reasons I love you","Friends' wishes wall","Wave out the candles","Smile to reveal","Clap to pop","Run to unlock"];
 const OCCASIONS = ["Birthday surprise","Proposal","Anniversary","Best friend","Apology","Farewell & thank you","Wedding invite","Something else"];
@@ -441,12 +445,17 @@ function mail_ready(array $o): void {
   $url = page_url($o);
   send_mail($o['email'], $o['recipient'] . "'s page is ready 💌", mail_layout('It\'s ready, ' . first_name($o['name']) . '!',
     '<p style="margin:0 0 6px">The page for <b>' . h($o['recipient']) . '</b> is live. Open it on your phone first, then send it when the moment is right.</p>'
+    . '<p style="margin:12px 0 0;padding:10px 14px;background:#fde4e4;border-radius:12px;color:#8a1230;font-size:14.5px"><b>⏰ Important:</b> changes and refund requests are only possible for <b>2 hours</b>, until <b>' . h(ist_time(change_deadline($o))) . '</b>. After that the page is final.</p>'
     . '<p style="margin:14px 0 0;text-align:center;font-size:17px"><a href="' . h($url) . '" style="color:#a3174a;font-weight:700;text-decoration:none">' . h(str_replace('https://', '', $url)) . '</a></p>',
     'Open the page', $url,
     ['kicker' => 'Delivered', 'hero' => 'gift', 'steps' => 3, 'pre' => 'Your Dearest page for ' . $o['recipient'] . ' is live. Tap to open it.',
      'after' => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:26px 0 0;background:#fff0e6;border-radius:16px"><tr><td style="padding:18px 20px;font-family:Helvetica,Arial,sans-serif;font-size:14.5px;line-height:1.7;color:#2a0d18">'
        . '<b style="font-size:15px">Tips for the big moment</b><br>💬 Share the link on WhatsApp or Instagram, or print it as a QR code on a card.<br>📶 Motion sections (wave, smile, clap, run) ask them to turn off the internet first. That\'s part of the magic.<br>🔒 Only people with the link can open it, and it is hidden from Google.</td></tr></table>'
-       . '<p style="margin:22px 0 0;font-size:14.5px;color:#6b4a55;text-align:center">Want something changed? You have <b>' . FREE_REVISIONS . ' free rounds of changes</b>.<br><a href="' . h(revise_url($o)) . '" style="color:#a3174a;font-weight:700">Ask for a change</a></p>']));
+       . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 0;border:2px solid #a3174a;border-radius:16px;background:#ffffff"><tr><td style="padding:18px 20px;font-family:Helvetica,Arial,sans-serif;font-size:14.5px;line-height:1.65;color:#2a0d18">'
+       . '<b style="font-size:16px;color:#a3174a">⏰ Please check your page within 2 hours</b><br>'
+       . 'You can ask for changes (' . FREE_REVISIONS . ' free rounds) or raise a refund request <b>until ' . h(ist_time(change_deadline($o))) . ' (IST)</b>, which is 2 hours after this email. '
+       . '<b>After that, your page is final:</b> no more edits can be made and no refund can be claimed.'
+       . '<p style="margin:14px 0 0;text-align:center"><a href="' . h(revise_url($o)) . '" style="display:inline-block;background:#5b1230;color:#ffffff;font-weight:700;text-decoration:none;padding:11px 22px;border-radius:99px">Ask for a change</a></p></td></tr></table>']));
 }
 function mail_owner_delivered(array $o): void {
   notify_owner("✅ Delivered: {$o['recipient']} ({$o['ref']})", mail_layout('Page delivered', '<p style="margin:0">' . h($o['recipient']) . '\'s page is live and ' . h($o['name']) . ' has been emailed the link.</p>', 'Open the page', page_url($o),
@@ -459,8 +468,11 @@ function mail_revision_live(array $o, array $r): void {
     '<p style="margin:0">Change #' . (int)$r['n'] . ' is now live on <b>' . h($o['recipient']) . '\'s</b> page. Refresh the page to see it.</p>',
     'See the update', page_url($o),
     ['kicker' => 'Change #' . $r['n'] . ' done', 'hero' => 'confetti', 'pre' => 'Your change is live. Refresh the page to see it.', 'quote' => $r['text'],
-     'after' => '<p style="margin:20px 0 0;font-size:14.5px;color:#6b4a55;text-align:center">' . ($left ? "You have <b>$left free change" . ($left > 1 ? 's' : '') . '</b> left.' : 'Further changes are ₹' . REVISION_PRICE . ' each.')
-       . '<br><a href="' . h(revise_url($o)) . '" style="color:#a3174a;font-weight:700">Ask for another change</a></p>']));
+     'after' => changes_open($o)
+       ? '<p style="margin:20px 0 0;font-size:14.5px;color:#6b4a55;text-align:center">' . ($left ? "You have <b>$left free change" . ($left > 1 ? 's' : '') . '</b> left.' : 'Further changes are ₹' . REVISION_PRICE . ' each.')
+         . '<br>⏰ Changes are possible until <b>' . h(ist_time(change_deadline($o))) . '</b>. After that your page is final (no edits, no refunds).'
+         . '<br><a href="' . h(revise_url($o)) . '" style="color:#a3174a;font-weight:700">Ask for another change</a></p>'
+       : '<p style="margin:20px 0 0;font-size:14.5px;color:#6b4a55;text-align:center">The 2-hour window for changes has closed, so this is the final version of your page. We hope they love it! 💌</p>']));
   notify_owner("✅ Change #{$r['n']} live: {$o['recipient']} ({$o['ref']})", mail_layout('Change delivered', '<p style="margin:0">Change #' . (int)$r['n'] . ' is live and ' . h($o['name']) . ' has been emailed.</p>', 'Open the page', page_url($o),
     ['owner' => true, 'kicker' => 'Owner alert', 'quote' => $r['text']]),
     "Change #{$r['n']} is live and {$o['name']} has been emailed.", $o['ref']);

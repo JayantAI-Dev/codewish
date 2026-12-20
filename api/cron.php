@@ -96,8 +96,8 @@ foreach (glob(orders_dir() . '/*/order.json') ?: [] as $f) {
           return;
         }
         if (($st['status'] ?? '') === 'delivered' && page_live($o['slug'])) {
-          mail_ready($o);
-          $o['status'] = 'delivered'; $o['delivered_at'] = time(); unset($o['needs_help']); save_order($o); $log("$ref delivered and emailed");
+          $o['status'] = 'delivered'; $o['delivered_at'] = time(); unset($o['needs_help']);   // the 2-hour change window starts now
+          mail_ready($o); save_order($o); $log("$ref delivered and emailed");
           mail_owner_delivered($o);
           if (!empty($o['cupid']) && empty($o['cupid']['self']) && empty($o['emails']['cupid_earned']) && mail_cupid_earned($o)) { $o['emails']['cupid_earned'] = time(); save_order($o); }
         }

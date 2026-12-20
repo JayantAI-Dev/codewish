@@ -15,12 +15,14 @@ $used = $usedOf($o); $pending = $pendingOf($o);
 $view = fn(array $o) => ['ok' => true, 'ref' => $o['ref'], 'recipient' => $o['recipient'], 'name' => $o['name'],
   'delivered' => $o['status'] === 'delivered', 'url' => SITE . '/' . $o['slug'] . '/',
   'free_left' => max(0, FREE_REVISIONS - $usedOf($o)), 'price' => REVISION_PRICE, 'pending' => count($pendingOf($o)) > 0,
+  'open' => changes_open($o), 'deadline' => !empty($o['delivered_at']) ? ist_time(change_deadline($o)) : '', 'left_min' => !empty($o['delivered_at']) ? max(0, (int)ceil((change_deadline($o) - time()) / 60)) : 0,
   'history' => array_map(fn($r) => ['n' => $r['n'], 'text' => $r['text'], 'status' => in_array($r['status'], ['done', 'emailed'], true) ? 'done' : ($r['status'] === 'awaiting_payment' ? 'unpaid' : 'in progress')], $o['revisions'])];
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') json_out($view($o));
 
 $text = clean((string)($in['text'] ?? ''), 3000);
 if ($o['status'] !== 'delivered') fail('You can ask for changes once your page has been delivered.');
+if (!changes_open($o)) fail('The 2-hour window for changes closed at ' . ist_time(change_deadline($o)) . '. Your page is now final, so no more edits can be made.');
 if ($pending) fail('Your last change is still being made. You can send the next one once it is live.');
 if (mb_strlen($text) < 10) fail('Please describe the change in a bit more detail.');
 

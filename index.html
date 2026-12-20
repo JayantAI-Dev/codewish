@@ -548,13 +548,13 @@ a.dbtn{display:inline-block;text-decoration:none}
 @media(max-width:820px){.price{grid-template-columns:1fr;margin-top:40px}.plan.main .gift{width:92px;top:-26px;right:-8px}.plan.main h3,.plan.main .amt{padding-right:78px}}
 </style>
 <section class="band" id="pricing"><div class="wrap">
-  <div class="head rv"><h2>Simple pricing, no surprises</h2><p>Every page includes 3 sections, and each section you add is a flat ₹50. 3 rounds of changes are free, then ₹49 each. The total is shown before you pay, and no page ever costs more than ₹1,999.</p></div>
+  <div class="head rv"><h2>Simple pricing, no surprises</h2><p>Every page includes 3 sections, and each section you add is a flat ₹50. 3 rounds of changes are free (₹49 each after that), requested within 2 hours of delivery. The total is shown before you pay, and no page ever costs more than ₹1,999.</p></div>
   <div class="offerhead rv" id="offerHead"><b>🎉 Launch prices for our first 10 customers only</b><span id="offerLeft">Limited spots left</span></div>
   <div class="price">
     <div class="plan main haslist rv">
       <img class="gift" src="assets/gift-heart.webp" alt="" loading="lazy"><h3 id="plistTitle">Launch prices</h3>
       <ul class="plist" id="plist"></ul>
-      <ul><li>Delivered within 4 hours</li><li>3 sections of your choice</li><li>Your photos, words and a background song</li><li>Designed for phones first, works on laptops too</li><li>One shareable link</li><li><span><b>3 free rounds of changes</b>, then ₹49 per round</span></li></ul>
+      <ul><li>Delivered within 4 hours</li><li>3 sections of your choice</li><li>Your photos, words and a background song</li><li>Designed for phones first, works on laptops too</li><li>One shareable link</li><li><span><b>3 free rounds of changes</b> within 2 hours of delivery, then ₹49 per round</span></li></ul>
       <a class="btn coral" href="#brief" id="startBtn">Start your page</a>
     </div>
     <div class="plan alt rv">
@@ -779,7 +779,7 @@ textarea{min-height:120px;resize:vertical}
     <div><label for="slug">Page address <small>(optional)</small></label>
       <div class="slugbox"><span>fromdearest.tech/</span><input id="slug" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="riya-birthday" maxlength="40"></div>
       <p class="fhint" id="slugMsg">Leave it empty and we'll make one from their name.</p></div>
-    <label class="agree"><input type="checkbox" id="ok"> <span><span id="agreeTxt">I understand ₹149 covers 3 sections, each extra section is ₹50, and my page includes 3 free rounds of changes (₹49 for each extra round).</span> I agree to the <a href="/terms/" target="_blank">terms</a> and <a href="/refunds/" target="_blank">refund policy</a>.</span></label>
+    <label class="agree"><input type="checkbox" id="ok"> <span><span id="agreeTxt">I understand ₹149 covers 3 sections, each extra section is ₹50, and my page includes 3 free rounds of changes (₹49 for each extra round) that I can request within 2 hours of delivery. After those 2 hours my page is final: no edits and no refunds.</span> I agree to the <a href="/terms/" target="_blank">terms</a> and <a href="/refunds/" target="_blank">refund policy</a>.</span></label>
     <p class="err" id="err" role="alert"></p>
     <div class="sticktotal" id="stick" aria-live="polite"><div class="st-txt"><div class="st-top"><span>Your total</span><b id="stEst">₹149</b></div><small id="stNote">3 sections included</small></div><button type="button" id="stPay">Pay →</button></div>
     <button class="btn coral pay" type="submit" id="payBtn">Pay ₹149 &amp; place order</button>
@@ -865,7 +865,7 @@ const FAQ = [
   ["How do I share it?","You get a link that opens on any phone or laptop. Send it on WhatsApp, Instagram, or turn it into a QR code for a card."],
   ["What is the Dearest Circle?","Our referral program. Join free at fromdearest.tech/circle, share your code, and earn 10% of every order placed with it, rising to 15% after 25 websites and 20% after 50, plus surprise bonuses. Rewards are confirmed once the website is delivered and paid every Friday between 8 and 10 pm."],
   ["Why does a wedding invite cost more?","A wedding invite is built for all your guests, not one person. It includes every function (haldi, mehendi, sangeet, wedding, reception) with date, time, venue and a map button, a live countdown and an RSVP button on WhatsApp, plus 3 sections of your choice like a photo gallery, your love story or a song. Extra sections are ₹50 each."],
-  ["Can I ask for changes?","Yes. Your delivery email has a link to ask for changes. The first 3 rounds are free, and each extra round after that is ₹49. You pay for it securely on the same page."],
+  ["Can I ask for changes?","Yes, within 2 hours of delivery. Your delivery email has a link to ask for changes and shows the exact time the window closes. The first 3 rounds are free, and each extra round after that is ₹49. After those 2 hours your page is final: it can't be edited and no refund can be claimed, so please check it as soon as it arrives."],
   ["Is it safe to turn on the camera?","Yes. Motion activities only open once the phone is offline, the phone itself spots the moves, and the camera turns off as soon as the internet is back. No video is uploaded, saved or seen by anyone."],
   ["How do I pay?","Online when you place your order, through Razorpay: UPI, cards, netbanking or wallets. You see the exact total before you pay."]
 ];
@@ -1010,7 +1010,7 @@ function paint(){
   $('payBtn').innerHTML=`Pay ₹${total(n)} &amp; place order`;
   const se=$('stEst'), amt=inr(total(n)); if(se.textContent!==amt){se.textContent=amt; se.classList.remove('bump'); void se.offsetWidth; se.classList.add('bump');}
   $('stNote').textContent=isWed()?(extra>0?`Wedding invite + ${extra} extra section${extra>1?'s':''}`:'Wedding invite + 3 sections included'):n===0?'Pick your sections below':extra>0?`${n} sections · ${extra} extra × ₹${CONFIG.extraPrice}`:`${n} of 3 included sections`;
-  $('agreeTxt').textContent=isWed()?`I understand ${inr(base)} covers the wedding invite essentials and 3 sections, each extra section is ₹${CONFIG.extraPrice}, and my page includes 3 free rounds of changes (₹49 for each extra round).`:`I understand ${inr(base)} covers 3 sections${occ?' for this occasion':''}, each extra section is ₹${CONFIG.extraPrice}, and my page includes 3 free rounds of changes (₹49 for each extra round).`;
+  $('agreeTxt').textContent=isWed()?`I understand ${inr(base)} covers the wedding invite essentials and 3 sections, each extra section is ₹${CONFIG.extraPrice}, and my page includes 3 free rounds of changes (₹49 for each extra round) that I can request within 2 hours of delivery. After those 2 hours my page is final: no edits and no refunds.`:`I understand ${inr(base)} covers 3 sections${occ?' for this occasion':''}, each extra section is ₹${CONFIG.extraPrice}, and my page includes 3 free rounds of changes (₹49 for each extra round) that I can request within 2 hours of delivery. After those 2 hours my page is final: no edits and no refunds.`;
   renderUps();
 }
 const slotHTML=(field,label,icon,cls='')=>`<label class="up ${cls}${files[field]?' has':''}" data-f="${field}"><input type="file" accept="${cls?'audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,.mp3,.m4a':'image/jpeg,image/png,image/webp'}" aria-label="${esc(label)}"><span class="th">${files[field]&&!cls?`<img src="${URL.createObjectURL(files[field])}" alt="">`:icon}</span><span><b>${files[field]?esc(cls?files[field].name:'Added'):esc(label)}</b>${cls&&!files[field]?'<br><small>Tap to choose a file</small>':''}</span><button type="button" class="x" aria-label="Remove">✕</button></label>`;
