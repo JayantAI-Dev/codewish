@@ -23,7 +23,7 @@ h2{font:19px/1.3 'Young Serif',Georgia,serif;margin:0 0 12px}
 .mute{color:var(--mute)}.small{font-size:13px}
 .card{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:16px}
 .top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px}
-.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:16px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:16px}
 .kpi{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
 .kpi b{display:block;font:26px/1.1 'Young Serif',Georgia,serif}.kpi span{font-size:13px;color:var(--mute)}
 .kpi.due{background:var(--wine);color:#fff;border-color:var(--wine)}.kpi.due span{color:var(--blush)}
@@ -61,14 +61,14 @@ dialog input{width:100%;background:#fff;border:1.5px solid var(--line);border-ra
   <span class="sp"></span><a class="hbtn" href="/admin/">← Orders dashboard</a>
 </div></header>
 <main>
-  <div class="top"><div><h1>💌 Dearest Circle</h1><p class="mute" style="margin:4px 0 0">Members earn <b id="rate">10</b>% of each order placed with their code, confirmed once the page is delivered. <a href="/circle/" target="_blank">Public sign-up page ↗</a></p></div>
+  <div class="top"><div><h1>💌 Dearest Circle</h1><p class="mute" style="margin:4px 0 0">Members earn <b>10%</b> of each order placed with their code (<b>15%</b> after 25 delivered websites, <b>20%</b> after 50), confirmed once the page is delivered. Add surprise bonuses any time. <a href="/circle/" target="_blank">Public sign-up page ↗</a></p></div>
     <button class="btn ghost sm" id="reload">Refresh</button></div>
   <div class="payday" id="payday"></div>
   <div class="kpis" id="kpis"></div>
   <div class="card">
     <h2>Members</h2>
     <p class="mute small" style="margin:-6px 0 10px">Tap a member to see their orders, payout details and payout history. <b>Due</b> = rewards confirmed (page delivered) minus what you've already paid them.</p>
-    <div class="tw"><table><thead><tr><th>Member</th><th>Code</th><th>Orders</th><th>Waiting for delivery</th><th>Earned</th><th>Paid</th><th>Due now</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="tw"><table><thead><tr><th>Member</th><th>Code</th><th>Websites</th><th>Waiting for delivery</th><th>Earned</th><th>Paid</th><th>Due now</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
   </div>
 </main>
 <dialog id="dlg"><form method="dialog" id="payForm">
@@ -96,25 +96,27 @@ async function api(a,body){
 }
 async function load(){ D=await api('cupid'); render(); }
 function render(){
-  const T=D.totals; $('rate').textContent=D.rate;
+  const T=D.totals;
   const owe=D.members.filter(m=>m.due>0);
   $('payday').innerHTML=`🗓️ Next payout: <b>${esc(D.next_payout)}</b> · ${owe.length?`${owe.length} ${owe.length===1?'person':'people'} to pay, ${inr(T.due)} in total`:'nobody is owed anything right now'}`;
-  $('kpis').innerHTML=[['Members',T.members],['Orders with a code',T.orders],['Waiting for delivery',inr(T.pending)],['Paid so far',inr(T.paid)],['Due now',inr(T.due),'due']]
+  $('kpis').innerHTML=[['Members',T.members],['Orders with a code',T.orders],['Waiting for delivery',inr(T.pending)],['Bonuses given',inr(T.bonus||0)],['Paid so far',inr(T.paid)],['Due now',inr(T.due),'due']]
     .map(([l,v,c])=>`<div class="kpi ${c||''}"><b>${v}</b><span>${l}</span></div>`).join('');
   if(!D.members.length){ $('rows').innerHTML=`<tr><td colspan="8" class="empty">No members yet. Share <a href="/circle/" target="_blank">fromdearest.tech/circle</a> to get the first ones.</td></tr>`; return; }
   $('rows').innerHTML=D.members.map(m=>{
     const row=`<tr class="m" data-c="${esc(m.code)}"><td><b>${esc(m.name)}</b>${m.paused?' <span class="pill s-paused">Paused</span>':''}<br><span class="mute small">${esc(m.email)} · joined ${dt(m.joined)}</span></td>
-      <td class="code">${esc(m.code)}</td><td>${m.order_count}<br><span class="mute small">${m.delivered} delivered</span></td>
-      <td class="money ${m.pending?'':'due0'}">${inr(m.pending)}</td><td class="money">${inr(m.earned)}</td><td class="money">${inr(m.paid)}</td>
+      <td class="code">${esc(m.code)}<br><span class="pill s-earned" style="margin-top:4px">${m.rate}% now</span></td><td>${m.delivered} delivered<br><span class="mute small">${m.order_count} ordered${m.next_tier?` · ${m.next_tier.left} more → ${m.next_tier.rate}%`:' · top rate'}</span></td>
+      <td class="money ${m.pending?'':'due0'}">${inr(m.pending)}</td><td class="money">${inr(m.earned)}${m.bonus?`<br><span class="small" style="color:var(--green)">+ ${inr(m.bonus)} bonus</span>`:''}</td><td class="money">${inr(m.paid)}</td>
       <td class="money ${m.due>0?'':'due0'}">${inr(m.due)}${m.due<0?'<br><span class="small mute" style="font-weight:500">paid ahead, comes off next payout</span>':''}</td>
       <td>${m.due>0?`<button class="btn sm" data-pay="${esc(m.code)}">Mark ${inr(m.due)} paid</button>`:''}</td></tr>`;
     if(open!==m.code) return row;
-    const ords=m.orders.length?m.orders.map(o=>`<li><span><b>${esc(o.customer)}</b> · ${esc(o.occasion)} · <a href="/admin/#order=${encodeURIComponent(o.ref)}">${esc(o.ref)}</a><br><span class="mute">paid ${dt(o.paid_at)}${o.delivered_at?' · delivered '+dt(o.delivered_at):''} · order ${inr(o.amount)}</span></span><span style="text-align:right"><b>${inr(o.reward)}</b><br><span class="pill s-${o.state}">${SL[o.state]}</span></span></li>`).join(''):'<li class="mute">No orders with this code yet.</li>';
+    const ords=m.orders.length?m.orders.map(o=>`<li><span><b>${esc(o.customer)}</b> · ${esc(o.occasion)} · <a href="/admin/#order=${encodeURIComponent(o.ref)}">${esc(o.ref)}</a><br><span class="mute">paid ${dt(o.paid_at)}${o.delivered_at?' · delivered '+dt(o.delivered_at):''} · order ${inr(o.amount)}</span></span><span style="text-align:right"><b>${inr(o.reward)}</b>${o.rate?` <span class="mute small">(${o.rate}%)</span>`:''}<br><span class="pill s-${o.state}">${SL[o.state]}</span></span></li>`).join(''):'<li class="mute">No orders with this code yet.</li>';
     const pays=m.payouts.length?m.payouts.map(p=>`<li><span>${dt(p.at)}${p.note?` · ${esc(p.note)}`:''}</span><span><b>${inr(p.amount)}</b> <button class="btn ghost sm" data-undo="${p.at}" data-code="${esc(m.code)}" title="Remove this payout (if recorded by mistake)">Undo</button></span></li>`).join(''):'<li class="mute">Nothing paid yet.</li>';
     const pay=m.method==='bank'&&m.bank?`<b>Bank transfer</b><br>Name: <span class="copy" data-cp="${esc(m.bank.holder)}">${esc(m.bank.holder)}</span><br>A/c: <span class="copy" data-cp="${esc(m.bank.account)}">${esc(m.bank.account)}</span><br>IFSC: <span class="copy" data-cp="${esc(m.bank.ifsc)}">${esc(m.bank.ifsc)}</span>`:`<b>UPI</b><br><span class="copy" data-cp="${esc(m.upi)}">${esc(m.upi)}</span>`;
     return row+`<tr class="detail"><td colspan="8"><div class="dgrid"><div><h2>Orders with ${esc(m.code)}</h2><ul class="dl">${ords}</ul></div>
       <div><h2>Pay to</h2><div class="paybox">${pay}<br><span class="small mute">Tap a detail to copy it.</span></div>
       <h2 style="margin-top:16px">Payouts</h2><ul class="dl">${pays}</ul>
+      <h2 style="margin-top:16px">Surprise bonuses</h2><ul class="dl">${m.bonuses.length?m.bonuses.map(p=>`<li><span>${dt(p.at)}${p.note?` · ${esc(p.note)}`:''}</span><span><b>${inr(p.amount)}</b> <button class="btn ghost sm" data-bundo="${p.at}" data-code="${esc(m.code)}">Undo</button></span></li>`).join(''):'<li class="mute">No bonuses yet.</li>'}</ul>
+      <p style="margin-top:10px"><button class="btn sm" data-bonus="${esc(m.code)}">🎁 Give a surprise bonus</button></p>
       <p style="margin-top:12px"><button class="btn ghost sm" data-pause="${esc(m.code)}" data-on="${m.paused?0:1}">${m.paused?'Turn code back on':'Pause this code'}</button></p>
       <p class="small mute">A paused code stops working for new orders. Rewards already earned stay.</p></div></div></td></tr>`;
   }).join('');
@@ -125,6 +127,12 @@ $('rows').addEventListener('click',async e=>{
   if(b&&b.dataset.pay){ e.stopPropagation(); payDlg(D.members.find(m=>m.code===b.dataset.pay)); return; }
   if(b&&b.dataset.undo){ e.stopPropagation(); if(!confirm('Remove this payout record? Use this only if it was recorded by mistake.')) return;
     try{await api('cupid_undo',{code:b.dataset.code,at:+b.dataset.undo}); toast('Payout removed'); load()}catch(x){alert(x.message)} return; }
+  if(b&&b.dataset.bonus){ e.stopPropagation(); const m=D.members.find(x=>x.code===b.dataset.bonus);
+    const amt=Math.round(+prompt(`Surprise bonus for ${m.name} (₹). It's added to what they're owed and paid with the next Friday payout. They get an email.`,'50')); if(!(amt>=1)) return;
+    const note=prompt('Reason, shown in their email (optional), e.g. "Your 10th website!"','')||'';
+    try{await api('cupid_bonus',{code:m.code,amount:amt,note}); toast(`🎁 ₹${amt} bonus added for ${m.name}`); load()}catch(x){alert(x.message)} return; }
+  if(b&&b.dataset.bundo){ e.stopPropagation(); if(!confirm('Remove this bonus?')) return;
+    try{await api('cupid_bonus_undo',{code:b.dataset.code,at:+b.dataset.bundo}); toast('Bonus removed'); load()}catch(x){alert(x.message)} return; }
   if(b&&b.dataset.pause){ e.stopPropagation(); const on=b.dataset.on==='1'; if(on&&!confirm('Pause this code? New orders with it will no longer earn a reward.')) return;
     try{await api('cupid_pause',{code:b.dataset.pause,paused:on}); load()}catch(x){alert(x.message)} return; }
   const tr=e.target.closest('tr.m'); if(tr){ open=open===tr.dataset.c?null:tr.dataset.c; render(); }

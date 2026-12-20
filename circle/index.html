@@ -31,7 +31,8 @@ header{background:var(--wine);padding:14px 20px}header a{color:#fff;text-decorat
 .hero h1{font:clamp(36px,7vw,64px)/1.05 'Young Serif',Georgia,serif;margin:18px auto 12px;max-width:14em}
 .hero h1 span{color:var(--blush)}
 .hero p{max-width:34em;margin:0 auto;font-size:clamp(16.5px,2vw,19px);opacity:.92}
-.hero img.h{position:absolute;opacity:.85;pointer-events:none}
+.hero img.h{position:absolute;opacity:.85;pointer-events:none;z-index:0}.hero>*:not(img){position:relative;z-index:1}
+@media(max-width:760px){.hero img.h{display:none}.hero img.h.m{display:block;width:56px!important;top:14px!important;right:16px!important;left:auto!important;transform:rotate(10deg)}}
 main{max-width:980px;margin:-70px auto 0;padding:0 18px 60px;position:relative}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .st{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 18px 40px -26px rgba(58,10,29,.45)}
@@ -72,6 +73,12 @@ input:focus{border-color:var(--wine)}
 .faq details{border-top:1px solid var(--line);padding:14px 0}.faq details:first-of-type{border-top:0}
 .faq summary{font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}.faq summary::after{content:"+";color:var(--rose);font-size:20px;line-height:1}
 .faq details[open] summary::after{content:"–"}.faq p{margin:8px 0 0;color:var(--mute);font-size:15px}
+.tiers{margin-top:22px}.tgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tier{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:center}
+.tier span{display:block;font-size:13.5px;font-weight:700;color:var(--mute)}.tier b{display:block;font:44px/1.1 'Young Serif',Georgia,serif;color:var(--wine);margin:6px 0 2px}.tier small{color:var(--mute);font-size:13px}
+.tier.top{background:var(--wine);border-color:var(--wine)}.tier.top span,.tier.top small{color:var(--blush)}.tier.top b{color:#fff}
+.tier.gift{background:#fff5f8;border-style:dashed;border-color:var(--rose)}
+@media(max-width:760px){.tgrid{grid-template-columns:1fr 1fr}}
 foot{display:block;text-align:center;font-size:13.5px;color:var(--mute);margin-top:26px}
 @media(max-width:760px){.steps{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.row2{grid-template-columns:1fr}main{margin-top:-60px}}
 @media(max-width:420px){.methods{grid-template-columns:1fr}.share{grid-template-columns:1fr}}
@@ -80,7 +87,7 @@ foot{display:block;text-align:center;font-size:13.5px;color:var(--mute);margin-t
 <header><a href="/"><img src="/assets/logo-heart.webp" alt="">Dearest</a></header>
 <section class="hero">
   <img class="h" src="/assets/sparkle.webp" alt="" style="width:70px;left:8%;top:22%">
-  <img class="h" src="/assets/gift-heart.webp" alt="" style="width:130px;right:6%;top:30%;transform:rotate(10deg)">
+  <img class="h m" src="/assets/gift-heart.webp" alt="" style="width:130px;right:6%;top:30%;transform:rotate(10deg)">
   <span class="badge">💌 Dearest Circle</span>
   <h1>Spread the love, <span>earn 10%</span> on every order.</h1>
   <p>Join free in a minute. Share your code with friends and family, and every time someone orders a Dearest page with it, 10% of their order is yours, paid every Friday.</p>
@@ -116,7 +123,7 @@ foot{display:block;text-align:center;font-size:13.5px;color:var(--mute);margin-t
           </div>
           <label for="ifsc">IFSC code</label><input type="text" id="ifsc" placeholder="HDFC0001234" maxlength="11" autocapitalize="characters" autocomplete="off">
         </div>
-        <label class="agree"><input type="checkbox" id="agree"><span>I understand I earn 10% of each order placed with my code, confirmed once that website is successfully delivered and paid every Friday between 8 and 10 pm (IST). Own orders and refunded orders don't count.</span></label>
+        <label class="agree"><input type="checkbox" id="agree"><span>I understand I earn 10% of each order placed with my code (15% after 25 successful websites, 20% after 50), confirmed once that website is successfully delivered and paid every Friday between 8 and 10 pm (IST). Own orders and refunded orders don't count.</span></label>
         <div class="err" id="err" hidden></div>
         <button class="btn" type="submit" id="go">Get my Circle code 💌</button>
       </form>
@@ -140,6 +147,8 @@ foot{display:block;text-align:center;font-size:13.5px;color:var(--mute);margin-t
       <h3>The good bits</h3>
       <ul>
         <li><span>💰</span><span><b>10% of every order</b> placed with your code, no limit on how many.</span></li>
+        <li><span>🚀</span><span>Grow with us: <b>15% after 25</b> successful websites and <b>20% after 50</b>.</span></li>
+        <li><span>🎁</span><span><b>Extra surprise bonuses</b> for our most loving Circle members.</span></li>
         <li><span>✅</span><span>Your reward is confirmed as soon as the website is <b>successfully delivered</b>.</span></li>
         <li><span>🗓️</span><span>Paid <b>every Friday, 8 to 10 pm</b>, to your UPI or bank account.</span></li>
         <li><span>📩</span><span>We email you when your code is used, when your reward is confirmed and when it's paid.</span></li>
@@ -154,11 +163,21 @@ foot{display:block;text-align:center;font-size:13.5px;color:var(--mute);margin-t
     </aside>
   </div>
 
+  <div class="card tiers">
+    <h2>The more love you spread, the more you earn</h2>
+    <p class="sub">Your rate goes up as the websites made with your code are successfully delivered.</p>
+    <div class="tgrid">
+      <div class="tier"><span>Websites 1 to 25</span><b>10%</b><small>of every order</small></div>
+      <div class="tier"><span>From website 26</span><b>15%</b><small>of every order</small></div>
+      <div class="tier top"><span>From website 51</span><b>20%</b><small>of every order</small></div>
+      <div class="tier gift"><span>Any time</span><b>🎁</b><small>Extra special surprise bonuses</small></div>
+    </div>
+  </div>
   <div class="card faq">
     <h2>Questions</h2>
     <details><summary>How does my friend use my code?</summary><p>Send them your link: the code fills in by itself on the order form. Or they can type your code in the "Circle code" box on the form.</p></details>
     <details><summary>When exactly do I get paid?</summary><p>Your 10% is confirmed once the website ordered with your code has been successfully delivered. Every Friday between 8 and 10 pm (IST) we pay out everything confirmed till then, and email you when it's sent.</p></details>
-    <details><summary>Is there a limit?</summary><p>No. Every order placed with your code earns 10% of what that customer paid for their page.</p></details>
+    <details><summary>Is there a limit?</summary><p>No. Every order placed with your code earns you a share of what that customer paid for their page: 10% for your first 25 successful websites, 15% from the 26th and 20% from the 51st. On top of that, we send extra surprise bonuses to our most loving members.</p></details>
     <details><summary>Can I use my own code?</summary><p>Your own orders don't earn a reward. The Dearest Circle is for bringing in new people.</p></details>
     <details><summary>What if an order is refunded?</summary><p>Refunded orders don't earn a reward. If a reward was already paid and the order is refunded later, that amount is taken off your next payout.</p></details>
     <details><summary>Lost my code, or need to change my payout details?</summary><p>Fill in the form again with the same email and we'll resend your code. To change your UPI or bank details, email <a href="mailto:hello@fromdearest.tech">hello@fromdearest.tech</a> from that address.</p></details>

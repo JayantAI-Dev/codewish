@@ -113,13 +113,13 @@ switch ($a) {
 
   case 'cupid':   // Dearest Circle: every member, their orders and money
     $need();
-    $led = cupid_ledger(); $out = []; $tot = ['members' => 0, 'orders' => 0, 'earned' => 0, 'pending' => 0, 'paid' => 0, 'due' => 0];
+    $led = cupid_ledger(); $out = []; $tot = ['members' => 0, 'orders' => 0, 'earned' => 0, 'bonus' => 0, 'pending' => 0, 'paid' => 0, 'due' => 0];
     foreach (cupid_all() as $m) {
       $orders = $led[$m['code']] ?? []; $s = cupid_summary($m, $orders);
       $out[] = ['code' => $m['code'], 'name' => $m['name'], 'email' => $m['email'], 'joined' => $m['joined'], 'paused' => !empty($m['paused']),
         'payout' => cupid_payout_text($m), 'method' => $m['method'], 'upi' => $m['upi'] ?? '', 'bank' => $m['bank'] ?? null,
-        'payouts' => array_reverse($m['payouts'] ?? []), 'orders' => $orders, 'order_count' => $s['orders']] + $s;
-      $tot['members']++; foreach (['orders', 'earned', 'pending', 'paid'] as $k) $tot[$k] += $s[$k]; $tot['due'] += max(0, $s['due']);
+        'payouts' => array_reverse($m['payouts'] ?? []), 'bonuses' => array_reverse($m['bonuses'] ?? []), 'orders' => $orders, 'order_count' => $s['orders']] + $s;
+      $tot['members']++; foreach (['orders', 'earned', 'bonus', 'pending', 'paid'] as $k) $tot[$k] += $s[$k]; $tot['due'] += max(0, $s['due']);
     }
     usort($out, fn($a, $b) => [$b['due'], $b['earned'], $b['joined']] <=> [$a['due'], $a['earned'], $a['joined']]);
     $next = new DateTimeImmutable('now', new DateTimeZone('Asia/Kolkata'));
@@ -138,6 +138,28 @@ switch ($a) {
     });
     if (!$m) fail('That is more than this member is owed right now. Refresh the page and check the amount.');
     mail_cupid_paid($m, $amt, $note);
+    json_out(['ok' => true]);
+
+  case 'cupid_bonus':   // a surprise bonus: added to what they're owed, paid with the next Friday payout
+    $need(); if ($method !== 'POST') fail('Use POST', 405);
+    $code = cupid_norm((string)($in['code'] ?? '')); $amt = (int)($in['amount'] ?? 0); $note = clean((string)($in['note'] ?? ''), 120);
+    if ($amt < 1 || $amt > 100000) fail('Enter a bonus amount in rupees.');
+    $m = cupid_update(function (array &$all) use ($code, $amt, $note) {
+      if (!isset($all[$code])) return null; $all[$code]['bonuses'][] = ['amount' => $amt, 'at' => time(), 'note' => $note]; return $all[$code];
+    });
+    if (!$m) fail('Member not found.', 404);
+    mail_cupid_bonus($m, $amt, $note);
+    json_out(['ok' => true]);
+
+  case 'cupid_bonus_undo':
+    $need(); if ($method !== 'POST') fail('Use POST', 405);
+    $code = cupid_norm((string)($in['code'] ?? '')); $at = (int)($in['at'] ?? 0);
+    $done = cupid_update(function (array &$all) use ($code, $at) {
+      if (!isset($all[$code])) return false; $n = count($all[$code]['bonuses'] ?? []);
+      $all[$code]['bonuses'] = array_values(array_filter($all[$code]['bonuses'] ?? [], fn($p) => (int)$p['at'] !== $at));
+      return count($all[$code]['bonuses']) < $n;
+    });
+    if (!$done) fail('Bonus not found.', 404);
     json_out(['ok' => true]);
 
   case 'cupid_undo':   // remove a payout recorded by mistake
