@@ -190,6 +190,48 @@ switch ($a) {
     });
     json_out(['ok' => true, 'order' => admin_row($o)]);
 
+  case 'expenses':   // money in vs money out
+    $need();
+    $st = settings();
+    if (!isset($st['expenses'])) {   // first open: the investments made before launch
+      $d = strtotime('2026-12-20 12:00 Asia/Kolkata');
+      $st['expenses'] = [
+        ['id' => 'e1', 'date' => '2026-12-17', 'label' => 'Domain (fromdearest.tech)', 'category' => 'Website', 'paise' => 82100, 'note' => '', 'added' => $d],
+        ['id' => 'e2', 'date' => '2026-12-17', 'label' => 'Claude', 'category' => 'Tools', 'paise' => 1200000, 'note' => '', 'added' => $d],
+        ['id' => 'e3', 'date' => '2026-12-20', 'label' => 'Instagram ads', 'category' => 'Marketing', 'paise' => 131688, 'note' => '', 'added' => $d],
+        ['id' => 'e4', 'date' => '2026-12-18', 'label' => 'Logo design', 'category' => 'Design', 'paise' => 50000, 'note' => '', 'added' => $d],
+      ];
+      save_settings($st);
+    }
+    $orders = []; $income = 0; $paidCount = 0; $revRounds = 0;
+    foreach (glob(orders_dir() . '/*/order.json') ?: [] as $f) {
+      $o = json_decode((string)@file_get_contents($f), true) ?: []; if (empty($o['ref'])) continue;
+      $r = admin_row($o); if ($r['revenue'] <= 0) continue;
+      $income += $r['revenue'] * 100; $paidCount++;
+      $orders[] = ['ref' => $r['ref'], 'date' => date('Y-m-d', (int)$r['paid_at']), 'paid_at' => (int)$r['paid_at'], 'recipient' => $r['recipient'], 'occasion' => $r['occasion'], 'paise' => $r['revenue'] * 100];
+    }
+    usort($orders, fn($a, $b) => $b['paid_at'] <=> $a['paid_at']);
+    $circle = 0; $circleRows = [];
+    foreach (cupid_all() as $m) foreach ($m['payouts'] ?? [] as $p) { $circle += (int)$p['amount'] * 100; $circleRows[] = ['date' => date('Y-m-d', (int)$p['at']), 'label' => 'Dearest Circle payout · ' . $m['name'], 'paise' => (int)$p['amount'] * 100]; }
+    json_out(['ok' => true, 'expenses' => $st['expenses'], 'income' => $income, 'orders' => $orders, 'paid_orders' => $paidCount, 'circle' => $circle, 'circle_rows' => $circleRows]);
+
+  case 'expense_add':
+    $need(); if ($method !== 'POST') fail('Use POST', 405);
+    $label = clean((string)($in['label'] ?? ''), 80); $cat = clean((string)($in['category'] ?? 'Other'), 30); $note = clean((string)($in['note'] ?? ''), 140);
+    $date = (string)($in['date'] ?? date('Y-m-d')); $amt = round((float)($in['amount'] ?? 0) * 100);
+    if ($label === '') fail('What was it for?');
+    if ($amt < 1 || $amt > 100000000) fail('Enter the amount in rupees, for example 499 or 1316.88.');
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) $date = date('Y-m-d');
+    $st = settings(); $st['expenses'][] = ['id' => 'e' . bin2hex(random_bytes(4)), 'date' => $date, 'label' => $label, 'category' => $cat ?: 'Other', 'paise' => (int)$amt, 'note' => $note, 'added' => time()];
+    save_settings($st); json_out(['ok' => true]);
+
+  case 'expense_delete':
+    $need(); if ($method !== 'POST') fail('Use POST', 405);
+    $id = (string)($in['id'] ?? ''); $st = settings(); $n = count($st['expenses'] ?? []);
+    $st['expenses'] = array_values(array_filter($st['expenses'] ?? [], fn($e) => $e['id'] !== $id));
+    if (count($st['expenses']) === $n) fail('Not found.', 404);
+    save_settings($st); json_out(['ok' => true]);
+
   case 'settings':
     $need(); if ($method !== 'POST') fail('Use POST', 405);
     $emails = array_values(array_unique(array_map('strtolower', array_filter(array_map('trim', (array)($in['alert_emails'] ?? [])), fn($e) => (bool)filter_var($e, FILTER_VALIDATE_EMAIL)))));

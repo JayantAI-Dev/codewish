@@ -129,6 +129,21 @@ td .sub{display:block;font-size:12.5px;color:var(--mute)}
 .emrow button{flex:none}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;font-size:14px;opacity:0;transition:.25s;z-index:20;pointer-events:none}
 .toast.on{opacity:1;transform:translateX(-50%)}
+/* expenses */
+.mkpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.mk{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:16px 18px}.mk span{display:block;font-size:13px;color:var(--mute);font-weight:600}.mk b{display:block;font:28px/1.2 'Young Serif',Georgia,serif;margin-top:4px}
+.mk.in b,.green{color:#1f7a4d}.mk.pos{background:#e3f4ea;border-color:#bfe3cd}.mk.neg{background:#fff1d6;border-color:#f3d9a4}.mk.neg b{color:#9a5b00}.mk.pos b{color:#1f7a4d}
+.mbar{height:16px;border-radius:99px;background:var(--paper);overflow:hidden;border:1px solid var(--line)}.mbar i{display:block;height:100%;background:linear-gradient(90deg,#c8365f,#1f7a4d);border-radius:99px}
+.mgrid{margin-top:16px}
+.mform{display:grid;gap:8px;margin:0 0 14px;padding:12px;background:var(--paper);border-radius:14px}
+.mform input,.mform select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;background:#fff}
+.mrow{display:flex;gap:8px}.mrow>*{flex:1;min-width:0}
+.mcats{display:grid;gap:8px;margin-bottom:12px}
+.mcat{display:grid;grid-template-columns:minmax(0,1.2fr) 1fr auto;gap:10px;align-items:center;font-size:14px}.mcb{height:8px;border-radius:99px;background:var(--paper);overflow:hidden}.mcb i{display:block;height:100%;background:var(--rose)}
+.mlist{display:grid}.mli{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14.5px}.mli:first-child{border-top:0}
+.mli .sub{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}.mr{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.mtot{display:flex;justify-content:space-between;border-top:2px solid var(--ink);margin-top:6px;padding-top:10px;font-size:15px}
+@media(max-width:760px){.mkpis{grid-template-columns:1fr 1fr}.mk b{font-size:22px}.secnav{grid-template-columns:repeat(6,1fr)}.secnav .l{font-size:10.5px}}
 /* sections + navigation */
 .hbtn{display:inline-flex;align-items:center;gap:6px}
 .secnav{display:flex;gap:6px;margin:-4px 0 16px;flex-wrap:wrap}
@@ -152,7 +167,7 @@ main{overflow-x:clip}
   .top{margin-bottom:12px}.top h1{font-size:24px}
   .seg{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}.seg::-webkit-scrollbar{display:none}
   .seg button{white-space:nowrap;padding:7px 12px;font-size:13.5px}
-  .secnav{position:fixed;left:0;right:0;bottom:0;z-index:9;margin:0;display:grid;grid-template-columns:repeat(5,1fr);gap:0;background:var(--bg);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px -18px rgba(42,13,24,.35)}
+  .secnav{position:fixed;left:0;right:0;bottom:0;z-index:9;margin:0;display:grid;grid-template-columns:repeat(6,1fr);gap:0;background:var(--bg);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px -18px rgba(42,13,24,.35)}
   .secnav button,.secnav a{flex-direction:column;gap:3px;border:0;background:none;border-radius:14px;padding:6px 2px;font-size:11.5px;color:var(--mute)}
   .secnav button.on{background:var(--paper);color:var(--wine)}
   .secnav .i{font-size:20px}
@@ -256,6 +271,7 @@ main{overflow-x:clip}
       <button data-s="orders"><span class="i">📦</span><span class="l">Orders</span><em id="navOrd" hidden></em></button>
       <button data-s="visitors"><span class="i">📈</span><span class="l">Visitors</span></button>
       <button data-s="journeys"><span class="i">📝</span><span class="l">Form</span><em id="navJr" hidden></em></button>
+      <button data-s="money"><span class="i">💸</span><span class="l">Expenses</span></button>
       <a href="/admin/circle/"><span class="i">💌</span><span class="l">Circle</span></a>
     </nav>
     <div data-sec="overview">
@@ -267,6 +283,26 @@ main{overflow-x:clip}
         <div class="legend" id="chartSum"></div></div>
       <div class="card"><h2>Where customers come from</h2><div id="sources"></div></div>
     </div>
+    </div>
+    <div data-sec="money" id="money">
+      <div class="mkpis" id="mKpis"></div>
+      <div class="card"><h2>Break-even</h2><div id="mBreak"></div></div>
+      <div class="grid2 mgrid">
+        <div class="card">
+          <div class="th"><h2>Money invested</h2><button class="btn sm" id="mAddBtn">+ Add expense</button></div>
+          <form id="mForm" hidden class="mform">
+            <input id="mLabel" placeholder="What was it for? e.g. Instagram ads" maxlength="80" required>
+            <div class="mrow"><input id="mAmt" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="Amount ₹" required>
+            <select id="mCat"><option>Marketing</option><option>Tools</option><option>Website</option><option>Design</option><option>Other</option></select>
+            <input id="mDate" type="date"></div>
+            <input id="mNote" placeholder="Note (optional)" maxlength="140">
+            <div class="mrow"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" id="mCancel">Cancel</button></div>
+          </form>
+          <div id="mCats" class="mcats"></div>
+          <div id="mList"></div>
+        </div>
+        <div class="card"><h2>Money earned</h2><p class="mute small" style="margin:-4px 0 10px">Every paid order (refunds left out), including paid change rounds.</p><div id="mInc"></div></div>
+      </div>
     </div>
     <div class="card trf" id="trf" data-sec="visitors">
       <div class="th"><h2>Visitors &amp; traffic</h2><span class="livep off" id="tLive"><i></i>Checking…</span></div>
@@ -387,7 +423,7 @@ function render(){
   $('kpis').innerHTML=K.map(([c,k,v,s,g,col])=>`<div class="kpi ${c} ${g?'click':''}" ${g?`data-g="${g}"`:''}><div class="k">${g&&GROUPS[g]?`<span class="dot" style="background:${GROUPS[g][1]}"></span>`:g==='paid'?`<span class="dot" style="background:${col}"></span>`:''}${esc(k)}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('');
   $('kpis').querySelectorAll('[data-g]').forEach(el=>el.onclick=()=>{tab=el.dataset.g;renderTable();goSec('orders')});
   {const pc=all.filter(o=>o.paid_at).length;$('sub').textContent=`${pc} paid order${pc===1?'':'s'} all time · ${inr(allLive.reduce((s,o)=>s+o.revenue,0))} total revenue`;}
-  renderChart(); renderSources(live); renderTable(); loadTraffic(); loadJourneys(); renderLatest();
+  renderChart(); renderSources(live); renderTable(); loadTraffic(); loadJourneys(); renderLatest(); if(SEC==='money') loadMoney();
   { const n=all.filter(o=>o.group==='progress'||o.group==='failed').length; $('navOrd').hidden=!n; $('navOrd').textContent=n; }
 }
 function renderChart(){
@@ -474,6 +510,32 @@ function renderTraffic(){
   $('tPages').innerHTML=TR.pages.length?`<div class="src"><span class="hd2">Page</span><span class="hd2 n">Views</span><span class="hd2 r">Visitors</span>${TR.pages.map(p=>`<div class="nm"><b>${esc(p.page)}</b><span class="track"><i style="width:${pv?p.views/pv*100:0}%"></i></span></div><span class="n">${num(p.views)}</span><span class="r">${num(p.visitors)}</span>`).join('')}</div>`:`<p class="mute" style="margin:0;font-size:14px">No visits yet in this period.</p>`;
   $('tDev').innerHTML=listRows(TR.devices,T.visitors,'Device')+(TR.countries.length?`<div class="codes"><b>Countries</b><br>${TR.countries.map(c=>`<span>${esc(c.name)} · ${num(c.n)}</span>`).join('')}</div>`:'');
 }
+/* ---- expenses & profit ---- */
+const rs=p=>'₹'+(p/100).toLocaleString('en-IN',{minimumFractionDigits:p%100?2:0,maximumFractionDigits:2});
+let MONEY=null;
+async function loadMoney(){ try{ MONEY=await api('expenses'); renderMoney(); }catch(e){ if(String(e.message).indexOf('login')<0) $('mList').innerHTML=`<p class="mute">${esc(e.message)}</p>`; } }
+function renderMoney(){
+  const M=MONEY, spent=M.expenses.reduce((a,e)=>a+e.paise,0)+M.circle, inc=M.income, net=inc-spent;
+  const roi=spent?Math.round(net/spent*1000)/10:0, avg=M.paid_orders?inc/M.paid_orders:0, toGo=Math.max(0,-net);
+  $('mKpis').innerHTML=[['Invested so far',rs(spent),'out'],['Income earned',rs(inc),'in'],[net>=0?'Profit':'Still to recover',rs(Math.abs(net)),net>=0?'pos':'neg'],['Return on investment',(roi>0?'+':'')+roi+'%',roi>=0?'pos':'neg']]
+    .map(([l,v,c])=>`<div class="mk ${c}"><span>${l}</span><b>${v}</b></div>`).join('');
+  const pct=spent?Math.min(100,inc/spent*100):100;
+  $('mBreak').innerHTML=`<div class="mbar"><i style="width:${pct.toFixed(1)}%"></i></div>
+    <p style="margin:10px 0 0">${net>=0?`🎉 <b>Broken even!</b> Income has covered every rupee invested, with ${rs(net)} profit.`:`<b>${pct.toFixed(0)}%</b> of the investment is back. ${rs(toGo)} to go${avg?`, about <b>${Math.ceil(toGo/avg)} more orders</b> at the current average of ${rs(Math.round(avg))} per order`:''}.`}</p>
+    <p class="mute small" style="margin:6px 0 0">${M.paid_orders} paid orders · Razorpay's fee (about 2%) is taken before money reaches your bank and isn't counted here.</p>`;
+  const cats={}; M.expenses.forEach(e=>cats[e.category]=(cats[e.category]||0)+e.paise); if(M.circle) cats['Dearest Circle payouts']=M.circle;
+  $('mCats').innerHTML=Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div class="mcat"><span>${esc(c)}</span><span class="mcb"><i style="width:${(v/spent*100).toFixed(1)}%"></i></span><b>${rs(v)}</b></div>`).join('');
+  const rows=[...M.expenses.map(e=>({...e,del:true})),...M.circle_rows.map(r=>({...r,category:'Dearest Circle'}))].sort((a,b)=>b.date.localeCompare(a.date));
+  $('mList').innerHTML=`<div class="mlist">${rows.map(e=>`<div class="mli"><div><b>${esc(e.label)}</b><span class="sub">${esc(e.category)} · ${new Date(e.date+'T12:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}${e.note?' · '+esc(e.note):''}</span></div><div class="mr"><b>${rs(e.paise)}</b>${e.del?`<button class="linkb" data-mdel="${esc(e.id)}" title="Delete">✕</button>`:''}</div></div>`).join('')}</div><div class="mtot"><span>Total invested</span><b>${rs(spent)}</b></div>`;
+  $('mInc').innerHTML=M.orders.length?`<div class="mlist">${M.orders.map(o=>`<div class="mli"><div><b>${esc(o.recipient)}</b><span class="sub">${esc(o.occasion)} · ${new Date(o.paid_at*1000).toLocaleDateString('en-IN',{day:'numeric',month:'short'})} · ${esc(o.ref)}</span></div><div class="mr"><b class="green">+${rs(o.paise)}</b></div></div>`).join('')}</div><div class="mtot"><span>Total income</span><b class="green">${rs(inc)}</b></div>`:'<p class="mute">No paid orders yet.</p>';
+}
+$('mAddBtn').onclick=()=>{ $('mForm').hidden=false; $('mDate').value=new Date().toISOString().slice(0,10); $('mLabel').focus(); };
+$('mCancel').onclick=()=>{ $('mForm').hidden=true; };
+$('mForm').addEventListener('submit',async e=>{ e.preventDefault();
+  try{ await api('expense_add',{label:$('mLabel').value,amount:$('mAmt').value,category:$('mCat').value,date:$('mDate').value,note:$('mNote').value});
+    $('mForm').reset(); $('mForm').hidden=true; loadMoney(); }catch(x){ alert(x.message); } });
+$('money').addEventListener('click',async e=>{ const b=e.target.closest('[data-mdel]'); if(!b) return;
+  if(!confirm('Delete this expense?')) return; try{ await api('expense_delete',{id:b.dataset.mdel}); loadMoney(); }catch(x){ alert(x.message); } });
 function renderLatest(){
   const L=DATA.orders.filter(o=>o.paid_at).sort((a,b)=>b.paid_at-a.paid_at).slice(0,5);
   $('latest').innerHTML=L.length?L.map(o=>`<button class="lrow" data-r="${esc(o.ref)}"><span class="lt"><b>${esc(o.recipient)}</b> <span class="mute">· ${esc(o.occasion)}</span><span class="sub">${esc(o.name)} · ${fmtDT(o.paid_at)}</span></span><span class="lr"><b>${inr(o.revenue||o.amount)}</b><span class="pill g-${o.group}">${esc(o.label)}</span></span></button>`).join('')
@@ -481,12 +543,14 @@ function renderLatest(){
 }
 /* ---- sections: Overview · Orders · Visitors · Form journeys ---- */
 let SEC=(()=>{try{return localStorage.getItem('dearest-sec')||'overview'}catch(e){return 'overview'}})();
-const SEC_T={overview:'Orders & revenue',orders:'All orders',visitors:'Visitors & traffic',journeys:'Form journeys'};
+const SEC_T={overview:'Orders & revenue',orders:'All orders',visitors:'Visitors & traffic',journeys:'Form journeys',money:'Expenses & profit'};
 function goSec(s,noScroll){
   SEC=SEC_T[s]?s:'overview'; try{localStorage.setItem('dearest-sec',SEC)}catch(e){}
   document.querySelectorAll('[data-sec]').forEach(el=>el.hidden=el.dataset.sec!==SEC);
   document.querySelectorAll('#secnav button').forEach(b=>b.classList.toggle('on',b.dataset.s===SEC));
   document.querySelector('#vDash .top h1').textContent=SEC_T[SEC];
+  { const sg=document.querySelector('#vDash .top .seg'); if(sg) sg.style.visibility=SEC==='money'?'hidden':''; }
+  if(SEC==='money'&&DATA) loadMoney();
   if(!noScroll) scrollTo({top:0,behavior:'smooth'});
 }
 $('secnav').addEventListener('click',e=>{const b=e.target.closest('button[data-s]'); if(b) goSec(b.dataset.s);});
