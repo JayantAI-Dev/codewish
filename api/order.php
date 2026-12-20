@@ -119,11 +119,13 @@ try {
   fail($e->getMessage());
 }
 
-$amount = price_for(count($sections), $occasion);
+$launch = launch_left() > 0;
+$amount = price_for(count($sections), $occasion, $launch);
+$listPrice = price_for(count($sections), $occasion, false);
 $order = ['ref'=>$ref,'token'=>bin2hex(random_bytes(16)),'created'=>time(),'status'=>'created',
   'name'=>$name,'email'=>$email,'phone'=>$phone,'occasion'=>$occasion,'occasion_other'=>$occOther,'recipient'=>$recipient,
   'needed_by'=>$needed,'vibe'=>$vibe,'sections'=>$sections,'story'=>$story,'slug'=>$slug,'files'=>$saved,'music'=>$music,'wedding'=>$wedding,'music_plan'=>['when'=>$mWhen,'after'=>$mAfter,'note'=>$mNote],'inspiration'=>['links'=>$inspo,'note'=>$inspoNote,'screenshot'=>$inspoFile],
-  'amount'=>$amount,'revisions'=>[],'emails'=>[],
+  'amount'=>$amount,'launch'=>$launch,'list_price'=>$listPrice,'revisions'=>[],'emails'=>[],
   'ref_source'=>$refSource,'ref_detail'=>$refDetail,'landing'=>$landing,'ip_hash'=>substr(hash('sha256', client_ip()), 0, 12)];
 try {
   $rz = rzp('POST', 'orders', ['amount'=>$amount * 100,'currency'=>'INR','receipt'=>$ref,'notes'=>['ref'=>$ref,'page'=>$slug]]);

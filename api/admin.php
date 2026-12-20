@@ -103,7 +103,7 @@ switch ($a) {
     foreach (glob(orders_dir() . '/*/order.json') ?: [] as $f) { $o = json_decode((string)file_get_contents($f), true); if ($o) $rows[] = admin_row($o); }
     usort($rows, fn($x, $y) => $y['created'] <=> $x['created']);
     json_out(['ok' => true, 'orders' => $rows, 'now' => time(), 'settings' => ['alert_emails' => owner_emails()],
-      'prices' => ['base' => BASE_PRICE, 'extra' => EXTRA_PRICE, 'revision' => REVISION_PRICE]]);
+      'launch_left' => launch_left(), 'prices' => ['base' => PRICE_REGULAR['Birthday surprise'], 'extra' => EXTRA_PRICE, 'revision' => REVISION_PRICE]]);
 
   case 'journeys':  // how far people got in the order form
     $need(); json_out(journeys_list((int)($_GET['days'] ?? 30)));

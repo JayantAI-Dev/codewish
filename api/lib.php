@@ -39,7 +39,31 @@ function json_out($data, int $code = 200): void {
 }
 function fail(string $msg, int $code = 400): void { json_out(['ok' => false, 'error' => $msg], $code); }
 
-function price_for(int $n, string $occasion = ''): int { return ($occasion === WEDDING ? WEDDING_PRICE : BASE_PRICE) + EXTRA_PRICE * max(0, $n - BASE_SECTIONS); }
+/* Starting price per occasion (includes 3 sections). LAUNCH prices apply to the first LAUNCH_SPOTS paid orders from LAUNCH_FROM. */
+const PRICE_REGULAR = ['Birthday surprise' => 199, 'Best friend' => 199, 'Apology' => 199, 'Farewell & thank you' => 199,
+  'Anniversary' => 499, 'Proposal' => 499, 'Wedding invite' => 1499, 'Something else' => 299];
+const PRICE_LAUNCH = ['Birthday surprise' => 149, 'Best friend' => 149, 'Apology' => 149, 'Farewell & thank you' => 149,
+  'Anniversary' => 249, 'Proposal' => 249, 'Wedding invite' => 499, 'Something else' => 299];
+const PRICE_CAP = 1999;                 // no page costs more than this, however many sections
+const LAUNCH_SPOTS = 10;
+const LAUNCH_FROM = 1797773400;         // Sun 20 Dec 2026, 7:00 pm IST
+/* How many launch-price spots are still open: counts paid (not refunded) launch-price orders since the launch. */
+function launch_left(): int {
+  static $left = null; if ($left !== null) return $left;
+  $used = 0;
+  foreach (glob(orders_dir() . '/*/order.json') ?: [] as $f) {
+    $o = json_decode((string)@file_get_contents($f), true) ?: [];
+    if (!empty($o['launch']) && !empty($o['paid_at']) && $o['paid_at'] >= LAUNCH_FROM && empty($o['refunded'])) $used++;
+  }
+  return $left = max(0, LAUNCH_SPOTS - $used);
+}
+function price_base(string $occasion, ?bool $launch = null): int {
+  $launch ??= launch_left() > 0;
+  return ($launch ? PRICE_LAUNCH : PRICE_REGULAR)[$occasion] ?? PRICE_REGULAR['Something else'];
+}
+function price_for(int $n, string $occasion = '', ?bool $launch = null): int {
+  return min(PRICE_CAP, price_base($occasion, $launch) + EXTRA_PRICE * max(0, $n - BASE_SECTIONS));
+}
 
 const MUSIC_WHEN = ['As the page opens','After a game or reveal','When a section appears','At the very end','You decide'];
 const VIBES = ['Fun and playful','Romantic','Emotional and heartfelt','Elegant and minimal','Surprise me'];
