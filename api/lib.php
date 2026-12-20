@@ -359,7 +359,7 @@ function mark_paid(string $ref, string $rzpOrderId, string $paymentId): array {
     $o = load_order($ref); if (!$o) throw new RuntimeException('Order not found');
     if (($o['rzp_order_id'] ?? '') === $rzpOrderId) {
       if ($o['status'] === 'created') {
-        $o['status'] = 'paid'; $o['paid_at'] = time(); $o['payment_id'] = $paymentId; $o['mail_pending'] = ['received', 'owner_new']; save_order($o);
+        $o['status'] = 'paid'; $o['paid_at'] = time(); $o['payment_id'] = $paymentId; $o['mail_pending'] = array_merge(['received', 'owner_new'], !empty($o['cupid']) && empty($o['cupid']['self']) ? ['cupid_used'] : []); save_order($o);
         after_response(fn() => send_pending_mails($ref));   // emails go out after the customer's browser has its answer
       }
       return $o;
@@ -407,6 +407,7 @@ function send_pending_mails(string $ref): void {
       $GLOBALS['MAIL_OK'] = 0;
       if ($k === 'received') { if (send_mail_ok(fn() => mail_order_received($o))) $o['emails']['received'] = time(); else continue; }
       if ($k === 'owner_new') { if (send_mail_ok(fn() => mail_owner_new_order($o))) $o['emails']['owner_new'] = time(); else continue; }
+      if ($k === 'cupid_used') { if (mail_cupid_used($o)) $o['emails']['cupid_used'] = time(); else continue; }
       $o['mail_pending'] = array_values(array_diff($o['mail_pending'], [$k])); save_order($o);
     }
   });
@@ -428,7 +429,7 @@ function mail_owner_new_order(array $o): void {
   notify_owner("💰 New order ₹{$o['amount']}: {$o['recipient']} ({$o['ref']})", mail_layout('New paid order · ₹' . (int)$o['amount'],
     '<p style="margin:0">' . h($o['name']) . ' ordered a ' . h($o['occasion']) . ' page for ' . h($o['recipient']) . '. It goes to the builder automatically.</p>', 'Open dashboard', SITE . '/admin/',
     ['owner' => true, 'kicker' => 'Owner alert', 'quote' => mb_substr($o['story'], 0, 600) . (mb_strlen($o['story']) > 600 ? '…' : ''),
-     'card' => ['Order' => h($o['ref']), 'Customer' => h($o['name']) . '<br>' . h($o['email']) . '<br>' . h($o['phone']), 'Page' => h(page_url($o)),
+     'card' => ['Order' => h($o['ref']), 'Customer' => h($o['name']) . '<br>' . h($o['email']) . '<br>' . h($o['phone']), 'Page' => h(page_url($o))] + (!empty($o['cupid']) ? ['Cupid code' => h($o['cupid']['code']) . (!empty($o['cupid']['self']) ? ' (own code, no reward)' : ' · reward ₹' . cupid_commission($o) . ' after delivery')] : []) + [
                 'Sections' => h(implode(', ', $o['sections'])), 'Uploads' => count($o['files'] ?? []) . ' photos' . (!empty($o['music']) ? ' · 1 song' : ''),
                 'Wedding' => !empty($o['wedding']) ? implode('<br>', array_map(fn($e) => h($e['name'] . ' · ' . date('j M', strtotime($e['date'])) . ($e['time'] ? ' ' . $e['time'] : '') . ' · ' . $e['venue']), $o['wedding']['events'])) : '—',
                 'Song plays' => !empty($o['music_plan']['when']) ? h($o['music_plan']['when'] . ($o['music_plan']['after'] ? ': ' . $o['music_plan']['after'] : '') . ($o['music_plan']['note'] ? ' (' . $o['music_plan']['note'] . ')' : '')) : '—',
@@ -488,3 +489,4 @@ function admin_row(array $o): array {
     'revisions'=>array_map(fn($r) => ['n'=>$r['n'],'text'=>$r['text'],'created'=>$r['created'],'paid'=>!empty($r['paid']),'status'=>$r['status']], $revs),
     'revise_url'=>$paid ? revise_url($o) : null];
 }
+require_once __DIR__ . '/cupid.php';

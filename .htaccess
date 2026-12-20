@@ -18,7 +18,7 @@ RewriteRule (^|/)\.(?!well-known/) - [F,L]
 # never serve repo notes, PHP helpers or anything named private
 RewriteRule (^|/)(README|readme)\.md$ - [F,L]
 RewriteRule \.(md|log|sql|bak|old|orig|swp|ini|env|lock|sh)$ - [F,L]
-RewriteRule ^api/(lib|push|stats)\.php$ - [F,L]
+RewriteRule ^api/(lib|push|stats|cupid)\.php$ - [F,L]
 RewriteRule (^|/)private(/|$) - [F,L]
 </IfModule>
 

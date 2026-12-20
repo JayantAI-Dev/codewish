@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cupid Club · Share Dearest, earn 10% · Dearest</title>
+<meta name="description" content="Join the Dearest Cupid Club. Share your code with friends and earn 10% of every order placed with it, paid every Friday.">
+<link rel="canonical" href="https://fromdearest.tech/cupid-club/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dearest">
+<meta property="og:locale" content="en_IN">
+<meta property="og:url" content="https://fromdearest.tech/cupid-club/">
+<meta property="og:title" content="Join the Dearest Cupid Club 💘">
+<meta property="og:description" content="Share your code, earn 10% of every order placed with it. Paid every Friday.">
+<meta property="og:image" content="https://fromdearest.tech/assets/og-dearest.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#5b1230">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--wine:#5b1230;--wine2:#7a1d42;--rose:#a3174a;--blush:#f9c6d3;--bg:#fffaf6;--paper:#fff0e6;--ink:#2a0d18;--mute:#6b4a55;--line:#f0d9cc;--dark:#3a0a1d}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16.5px/1.6 Figtree,system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:var(--rose)}[hidden]{display:none!important}
+header{background:var(--wine);padding:14px 20px}header a{color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:10px;font:22px 'Young Serif',Georgia,serif}header img{width:30px}
+.hero{background:radial-gradient(120% 90% at 50% 0%,#7a1d42 0%,#3a0a1d 70%);color:#fff;text-align:center;padding:clamp(40px,7vw,80px) 20px clamp(90px,10vw,120px);position:relative;overflow:hidden}
+.hero .badge{display:inline-flex;align-items:center;gap:8px;background:var(--blush);color:var(--dark);font-weight:800;font-size:13px;letter-spacing:.12em;text-transform:uppercase;padding:8px 16px;border-radius:99px}
+.hero h1{font:clamp(36px,7vw,64px)/1.05 'Young Serif',Georgia,serif;margin:18px auto 12px;max-width:14em}
+.hero h1 span{color:var(--blush)}
+.hero p{max-width:34em;margin:0 auto;font-size:clamp(16.5px,2vw,19px);opacity:.92}
+.hero img.h{position:absolute;opacity:.85;pointer-events:none}
+main{max-width:980px;margin:-70px auto 0;padding:0 18px 60px;position:relative}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.st{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 18px 40px -26px rgba(58,10,29,.45)}
+.st b{display:flex;align-items:center;gap:10px;font:19px/1.25 'Young Serif',Georgia,serif;margin-bottom:6px}
+.st b i{flex:none;font-style:normal;width:32px;height:32px;border-radius:50%;background:var(--wine);color:#fff;display:grid;place-items:center;font:700 15px Figtree,sans-serif}
+.st p{margin:0;color:var(--mute);font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:18px;margin-top:22px;align-items:start}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,3.4vw,34px)}
+h2{font:clamp(24px,3vw,30px)/1.2 'Young Serif',Georgia,serif;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+label{display:block;font-weight:700;font-size:14.5px;margin:14px 0 6px}label small{font-weight:500;color:var(--mute)}
+input[type=text],input[type=email]{width:100%;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;font:inherit;outline:none}
+input:focus{border-color:var(--wine)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.methods{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.methods label{margin:0;display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;cursor:pointer;font-weight:600}
+.methods label:has(input:checked){border-color:var(--wine);background:#fff5f8;box-shadow:0 0 0 3px rgba(91,18,48,.08)}
+.methods input{accent-color:var(--wine);width:18px;height:18px}
+.methods small{display:block;font-weight:500;color:var(--mute);font-size:12.5px}
+.agree{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:14px;color:var(--mute);margin-top:18px}
+.agree input{margin-top:3px;accent-color:var(--wine);width:18px;height:18px;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:18px;min-height:54px;border:0;border-radius:99px;background:var(--wine);color:#fff;font:700 17px Figtree,sans-serif;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--wine2)}.btn:disabled{opacity:.6;cursor:default}
+.btn.light{background:var(--blush);color:var(--dark)}
+.err{background:#fde4e4;color:#b4232f;border-radius:12px;padding:10px 14px;margin-top:14px;font-size:14.5px;font-weight:600}
+.hp{position:absolute;left:-9999px}
+.side h3{font:20px 'Young Serif',Georgia,serif;margin:0 0 10px}
+.side ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.side li{display:flex;gap:10px;font-size:15px}.side li span:first-child{flex:none}
+.ex{margin-top:16px;background:var(--wine);color:#fff;border-radius:18px;padding:16px 18px}
+.ex b{color:var(--blush)}.ex table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14.5px}.ex td{padding:5px 0;border-top:1px solid rgba(255,255,255,.15)}.ex td:last-child{text-align:right;font-weight:700;color:var(--blush)}
+.done{text-align:center}
+.code{display:inline-block;margin:14px 0 6px;font:clamp(34px,6vw,48px)/1 'Young Serif',Georgia,serif;letter-spacing:.08em;background:var(--paper);border:2px dashed var(--rose);color:var(--wine);border-radius:18px;padding:16px 24px}
+.share{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.share .btn{margin-top:0;min-height:48px;font-size:15px}
+.linkbox{margin-top:14px;font-size:14px;color:var(--mute);word-break:break-all}
+.faq{margin-top:22px}
+.faq details{border-top:1px solid var(--line);padding:14px 0}.faq details:first-of-type{border-top:0}
+.faq summary{font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}.faq summary::after{content:"+";color:var(--rose);font-size:20px;line-height:1}
+.faq details[open] summary::after{content:"–"}.faq p{margin:8px 0 0;color:var(--mute);font-size:15px}
+foot{display:block;text-align:center;font-size:13.5px;color:var(--mute);margin-top:26px}
+@media(max-width:760px){.steps{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.row2{grid-template-columns:1fr}main{margin-top:-60px}}
+@media(max-width:420px){.methods{grid-template-columns:1fr}.share{grid-template-columns:1fr}}
+</style><script>window.__dlu=location.href</script><script src="/t.js" async></script>
+</head><body>
+<header><a href="/"><img src="/assets/logo-heart.webp" alt="">Dearest</a></header>
+<section class="hero">
+  <img class="h" src="/assets/sparkle.webp" alt="" style="width:70px;left:8%;top:22%">
+  <img class="h" src="/assets/gift-heart.webp" alt="" style="width:130px;right:6%;top:30%;transform:rotate(10deg)">
+  <span class="badge">💘 Cupid Club</span>
+  <h1>Spread the love, <span>earn 10%</span> on every order.</h1>
+  <p>Join free in a minute. Share your code with friends and family, and every time someone orders a Dearest page with it, 10% of their order is yours, paid every Friday.</p>
+</section>
+<main>
+  <div class="steps">
+    <div class="st"><b><i>1</i>Join free</b><p>Tell us your name, email and how you'd like to be paid. Your code arrives in your inbox straight away.</p></div>
+    <div class="st"><b><i>2</i>Share your code</b><p>Send your link or code to anyone planning a birthday, proposal, anniversary or wedding.</p></div>
+    <div class="st"><b><i>3</i>Get paid on Friday</b><p>Once their website is delivered, your 10% is confirmed and paid every Friday between 8 and 10 pm.</p></div>
+  </div>
+
+  <div class="grid">
+    <div class="card" id="joinCard">
+      <form id="f" novalidate>
+        <h2>Become a Cupid</h2>
+        <p class="sub">Free to join. No targets, no fine print.</p>
+        <input class="hp" type="text" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="row2">
+          <div><label for="name">Your name</label><input type="text" id="name" autocomplete="name" maxlength="80" required></div>
+          <div><label for="email">Email <small>(your code is sent here)</small></label><input type="email" id="email" autocomplete="email" maxlength="120" required></div>
+        </div>
+        <label>How should we pay you?</label>
+        <div class="methods">
+          <label><input type="radio" name="method" value="upi" checked><span>UPI<small>GPay, PhonePe, Paytm</small></span></label>
+          <label><input type="radio" name="method" value="bank"><span>Bank transfer<small>Account number + IFSC</small></span></label>
+        </div>
+        <div id="upiBox"><label for="upi">UPI ID</label><input type="text" id="upi" placeholder="yourname@okaxis" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80"></div>
+        <div id="bankBox" hidden>
+          <label for="holder">Account holder's name</label><input type="text" id="holder" maxlength="80" autocomplete="off">
+          <div class="row2">
+            <div><label for="account">Account number</label><input type="text" id="account" inputmode="numeric" maxlength="22" autocomplete="off"></div>
+            <div><label for="account2">Type it again</label><input type="text" id="account2" inputmode="numeric" maxlength="22" autocomplete="off"></div>
+          </div>
+          <label for="ifsc">IFSC code</label><input type="text" id="ifsc" placeholder="HDFC0001234" maxlength="11" autocapitalize="characters" autocomplete="off">
+        </div>
+        <label class="agree"><input type="checkbox" id="agree"><span>I understand I earn 10% of each order placed with my code, confirmed once that website is successfully delivered and paid every Friday between 8 and 10 pm (IST). Own orders and refunded orders don't count.</span></label>
+        <div class="err" id="err" hidden></div>
+        <button class="btn" type="submit" id="go">Get my Cupid code 💘</button>
+      </form>
+      <div class="done" id="done" hidden>
+        <h2>You're a Cupid! 💘</h2>
+        <p class="sub" id="doneSub">Here's your code. We've also emailed it to you.</p>
+        <div class="code" id="code"></div>
+        <div class="share">
+          <a class="btn" id="wa" target="_blank" rel="noopener">Share on WhatsApp</a>
+          <button class="btn light" type="button" id="copy">Copy my link</button>
+        </div>
+        <p class="linkbox" id="linkTxt"></p>
+      </div>
+      <div class="done" id="exists" hidden>
+        <h2>You're already a Cupid 💘</h2>
+        <p class="sub">This email already has a Cupid code, so we've sent it to your inbox again. Check your spam folder if you can't see it.</p>
+      </div>
+    </div>
+
+    <aside class="card side">
+      <h3>The good bits</h3>
+      <ul>
+        <li><span>💰</span><span><b>10% of every order</b> placed with your code, no limit on how many.</span></li>
+        <li><span>✅</span><span>Your reward is confirmed as soon as the website is <b>successfully delivered</b>.</span></li>
+        <li><span>🗓️</span><span>Paid <b>every Friday, 8 to 10 pm</b>, to your UPI or bank account.</span></li>
+        <li><span>📩</span><span>We email you when your code is used, when your reward is confirmed and when it's paid.</span></li>
+      </ul>
+      <div class="ex"><b>What you could earn</b>
+        <table>
+          <tr><td>A birthday page</td><td id="e1">₹19.90 → ₹20</td></tr>
+          <tr><td>An anniversary or proposal</td><td id="e2">₹50</td></tr>
+          <tr><td>A wedding invite</td><td id="e3">₹150</td></tr>
+        </table>
+      </div>
+    </aside>
+  </div>
+
+  <div class="card faq">
+    <h2>Questions</h2>
+    <details><summary>How does my friend use my code?</summary><p>Send them your link: the code fills in by itself on the order form. Or they can type your code in the "Cupid code" box on the form.</p></details>
+    <details><summary>When exactly do I get paid?</summary><p>Your 10% is confirmed once the website ordered with your code has been successfully delivered. Every Friday between 8 and 10 pm (IST) we pay out everything confirmed till then, and email you when it's sent.</p></details>
+    <details><summary>Is there a limit?</summary><p>No. Every order placed with your code earns 10% of what that customer paid for their page.</p></details>
+    <details><summary>Can I use my own code?</summary><p>Your own orders don't earn a reward. The Cupid Club is for bringing in new people.</p></details>
+    <details><summary>What if an order is refunded?</summary><p>Refunded orders don't earn a reward. If a reward was already paid and the order is refunded later, that amount is taken off your next payout.</p></details>
+    <details><summary>Lost my code, or need to change my payout details?</summary><p>Fill in the form again with the same email and we'll resend your code. To change your UPI or bank details, email <a href="mailto:hello@fromdearest.tech">hello@fromdearest.tech</a> from that address.</p></details>
+  </div>
+  <foot>Your payout details are stored privately and used only to pay you. · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/">Back to Dearest</a></foot>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const meth=()=>document.querySelector('input[name=method]:checked').value;
+document.querySelectorAll('input[name=method]').forEach(r=>r.addEventListener('change',()=>{ $('upiBox').hidden=meth()!=='upi'; $('bankBox').hidden=meth()!=='bank'; }));
+$('ifsc').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/\s/g,'')});
+/* example earnings from the live prices */
+fetch('/api/pricing.php',{cache:'no-store'}).then(r=>r.json()).then(p=>{ if(!p||!p.regular) return; const pr=p.active?p.launch:p.regular, t=v=>'₹'+Math.round(v*.1).toLocaleString('en-IN');
+  $('e1').textContent=t(pr['Birthday surprise']); $('e2').textContent=t(pr['Anniversary']); $('e3').textContent=t(pr['Wedding invite']); }).catch(()=>{});
+{ const s=$('e1'); s.textContent='₹15'; $('e2').textContent='₹25'; $('e3').textContent='₹100'; }
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault(); const err=$('err'); err.hidden=true;
+  const body={name:$('name').value.trim(),email:$('email').value.trim(),method:meth(),upi:$('upi').value.trim(),holder:$('holder').value.trim(),
+    account:$('account').value.trim(),account2:$('account2').value.trim(),ifsc:$('ifsc').value.trim(),agree:$('agree').checked,website:$('website').value};
+  const bad=m=>{err.textContent=m; err.hidden=false;};
+  if(body.name.length<2) return bad('Please enter your name.');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email)) return bad('Please enter a valid email address.');
+  if(body.method==='upi'&&!/^[\w.-]{2,}@[a-zA-Z][\w.]{1,}$/.test(body.upi)) return bad('Please check your UPI ID. It looks like name@okaxis.');
+  if(body.method==='bank'){ if(body.holder.length<2) return bad("Please enter the account holder's name."); if(!/^\d{9,18}$/.test(body.account.replace(/\s/g,''))) return bad('Please check the account number (9 to 18 digits).');
+    if(body.account.replace(/\s/g,'')!==body.account2.replace(/\s/g,'')) return bad('The two account numbers do not match.'); if(!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(body.ifsc)) return bad('Please check the IFSC code. It looks like HDFC0001234.'); }
+  if(!body.agree) return bad('Please tick the box to accept the Cupid Club terms.');
+  const b=$('go'); b.disabled=true; b.textContent='Creating your code…';
+  try{
+    const r=await fetch('/api/club.php?a=join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({ok:false,error:'Something went wrong. Please try again.'}));
+    if(!j.ok) throw new Error(j.error||'Something went wrong. Please try again.');
+    $('f').hidden=true;
+    if(!j.new){ $('exists').hidden=false; return; }
+    $('done').hidden=false; $('code').textContent=j.code; $('linkTxt').textContent=j.link.replace('https://','');
+    const msg=`Planning something special for someone you love? 💘 Dearest makes a personal little website for them: photos, your song, games and motion magic, ready in 4 hours. Use my code ${j.code}: ${j.link}`;
+    $('wa').href='https://wa.me/?text='+encodeURIComponent(msg);
+    $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(j.link);$('copy').textContent='Copied! ✓'}catch(x){$('copy').textContent=j.link}};
+    $('joinCard').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(x){ bad(x.message); b.disabled=false; b.textContent='Get my Cupid code 💘'; }
+});
+</script>
+</body></html>

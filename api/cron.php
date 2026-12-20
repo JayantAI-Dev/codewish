@@ -99,6 +99,7 @@ foreach (glob(orders_dir() . '/*/order.json') ?: [] as $f) {
           mail_ready($o);
           $o['status'] = 'delivered'; $o['delivered_at'] = time(); unset($o['needs_help']); save_order($o); $log("$ref delivered and emailed");
           mail_owner_delivered($o);
+          if (!empty($o['cupid']) && empty($o['cupid']['self']) && empty($o['emails']['cupid_earned']) && mail_cupid_earned($o)) { $o['emails']['cupid_earned'] = time(); save_order($o); }
         }
         return;
       }
@@ -122,6 +123,22 @@ foreach (glob(orders_dir() . '/*/order.json') ?: [] as $f) {
     });
   } catch (Throwable $e) { $log("$ref ERROR " . $e->getMessage()); }
 }
+/* Cupid Club: every Friday from 8 pm IST, one reminder to the team with who to pay and how much */
+try {
+  $now = new DateTimeImmutable('now', new DateTimeZone('Asia/Kolkata'));
+  $wk = $now->format('o-W'); $st = settings();
+  if ($now->format('N') === '5' && (int)$now->format('G') >= 20 && (int)$now->format('G') < 22 && ($st['cupid_friday'] ?? '') !== $wk) {
+    $st['cupid_friday'] = $wk; save_settings($st);
+    $led = cupid_ledger(); $rows = []; $total = 0;
+    foreach (cupid_all() as $m) { $s = cupid_summary($m, $led[$m['code']] ?? []); if ($s['due'] > 0) { $rows[$m['name'] . ' · ' . $m['code']] = '₹' . $s['due'] . '<br><span style="font-weight:400;color:#6b4a55">' . h(cupid_payout_text($m)) . '</span>'; $total += $s['due']; } }
+    if ($rows) { $log('cupid friday reminder: ' . count($rows) . " people, ₹$total");
+      notify_owner('💘 Cupid payouts today: ' . count($rows) . ' ' . (count($rows) === 1 ? 'person' : 'people') . ", ₹$total", mail_layout('Cupid Club payouts due',
+        '<p style="margin:0">It is payout Friday. Please send these between 8 and 10 pm, then press <b>Mark paid</b> for each person on the Cupid Club page so they get a confirmation email.</p>',
+        'Open Cupid Club', SITE . '/admin/cupid/', ['owner' => true, 'kicker' => 'Owner alert', 'card' => $rows + ['Total' => "₹$total"]]),
+        count($rows) . " Cupids to pay, ₹$total in total.");
+    }
+  }
+} catch (Throwable $e) { $log('cupid friday ERROR ' . $e->getMessage()); }
 foreach ($GLOBALS['OWED_MAIL'] as $r) { try { send_pending_mails($r); } catch (Throwable $e) { $log("$r owed mail ERROR " . $e->getMessage()); } }
 try { journey_reminders($log); } catch (Throwable $e) { $log('reminders ERROR ' . $e->getMessage()); }
 $log('done');

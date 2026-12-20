@@ -111,6 +111,53 @@ switch ($a) {
   case 'traffic':   // visitors and traffic for the last N days
     $need(); json_out(stats_summary((int)($_GET['days'] ?? 30)));
 
+  case 'cupid':   // Cupid Club: every member, their orders and money
+    $need();
+    $led = cupid_ledger(); $out = []; $tot = ['members' => 0, 'orders' => 0, 'earned' => 0, 'pending' => 0, 'paid' => 0, 'due' => 0];
+    foreach (cupid_all() as $m) {
+      $orders = $led[$m['code']] ?? []; $s = cupid_summary($m, $orders);
+      $out[] = ['code' => $m['code'], 'name' => $m['name'], 'email' => $m['email'], 'joined' => $m['joined'], 'paused' => !empty($m['paused']),
+        'payout' => cupid_payout_text($m), 'method' => $m['method'], 'upi' => $m['upi'] ?? '', 'bank' => $m['bank'] ?? null,
+        'payouts' => array_reverse($m['payouts'] ?? []), 'orders' => $orders, 'order_count' => $s['orders']] + $s;
+      $tot['members']++; foreach (['orders', 'earned', 'pending', 'paid'] as $k) $tot[$k] += $s[$k]; $tot['due'] += max(0, $s['due']);
+    }
+    usort($out, fn($a, $b) => [$b['due'], $b['earned'], $b['joined']] <=> [$a['due'], $a['earned'], $a['joined']]);
+    $next = new DateTimeImmutable('now', new DateTimeZone('Asia/Kolkata'));
+    if (!($next->format('N') === '5' && (int)$next->format('G') < 22)) $next = $next->modify('next friday');
+    json_out(['ok' => true, 'members' => $out, 'totals' => $tot, 'rate' => CUPID_RATE, 'next_payout' => $next->format('D j M') . ', 8 to 10 pm']);
+
+  case 'cupid_pay':   // record a payout you have just sent (and email the member)
+    $need(); if ($method !== 'POST') fail('Use POST', 405);
+    $code = cupid_norm((string)($in['code'] ?? '')); $amt = (int)($in['amount'] ?? 0); $note = clean((string)($in['note'] ?? ''), 80);
+    $m = cupid_find($code); if (!$m) fail('Member not found.', 404);
+    if ($amt < 1) fail('Enter the amount you sent.');
+    $m = cupid_update(function (array &$all) use ($code, $amt, $note) {   // checked inside the lock, so a double click can't pay twice
+      $s = cupid_summary($all[$code], cupid_ledger()[$code] ?? []);
+      if ($amt > $s['due']) return null;
+      $all[$code]['payouts'][] = ['amount' => $amt, 'at' => time(), 'note' => $note]; return $all[$code];
+    });
+    if (!$m) fail('That is more than this member is owed right now. Refresh the page and check the amount.');
+    mail_cupid_paid($m, $amt, $note);
+    json_out(['ok' => true]);
+
+  case 'cupid_undo':   // remove a payout recorded by mistake
+    $need(); if ($method !== 'POST') fail('Use POST', 405);
+    $code = cupid_norm((string)($in['code'] ?? '')); $at = (int)($in['at'] ?? 0);
+    $done = cupid_update(function (array &$all) use ($code, $at) {
+      if (!isset($all[$code])) return false; $n = count($all[$code]['payouts'] ?? []);
+      $all[$code]['payouts'] = array_values(array_filter($all[$code]['payouts'] ?? [], fn($p) => (int)$p['at'] !== $at));
+      return count($all[$code]['payouts']) < $n;
+    });
+    if (!$done) fail('Payout not found.', 404);
+    json_out(['ok' => true]);
+
+  case 'cupid_pause':   // a paused code stops working for new orders (rewards already earned stay)
+    $need(); if ($method !== 'POST') fail('Use POST', 405);
+    $code = cupid_norm((string)($in['code'] ?? '')); $on = !empty($in['paused']);
+    $ok = cupid_update(function (array &$all) use ($code, $on) { if (!isset($all[$code])) return false; if ($on) $all[$code]['paused'] = time(); else unset($all[$code]['paused']); return true; });
+    if (!$ok) fail('Member not found.', 404);
+    json_out(['ok' => true]);
+
   case 'refund':   // mark/unmark refunded (do the actual refund in the Razorpay dashboard)
     $need(); if ($method !== 'POST') fail('Use POST', 405);
     $ref = (string)($in['ref'] ?? ''); $on = !empty($in['on']);
