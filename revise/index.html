@@ -58,7 +58,7 @@ function render(d, note){
   const hist = d.history.length ? `<h2 style="font:20px Georgia,serif;margin:22px 0 0">Your changes</h2><ol>${d.history.map(h=>`<li>${esc(h.text)}<small>${esc(h.status)}</small></li>`).join('')}</ol>` : '';
   let form;
   if (!d.delivered) form = `<p class="ok">Your page is still being made. You can ask for changes as soon as it is delivered.</p>`;
-  else if (!d.open) form = `<p class="ok" style="background:#fde4e4;border-color:#f5c2c7;color:#8a1230"><b>Your page is final.</b> Changes and refund requests were possible for 2 hours after delivery, until ${esc(d.deadline)}. That window has closed, so no more edits can be made. We hope they love it! 💌</p>`;
+  else if (!d.open) form = `<p class="ok" style="background:#fde4e4;border-color:#f5c2c7;color:#8a1230"><b>Your page is now locked.</b> Changes and refund requests were possible for 2 hours from when you first opened your page, until ${esc(d.deadline)}. That window has closed, so changes can't be sent from here and refunds can't be claimed.<br><br>Need something changed? Email <a href="mailto:hello@fromdearest.tech?subject=${encodeURIComponent('Change request '+d.ref)}">hello@fromdearest.tech</a> with your order number (${esc(d.ref)}) and we'll see what we can do. 💌</p>`;
   else if (d.pending) form = `<p class="ok">Your last change is being made right now. We will email you when it is live, and then you can send the next one.</p>`;
   else form = `<label for="t" style="display:block;font-weight:700;margin:18px 0 8px">What would you like changed?</label>
       <textarea id="t" placeholder="Be as specific as you can, e.g. 'Change the photo in the letter section to a smiling one' or 'Fix the spelling of her name in the title'"></textarea>
@@ -66,10 +66,11 @@ function render(d, note){
       <div class="row"><button class="btn" id="send">${d.free_left>0?'Send my change (free)':'Pay ₹'+d.price+' and send'}</button></div>`;
   const closed = d.delivered && !d.open;
   box.innerHTML = `${closed?'':`<p><span class="pill">${d.free_left} of 3 free changes left</span></p>`}
-    <h1>${closed?'Your page for '+esc(d.recipient)+' is final':'Changes to your page for '+esc(d.recipient)}</h1>
+    <h1>${closed?'Your page for '+esc(d.recipient)+' is locked':'Changes to your page for '+esc(d.recipient)}</h1>
     ${closed?'':`<p class="mute">Hi ${esc(d.name)}! ${d.free_left>0?`Your next ${d.free_left>1?d.free_left+' changes are':'change is'} free.`:`You have used your free changes. Each extra round is ₹${d.price}.`}</p>`}
-    ${d.delivered&&d.open?`<p class="ok" style="background:#fff1d6;border-color:#f3d9a4;color:#7a4a00">⏰ You can send changes until <b>${esc(d.deadline)}</b> (about ${d.left_min>=60?Math.floor(d.left_min/60)+' h '+(d.left_min%60)+' min':d.left_min+' min'} left). After that your page is final: no edits and no refunds.</p>`:''}
-    ${d.delivered?`<div class="row"><a class="btn ghost" href="${esc(d.url)}" target="_blank" rel="noopener">Open the page ↗</a></div>`:''}
+    ${d.delivered&&d.open?(d.started?`<p class="ok" style="background:#fff1d6;border-color:#f3d9a4;color:#7a4a00">⏰ You can send changes until <b>${esc(d.deadline)}</b> (about ${d.left_min>=60?Math.floor(d.left_min/60)+' h '+(d.left_min%60)+' min':d.left_min+' min'} left). After that your page is locked: no refunds, and later edits only by emailing us.</p>`
+      :`<p class="ok" style="background:#fff1d6;border-color:#f3d9a4;color:#7a4a00">⏰ Your 2-hour window for changes and refunds starts the first time you open your page (or automatically at ${esc(d.auto)}). After that your page is locked.</p>`):''}
+    ${d.delivered?`<div class="row"><a class="btn ghost" href="${esc(d.open_url||d.url)}" target="_blank" rel="noopener">Open the page ↗</a></div>`:''}
     ${note?`<p class="ok">${note}</p>`:''}${form}${hist}`;
   const b = document.getElementById('send'); if (!b) return;
   b.onclick = async () => {
