@@ -19,6 +19,8 @@ RewriteRule (^|/)\.(?!well-known/) - [F,L]
 RewriteRule (^|/)(README|readme)\.md$ - [F,L]
 RewriteRule \.(md|log|sql|bak|old|orig|swp|ini|env|lock|sh)$ - [F,L]
 RewriteRule ^api/(lib|push|stats|cupid)\.php$ - [F,L]
+RewriteRule ^cupid-club/?$ /circle/ [R=301,L]
+RewriteRule ^admin/cupid/?$ /admin/circle/ [R=301,L]
 RewriteRule (^|/)private(/|$) - [F,L]
 </IfModule>
 

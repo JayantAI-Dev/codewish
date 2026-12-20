@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cupid Club · Share Dearest, earn 10% · Dearest</title>
-<meta name="description" content="Join the Dearest Cupid Club. Share your code with friends and earn 10% of every order placed with it, paid every Friday.">
-<link rel="canonical" href="https://fromdearest.tech/cupid-club/">
+<title>Dearest Circle · Share the love, earn 10%</title>
+<meta name="description" content="Join the Dearest Circle. Share your code with friends and earn 10% of every order placed with it, paid every Friday.">
+<link rel="canonical" href="https://fromdearest.tech/circle/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dearest">
 <meta property="og:locale" content="en_IN">
-<meta property="og:url" content="https://fromdearest.tech/cupid-club/">
-<meta property="og:title" content="Join the Dearest Cupid Club 💘">
+<meta property="og:url" content="https://fromdearest.tech/circle/">
+<meta property="og:title" content="Join the Dearest Circle 💌">
 <meta property="og:description" content="Share your code, earn 10% of every order placed with it. Paid every Friday.">
 <meta property="og:image" content="https://fromdearest.tech/assets/og-dearest.jpg">
 <meta property="og:image:width" content="1200">
@@ -81,7 +81,7 @@ foot{display:block;text-align:center;font-size:13.5px;color:var(--mute);margin-t
 <section class="hero">
   <img class="h" src="/assets/sparkle.webp" alt="" style="width:70px;left:8%;top:22%">
   <img class="h" src="/assets/gift-heart.webp" alt="" style="width:130px;right:6%;top:30%;transform:rotate(10deg)">
-  <span class="badge">💘 Cupid Club</span>
+  <span class="badge">💌 Dearest Circle</span>
   <h1>Spread the love, <span>earn 10%</span> on every order.</h1>
   <p>Join free in a minute. Share your code with friends and family, and every time someone orders a Dearest page with it, 10% of their order is yours, paid every Friday.</p>
 </section>
@@ -95,7 +95,7 @@ foot{display:block;text-align:center;font-size:13.5px;color:var(--mute);margin-t
   <div class="grid">
     <div class="card" id="joinCard">
       <form id="f" novalidate>
-        <h2>Become a Cupid</h2>
+        <h2>Join the Circle</h2>
         <p class="sub">Free to join. No targets, no fine print.</p>
         <input class="hp" type="text" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="row2">
@@ -118,10 +118,10 @@ foot{display:block;text-align:center;font-size:13.5px;color:var(--mute);margin-t
         </div>
         <label class="agree"><input type="checkbox" id="agree"><span>I understand I earn 10% of each order placed with my code, confirmed once that website is successfully delivered and paid every Friday between 8 and 10 pm (IST). Own orders and refunded orders don't count.</span></label>
         <div class="err" id="err" hidden></div>
-        <button class="btn" type="submit" id="go">Get my Cupid code 💘</button>
+        <button class="btn" type="submit" id="go">Get my Circle code 💌</button>
       </form>
       <div class="done" id="done" hidden>
-        <h2>You're a Cupid! 💘</h2>
+        <h2>Welcome to the Circle! 💌</h2>
         <p class="sub" id="doneSub">Here's your code. We've also emailed it to you.</p>
         <div class="code" id="code"></div>
         <div class="share">
@@ -131,8 +131,8 @@ foot{display:block;text-align:center;font-size:13.5px;color:var(--mute);margin-t
         <p class="linkbox" id="linkTxt"></p>
       </div>
       <div class="done" id="exists" hidden>
-        <h2>You're already a Cupid 💘</h2>
-        <p class="sub">This email already has a Cupid code, so we've sent it to your inbox again. Check your spam folder if you can't see it.</p>
+        <h2>You're already in the Circle 💌</h2>
+        <p class="sub">This email is already in the Dearest Circle, so we've sent your code to your inbox again. Check your spam folder if you can't see it.</p>
       </div>
     </div>
 
@@ -156,10 +156,10 @@ foot{display:block;text-align:center;font-size:13.5px;color:var(--mute);margin-t
 
   <div class="card faq">
     <h2>Questions</h2>
-    <details><summary>How does my friend use my code?</summary><p>Send them your link: the code fills in by itself on the order form. Or they can type your code in the "Cupid code" box on the form.</p></details>
+    <details><summary>How does my friend use my code?</summary><p>Send them your link: the code fills in by itself on the order form. Or they can type your code in the "Circle code" box on the form.</p></details>
     <details><summary>When exactly do I get paid?</summary><p>Your 10% is confirmed once the website ordered with your code has been successfully delivered. Every Friday between 8 and 10 pm (IST) we pay out everything confirmed till then, and email you when it's sent.</p></details>
     <details><summary>Is there a limit?</summary><p>No. Every order placed with your code earns 10% of what that customer paid for their page.</p></details>
-    <details><summary>Can I use my own code?</summary><p>Your own orders don't earn a reward. The Cupid Club is for bringing in new people.</p></details>
+    <details><summary>Can I use my own code?</summary><p>Your own orders don't earn a reward. The Dearest Circle is for bringing in new people.</p></details>
     <details><summary>What if an order is refunded?</summary><p>Refunded orders don't earn a reward. If a reward was already paid and the order is refunded later, that amount is taken off your next payout.</p></details>
     <details><summary>Lost my code, or need to change my payout details?</summary><p>Fill in the form again with the same email and we'll resend your code. To change your UPI or bank details, email <a href="mailto:hello@fromdearest.tech">hello@fromdearest.tech</a> from that address.</p></details>
   </div>
@@ -184,7 +184,7 @@ $('f').addEventListener('submit',async e=>{
   if(body.method==='upi'&&!/^[\w.-]{2,}@[a-zA-Z][\w.]{1,}$/.test(body.upi)) return bad('Please check your UPI ID. It looks like name@okaxis.');
   if(body.method==='bank'){ if(body.holder.length<2) return bad("Please enter the account holder's name."); if(!/^\d{9,18}$/.test(body.account.replace(/\s/g,''))) return bad('Please check the account number (9 to 18 digits).');
     if(body.account.replace(/\s/g,'')!==body.account2.replace(/\s/g,'')) return bad('The two account numbers do not match.'); if(!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(body.ifsc)) return bad('Please check the IFSC code. It looks like HDFC0001234.'); }
-  if(!body.agree) return bad('Please tick the box to accept the Cupid Club terms.');
+  if(!body.agree) return bad('Please tick the box to accept the Dearest Circle terms.');
   const b=$('go'); b.disabled=true; b.textContent='Creating your code…';
   try{
     const r=await fetch('/api/club.php?a=join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -193,11 +193,11 @@ $('f').addEventListener('submit',async e=>{
     $('f').hidden=true;
     if(!j.new){ $('exists').hidden=false; return; }
     $('done').hidden=false; $('code').textContent=j.code; $('linkTxt').textContent=j.link.replace('https://','');
-    const msg=`Planning something special for someone you love? 💘 Dearest makes a personal little website for them: photos, your song, games and motion magic, ready in 4 hours. Use my code ${j.code}: ${j.link}`;
+    const msg=`Planning something special for someone you love? 💌 Dearest makes a personal little website for them: photos, your song, games and motion magic, ready in 4 hours. Use my code ${j.code}: ${j.link}`;
     $('wa').href='https://wa.me/?text='+encodeURIComponent(msg);
     $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(j.link);$('copy').textContent='Copied! ✓'}catch(x){$('copy').textContent=j.link}};
     $('joinCard').scrollIntoView({behavior:'smooth',block:'start'});
-  }catch(x){ bad(x.message); b.disabled=false; b.textContent='Get my Cupid code 💘'; }
+  }catch(x){ bad(x.message); b.disabled=false; b.textContent='Get my Circle code 💌'; }
 });
 </script>
 </body></html>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<title>Cupid Club · Dearest Admin</title>
+<title>Dearest Circle · Dearest Admin</title>
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/admin/manifest.webmanifest"><meta name="theme-color" content="#5b1230">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -61,7 +61,7 @@ dialog input{width:100%;background:#fff;border:1.5px solid var(--line);border-ra
   <span class="sp"></span><a class="hbtn" href="/admin/">← Orders dashboard</a>
 </div></header>
 <main>
-  <div class="top"><div><h1>💘 Cupid Club</h1><p class="mute" style="margin:4px 0 0">Members earn <b id="rate">10</b>% of each order placed with their code, confirmed once the page is delivered. <a href="/cupid-club/" target="_blank">Public sign-up page ↗</a></p></div>
+  <div class="top"><div><h1>💌 Dearest Circle</h1><p class="mute" style="margin:4px 0 0">Members earn <b id="rate">10</b>% of each order placed with their code, confirmed once the page is delivered. <a href="/circle/" target="_blank">Public sign-up page ↗</a></p></div>
     <button class="btn ghost sm" id="reload">Refresh</button></div>
   <div class="payday" id="payday"></div>
   <div class="kpis" id="kpis"></div>
@@ -101,7 +101,7 @@ function render(){
   $('payday').innerHTML=`🗓️ Next payout: <b>${esc(D.next_payout)}</b> · ${owe.length?`${owe.length} ${owe.length===1?'person':'people'} to pay, ${inr(T.due)} in total`:'nobody is owed anything right now'}`;
   $('kpis').innerHTML=[['Members',T.members],['Orders with a code',T.orders],['Waiting for delivery',inr(T.pending)],['Paid so far',inr(T.paid)],['Due now',inr(T.due),'due']]
     .map(([l,v,c])=>`<div class="kpi ${c||''}"><b>${v}</b><span>${l}</span></div>`).join('');
-  if(!D.members.length){ $('rows').innerHTML=`<tr><td colspan="8" class="empty">No Cupids yet. Share <a href="/cupid-club/" target="_blank">fromdearest.tech/cupid-club</a> to get the first ones.</td></tr>`; return; }
+  if(!D.members.length){ $('rows').innerHTML=`<tr><td colspan="8" class="empty">No members yet. Share <a href="/circle/" target="_blank">fromdearest.tech/circle</a> to get the first ones.</td></tr>`; return; }
   $('rows').innerHTML=D.members.map(m=>{
     const row=`<tr class="m" data-c="${esc(m.code)}"><td><b>${esc(m.name)}</b>${m.paused?' <span class="pill s-paused">Paused</span>':''}<br><span class="mute small">${esc(m.email)} · joined ${dt(m.joined)}</span></td>
       <td class="code">${esc(m.code)}</td><td>${m.order_count}<br><span class="mute small">${m.delivered} delivered</span></td>

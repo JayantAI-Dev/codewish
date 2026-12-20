@@ -111,7 +111,7 @@ switch ($a) {
   case 'traffic':   // visitors and traffic for the last N days
     $need(); json_out(stats_summary((int)($_GET['days'] ?? 30)));
 
-  case 'cupid':   // Cupid Club: every member, their orders and money
+  case 'cupid':   // Dearest Circle: every member, their orders and money
     $need();
     $led = cupid_ledger(); $out = []; $tot = ['members' => 0, 'orders' => 0, 'earned' => 0, 'pending' => 0, 'paid' => 0, 'due' => 0];
     foreach (cupid_all() as $m) {

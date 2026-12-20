@@ -1,5 +1,5 @@
 <?php
-/* Public Cupid Club endpoint.
+/* Public Dearest Circle endpoint.
    POST ?a=join   name, email, method (upi|bank) + details  -> creates a member and emails their code
    GET  ?a=check&code=XXXX                                   -> is this a valid code? (first name only, for the order form) */
 declare(strict_types=1);
@@ -23,7 +23,7 @@ $g = fn(string $k, int $max) => clean((string)($in[$k] ?? ''), $max);
 $name = $g('name', 80); $email = strtolower($g('email', 120)); $method = $g('method', 10);
 if (mb_strlen($name) < 2) fail('Please enter your name.');
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) fail('Please enter a valid email address. Your code is sent there.');
-if (empty($in['agree'])) fail('Please tick the box to accept the Cupid Club terms.');
+if (empty($in['agree'])) fail('Please tick the box to accept the Dearest Circle terms.');
 
 if ($method === 'upi') {
   $upi = strtolower(preg_replace('/\s+/', '', $g('upi', 80)) ?? '');
@@ -45,8 +45,8 @@ if ($method === 'upi') {
   return [$all[$code], true];
 });
 mail_cupid_welcome($member);
-if ($isNew) notify_owner("💘 New Cupid: {$member['name']} ({$member['code']})", mail_layout('New Cupid Club member',
-  '<p style="margin:0">' . h($member['name']) . ' just joined the Cupid Club.</p>', 'Open Cupid Club', SITE . '/admin/cupid/',
+if ($isNew) notify_owner("💌 New Circle member: {$member['name']} ({$member['code']})", mail_layout('New Dearest Circle member',
+  '<p style="margin:0">' . h($member['name']) . ' just joined the Dearest Circle.</p>', 'Open Dearest Circle', SITE . '/admin/circle/',
   ['owner' => true, 'kicker' => 'Owner alert', 'card' => ['Name' => h($member['name']), 'Code' => h($member['code']), 'Payout' => h(cupid_payout_short($member))]]),
   "{$member['name']} joined with code {$member['code']}.");
 

@@ -1,15 +1,15 @@
 <?php
-/* Cupid Club: people share their code, and earn 10% of every order placed with it,
+/* Dearest Circle: people share their code, and earn 10% of every order placed with it,
    once that page is delivered. Paid out by the team every Friday, 8 to 10 pm IST.
    Members and payouts live in ../private/cupid.json. Earnings are always worked out from the orders themselves,
    so a refund or a late delivery can never leave the numbers out of step. Not reachable from the web (.htaccess). */
 declare(strict_types=1);
 require_once __DIR__ . '/lib.php';
 
-const CUPID_NAME = 'Cupid Club';
+const CUPID_NAME = 'Dearest Circle';
 const CUPID_RATE = 10;                       // percent of the order amount
 const CUPID_CODE_CHARS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';   // no 0/O, 1/I/L mix-ups
-const CUPID_PAGE = SITE . '/cupid-club/';
+const CUPID_PAGE = SITE . '/circle/';
 
 function cupid_file(): string { return priv_dir() . '/cupid.json'; }
 function cupid_all(): array { $f = cupid_file(); return is_file($f) ? (json_decode((string)file_get_contents($f), true) ?: []) : []; }
@@ -88,17 +88,17 @@ function cupid_terms_html(): string {
 }
 function mail_cupid_welcome(array $m): void {
   $link = SITE . '/?ref=' . rawurlencode($m['code']);
-  send_mail($m['email'], "💘 Welcome to the " . CUPID_NAME . "! Your code is {$m['code']}", mail_layout('Your Cupid code',
-    '<p style="margin:0">Hi ' . h(explode(' ', $m['name'])[0]) . ', you are officially a Cupid! Share your code with friends and family. Every time someone orders a Dearest page with it, you earn <b>' . CUPID_RATE . '% of their order</b>.</p>',
+  send_mail($m['email'], "💌 Welcome to the " . CUPID_NAME . "! Your code is {$m['code']}", mail_layout('Your Circle code',
+    '<p style="margin:0">Hi ' . h(explode(' ', $m['name'])[0]) . ', you are now part of the Dearest Circle! Share your code with friends and family. Every time someone orders a Dearest page with it, you earn <b>' . CUPID_RATE . '% of their order</b>.</p>',
     'Share your link', $link,
-    ['kicker' => CUPID_NAME, 'hero' => 'gift', 'pre' => "Your Cupid code is {$m['code']}. Share it and earn " . CUPID_RATE . '% on every order.',
+    ['kicker' => CUPID_NAME, 'hero' => 'gift', 'pre' => "Your Circle code is {$m['code']}. Share it and earn " . CUPID_RATE . '% on every order.',
      'card' => ['Your code' => '<span style="font-size:22px;letter-spacing:2px">' . h($m['code']) . '</span>', 'Your link' => '<a href="' . h($link) . '" style="color:#a3174a">' . h(str_replace('https://', '', $link)) . '</a>',
        'You earn' => CUPID_RATE . '% of every order placed with your code', 'Payout to' => h(cupid_payout_short($m)), 'Payout day' => 'Every Friday, 8 to 10 pm, after the website is delivered'],
-     'after' => '<p style="margin:20px 0 0;font-size:14.5px;line-height:1.6;color:#2a0d18">Your friends can type <b>' . h($m['code']) . '</b> in the "Cupid code" box on the order form, or simply open your link: the code fills in by itself.</p>' . cupid_terms_html()]));
+     'after' => '<p style="margin:20px 0 0;font-size:14.5px;line-height:1.6;color:#2a0d18">Your friends can type <b>' . h($m['code']) . '</b> in the "Circle code" box on the order form, or simply open your link: the code fills in by itself.</p>' . cupid_terms_html()]));
 }
 function mail_cupid_used(array $o): bool {
   $m = cupid_find($o['cupid']['code'] ?? ''); if (!$m || !empty($o['cupid']['self'])) return true;
-  return send_mail($m['email'], '💘 Your code was just used! ₹' . cupid_commission($o) . ' is on its way', mail_layout('Your code was used',
+  return send_mail($m['email'], '💌 Your code was just used! ₹' . cupid_commission($o) . ' is on its way', mail_layout('Your code was used',
     '<p style="margin:0">Someone just ordered a Dearest page with your code <b>' . h($m['code']) . '</b>. Your reward of <b>₹' . cupid_commission($o) . '</b> will be confirmed as soon as their website is delivered, usually within 4 hours.</p>',
     '', '', ['kicker' => CUPID_NAME, 'pre' => 'Your code was used. ₹' . cupid_commission($o) . ' will be yours once the page is delivered.',
      'card' => ['Order' => h($o['occasion']), 'Order amount' => '₹' . (int)$o['amount'], 'Your reward (' . CUPID_RATE . '%)' => '₹' . cupid_commission($o), 'Status' => 'Confirmed when the website is delivered'],
@@ -116,7 +116,7 @@ function mail_cupid_earned(array $o): bool {
 }
 function mail_cupid_paid(array $m, int $amount, string $note): void {
   send_mail($m['email'], "💸 We've sent you ₹$amount", mail_layout('Payout sent',
-    '<p style="margin:0">Thank you for spreading the love! We have sent your Cupid Club payout of <b>₹' . $amount . '</b>.</p>', 'Share your link', SITE . '/?ref=' . rawurlencode($m['code']),
+    '<p style="margin:0">Thank you for spreading the love! We have sent your Dearest Circle payout of <b>₹' . $amount . '</b>.</p>', 'Share your link', SITE . '/?ref=' . rawurlencode($m['code']),
     ['kicker' => CUPID_NAME, 'pre' => "Your payout of ₹$amount has been sent.",
      'card' => array_filter(['Amount' => '₹' . $amount, 'Sent to' => h(cupid_payout_short($m)), 'Reference' => $note !== '' ? h($note) : null, 'Your code' => h($m['code'])])]));
 }

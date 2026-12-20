@@ -122,7 +122,7 @@ try {
 $launch = launch_left() > 0;
 $amount = price_for(count($sections), $occasion, $launch);
 $listPrice = price_for(count($sections), $occasion, false);
-/* Cupid Club: a member code typed (or filled in from their link) earns that member 10% once the page is delivered. Own code = no reward. */
+/* Dearest Circle: a member code typed (or filled in from their link) earns that member 10% once the page is delivered. Own code = no reward. */
 $cm = cupid_match($refDetail);
 $cupid = $cm ? ['code' => $cm['code'], 'rate' => CUPID_RATE, 'self' => strcasecmp($cm['email'], $email) === 0] : null;
 $order = ['ref'=>$ref,'token'=>bin2hex(random_bytes(16)),'created'=>time(),'status'=>'created',
