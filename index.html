@@ -495,7 +495,7 @@ a.dbtn{display:inline-block;text-decoration:none}
 .offerhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;background:var(--coral);color:var(--dark);border-radius:16px;padding:14px 18px;margin:0 0 20px}
 .offerhead b{font:22px/1.2 "Young Serif",serif}.offerhead span{font-weight:700;font-size:14.5px}
 .plist{display:grid;gap:2px;margin:0;padding:0;list-style:none}
-.plan.main:has(.plist) .gift{width:clamp(90px,10vw,130px);top:-38px;right:-6px}.plan.main:has(.plist) h3{padding-right:110px}
+.plan.main.haslist .gift{width:clamp(84px,9vw,120px);top:-34px;right:-12px}.plan.main.haslist h3{padding-right:110px}.plan.main.haslist .plist{margin-top:34px}
 .plist li{display:flex!important;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.14)}
 .plist li::before{display:none!important}
 .plist li:last-child{border-bottom:0}
@@ -523,7 +523,7 @@ a.dbtn{display:inline-block;text-decoration:none}
   <div class="head rv"><h2>Simple pricing, no surprises</h2><p>Every page includes 3 sections, and each section you add is a flat ₹50. 3 rounds of changes are free, then ₹49 each. The total is shown before you pay, and no page ever costs more than ₹1,999.</p></div>
   <div class="offerhead rv" id="offerHead"><b>🎉 Launch prices for our first 10 customers only</b><span id="offerLeft">Limited spots left</span></div>
   <div class="price">
-    <div class="plan main rv">
+    <div class="plan main haslist rv">
       <img class="gift" src="assets/gift-heart.webp" alt="" loading="lazy"><h3 id="plistTitle">Launch prices</h3>
       <ul class="plist" id="plist"></ul>
       <ul><li>Delivered within 4 hours</li><li>3 sections of your choice</li><li>Your photos, words and a background song</li><li>Designed for phones first, works on laptops too</li><li>One shareable link</li><li><span><b>3 free rounds of changes</b>, then ₹49 per round</span></li></ul>
