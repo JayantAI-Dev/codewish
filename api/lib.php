@@ -327,6 +327,19 @@ function mail_layout(string $title, string $body, string $btnText = '', string $
     . '</table></td></tr></table></body></html>';
 }
 function revise_url(array $o): string { return SITE . '/revise/?o=' . rawurlencode($o['ref']) . '&t=' . rawurlencode($o['token']); }
+/* ---------- photos & song sent after ordering ---------- */
+const MEDIA_DAYS = 7;   // photos and the song can be added up to 7 days after delivery (separate from the 2-hour change window)
+function add_media_url(array $o): string { return SITE . '/add/?o=' . rawurlencode($o['ref']) . '&t=' . rawurlencode($o['token']); }
+function media_received(array $o): bool { foreach ($o['revisions'] ?? [] as $r) if (($r['kind'] ?? '') === 'media') return true; return !empty($o['media_added']); }
+/* no photos or song yet: the page is built with illustrations, and every email offers the "add your photos & song" button */
+function media_pending(array $o): bool { return !media_received($o) && (!empty($o['media_later']) || (empty($o['files']) && empty($o['music']))); }
+function media_open(array $o): bool { return empty($o['delivered_at']) || time() <= (int)$o['delivered_at'] + MEDIA_DAYS * 86400; }
+function media_box(array $o, string $lead): string {
+  return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 0;border-radius:16px;background:#fff0e6;border:2px dashed #c8365f"><tr><td style="padding:18px 20px;font-family:Helvetica,Arial,sans-serif;font-size:14.5px;line-height:1.6;color:#2a0d18">'
+    . '<b style="font-size:16px;color:#a3174a">📸 Make it truly theirs: add your photos &amp; song</b><br>' . $lead
+    . '<p style="margin:14px 0 0;text-align:center"><a href="' . h(add_media_url($o)) . '" style="display:inline-block;background:#c8365f;color:#ffffff;font-weight:700;text-decoration:none;padding:12px 24px;border-radius:99px">Add photos &amp; song</a></p>'
+    . '<p style="margin:10px 0 0;font-size:12.5px;color:#6b4a55;text-align:center">This doesn\'t use any of your free changes. You can add them up to ' . MEDIA_DAYS . ' days after delivery.</p></td></tr></table>';
+}
 
 /* ---------- GitHub (private orders repo) ---------- */
 function gh(string $method, string $path, ?array $body = null, bool $raw = false) {
@@ -363,10 +376,11 @@ function gh_commit(array $files, string $message): void {
 
 /* What the builder sees: everything except internal payment/token fields. */
 function public_brief(array $o): array {
-  $keep = ['ref','created','name','occasion','occasion_other','recipient','needed_by','vibe','sections','section_notes','story','slug','files','music','music_plan','wedding','inspiration','amount','revisions'];
+  $keep = ['ref','created','name','occasion','occasion_other','recipient','needed_by','vibe','sections','section_notes','story','slug','files','music','music_plan','wedding','inspiration','amount','revisions','media_later'];
   $b = array_intersect_key($o, array_flip($keep));
   $b['url'] = SITE . '/' . $o['slug'] . '/';
-  $b['revisions'] = array_map(fn($r) => array_intersect_key($r, array_flip(['n','text','created','paid'])),
+  if (media_pending($o)) $b['photos_coming_later'] = true;   // builder: use illustrations, photos & song arrive later as a 'media' revision
+  $b['revisions'] = array_map(fn($r) => array_intersect_key($r, array_flip(['n','text','created','paid','kind','files','music'])),
     array_values(array_filter($o['revisions'] ?? [], fn($r) => in_array($r['status'] ?? '', ['requested','synced','done','emailed'], true))));
   return $b;
 }
@@ -393,7 +407,7 @@ function mark_paid(string $ref, string $rzpOrderId, string $paymentId): array {
   });
 }
 function revision_ack(array $o, array $r): void {
-  $left = max(0, FREE_REVISIONS - count(array_filter($o['revisions'], fn($x) => empty($x['paid']) && ($x['status'] ?? '') !== 'awaiting_payment')));
+  $left = max(0, FREE_REVISIONS - count(array_filter($o['revisions'], fn($x) => empty($x['paid']) && ($x['status'] ?? '') !== 'awaiting_payment' && ($x['kind'] ?? '') !== 'media')));
   send_mail($o['email'], "Got it! We're updating " . $o['recipient'] . "'s page", mail_layout("We're on it, " . first_name($o['name']), 
     '<p style="margin:0 0 6px">We received your change request for <b>' . h($o['recipient']) . '\'s</b> page. You\'ll get an email the moment the update is live.</p>',
     '', '', ['kicker' => 'Change #' . $r['n'] . ' received', 'hero' => 'sparkle', 'pre' => 'Your change request is in. We will email you when it is live.', 'quote' => $r['text'],
@@ -440,7 +454,7 @@ function mail_order_received(array $o): void {
     '', '', ['kicker' => 'Order confirmed', 'hero' => 'envelope', 'steps' => 2, 'pre' => 'Payment confirmed. Your page for ' . $o['recipient'] . ' is being made.',
       'card' => ['Order' => h($o['ref']), 'For' => h($o['recipient']) . ' · ' . h($o['occasion']), 'Page address' => h(str_replace('https://', '', $url)),
                  'Sections' => h(implode(', ', $o['sections'])), 'Needed by' => h(date('j M Y', strtotime($o['needed_by']))), 'Paid' => '₹' . (int)$o['amount']],
-      'after' => '<p style="margin:22px 0 0;font-size:14px;color:#6b4a55">After delivery you get <b>' . FREE_REVISIONS . ' free rounds of changes</b>. Extra rounds are ₹' . REVISION_PRICE . ' each.</p>']));
+      'after' => (media_pending($o) ? media_box($o, 'No photos or song yet? No problem. We\'ll make your page with beautiful illustrations, and the moment you add your photos and song we swap them in.') : '') . '<p style="margin:22px 0 0;font-size:14px;color:#6b4a55">After delivery you get <b>' . FREE_REVISIONS . ' free rounds of changes</b>. Extra rounds are ₹' . REVISION_PRICE . ' each.</p>']));
 }
 function mail_owner_new_order(array $o): void {
   $src = trim(($o['ref_source'] ?? '') . (($o['ref_detail'] ?? '') !== '' ? ' · ' . $o['ref_detail'] : ''));
@@ -459,6 +473,7 @@ function mail_ready(array $o): void {
   $url = page_url($o); $go = open_url($o);   // the button and link record the first open
   send_mail($o['email'], $o['recipient'] . "'s page is ready 💌", mail_layout('It\'s ready, ' . first_name($o['name']) . '!',
     '<p style="margin:0 0 6px">The page for <b>' . h($o['recipient']) . '</b> is live. Open it on your phone first, then send it when the moment is right.</p>'
+    . (media_pending($o) ? media_box($o, 'Here\'s the first draft of the page, made with illustrations in place of photos. Add your photos and song with the button below and we will swap them in for you, usually within a few hours.') : '')
     . '<p style="margin:12px 0 0;padding:10px 14px;background:#fde4e4;border-radius:12px;color:#8a1230;font-size:14.5px"><b>⏰ Important:</b> changes and refund requests are possible for <b>2 hours from the moment you first open your page</b> using the button below. After that the page is locked.</p>'
     . '<p style="margin:14px 0 0;text-align:center;font-size:17px"><a href="' . h($go) . '" style="color:#a3174a;font-weight:700;text-decoration:none">' . h(str_replace('https://', '', $url)) . '</a></p>',
     'Open the page', $go,
@@ -478,7 +493,15 @@ function mail_owner_delivered(array $o): void {
     "Live at fromdearest.tech/{$o['slug']} · {$o['name']} has the link.", $o['ref']);
 }
 function mail_revision_live(array $o, array $r): void {
-  $left = max(0, FREE_REVISIONS - count(array_filter($o['revisions'], fn($x) => empty($x['paid']) && ($x['status'] ?? '') !== 'awaiting_payment')));
+  if (($r['kind'] ?? '') === 'media') {   // photos & song swapped in: its own happy email
+    send_mail($o['email'], 'Your photos are on ' . $o['recipient'] . "'s page 📸", mail_layout('Your photos are in!',
+      '<p style="margin:0">We\'ve added your ' . (!empty($r['files']) ? 'photos' : '') . (!empty($r['files']) && !empty($r['music']) ? ' and ' : '') . (!empty($r['music']) ? 'song' : '')
+      . ' to <b>' . h($o['recipient']) . '\'s</b> page. Open it to see the real thing.</p>', 'See the page', open_url($o),
+      ['kicker' => 'Photos added', 'hero' => 'confetti', 'pre' => 'Your photos and song are now on the page.',
+       'after' => '<p style="margin:20px 0 0;font-size:14px;color:#6b4a55;text-align:center">This didn\'t use any of your free changes. Want to add more? <a href="' . h(add_media_url($o)) . '" style="color:#a3174a">Add more photos</a></p>']));
+    return;
+  }
+  $left = max(0, FREE_REVISIONS - count(array_filter($o['revisions'], fn($x) => empty($x['paid']) && ($x['status'] ?? '') !== 'awaiting_payment' && ($x['kind'] ?? '') !== 'media')));
   send_mail($o['email'], 'Your changes are live ✨', mail_layout('Updated!',
     '<p style="margin:0">Change #' . (int)$r['n'] . ' is now live on <b>' . h($o['recipient']) . '\'s</b> page. Refresh the page to see it.</p>',
     'See the update', open_url($o),

@@ -713,6 +713,13 @@ textarea{min-height:120px;resize:vertical}
 @media(max-width:860px){.formgrid{grid-template-columns:1fr}.aside{position:static}}
 @media(max-width:560px){.row{grid-template-columns:1fr}}
 </style>
+<style>
+.mlater{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:#fff0e6;border:1.5px dashed var(--coral,#c8365f);cursor:pointer;transition:background .25s,border-color .25s}
+.mlater input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--coral,#c8365f)}
+.mlater span{display:grid;gap:4px}.mlater small{color:var(--mute);font-size:13.5px;line-height:1.5}
+.mlater:has(input:checked){background:#ffe2d3;border-style:solid}
+#f.later #upWrap,#f.later #musicRow,#f.later #mwWrap{display:none!important}
+</style>
 <section class="band" id="brief"><div class="wrap formgrid">
   <div class="aside rv">
     <h2>Tell us about your occasion</h2>
@@ -752,8 +759,9 @@ textarea{min-height:120px;resize:vertical}
     </div>
     <div><span class="lbl">Sections you'd like <i>*</i> <em class="secCount" id="secCount">3 included</em></span><div class="chips" id="secChips"></div>
       <p class="fhint">Pick as many as you like. The first 3 are included, each extra one is ₹50. Motion sections use the phone's camera or mic, fully offline.</p></div>
+    <label class="mlater" id="mlaterBox"><input type="checkbox" id="mlater"> <span><b>📸 I'll add photos &amp; song later</b><small>No photos handy? We'll send you a first draft made with lovely illustrations, plus a button to add your photos and song whenever you're ready. It doesn't use any of your free changes.</small></span></label>
     <div id="upWrap" hidden><span class="lbl">Add photos <small>(optional, 1 per section, up to 4 for the gallery)</small></span><div class="ups" id="ups"></div></div>
-    <div><span class="lbl">Add a song <small>(optional, 1 file, MP3 or M4A up to 10 MB)</small></span><div class="ups" id="musicUp"></div></div>
+    <div id="musicRow"><span class="lbl">Add a song <small>(optional, 1 file, MP3 or M4A up to 10 MB)</small></span><div class="ups" id="musicUp"></div></div>
     <div id="mwWrap" class="inspo" hidden>
       <span class="lbl">When should the song play?</span>
       <div class="chips" id="mwChips"></div>
@@ -1092,9 +1100,11 @@ $('slug').addEventListener('input',()=>{
 });
 
 /* draft (text only, files are not saved) */
-const read = () => ({name:$('name').value,phone:$('phone').value,email:$('email').value,date:$('date').value,occ:document.querySelector('input[name=occ]:checked')?.value||'',other:$('other').value,for:$('for').value,vibe:$('vibe').value,secs:picked(),msg:$('msg').value,slug:$('slug').value,refsrc:$('refsrc').value,refby:$('refby').value,inspo1:$('inspo1').value,inspo2:$('inspo2').value,inspoNote:$('inspoNote').value,mw:document.querySelector('input[name=mw]:checked')?.value||'',mwAfter:$('mwAfter').value,mwNote:$('mwNote').value,wn1:$('wn1').value,wn2:$('wn2').value,whosts:$('whosts').value,wrsvp:$('wrsvp').value,wlang:$('wlang').value,wdress:$('wdress').value,wevs:readWevs()});
+const read = () => ({name:$('name').value,phone:$('phone').value,email:$('email').value,date:$('date').value,occ:document.querySelector('input[name=occ]:checked')?.value||'',other:$('other').value,for:$('for').value,vibe:$('vibe').value,secs:picked(),msg:$('msg').value,slug:$('slug').value,refsrc:$('refsrc').value,refby:$('refby').value,inspo1:$('inspo1').value,inspo2:$('inspo2').value,inspoNote:$('inspoNote').value,mw:document.querySelector('input[name=mw]:checked')?.value||'',mwAfter:$('mwAfter').value,mwNote:$('mwNote').value,wn1:$('wn1').value,wn2:$('wn2').value,whosts:$('whosts').value,wrsvp:$('wrsvp').value,wlang:$('wlang').value,wdress:$('wdress').value,wevs:readWevs(),mlater:$('mlater').checked});
 function save(){ try{localStorage.setItem(KEY,JSON.stringify(read()))}catch(e){} }
-try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d){ ['name','phone','email','date','other','for','vibe','msg','slug','refsrc','refby','inspo1','inspo2','inspoNote','mwNote','wn1','wn2','whosts','wrsvp','wlang','wdress'].forEach(k=>{if(d[k])$(k).value=d[k]}); document.querySelectorAll('input[name=occ],input[name=sec]').forEach(i=>{ if(i.name==='occ'&&i.value===d.occ)i.checked=true; }); if(d.mw){ const r=[...document.querySelectorAll('input[name=mw]')].find(x=>x.value===d.mw); if(r)r.checked=true; } if(d.mwAfter)$('mwAfter').dataset.want=d.mwAfter; if(Array.isArray(d.wevs)&&d.wevs.length){ $('wevs').innerHTML=''; d.wevs.slice(0,8).forEach(addWev); } otherToggle(); if(d.inspo2){ $('inspo2Wrap').hidden=false; $('inspoMore').hidden=true; } } }catch(e){}
+const setLater=()=>{ f.classList.toggle('later',$('mlater').checked); };
+$('mlater').addEventListener('change',()=>{ setLater(); save(); journeySoon(); });
+try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d){ ['name','phone','email','date','other','for','vibe','msg','slug','refsrc','refby','inspo1','inspo2','inspoNote','mwNote','wn1','wn2','whosts','wrsvp','wlang','wdress'].forEach(k=>{if(d[k])$(k).value=d[k]}); document.querySelectorAll('input[name=occ],input[name=sec]').forEach(i=>{ if(i.name==='occ'&&i.value===d.occ)i.checked=true; }); if(d.mw){ const r=[...document.querySelectorAll('input[name=mw]')].find(x=>x.value===d.mw); if(r)r.checked=true; } if(d.mwAfter)$('mwAfter').dataset.want=d.mwAfter; if(Array.isArray(d.wevs)&&d.wevs.length){ $('wevs').innerHTML=''; d.wevs.slice(0,8).forEach(addWev); } otherToggle(); if(d.mlater){ $('mlater').checked=true; setLater(); } if(d.inspo2){ $('inspo2Wrap').hidden=false; $('inspoMore').hidden=true; } } }catch(e){}
 (function(){ let t=0, last='';
   const chk=()=>{ const v=$('refby').value.trim(); const m=v.match(/[A-Za-z0-9-]{4,16}/g)||[]; const c=(m.find(x=>/\d/.test(x))||m[0]||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
     if(c===last) return; last=c; if(!c){ $('cupidOk').textContent=''; return; }
@@ -1111,7 +1121,7 @@ let jTimer=0, jOrder='';
 function journeyData(){
   const d=read(), photos=Object.keys(files).filter(k=>k!=='music'&&k!=='inspo_img').length, wed=d.occ==='Wedding invite';
   const steps={details:d.name.trim().length>1&&(!!d.email.trim()||!!d.phone.trim()), occasion:!!d.occ, who:wed?!!(d.wn1.trim()||d.wn2.trim()):!!d.for.trim(),
-    sections:d.secs.length>0, media:photos>0||!!files.music, story:d.msg.trim().length>=20, extras:!!((d.refby.trim()&&!(typeof REFD!=='undefined'&&REFD&&REFD.code===d.refby.trim()))||d.inspo1.trim()||d.inspoNote.trim()||files.inspo_img), agree:$('ok').checked};
+    sections:d.secs.length>0, media:photos>0||!!files.music||!!d.mlater, story:d.msg.trim().length>=20, extras:!!((d.refby.trim()&&!(typeof REFD!=='undefined'&&REFD&&REFD.code===d.refby.trim()))||d.inspo1.trim()||d.inspoNote.trim()||files.inspo_img), agree:$('ok').checked};
   const keys=Object.keys(steps); let reached=-1; keys.forEach((k,i)=>{ if(steps[k]) reached=i; });
   let src=window.__dsrc; if(!src){ try{ const q=new URL(window.__dlu||location.href).searchParams; src={ref:q.get('ref')||'',us:q.get('utm_source')||'',r:document.referrer||''}; }catch(e){ src={}; } } const remind=$('remind').checked;
   return {jid:JID, first:d.name.trim().split(/\s+/)[0]||'', occ:d.occ, nsec:d.secs.length, steps, reached, remind, email:remind?d.email.trim():'', order:jOrder, ref:src.ref||'', us:src.us||'', r:src.r||''};
@@ -1153,7 +1163,7 @@ f.addEventListener('submit',async e=>{
     const fd=new FormData();
     Object.entries({name:d.name,email:d.email,phone:d.phone,occasion:d.occ,occasion_other:d.other,recipient:d.for,needed_by:d.date,vibe:d.vibe,story:d.msg,slug:d.slug.replace(/-$/,''),agree:'1',ref_source:d.refsrc,ref_detail:d.refby.trim(),landing:REFD?.landing||'',website:$('website').value,elapsed:String(Date.now()-FORM_T0),inspo_1:d.inspo1.trim(),inspo_2:d.inspo2.trim(),inspo_note:d.inspoNote.trim(),music_when:$('mwWrap').hidden?'':(d.mw||'You decide'),music_after:$('mwWrap').hidden?'':d.mwAfter,music_note:$('mwWrap').hidden?'':d.mwNote.trim(),...(d.occ==='Wedding invite'?{w_name1:d.wn1.trim(),w_name2:d.wn2.trim(),w_hosts:d.whosts.trim(),w_rsvp:d.wrsvp.trim(),w_lang:d.wlang,w_dress:d.wdress.trim(),w_events:JSON.stringify(d.wevs.filter(e=>e.name||e.date||e.venue))}:{})}).forEach(([k,v])=>fd.append(k,v));
     fd.append('sections',JSON.stringify(d.secs));
-    Object.entries(files).forEach(([k,v])=>fd.append(k,v,v.name));
+    if(d.mlater) fd.append('media_later','1'); else Object.entries(files).forEach(([k,v])=>fd.append(k,v,v.name));
     window.dearestStep&&dearestStep('pay');
     const [res]=await Promise.all([fetch('/api/order.php',{method:'POST',body:fd}),loadRzp()]);
     const o=await res.json().catch(()=>({ok:false,error:'Something went wrong. Please try again.'}));

@@ -9,7 +9,7 @@ $ref = (string)($in['o'] ?? ''); $tok = (string)($in['t'] ?? '');
 $o = load_order($ref);
 if (!preg_match('/^[a-f0-9]{32}$/', $tok) || !$o || !hash_equals($o['token'], $tok) || !empty($o['refunded'])) fail('This link is not valid. Please use the link from your email.', 404);
 
-$usedOf = fn(array $o) => count(array_filter($o['revisions'], fn($r) => empty($r['paid']) && $r['status'] !== 'awaiting_payment'));
+$usedOf = fn(array $o) => count(array_filter($o['revisions'], fn($r) => empty($r['paid']) && $r['status'] !== 'awaiting_payment' && ($r['kind'] ?? '') !== 'media'));
 $pendingOf = fn(array $o) => array_values(array_filter($o['revisions'], fn($r) => in_array($r['status'], ['requested', 'synced'], true)));
 $used = $usedOf($o); $pending = $pendingOf($o);
 $view = fn(array $o) => ['ok' => true, 'ref' => $o['ref'], 'recipient' => $o['recipient'], 'name' => $o['name'],

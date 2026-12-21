@@ -128,7 +128,9 @@ foreach (glob(orders_dir() . '/*/order.json') ?: [] as $f) {
         foreach (array_keys($o['revisions']) as $i) {
           $r = $o['revisions'][$i];
           if ($r['status'] === 'requested') {
-            push_brief($o, ["orders/$ref/revisions/{$r['n']}.json" => ['content' => json_encode(['n' => $r['n'], 'text' => $r['text'], 'created' => $r['created']], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)]]);
+            $extra = ["orders/$ref/revisions/{$r['n']}.json" => ['content' => json_encode(array_filter(['n' => $r['n'], 'kind' => $r['kind'] ?? null, 'text' => $r['text'], 'files' => $r['files'] ?? null, 'music' => $r['music'] ?? null, 'created' => $r['created']]), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)]];
+            foreach (array_merge(array_column($r['files'] ?? [], 'file'), !empty($r['music']) ? [$r['music']] : []) as $fn) $extra["orders/$ref/files/$fn"] = order_path($ref) . "/files/$fn";   // photos & song sent later
+            push_brief($o, $extra);
             $o['revisions'][$i]['status'] = 'synced'; $changed = true; $log("$ref revision {$r['n']} pushed");
           } elseif ($r['status'] === 'synced') {
             $st = builder_status($ref);

@@ -128,7 +128,7 @@ $cupid = $cm ? ['code' => $cm['code'], 'rate' => CUPID_RATE, 'self' => strcasecm
 $order = ['ref'=>$ref,'token'=>bin2hex(random_bytes(16)),'created'=>time(),'status'=>'created',
   'name'=>$name,'email'=>$email,'phone'=>$phone,'occasion'=>$occasion,'occasion_other'=>$occOther,'recipient'=>$recipient,
   'needed_by'=>$needed,'vibe'=>$vibe,'sections'=>$sections,'story'=>$story,'slug'=>$slug,'files'=>$saved,'music'=>$music,'wedding'=>$wedding,'music_plan'=>['when'=>$mWhen,'after'=>$mAfter,'note'=>$mNote],'inspiration'=>['links'=>$inspo,'note'=>$inspoNote,'screenshot'=>$inspoFile],
-  'amount'=>$amount,'launch'=>$launch,'list_price'=>$listPrice,'revisions'=>[],'emails'=>[],
+  'amount'=>$amount,'media_later'=>$p('media_later', 2) === '1','launch'=>$launch,'list_price'=>$listPrice,'revisions'=>[],'emails'=>[],
   'ref_source'=>$refSource,'ref_detail'=>$refDetail,'cupid'=>$cupid,'landing'=>$landing,'ip_hash'=>substr(hash('sha256', client_ip()), 0, 12)];
 try {
   $rz = rzp('POST', 'orders', ['amount'=>$amount * 100,'currency'=>'INR','receipt'=>$ref,'notes'=>['ref'=>$ref,'page'=>$slug]]);

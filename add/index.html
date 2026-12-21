@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Add your photos &amp; song · Dearest</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#5b1230">
+<style>
+:root{--wine:#5b1230;--rose:#c8365f;--blush:#f9c6d3;--bg:#fffaf6;--paper:#fff0e6;--ink:#2a0d18;--mute:#6b4a55;--line:#f0d9cc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16.5px/1.6 Figtree,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--wine);color:#fff;padding:14px 20px}
+header a{color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:10px;font:22px Georgia,serif}
+header img{width:30px;height:auto}
+main{max-width:640px;margin:0 auto;padding:28px 18px 60px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,4vw,32px);margin-bottom:18px}
+h1{font:clamp(26px,5vw,34px)/1.2 Georgia,serif;margin:0 0 8px}
+.mute{color:var(--mute)}
+.pill{display:inline-block;background:var(--blush);color:#3a0a1d;border-radius:99px;padding:5px 12px;font-weight:700;font-size:14px}
+textarea{width:100%;min-height:150px;border:1.5px solid var(--line);border-radius:14px;padding:14px;font:inherit;background:#fff;color:inherit;resize:vertical}
+textarea:focus{outline:3px solid var(--blush);border-color:var(--rose)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:99px;padding:14px 24px;font:700 16px inherit;font-family:inherit;cursor:pointer;background:var(--wine);color:#fff;text-decoration:none;min-height:48px}
+.btn.ghost{background:none;color:var(--wine);border:2px solid var(--wine)}
+.btn[disabled]{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
+.err{color:#b3123d;font-weight:600;min-height:1.4em;margin:10px 0 0}
+ol{padding-left:20px;margin:8px 0 0}
+li{margin:8px 0}
+li small{display:inline-block;margin-left:6px;font-weight:700;color:var(--rose)}
+.ok{background:#eaf7ee;border:1px solid #bfe3c9;color:#1d5a32;border-radius:14px;padding:14px 16px;margin-top:14px}
+</style>
+<script>window.__dlu=location.href</script><script src="/t.js" async></script>
+</head>
+<body>
+<style>
+.drop{display:grid;place-items:center;gap:6px;text-align:center;border:2px dashed var(--rose);border-radius:18px;padding:26px 16px;background:#fff;cursor:pointer;transition:background .2s,transform .2s}
+.drop:hover,.drop.over{background:#fff4f6;transform:translateY(-2px)}
+.drop b{font-size:17px}.drop input{display:none}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;margin-top:12px}
+.thumbs figure{margin:0;position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--blush);animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.thumbs button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(42,13,24,.75);color:#fff;font-size:15px;cursor:pointer;line-height:1}
+.song{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid var(--line)}
+.song span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.song button{border:0;background:none;color:var(--rose);font-weight:700;cursor:pointer}
+input[type=text]{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;font:inherit;background:#fff;color:inherit}
+.lbl{display:block;font-weight:700;margin:22px 0 8px}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:14px}.bar i{display:block;height:100%;width:0;background:var(--rose);transition:width .2s}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+</style>
+<header><a href="/"><img src="/assets/logo-heart.webp" alt="">Dearest</a></header>
+<main><div class="card" id="box"><p class="mute">Loading your page details…</p></div></main>
+<script>
+const $=id=>document.getElementById(id), q=new URLSearchParams(location.search), O=q.get('o')||'', T=q.get('t')||'', box=$('box');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let V=null, photos=[], song=null;
+const IMG=['image/jpeg','image/png','image/webp'], IMG_MAX=6*1024*1024, AUD_MAX=10*1024*1024;
+async function load(){
+  try{ const r=await fetch('/api/media.php?o='+encodeURIComponent(O)+'&t='+encodeURIComponent(T)); V=await r.json(); if(!V.ok) throw new Error(V.error); }
+  catch(e){ box.innerHTML='<h1>Link not working</h1><p class="mute">'+esc(e.message||'Please use the link from your email.')+'</p>'; return; }
+  draw();
+}
+function draw(done){
+  if(done){ box.innerHTML=`<h1>Got them, thank you! 💌</h1><div class="ok">${done}</div>
+    <p class="mute" style="margin-top:14px">We're swapping them into <b>${esc(V.recipient)}</b>'s page now. You'll get an email the moment the new version is live, usually within a few hours.</p>
+    <div class="row"><a class="btn" href="${esc(V.url)}">See the page</a><button class="btn ghost" onclick="photos=[];song=null;draw()">Add more</button></div>`; return; }
+  if(!V.open){ box.innerHTML=`<h1>Adding photos has closed</h1><p class="mute">Photos and the song could be added for 7 days after delivery. Need something added? Email <a href="mailto:hello@fromdearest.tech">hello@fromdearest.tech</a> and we'll help.</p>`; return; }
+  box.innerHTML=`<span class="pill">Order ${esc(V.ref)}</span>
+    <h1 style="margin-top:12px">Add your photos &amp; song</h1>
+    <p class="mute">Hi ${esc(V.name)}! Add the photos and song for <b>${esc(V.recipient)}</b>'s page and we'll swap them in for the illustrations. This is free and doesn't use any of your changes.${V.received?' <b>We already have some from you</b>, so anything you add now is extra.':''}</p>
+    <span class="lbl">Photos <small class="mute" style="font-weight:400">(up to ${V.max_photos}, JPG, PNG or WebP, 6 MB each)</small></span>
+    <label class="drop" id="dropP"><span style="font-size:30px">🖼️</span><b>Tap to choose photos</b><span class="mute" style="font-size:14px">or drop them here</span><input type="file" id="inP" accept="image/jpeg,image/png,image/webp" multiple></label>
+    <div class="thumbs" id="thumbs"></div>
+    <span class="lbl">Song <small class="mute" style="font-weight:400">(optional, MP3 or M4A up to 10 MB)</small></span>
+    <label class="drop" id="dropS"><span style="font-size:30px">🎵</span><b>Tap to choose a song</b><input type="file" id="inS" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,.mp3,.m4a"></label>
+    <div id="songBox"></div>
+    <span class="lbl">Anything we should know? <small class="mute" style="font-weight:400">(optional)</small></span>
+    <input type="text" id="note" maxlength="600" placeholder="e.g. Put the beach photo first, start the song from the chorus">
+    <p class="err" id="err" role="alert"></p>
+    <div class="bar" id="bar" hidden><i id="barI"></i></div>
+    <div class="row"><button class="btn" id="send">Send photos &amp; song</button><a class="btn ghost" href="${esc(V.url)}">See the page</a></div>
+    ${V.until?`<p class="mute" style="font-size:14px;margin-top:14px">You can add photos until ${esc(V.until)}.</p>`:''}`;
+  $('inP').onchange=e=>{ addPhotos(e.target.files); e.target.value=''; };
+  $('inS').onchange=e=>{ setSong(e.target.files[0]); e.target.value=''; };
+  ['dropP','dropS'].forEach(id=>{ const d=$(id); d.ondragover=e=>{e.preventDefault();d.classList.add('over')}; d.ondragleave=()=>d.classList.remove('over');
+    d.ondrop=e=>{ e.preventDefault(); d.classList.remove('over'); id==='dropP'?addPhotos(e.dataTransfer.files):setSong(e.dataTransfer.files[0]); }; });
+  $('send').onclick=send; paint();
+}
+function addPhotos(list){ $('err').textContent='';
+  for(const f of list){ if(photos.length>=V.max_photos){ $('err').textContent='You can add up to '+V.max_photos+' photos at a time.'; break; }
+    if(!IMG.includes(f.type)){ $('err').textContent='Please choose JPG, PNG or WebP photos.'; continue; }
+    if(f.size>IMG_MAX){ $('err').textContent=f.name+' is larger than 6 MB.'; continue; } photos.push(f); }
+  paint(); }
+function setSong(f){ if(!f) return; $('err').textContent='';
+  if(!/^audio\//.test(f.type)&&!/\.(mp3|m4a|aac)$/i.test(f.name)){ $('err').textContent='Please choose an MP3 or M4A song.'; return; }
+  if(f.size>AUD_MAX){ $('err').textContent='The song is larger than 10 MB.'; return; } song=f; paint(); }
+function paint(){
+  $('thumbs').innerHTML=''; photos.forEach((f,i)=>{ const fig=document.createElement('figure'), u=URL.createObjectURL(f);
+    fig.innerHTML=`<img src="${u}" alt=""><button type="button" aria-label="Remove photo">×</button>`; fig.querySelector('button').onclick=()=>{ photos.splice(i,1); paint(); }; $('thumbs').append(fig); });
+  $('songBox').innerHTML=song?`<div class="song">🎵 <span>${esc(song.name)}</span><button type="button" id="rmS">Remove</button></div>`:'';
+  if(song) $('rmS').onclick=()=>{ song=null; paint(); };
+  $('send').disabled=!photos.length&&!song;
+}
+function send(){
+  if(!photos.length&&!song) return; const b=$('send'); b.disabled=true; b.textContent='Uploading…'; $('err').textContent=''; $('bar').hidden=false;
+  const fd=new FormData(); fd.append('o',O); fd.append('t',T); fd.append('note',$('note').value);
+  photos.forEach(f=>fd.append('photos[]',f,f.name)); if(song) fd.append('music',song,song.name);
+  const x=new XMLHttpRequest(); x.open('POST','/api/media.php');
+  x.upload.onprogress=e=>{ if(e.lengthComputable) $('barI').style.width=Math.round(e.loaded/e.total*100)+'%'; };
+  x.onload=()=>{ let r={}; try{ r=JSON.parse(x.responseText) }catch(e){}
+    if(r.ok){ V=r; const a=r.added||{}; draw(`${a.photos?a.photos+' photo'+(a.photos===1?'':'s'):''}${a.photos&&a.music?' and ':''}${a.music?'your song':''} received.`); }
+    else{ $('err').textContent=r.error||'Upload failed. Please try again.'; b.disabled=false; b.innerHTML='Send photos &amp; song'; $('bar').hidden=true; } };
+  x.onerror=()=>{ $('err').textContent='Upload failed. Please check your connection and try again.'; b.disabled=false; b.innerHTML='Send photos &amp; song'; $('bar').hidden=true; };
+  x.send(fd);
+}
+load();
+</script>
+</body>
+</html>
