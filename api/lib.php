@@ -30,7 +30,7 @@ function open_key(array $o): string { return substr(hash_hmac('sha256', 'open|' 
 function open_url(array $o): string { return SITE . '/api/open.php?o=' . rawurlencode($o['ref']) . '&k=' . open_key($o); }
 function ist_time(int $t): string { return (new DateTimeImmutable('@' . $t))->setTimezone(new DateTimeZone('Asia/Kolkata'))->format('g:i a, j M'); }
 const FREE_REVISIONS = 3;
-const SECTIONS = ["Photo gallery","Love letter","Memory timeline","Countdown","Background music","Mini game","Quiz about you two","Reasons I love you","Friends' wishes wall","Wave out the candles","Smile to reveal","Clap to pop","Run to unlock"];
+const SECTIONS = ["Photo gallery","Love letter","Memory timeline","Countdown","Background music","Mini game","Quiz about you two","Reasons I love you","Friends' wishes wall","Wave out the candles","Smile to reveal","Clap to pop","Run to unlock","Something else"];   // keep this order: photo fields are numbered by it
 const OCCASIONS = ["Birthday surprise","Proposal","Anniversary","Best friend","Apology","Farewell & thank you","Wedding invite","Something else"];
 const GALLERY = "Photo gallery";
 const GALLERY_MAX = 4;
