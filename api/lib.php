@@ -343,7 +343,11 @@ const MEDIA_DAYS = 7;   // photos and the song can be added up to 7 days after d
 function add_media_url(array $o): string { return SITE . '/add/?o=' . rawurlencode($o['ref']) . '&t=' . rawurlencode($o['token']); }
 function media_received(array $o): bool { foreach ($o['revisions'] ?? [] as $r) if (($r['kind'] ?? '') === 'media') return true; return !empty($o['media_added']); }
 /* no photos or song yet: the page is built with illustrations, and every email offers the "add your photos & song" button */
-function media_pending(array $o): bool { return !media_received($o) && (!empty($o['media_later']) || (empty($o['files']) && empty($o['music']))); }
+function media_pending(array $o): bool {
+  if (media_received($o)) return false;
+  if (in_array($o['wedding']['look'] ?? '', ['illustration', 'motifs'], true)) return false;   // they chose artwork instead of photos
+  return !empty($o['media_later']) || (empty($o['files']) && empty($o['music']));
+}
 function media_open(array $o): bool { return empty($o['delivered_at']) || time() <= (int)$o['delivered_at'] + MEDIA_DAYS * 86400; }
 /* wedding invites come with an MP4 video invite, built next to the page (codewish/<slug>/invite.mp4) */
 function video_path(array $o): string { return dirname(__DIR__) . '/' . $o['slug'] . '/' . basename((string)($o['video'] ?? 'invite.mp4')); }

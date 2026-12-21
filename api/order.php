@@ -51,7 +51,8 @@ if ($occasion === WEDDING) {
   usort($events, fn($a, $b) => strcmp($a['date'] . $a['time'], $b['date'] . $b['time']));
   $rsvp = preg_replace('/[^\d+]/', '', $p('w_rsvp', 20)); if ($rsvp !== '' && (strlen(preg_replace('/\D/', '', $rsvp)) < 10)) fail('Please check the RSVP WhatsApp number.');
   $lang = $p('w_lang', 40); $dress = $p('w_dress', 120); $hosts = $p('w_hosts', 200);
-  $wedding = ['names' => [$w1, $w2], 'hosts' => $hosts, 'events' => $events, 'rsvp' => $rsvp ?: preg_replace('/[^\d+]/', '', $phone), 'language' => $lang ?: 'English', 'dress_code' => $dress];
+  $look = in_array($p('w_look', 20), ['photos', 'illustration', 'motifs'], true) ? $p('w_look', 20) : 'photos'; $lookNote = $p('w_look_note', 400);
+  $wedding = ['names' => [$w1, $w2], 'hosts' => $hosts, 'events' => $events, 'rsvp' => $rsvp ?: preg_replace('/[^\d+]/', '', $phone), 'language' => $lang ?: 'English', 'dress_code' => $dress, 'look' => $look, 'look_note' => $lookNote];
   $recipient = "$w1 & $w2";
 }
 $mWhen = $p('music_when', 40); $mAfter = $p('music_after', 60); $mNote = $p('music_note', 200);
@@ -114,6 +115,7 @@ try {
       for ($g = 0; $g < GALLERY_MAX; $g++) if ($n = $take("gallery_$g", $imgT, IMG_MAX_BYTES, 'gallery-' . ($g + 1))) $saved[] = ['file' => $n, 'section' => $s];
     } elseif ($n = $take("img_$i", $imgT, IMG_MAX_BYTES, slugify($s))) $saved[] = ['file' => $n, 'section' => $s];
   }
+  if ($occasion === WEDDING) for ($c = 0; $c < 6; $c++) if ($n = $take("couple_$c", $imgT, IMG_MAX_BYTES, 'couple-' . ($c + 1))) $saved[] = ['file' => $n, 'section' => 'Couple photos'];
   $music = $take('music', $audT, MUSIC_MAX_BYTES, 'song');
   $inspoFile = $take('inspo_img', $imgT, IMG_MAX_BYTES, 'inspiration-screenshot');
 } catch (RuntimeException $e) {

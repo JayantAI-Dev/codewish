@@ -782,6 +782,9 @@ textarea{min-height:120px;resize:vertical}
 .motionbox .lbl{margin:0;font-size:17px}
 .mtag{font-style:normal;font-size:12.5px;font-weight:700;background:var(--coral-ink);color:#fff;border-radius:99px;padding:3px 9px;margin-left:6px;vertical-align:2px}
 .mgrid .chip{border-radius:18px;display:block}
+.mgrid.looks{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:560px){.mgrid.looks{grid-template-columns:1fr}.mgrid.looks .chip span{grid-template-columns:auto 1fr;justify-items:start;text-align:left;column-gap:12px}.mgrid.looks .chip span em{grid-row:span 2;align-self:center}}
+.mgrid.looks .chip span em{font-style:normal;font-size:30px;line-height:1.1}
+#f.wedart #mlaterBox,#f.wedart #upWrap,#f.wednolook #mlaterBox,#f.wednolook #upWrap,#f.wednolook #musicRow{display:none!important}
 @media(max-width:480px){.msig{display:none}}
 .msig{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--coral-ink)}
 .motionbox .fhint{margin:-6px 0 0}
@@ -897,8 +900,18 @@ textarea{min-height:120px;resize:vertical}
     <section class="fstep" data-s="media">
       <h3 class="fq" tabindex="-1">Photos &amp; a song 📸🎵</h3>
       <p class="fsub">They make it feel like yours. No photos handy? Add them later.</p>
+      <div id="wedLook" hidden>
+        <span class="lbl">💍 How should your invite look? <i>*</i></span>
+        <div class="mgrid looks" id="lookChips">
+          <label class="chip"><input type="radio" name="wlook" value="photos"><span><em aria-hidden="true">📷</em><b>Our photos</b><small>Your pre-wedding or engagement photos on the invite and in the video.</small></span></label>
+          <label class="chip"><input type="radio" name="wlook" value="illustration"><span><em aria-hidden="true">🎨</em><b>Illustrated couple</b><small>We draw a stylised bride and groom in your outfits and colours.</small></span></label>
+          <label class="chip"><input type="radio" name="wlook" value="motifs"><span><em aria-hidden="true">🪔</em><b>Traditional art</b><small>Marigolds, diyas, mandap and mandala patterns. No people.</small></span></label>
+        </div>
+        <div id="lookNoteWrap" hidden style="margin-top:12px"><label for="wlookNote">Describe the couple's look <small>(optional, helps the illustration)</small></label><textarea id="wlookNote" rows="2" maxlength="400" placeholder="e.g. Bride in a red lehenga with gold jewellery, groom in an ivory sherwani with a pink safa. She has long curly hair, he wears glasses."></textarea>
+          <p class="fhint">It's an artistic, illustrated style that matches your outfits and colours, not a lifelike portrait.</p></div>
+      </div>
       <label class="mlater" id="mlaterBox"><input type="checkbox" id="mlater"> <span><b>📸 I'll add photos &amp; song later</b><small>No photos handy? We'll send you a first draft made with lovely illustrations, plus a button to add your photos and song whenever you're ready. It doesn't use any of your free changes.</small></span></label>
-      <div id="upWrap" hidden><span class="lbl">Add photos <small>(optional, 1 per section, up to 4 for the gallery)</small></span><div class="ups" id="ups"></div></div>
+      <div id="upWrap" hidden><span class="lbl" id="upLbl">Add photos <small>(optional, 1 per section, up to 4 for the gallery)</small></span><div class="ups" id="ups"></div></div>
       <div id="musicRow"><span class="lbl">Add a song <small>(optional, 1 file, MP3 or M4A up to 10 MB)</small></span><div class="ups" id="musicUp"></div></div>
       <div id="mwWrap" class="inspo" hidden>
       <span class="lbl">When should the song play?</span>
@@ -1187,11 +1200,12 @@ function paint(){
 }
 const slotHTML=(field,label,icon,cls='')=>`<label class="up ${cls}${files[field]?' has':''}" data-f="${field}"><input type="file" accept="${cls?'audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,.mp3,.m4a':'image/jpeg,image/png,image/webp'}" aria-label="${esc(label)}"><span class="th">${files[field]&&!cls?`<img src="${URL.createObjectURL(files[field])}" alt="">`:icon}</span><span><b>${files[field]?esc(cls?files[field].name:'Added'):esc(label)}</b>${cls&&!files[field]?'<br><small>Tap to choose a file</small>':''}</span><button type="button" class="x" aria-label="Remove">✕</button></label>`;
 function renderUps(){
-  const secs=picked(); let h='';
-  secs.forEach(sec=>{ const i=SECS.indexOf(sec);
+  const secs=picked(); let h=''; const wedP=isWed()&&document.querySelector('input[name=wlook]:checked')?.value==='photos';
+  if(wedP) for(let c=0;c<6;c++) h+=slotHTML(`couple_${c}`,`Couple photo ${c+1}`,'💑');
+  secs.forEach(sec=>{ const i=SECS.indexOf(sec); if(isWed()&&sec!==GALLERY) return;
     if(sec===GALLERY){ for(let g=0;g<4;g++) h+=slotHTML(`gallery_${g}`,`Gallery photo ${g+1}`,'🖼️'); }
     else if(sec!=='Background music') h+=slotHTML(`img_${i}`,sec,ICON[sec]||'📷'); });
-  Object.keys(files).forEach(k=>{ if(k==='music'||k==='inspo_img')return; const ok=k.startsWith('gallery_')?secs.includes(GALLERY):secs.includes(SECS[+k.split('_')[1]]); if(!ok)delete files[k]; });
+  Object.keys(files).forEach(k=>{ if(k==='music'||k==='inspo_img')return; if(k.startsWith('couple_')){ if(!wedP) delete files[k]; return; } if(isWed()&&k.startsWith('img_')){ delete files[k]; return; } const ok=k.startsWith('gallery_')?secs.includes(GALLERY):secs.includes(SECS[+k.split('_')[1]]); if(!ok)delete files[k]; });
   $('ups').innerHTML=h; $('upWrap').hidden=!h;
   $('musicUp').innerHTML=slotHTML('music','Your song','🎵','music');
   paintMusic();
@@ -1264,11 +1278,11 @@ $('slug').addEventListener('input',()=>{
 });
 
 /* draft (text only, files are not saved) */
-const read = () => ({name:$('name').value,phone:$('phone').value,email:$('email').value,date:$('date').value,occ:document.querySelector('input[name=occ]:checked')?.value||'',other:$('other').value,for:$('for').value,vibe:$('vibe').value,secs:picked(),msg:$('msg').value,slug:$('slug').value,refsrc:$('refsrc').value,refby:$('refby').value,inspo1:$('inspo1').value,inspo2:$('inspo2').value,inspoNote:$('inspoNote').value,mw:document.querySelector('input[name=mw]:checked')?.value||'',mwAfter:$('mwAfter').value,mwNote:$('mwNote').value,wn1:$('wn1').value,wn2:$('wn2').value,whosts:$('whosts').value,wrsvp:$('wrsvp').value,wlang:$('wlang').value,wdress:$('wdress').value,wevs:readWevs(),mlater:$('mlater').checked,secOther:$('secOther').value});
+const read = () => ({name:$('name').value,phone:$('phone').value,email:$('email').value,date:$('date').value,occ:document.querySelector('input[name=occ]:checked')?.value||'',other:$('other').value,for:$('for').value,vibe:$('vibe').value,secs:picked(),msg:$('msg').value,slug:$('slug').value,refsrc:$('refsrc').value,refby:$('refby').value,inspo1:$('inspo1').value,inspo2:$('inspo2').value,inspoNote:$('inspoNote').value,mw:document.querySelector('input[name=mw]:checked')?.value||'',mwAfter:$('mwAfter').value,mwNote:$('mwNote').value,wn1:$('wn1').value,wn2:$('wn2').value,whosts:$('whosts').value,wrsvp:$('wrsvp').value,wlang:$('wlang').value,wdress:$('wdress').value,wevs:readWevs(),mlater:$('mlater').checked,secOther:$('secOther').value,wlook:document.querySelector('input[name=wlook]:checked')?.value||'',wlookNote:$('wlookNote').value});
 function save(){ try{localStorage.setItem(KEY,JSON.stringify(read()))}catch(e){} }
 const setLater=()=>{ f.classList.toggle('later',$('mlater').checked); };
 $('mlater').addEventListener('change',()=>{ setLater(); save(); journeySoon(); });
-try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d){ ['name','phone','email','date','other','for','vibe','msg','slug','refsrc','refby','inspo1','inspo2','inspoNote','mwNote','wn1','wn2','whosts','wrsvp','wlang','wdress','secOther'].forEach(k=>{if(d[k])$(k).value=d[k]}); document.querySelectorAll('input[name=occ],input[name=sec]').forEach(i=>{ if(i.name==='occ'&&i.value===d.occ)i.checked=true; }); if(d.mw){ const r=[...document.querySelectorAll('input[name=mw]')].find(x=>x.value===d.mw); if(r)r.checked=true; } if(d.mwAfter)$('mwAfter').dataset.want=d.mwAfter; if(Array.isArray(d.wevs)&&d.wevs.length){ $('wevs').innerHTML=''; d.wevs.slice(0,8).forEach(addWev); } otherToggle(); if(d.mlater){ $('mlater').checked=true; setLater(); } if(d.inspo2){ $('inspo2Wrap').hidden=false; $('inspoMore').hidden=true; } } }catch(e){}
+try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d){ ['name','phone','email','date','other','for','vibe','msg','slug','refsrc','refby','inspo1','inspo2','inspoNote','mwNote','wn1','wn2','whosts','wrsvp','wlang','wdress','secOther','wlookNote'].forEach(k=>{if(d[k])$(k).value=d[k]}); if(d.wlook){ const lk=document.querySelector(`input[name=wlook][value="${d.wlook}"]`); if(lk) lk.checked=true; } document.querySelectorAll('input[name=occ],input[name=sec]').forEach(i=>{ if(i.name==='occ'&&i.value===d.occ)i.checked=true; }); if(d.mw){ const r=[...document.querySelectorAll('input[name=mw]')].find(x=>x.value===d.mw); if(r)r.checked=true; } if(d.mwAfter)$('mwAfter').dataset.want=d.mwAfter; if(Array.isArray(d.wevs)&&d.wevs.length){ $('wevs').innerHTML=''; d.wevs.slice(0,8).forEach(addWev); } otherToggle(); if(d.mlater){ $('mlater').checked=true; setLater(); } if(d.inspo2){ $('inspo2Wrap').hidden=false; $('inspoMore').hidden=true; } } }catch(e){}
 (function(){ let t=0, last='';
   const chk=()=>{ const v=$('refby').value.trim(); const m=v.match(/[A-Za-z0-9-]{4,16}/g)||[]; const c=(m.find(x=>/\d/.test(x))||m[0]||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
     if(c===last) return; last=c; if(!c){ $('cupidOk').textContent=''; return; }
@@ -1285,7 +1299,7 @@ let jTimer=0, jOrder='';
 function journeyData(){
   const d=read(), photos=Object.keys(files).filter(k=>k!=='music'&&k!=='inspo_img').length, wed=d.occ==='Wedding invite';
   const steps={name:d.name.trim().length>1, occasion:!!d.occ, who:wed?!!(d.wn1.trim()||d.wn2.trim()):!!d.for.trim(),
-    sections:d.secs.length>0, media:photos>0||!!files.music||!!d.mlater, story:d.msg.trim().length>=20, details:!!(d.email.trim()&&d.phone.trim()), agree:$('ok').checked};
+    sections:d.secs.length>0, media:photos>0||!!files.music||!!d.mlater||(d.occ==='Wedding invite'&&!!d.wlook), story:d.msg.trim().length>=20, details:!!(d.email.trim()&&d.phone.trim()), agree:$('ok').checked};
   const keys=Object.keys(steps); let reached=-1; keys.forEach((k,i)=>{ if(steps[k]) reached=i; });
   let src=window.__dsrc; if(!src){ try{ const q=new URL(window.__dlu||location.href).searchParams; src={ref:q.get('ref')||'',us:q.get('utm_source')||'',r:document.referrer||''}; }catch(e){ src={}; } } const remind=$('remind').checked;
   return {jid:JID, first:d.name.trim().split(/\s+/)[0]||'', occ:d.occ, nsec:d.secs.length, steps, reached, remind, email:remind?d.email.trim():'', order:jOrder, ref:src.ref||'', us:src.us||'', r:src.r||''};
@@ -1306,9 +1320,10 @@ f.addEventListener('submit',async e=>{
   $('err').textContent=''; const btn=$('payBtn'), label=btn.innerHTML; btn.disabled=true; btn.textContent='Uploading your details…';
   try{
     const fd=new FormData();
-    Object.entries({name:d.name,email:d.email,phone:d.phone,occasion:d.occ,occasion_other:d.other,recipient:d.for,needed_by:d.date,vibe:d.vibe,story:d.msg,slug:d.slug.replace(/-$/,''),agree:'1',ref_source:d.refsrc,ref_detail:d.refby.trim(),landing:REFD?.landing||'',website:$('website').value,elapsed:String(Date.now()-FORM_T0),inspo_1:d.inspo1.trim(),inspo_2:d.inspo2.trim(),inspo_note:d.inspoNote.trim(),music_when:$('mwWrap').hidden?'':(d.mw||'You decide'),music_after:$('mwWrap').hidden?'':d.mwAfter,music_note:$('mwWrap').hidden?'':d.mwNote.trim(),...(d.occ==='Wedding invite'?{w_name1:d.wn1.trim(),w_name2:d.wn2.trim(),w_hosts:d.whosts.trim(),w_rsvp:d.wrsvp.trim(),w_lang:d.wlang,w_dress:d.wdress.trim(),w_events:JSON.stringify(d.wevs.filter(e=>e.name||e.date||e.venue))}:{})}).forEach(([k,v])=>fd.append(k,v));
+    Object.entries({name:d.name,email:d.email,phone:d.phone,occasion:d.occ,occasion_other:d.other,recipient:d.for,needed_by:d.date,vibe:d.vibe,story:d.msg,slug:d.slug.replace(/-$/,''),agree:'1',ref_source:d.refsrc,ref_detail:d.refby.trim(),landing:REFD?.landing||'',website:$('website').value,elapsed:String(Date.now()-FORM_T0),inspo_1:d.inspo1.trim(),inspo_2:d.inspo2.trim(),inspo_note:d.inspoNote.trim(),music_when:$('mwWrap').hidden?'':(d.mw||'You decide'),music_after:$('mwWrap').hidden?'':d.mwAfter,music_note:$('mwWrap').hidden?'':d.mwNote.trim(),...(d.occ==='Wedding invite'?{w_name1:d.wn1.trim(),w_name2:d.wn2.trim(),w_hosts:d.whosts.trim(),w_rsvp:d.wrsvp.trim(),w_lang:d.wlang,w_dress:d.wdress.trim(),w_events:JSON.stringify(d.wevs.filter(e=>e.name||e.date||e.venue)),w_look:d.wlook,w_look_note:d.wlook==='illustration'?d.wlookNote.trim():''}:{})}).forEach(([k,v])=>fd.append(k,v));
     fd.append('sections',JSON.stringify(d.secs)); if(d.secs.includes('Something else')) fd.append('section_other',d.secOther.trim());
-    if(d.mlater) fd.append('media_later','1'); else Object.entries(files).forEach(([k,v])=>fd.append(k,v,v.name));
+    const art=d.occ==='Wedding invite'&&d.wlook&&d.wlook!=='photos';
+    if(d.mlater&&!art) fd.append('media_later','1'); else Object.entries(files).forEach(([k,v])=>{ if(art&&k!=='music') return; fd.append(k,v,v.name); });
     window.dearestStep&&dearestStep('pay');
     const [res]=await Promise.all([fetch('/api/order.php',{method:'POST',body:fd}),loadRzp()]);
     const o=await res.json().catch(()=>({ok:false,error:'Something went wrong. Please try again.'}));
@@ -1404,6 +1419,8 @@ function problems(st,mark){
     } else need(d.for.trim().length>=2,'who it is for','for');
   }
   if(st==='sections'){ if(d.occ!=='Wedding invite') need(d.secs.some(x=>MOTION[x]),'one motion magic moment (pick 1 of the 4)'); need(d.secs.length>0,'at least one section'); if(d.secs.includes('Something else')) need(d.secOther.trim().length>=5,'a few words about your own section idea','secOther'); }
+  if(st==='media'&&d.occ==='Wedding invite'){ need(!!d.wlook,'how your invite should look (photos, illustrated couple or traditional art)');
+    if(d.wlook==='photos'&&!d.mlater) need(Object.keys(files).some(k=>k.startsWith('couple_')),"at least one couple photo, or tick 'I'll add photos & song later'"); }
   if(st==='media'&&!d.mlater&&!$('mwWrap').hidden&&(d.mw==='After a game or reveal'||d.mw==='When a section appears')) need(!!d.mwAfter,d.mw==='After a game or reveal'?'which game or reveal the song plays after':'which section the song plays in','mwAfter');
   if(st==='story'){ need(d.msg.trim().length>=20,'a little more of your story','msg');
     if(mark&&(!okUrl(d.inspo1)||!okUrl(d.inspo2))) document.querySelector('.fmore').open=true;
@@ -1433,12 +1450,13 @@ function renderReview(){
   const d=read(), photos=Object.keys(files).filter(k=>k!=='music'&&k!=='inspo_img').length, n=d.secs.length;
   const row=(i,k,v,st)=>`<div class="rr"><span class="ri">${i}</span><div><div class="rk">${k}</div><div class="rv2">${v}</div></div><button type="button" data-go="${st}">Edit</button></div>`;
   const who=d.occ==='Wedding invite'?`${esc(d.wn1)} &amp; ${esc(d.wn2)}`:esc(d.for);
-  const media=d.mlater?'Adding them later. Your first draft comes with illustrations.':(photos||files.music)?[photos?`${photos} photo${photos>1?'s':''}`:'',files.music?'a song':''].filter(Boolean).join(' + '):'None added';
+  const LOOKS={photos:'Our photos',illustration:'Illustrated couple',motifs:'Traditional art, no people'};
+  const media=(d.occ==='Wedding invite'&&d.wlook&&d.wlook!=='photos')?LOOKS[d.wlook]+(files.music?' + your song':''):d.mlater?'Adding them later. Your first draft comes with illustrations.':(photos||files.music)?[photos?`${photos} photo${photos>1?'s':''}`:'',files.music?'a song':''].filter(Boolean).join(' + '):'None added';
   const story=esc(d.msg.trim().slice(0,150))+(d.msg.trim().length>150?'…':'');
   $('fRev').innerHTML=row(OCC_ICON[d.occ]||'🎉','Occasion',esc(d.occ==='Something else'?d.other:d.occ),'occasion')
     +row('💝','For',`${who} · ${esc(d.vibe)}`,'who')
     +row('✨','Sections',`${n} · ${esc(d.secs.join(', '))}${d.secs.includes('Something else')&&d.secOther.trim()?`<br><small style="color:var(--mute)">Your idea: ${esc(d.secOther.trim().slice(0,120))}</small>`:''}`,'sections')
-    +row('📸','Photos & song',media,'media')
+    +row('📸',d.occ==='Wedding invite'?'Look, photos & song':'Photos & song',(d.occ==='Wedding invite'&&d.wlook==='photos'?'Our photos · ':'')+media,'media')
     +row('💌','Your story',story,'story')
     +row('📬','Send it to',`${esc(d.email)} · by ${esc(d.date?new Date(d.date+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'')}`,'details')
     +row('🔗','Page address',d.slug?`fromdearest.tech/${esc(d.slug.replace(/-$/,''))}`:"We'll make one from their name",'details')
@@ -1468,6 +1486,19 @@ function next(){
   burst($('fNext'),6); go(STEPS[cur]==='name'&&window.__occPicked&&!problems('occasion').length?cur+2:cur+1);
 }
 function readyCheck(){ const st=STEPS[cur]; $('fNext').classList.toggle('ready',st!=='agree'&&!['media'].includes(st)&&problems(st).length===0&&!document.querySelector('.fstep.on [aria-invalid]')); }
+
+/* wedding invites: choose photos, an illustrated couple, or traditional art */
+function paintLook(){
+  const w=isWed(), lk=document.querySelector('input[name=wlook]:checked')?.value||'';
+  $('wedLook').hidden=!w; $('lookNoteWrap').hidden=!(w&&lk==='illustration');
+  f.classList.toggle('wedart',w&&!!lk&&lk!=='photos'); f.classList.toggle('wednolook',w&&!lk);
+  $('upLbl').innerHTML=w?'Couple photos <small>(up to 6: pre-wedding, engagement or your favourites'+(picked().includes(GALLERY)?', plus 4 for the gallery':'')+')</small>':'Add photos <small>(optional, 1 per section, up to 4 for the gallery)</small>';
+  document.querySelector('[data-s=media] .fq').textContent=w?'The look of your invite 💍':'Photos & a song 📸🎵';
+  document.querySelector('[data-s=media] .fsub').textContent=w?'Pick the look of your invite. It is used on the website and in your video invite.':'They make it feel like yours. No photos handy? Add them later.';
+}
+$('lookChips').addEventListener('change',e=>{ burst(e.target.nextElementSibling,6,['💍','✨','🌸']); paintLook(); renderUps(); save(); });
+$('occChips').addEventListener('change',()=>{ paintLook(); renderUps(); });
+paintLook(); renderUps();
 
 /* the progress bar: a dot per step, tap one to jump there */
 let maxSeen=0;
