@@ -16,6 +16,26 @@ if (isset($_GET['push_diag'])) {   // push check: device count, push service ans
   if (($_GET['push_diag'] ?? '') === 'send') { [$ok, $bad] = push_all('🔔 Dearest test', 'Push check from the server.', '/admin/', 'test'); echo "sent $ok, failed $bad\n"; $show(); }
   exit;
 }
+if (isset($_GET['stats_diag'])) {   // numbers only (no names, emails or phones), for a quick report
+  header('Content-Type: application/json');
+  $since = 1797773400;   // launch: Sun 20 Dec 2026, 7 pm IST
+  $days = max(1, (int)ceil((time() - $since) / 86400) + 1);
+  $st = stats_summary($days);
+  $jr = journeys_list($days); $jrows = array_values(array_filter($jr['rows'] ?? $jr, fn($r) => is_array($r) && (int)($r['created'] ?? 0) >= $since));
+  $js = ['stops' => $jr['stops'] ?? [], 'started' => count($jrows), 'by_status' => [], 'by_step' => [], 'by_source' => [], 'by_occasion' => []];
+  foreach ($jrows as $r) { foreach (['status' => 'by_status', 'reached' => 'by_step', 'source' => 'by_source', 'occ' => 'by_occasion'] as $k => $t) { $v = (string)($r[$k] ?? '—'); $js[$t][$v] = ($js[$t][$v] ?? 0) + 1; } }
+  $ord = ['paid' => 0, 'revenue' => 0, 'launch_price' => 0, 'by_occasion' => [], 'by_status' => [], 'by_source' => [], 'unpaid_checkouts' => 0];
+  foreach (glob(orders_dir() . '/*/order.json') ?: [] as $f) {
+    $o = json_decode((string)@file_get_contents($f), true) ?: []; if ((int)($o['created'] ?? 0) < $since) continue;
+    $r = admin_row($o);
+    if (empty($o['paid_at'])) { $ord['unpaid_checkouts']++; continue; }
+    $ord['paid']++; $ord['revenue'] += $r['revenue']; if (!empty($o['launch'])) $ord['launch_price']++;
+    foreach (['occasion' => 'by_occasion', 'label' => 'by_status', 'ref_source' => 'by_source'] as $k => $t) { $v = (string)($r[$k] ?: '—'); $ord[$t][$v] = ($ord[$t][$v] ?? 0) + 1; }
+  }
+  echo json_encode(['since' => date('c', $since), 'now' => date('c'), 'traffic' => ['totals' => $st['totals'] ?? null, 'daily' => $st['daily'] ?? null, 'sources' => $st['sources'] ?? null, 'pages' => array_slice($st['pages'] ?? [], 0, 12), 'devices' => $st['devices'] ?? null, 'countries' => $st['countries'] ?? null],
+    'form' => $js, 'orders' => $ord, 'launch_spots_left' => launch_left(), 'circle_members' => count(cupid_all())], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+  exit;
+}
 if (isset($_GET['mail_diag'])) {   // email check: alert list, how mail is sent, recent sends (addresses masked)
   echo 'alert emails: ' . implode(', ', array_map('mask_email', owner_emails())) . (owner_emails() ? '' : '(none!)') . "\n";
   echo 'source: ' . (isset(settings()['alert_emails']) ? 'dashboard settings' : 'secrets owner_email') . "\n";
