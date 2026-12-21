@@ -1681,7 +1681,14 @@ document.querySelectorAll('[data-occ]').forEach(b=>b.addEventListener('click',()
   maxSeen=Math.max(want,start); go(start,{quiet:true});
 })();
 f.addEventListener('change',()=>paintDots());
-window.__dearest={get PR(){return PR}, read:()=>read(), get step(){return STEPS[cur]}, go:(i)=>go(i)};   /* for Dearie, the helper */
+window.__dearest={get PR(){return PR}, read:()=>read(), get step(){return STEPS[cur]}, go:(i)=>go(i),   /* for Dearie, the helper */
+  steps:STEPS, goStep:(name)=>{ const i=STEPS.indexOf(name); if(i<0) return; go(i); },
+  photos:()=>Object.keys(files).filter(k=>k!=='music'&&k!=='inspo_img').length, hasSong:()=>!!files.music,
+  /* tick exactly these sections, as if the visitor had tapped them */
+  pickSections:(list)=>{ document.querySelectorAll('input[name=sec]').forEach(i=>{ const want=list.includes(i.value); if(i.checked!==want){ i.checked=want; } });
+    $('secChips').dispatchEvent(new Event('change',{bubbles:true})); $('motChips').dispatchEvent(new Event('change',{bubbles:true})); paint(); save(); readyCheck(); },
+  /* add text to their story, as if typed */
+  addStory:(text)=>{ const m=$('msg'); m.value=(m.value.trim()?m.value.replace(/\s+$/,'')+'\n\n':'')+text; m.dispatchEvent(new Event('input',{bubbles:true})); save(); }};
 
 /* scroll reveal + progress */
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12,rootMargin:'0px 0px -40px 0px'});
@@ -2108,6 +2115,6 @@ function playLogo(svg,opt){const a=dearestLogo(svg,opt);if(RM){a.render(a.durati
  const ioF=new IntersectionObserver(es=>{if(es[0].isIntersecting){ioF.disconnect();fm.innerHTML='';playLogo(fm,{dark:true,id:'foot'})}},{threshold:.6});ioF.observe(fm)}
 }
 </script>
-<script src="/assets/dearie.js?v=2" defer></script>
+<script src="/assets/dearie.js?v=3" defer></script>
 </body>
 </html>

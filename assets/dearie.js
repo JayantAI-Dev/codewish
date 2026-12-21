@@ -28,6 +28,7 @@
   }
 
   /* ---------- the brain: questions it can answer ---------- */
+  const goBtn = (step, label) => `<button type="button" class="dz-act" data-go="step:${step}">${label}</button>`;
   const go = (step) => `<button type="button" class="dz-act" data-go="${step}">${step === 'start' ? 'Start my page ✨' : 'Take me there'}</button>`;
   const KB = [
     { id: 'price', q: 'How much does it cost?', k: ['price', 'cost', 'kitna', 'kitne', 'kitni', 'rate', 'charge', 'charges', 'paise', 'rs', 'rupees', 'fee', 'fees', 'pricing', 'how much', 'costly', 'cheap', 'budget', 'amount', 'paisa'], a: () => priceList() + go('start') },
@@ -46,7 +47,9 @@
     { id: 'privacy', q: 'Is it private?', k: ['private', 'privacy', 'safe', 'secure data', 'public', 'google', 'search', 'share', 'who can see', 'data'], a: () => 'Your page is at its own address, not listed anywhere and hidden from search engines, so only people with the link can open it. Until you order we keep only your first name and choices. <a href="/privacy/">Privacy policy</a>' },
     { id: 'online', q: 'How long does it stay online?', k: ['expire', 'expiry', 'forever', 'stay', 'online', 'months', 'year', 'delete', 'remove', 'take down', 'kab tak'], a: () => 'Your page stays online for <b>at least 12 months</b> from delivery. Want it taken down sooner? Just email hello@fromdearest.tech.' },
     { id: 'hindi', q: 'Can I write in Hindi?', k: ['hindi', 'hinglish', 'language', 'bhasha', 'english', 'telugu', 'tamil', 'marathi', 'bengali', 'gujarati'], a: () => 'Of course! Write your story in English, Hindi or Hinglish, short points and spelling mistakes are fine. We turn it into something beautiful. If you want the page itself in Hindi, just say so in your story (wedding invites have a language option).' },
-    { id: 'write', q: "I don't know what to write", k: ['write', 'writing', 'story', 'kya likhu', 'likhna', 'words', 'letter', 'message', 'content', 'ideas', 'idea', 'not good'], a: () => 'No writing skills needed! Just tell us like you\'d tell a friend: how you met, an inside joke, what you love about them, a memory. Even short points work. We make the words beautiful 💌 In the story step you can tap ideas like "How we met" to get started.' },
+    { id: 'write', q: "I don't know what to write", k: ['write', 'writing', 'story', 'kya likhu', 'likhna', 'words', 'letter', 'message', 'content', 'ideas', 'idea', 'not good'], a: () => 'No writing skills needed! Just tell us like you\'d tell a friend: how you met, an inside joke, what you love about them, a memory. Even short points work. We make the words beautiful 💌<br>Or I can ask you a few quick questions and write it down for you: <button type="button" class="dz-act" data-go="story-help">Write it with me ✍️</button>' },
+    { id: 'storyhelp', q: 'Help me write my story', k: ['help me write', 'write for me', 'write with me', 'story help', 'help with story', 'help writing', 'likh do', 'likhne mein'], a: () => { setTimeout(startStory, 400); return 'Of course! Let\'s write it together ✍️'; } },
+    { id: 'pick', q: 'Pick sections for me', k: ['pick for me', 'choose for me', 'suggest', 'recommend', 'which sections', 'what sections', 'best sections', 'not sure what to pick', 'sections'], a: () => { const n = pickForMe(); return n ? `Done! I picked <b>${esc(n.join(', '))}</b> for a ${esc(occName())}. Change anything you like on the sections step 💗` : 'Pick an occasion first, and then I can suggest the perfect sections for it! ' + goBtn('occasion', 'Choose the occasion'); } },
     { id: 'examples', q: 'Can I see examples?', k: ['example', 'examples', 'sample', 'samples', 'demo', 'preview', 'see', 'show', 'portfolio', 'dekh', 'look like'], a: () => 'Yes! Have a look at real pages we\'ve made in the stories section. <button type="button" class="dz-act" data-scroll="stories">Show me examples</button>' },
     { id: 'occasions', q: 'What occasions can I choose?', k: ['occasion', 'occasions', 'birthday', 'anniversary', 'proposal', 'apology', 'sorry', 'farewell', 'friend', 'bestie', 'propose', 'valentine', 'mother', 'father', 'thank'], a: () => 'Birthdays, best friends, anniversaries, proposals, apologies, farewells and thank-yous, wedding invites, and "something else" for anything special (Valentine\'s, Mother\'s Day, a promotion…). ' + go('start') },
     { id: 'circle', q: 'Can I earn by sharing?', k: ['earn', 'refer', 'referral', 'circle', 'commission', 'share code', 'code', 'affiliate', 'money'], a: () => 'Yes! Join the <b>Dearest Circle</b> for free and get your own code. When someone orders with it, you earn 10% (15% after 25 delivered pages, 20% after 50), paid every Friday. <a href="/circle/">Join the Circle</a>' },
@@ -55,8 +58,8 @@
     { id: 'hi', q: '', k: ['hi', 'hello', 'hey', 'namaste', 'hii', 'heyy', 'yo', 'sup'], a: () => 'Hi there! 💗 I\'m Dearie, Dearest\'s little helper. Ask me anything about making a page, or tap a question below.' },
     { id: 'thanks', q: '', k: ['thanks', 'thank you', 'thankyou', 'thx', 'shukriya', 'dhanyavad', 'great', 'cool', 'nice', 'awesome', 'ok', 'okay'], a: () => 'Anytime! 💗 I\'m right here if you need me.' },
   ];
-  const SUGGEST = ['price', 'time', 'motion', 'photos', 'wedding', 'examples'];
-  const GENERIC = new Set(['what', 'how', 'see', 'show', 'code', 'money', 'date', '12', 'share', 'data', 'play', 'when', 'time', 'kya', 'about', 'help', 'order', 'stay', 'ok', 'okay', 'nice', 'great', 'cool', 'idea', 'early']);
+  const SUGGEST = ['price', 'time', 'motion', 'storyhelp', 'pick', 'photos', 'wedding', 'examples'];
+  const GENERIC = new Set(['what', 'how', 'see', 'show', 'code', 'money', 'date', '12', 'share', 'data', 'play', 'when', 'time', 'kya', 'about', 'help', 'order', 'stay', 'ok', 'okay', 'sections', 'nice', 'great', 'cool', 'idea', 'early']);
   const norm = (s) => ' ' + s.toLowerCase().replace(/[^a-z0-9₹\u0900-\u097f\s]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
   function answer(text) {
     const t = norm(text); let best = null, score = 0;
@@ -68,6 +71,45 @@
     }
     return best && score > 0 ? best : null;
   }
+
+  /* ---------- actions on the form ---------- */
+  const occName = () => { const f = readForm(); return f && f.occ ? (f.occ === 'Something else' ? 'special occasion' : f.occ.toLowerCase()) : ''; };
+  const PICKS = { 'Birthday surprise': ['Wave out the candles', 'Photo gallery', "Friends' wishes wall"], 'Best friend': ['Clap to pop', 'Photo gallery', 'Quiz about you two'],
+    'Apology': ['Smile to reveal', 'Love letter', 'Memory timeline'], 'Farewell & thank you': ['Run to unlock', 'Memory timeline', "Friends' wishes wall"],
+    'Anniversary': ['Smile to reveal', 'Memory timeline', 'Reasons I love you'], 'Proposal': ['Smile to reveal', 'Love letter', 'Memory timeline'],
+    'Wedding invite': ['Photo gallery', 'Countdown', "Friends' wishes wall"], 'Something else': ['Smile to reveal', 'Photo gallery', 'Love letter'] };
+  function pickForMe() { const f = readForm(); if (!f || !f.occ || !D() || !D().pickSections) return null; const list = PICKS[f.occ]; D().pickSections(list); if (D().step !== 'sections') D().goStep('sections'); mood('cheer', 1800); burst(8, ['✨', '💫']); return list; }
+  const recipient = () => { const f = readForm(); if (!f) return 'them'; if (f.occ === 'Wedding invite') return f.wn1 && f.wn2 ? `${f.wn1.trim()} & ${f.wn2.trim()}` : 'the couple'; const v = (f.for || '').trim(); if (!v) return 'them'; const p = v.split(',').pop().trim() || v; return /^my\s/i.test(p) ? 'your ' + p.slice(3) : p; };
+  /* write the story together: a few quick questions, then it goes into their story box */
+  let story = null;
+  function storyQs() { const rc = esc(recipient()), w = readForm() && readForm().occ === 'Wedding invite';
+    return w ? [['How the couple met', `How did ${rc} meet? A few words is perfect.`], ['Their story', 'Something guests would love to know about them?'], ['Message for guests', 'A line you\'d like the guests to read?']]
+      : [['How we met', `How did you and ${rc} meet, or how long have you known each other?`], ['Favourite memory', `A favourite memory with ${rc}?`], ['Inside joke', 'An inside joke, nickname or something only you two get?'], ['What I love about them', `What do you love most about ${rc}?`], ['My message', 'And what do you want to tell them on this day?']]; }
+  function startStory() { if (!root.classList.contains('open')) openChat(); story = { qs: storyQs(), i: 0, ans: [] };
+    addMsg(`Let's write it together ✍️ I'll ask ${story.qs.length} quick questions. Answer in a few words, in any language. Tap <b>Skip</b> for any you don't want.`, 'bot'); nextStoryQ(); }
+  function nextStoryQ() { const q = story.qs[story.i]; addMsg(`<b>${story.i + 1}/${story.qs.length}</b> ${q[1]}`, 'bot'); chips.innerHTML = '<button type="button" data-story="skip">Skip</button><button type="button" data-story="stop">Stop</button>'; input.placeholder = 'Type your answer…'; if (matchMedia('(pointer:fine)').matches) input.focus(); }
+  function storyAnswer(text) {
+    const t = text.trim(); if (t) story.ans.push([story.qs[story.i][0], t]); story.i++;
+    if (story.i < story.qs.length) { setTimeout(nextStoryQ, calm ? 50 : 350); return; }
+    finishStory();
+  }
+  function finishStory() {
+    const ans = story.ans; story = null; input.placeholder = 'Ask me anything…'; paintChips(SUGGEST);
+    if (!ans.length) { addMsg('No problem! You can always write it yourself in the story step 💗', 'bot'); return; }
+    if (D() && D().addStory) D().addStory(ans.map(([k, v]) => `${k}: ${v}`).join('\n'));
+    addMsg('Done! 💌 I\'ve added it to your story. Read it over and add anything you like. We\'ll turn it into beautiful words. ' + goBtn('story', 'See my story'), 'bot');
+    mood('cheer', 2400); burst(10);
+  }
+  /* a gentle look over the order before they pay */
+  function preflight() {
+    const f = readForm(); if (!f) return null; const tips = [];
+    if (f.msg.trim().length < 120) tips.push('Your story is a bit short. One more memory makes it extra special. <button type="button" class="dz-act" data-go="story-help">Write more with me</button>');
+    if (f.occ !== 'Wedding invite' && D() && !D().photos() && !f.mlater) tips.push('No photos yet? That\'s okay: we\'ll use lovely illustrations and email you a button to add photos later.');
+    if (f.date) { const days = Math.round((new Date(f.date + 'T00:00') - new Date(new Date().toDateString())) / 864e5); if (days <= 1) tips.push('Needed soon? Don\'t worry: pages arrive within 4 hours, usually in 1 to 2.'); }
+    return tips.length ? 'Quick check before you pay 💗<ul>' + tips.map((t) => `<li>${t}</li>`).join('') + '</ul>' : 'I checked everything and it looks lovely! Tap <b>Edit</b> on any line to change it 💗';
+  }
+  const NAV = { photo: 'media', photos: 'media', song: 'media', music: 'media', look: 'media', story: 'story', sections: 'sections', section: 'sections', details: 'details', email: 'details', contact: 'details', review: 'agree', pay: 'agree', payment: 'agree', occasion: 'occasion', name: 'name', start: 'name' };
+  function navTo(text) { const m = norm(text).match(/ (?:go to|take me to|open|show|back to) (?:the |my )?([a-z]+)/); if (!m || !NAV[m[1]] || !D()) return false; closeChat(); D().goStep(NAV[m[1]]); return true; }
 
   /* ---------- the character ---------- */
   const face = `<svg viewBox="0 0 120 116" aria-hidden="true" class="dz-svg">
@@ -178,7 +220,7 @@
       else { addMsg(`Hmm, I'm not sure about that one 🤔 I'm still learning! You can ask us directly at <a href="mailto:hello@fromdearest.tech?subject=${encodeURIComponent('Question: ' + asked.slice(0, 60))}">hello@fromdearest.tech</a> or DM <a href="https://instagram.com/fromdearest.tech" target="_blank" rel="noopener">@fromdearest.tech</a> on Instagram.`, 'bot'); mood('wow', 1600); paintChips(SUGGEST); }
     }, calm ? 150 : 550 + Math.random() * 350);
   }
-  function ask(text) { text = text.trim(); if (!text) return; addMsg(esc(text), 'me'); reply(answer(text), text); }
+  function ask(text) { text = text.trim(); if (!text) return; addMsg(esc(text), 'me'); if (story) { storyAnswer(text); return; } if (navTo(text)) return; reply(answer(text), text); }
   function openChat() {
     root.classList.add('open'); tip.classList.remove('on');
     if (!log.children.length) { addMsg(`Hi${readForm() && readForm().name.trim() ? ' ' + esc(readForm().name.trim().split(/\s+/)[0]) : ''}! 💗 I'm <b>Dearie</b>, Dearest's little helper. Ask me anything about making a page, or tap a question.`, 'bot'); paintChips(SUGGEST); }
@@ -189,13 +231,18 @@
   root.querySelector('.dz-close').addEventListener('click', closeChat);
   root.querySelector('.dz-x').addEventListener('click', () => tip.classList.remove('on'));
   root.querySelector('.dz-form').addEventListener('submit', (e) => { e.preventDefault(); const v = input.value; input.value = ''; ask(v); });
-  chips.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const k = KB.find((x) => x.id === b.dataset.q); addMsg(esc(k.q), 'me'); reply(k, k.q); });
+  chips.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.story) { if (!story) return; if (b.dataset.story === 'skip') { addMsg('Skip', 'me'); storyAnswer(''); } else { addMsg('Stop', 'me'); finishStory(); } return; }
+    const k = KB.find((x) => x.id === b.dataset.q); addMsg(esc(k.q), 'me'); reply(k, k.q); });
   root.querySelector('.dz-hide').addEventListener('click', () => { store.set('dearie-hide', String(Date.now() + 7 * 86400e3)); closeChat(); root.classList.add('gone'); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && root.classList.contains('open')) closeChat(); });
   root.addEventListener('click', (e) => {
     const b = e.target.closest('.dz-act'); if (!b) return;
     if (b.dataset.scroll) { closeChat(); document.getElementById(b.dataset.scroll)?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); return; }
     if (b.dataset.go === 'start') { closeChat(); document.getElementById('brief')?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); return; }
+    if (b.dataset.go === 'story-help') { tip.classList.remove('on'); startStory(); return; }
+    if (b.dataset.go === 'pick') { tip.classList.remove('on'); const n = pickForMe(); if (n) say(`Done! I picked <b>${esc(n.join(', '))}</b>. Change anything you like 💗`, { force: true, mood: 'cheer', ms: 7000 }); return; }
+    if (b.dataset.go && b.dataset.go.startsWith('step:')) { closeChat(); tip.classList.remove('on'); D() && D().goStep(b.dataset.go.slice(5)); return; }
     if (b.dataset.go === 'save') { tip.classList.remove('on'); try { D().go(0); $('remindEarly').checked || $('saveBox').click(); setTimeout(() => $('emailEarly').focus(), 400); } catch (x) {} }
   });
 
@@ -218,13 +265,13 @@
   /* ---------- reacting to the form ---------- */
   const TIPS = {
     who: () => 'Tip: write their name the way you call them. Nicknames are perfect 🥰',
-    sections: () => 'Pick <b>1 motion magic</b> first. It\'s the part everyone remembers! ✨',
+    sections: () => 'Pick <b>1 motion magic</b> first. It\'s the part everyone remembers! ✨ Not sure? I can choose the perfect ones for you.<br><button type="button" class="dz-act" data-go="pick">Pick for me ✨</button>',
     media: () => (readForm() && readForm().occ === 'Wedding invite') ? 'Describe your theme in simple words, and add screenshots or reels you love. That\'s how we make it truly yours 💍' : 'No photos handy? Tick <b>"add later"</b>. We\'ll send a draft with illustrations first 📸',
-    story: () => 'Write it like you\'d tell a friend. Short points and Hinglish are totally fine! I\'ll make the words beautiful 💌',
+    story: () => 'Write it like you\'d tell a friend. Short points and Hinglish are totally fine! Or let me ask you a few quick questions 💌<br><button type="button" class="dz-act" data-go="story-help">Write it with me ✍️</button>',
     details: () => 'Almost done! Your link arrives by email, usually within 1 to 2 hours 💗',
-    agree: () => 'Everything looks lovely! Tap <b>Edit</b> on any line to change it 💗',
+    agree: () => preflight(),
   };
-  document.addEventListener('dearest:step', (e) => { const s = e.detail && e.detail.step; if (TIPS[s]) once('tip-' + s, () => say(TIPS[s](), { gap: 4000, mood: s === 'agree' ? 'cheer' : 'happy', ms: s === 'agree' ? 5000 : 8000 })); armIdle(); });
+  document.addEventListener('dearest:step', (e) => { const s = e.detail && e.detail.step; if (TIPS[s]) once('tip-' + s, () => say(TIPS[s](), { force: true, mood: s === 'agree' ? 'cheer' : 'happy', ms: s === 'agree' ? 11000 : (s === 'sections' || s === 'story') ? 12000 : 8000 })); armIdle(); });
   document.addEventListener('dearest:pick', (e) => {
     const d = e.detail || {}; burst(d.kind === 'motion' ? 8 : 10); mood('cheer', 1800);
     if (d.kind === 'occasion' && d.value) once('occ', () => say(d.value === 'Wedding invite' ? 'A wedding! 💍 Congratulations to the couple!' : d.value === 'Apology' ? 'Aww, making up is sweet. They\'ll love this 🥺💗' : `Ooh, ${esc(d.value.toLowerCase())}! Someone's very lucky 💌`, { force: true, mood: 'cheer', ms: 4500 }));
