@@ -44,6 +44,10 @@ function journey_save(array $in): void {
   $email = trim((string)($in['email'] ?? ''));
   if ($remind && filter_var($email, FILTER_VALIDATE_EMAIL) && strlen($email) <= 120) { $j['remind'] = true; $j['email'] = $email; }
   else { $j['remind'] = false; unset($j['email']); }
+  // the step on screen, and what went wrong for them (messages they were shown, script errors), kept short
+  $at = (string)($in['at'] ?? ''); if (isset(JOURNEY_STEPS[$at])) $j['at'] = $at;
+  foreach (['err' => 'errs', 'jserr' => 'jserrs'] as $k => $list) { $m = trim(mb_substr(strip_tags((string)($in[$k] ?? '')), 0, 200));
+    if ($m !== '') { $m = preg_replace('/[^@\s]+@[^@\s]+/', '[email]', $m); $j[$list] = array_slice(array_merge($j[$list] ?? [], [[$now, $j['at'] ?? '', $m]]), -8); } }
   // linked to an order once the form is submitted
   $ref = (string)($in['order'] ?? '');
   if (preg_match('/^D\d{6}-[A-F0-9]{6}$/', $ref)) $j['order'] = $ref;

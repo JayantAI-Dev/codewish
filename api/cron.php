@@ -16,6 +16,28 @@ if (isset($_GET['push_diag'])) {   // push check: device count, push service ans
   if (($_GET['push_diag'] ?? '') === 'send') { [$ok, $bad] = push_all('🔔 Dearest test', 'Push check from the server.', '/admin/', 'test'); echo "sent $ok, failed $bad\n"; $show(); }
   exit;
 }
+if (isset($_GET['journey_diag'])) {   // owner check: what happened to the form journeys of the first names asked about (no emails or phones)
+  header('Content-Type: application/json');
+  $want = array_filter(array_map(fn($x) => mb_strtolower(trim($x)), explode(',', (string)($_GET['names'] ?? ''))));
+  $since = 1797773400; $orders = [];
+  foreach (glob(orders_dir() . '/*/order.json') ?: [] as $f) { $o = json_decode((string)@file_get_contents($f), true); if ($o && (int)$o['created'] >= $since) $orders[$o['ref']] = $o; }
+  $ist = fn($t) => $t ? (new DateTime('@' . (int)$t))->setTimezone(new DateTimeZone('Asia/Kolkata'))->format('d M H:i:s') : null;
+  $out = ['journeys' => [], 'unpaid_orders' => [], 'error_log' => []];
+  foreach (glob(journeys_dir() . '/*.json') ?: [] as $f) {
+    $j = json_decode((string)@file_get_contents($f), true); if (!$j || (int)($j['created'] ?? 0) < $since) continue;
+    if ($want && !in_array(mb_strtolower((string)($j['first'] ?? '')), $want, true)) continue;
+    $o = !empty($j['order']) ? ($orders[$j['order']] ?? null) : null;
+    $out['journeys'][] = ['first' => $j['first'] ?? '', 'started' => $ist($j['created']), 'last_active' => $ist($j['updated']), 'minutes' => round(((int)$j['updated'] - (int)$j['created']) / 60, 1),
+      'device' => $j['device'] ?? '', 'source' => $j['source'] ?? '', 'occasion' => $j['occ'] ?? '', 'sections' => $j['nsec'] ?? 0, 'steps' => $j['steps'] ?? [], 'reached' => $j['reached'] ?? -1,
+      'on_step' => $j['at'] ?? null, 'messages' => array_map(fn($e) => [$ist($e[0]), $e[1], $e[2]], $j['errs'] ?? []), 'script_errors' => array_map(fn($e) => [$ist($e[0]), $e[1], $e[2]], $j['jserrs'] ?? []),
+      'order' => $o ? ['ref' => $o['ref'], 'status' => $o['status'], 'amount' => $o['amount'], 'paid' => !empty($o['paid_at']), 'created' => $ist($o['created'])] : null];
+  }
+  foreach ($orders as $o) if (empty($o['paid_at'])) $out['unpaid_orders'][] = ['ref' => $o['ref'], 'first' => preg_split('/\s+/', trim($o['name']))[0], 'created' => $ist($o['created']), 'occasion' => $o['occasion'], 'amount' => $o['amount'], 'status' => $o['status'], 'files' => count($o['files'] ?? [])];
+  foreach ([dirname(__DIR__) . '/error_log', __DIR__ . '/error_log', (string)ini_get('error_log')] as $el) if ($el && is_file($el)) {
+    $lines = array_slice(file($el, FILE_IGNORE_NEW_LINES) ?: [], -40);
+    $out['error_log'][basename(dirname($el)) . '/' . basename($el)] = array_map(fn($l) => preg_replace('/[^@\s]+@[^@\s]+/', '[email]', mb_substr($l, 0, 300)), $lines); }
+  echo json_encode($out, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); exit;
+}
 if (isset($_GET['stats_diag'])) {   // numbers only (no names, emails or phones), for a quick report
   header('Content-Type: application/json');
   $since = 1797773400;   // launch: Sun 20 Dec 2026, 7 pm IST

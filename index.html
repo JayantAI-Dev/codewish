@@ -1352,9 +1352,15 @@ function journeyData(){
     sections:d.secs.length>0, media:photos>0||!!files.music||!!d.mlater||(d.occ==='Wedding invite'&&!!d.wlook), story:d.msg.trim().length>=20, details:!!(d.email.trim()&&d.phone.trim()), agree:$('ok').checked};
   const keys=Object.keys(steps); let reached=-1; keys.forEach((k,i)=>{ if(steps[k]) reached=i; });
   let src=window.__dsrc; if(!src){ try{ const q=new URL(window.__dlu||location.href).searchParams; src={ref:q.get('ref')||'',us:q.get('utm_source')||'',r:document.referrer||''}; }catch(e){ src={}; } } const remind=$('remind').checked;
-  return {jid:JID, first:d.name.trim().split(/\s+/)[0]||'', occ:d.occ, nsec:d.secs.length, steps, reached, remind, email:remind?d.email.trim():'', order:jOrder, ref:src.ref||'', us:src.us||'', r:src.r||''};
+  return {jid:JID, first:d.name.trim().split(/\s+/)[0]||'', occ:d.occ, nsec:d.secs.length, steps, reached, remind, email:remind?d.email.trim():'', order:jOrder, ref:src.ref||'', us:src.us||'', r:src.r||'',
+    at:(typeof STEPS!=='undefined'&&typeof cur!=='undefined')?STEPS[cur]:'', err:jErr.shift()||'', jserr:jsErr.shift()||''};
 }
 function journeySend(){ clearTimeout(jTimer); jTimer=0; try{ const b=JSON.stringify(journeyData()); if(navigator.sendBeacon) navigator.sendBeacon('/api/journey.php',new Blob([b],{type:'text/plain'})); else fetch('/api/journey.php',{method:'POST',body:b,keepalive:true}); }catch(e){} }
+/* what went wrong for them, if anything: the message they were shown, or a script error (no personal data) */
+const jErr=[], jsErr=[];
+new MutationObserver(()=>{ const t=$('err').textContent.trim(); if(t){ jErr.push(t.slice(0,200)); journeySoon(); } }).observe($('err'),{childList:true,characterData:true,subtree:true});
+addEventListener('error',e=>{ jsErr.push(((e.message||'error')+' @'+(e.filename||'').split('/').pop()+':'+(e.lineno||0)).slice(0,200)); try{ journeySoon(); }catch(x){} });
+addEventListener('unhandledrejection',e=>{ jsErr.push(('promise: '+(e.reason&&e.reason.message||e.reason||'')).slice(0,200)); try{ journeySoon(); }catch(x){} });
 function journeySoon(){ clearTimeout(jTimer); jTimer=setTimeout(journeySend,2500); }
 addEventListener('pagehide',()=>{ if(jTimer) journeySend(); }); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'&&jTimer) journeySend(); });
 
