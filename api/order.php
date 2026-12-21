@@ -17,8 +17,8 @@ $recipient = $p('recipient', 80); $needed = $p('needed_by', 20); $vibe = $p('vib
 $story = $p('story', 6000); $slugIn = $p('slug', 60);
 $refSource = $p('ref_source', 40); $refDetail = $p('ref_detail', 60); $landing = $p('landing', 120);
 $sections = json_decode((string)($_POST['sections'] ?? '[]'), true);
-$inspoNote = $p('inspo_note', 600); $inspo = [];
-foreach (['inspo_1', 'inspo_2'] as $k) {
+$inspoNote = $p('inspo_note', 1500); $inspo = [];
+foreach (['inspo_1', 'inspo_2', 'inspo_3', 'inspo_4'] as $k) {
   $u = $p($k, 300); if ($u === '') continue;
   if (!preg_match('~^https?://~i', $u)) $u = 'https://' . $u;
   $host = strtolower((string)parse_url($u, PHP_URL_HOST));
@@ -51,8 +51,8 @@ if ($occasion === WEDDING) {
   usort($events, fn($a, $b) => strcmp($a['date'] . $a['time'], $b['date'] . $b['time']));
   $rsvp = preg_replace('/[^\d+]/', '', $p('w_rsvp', 20)); if ($rsvp !== '' && (strlen(preg_replace('/\D/', '', $rsvp)) < 10)) fail('Please check the RSVP WhatsApp number.');
   $lang = $p('w_lang', 40); $dress = $p('w_dress', 120); $hosts = $p('w_hosts', 200);
-  $look = in_array($p('w_look', 20), ['photos', 'illustration', 'motifs'], true) ? $p('w_look', 20) : 'photos'; $lookNote = $p('w_look_note', 400);
-  $wedding = ['names' => [$w1, $w2], 'hosts' => $hosts, 'events' => $events, 'rsvp' => $rsvp ?: preg_replace('/[^\d+]/', '', $phone), 'language' => $lang ?: 'English', 'dress_code' => $dress, 'look' => $look, 'look_note' => $lookNote];
+  $look = in_array($p('w_look', 20), ['photos', 'illustration', 'motifs'], true) ? $p('w_look', 20) : 'photos'; $lookNote = $p('w_look_note', 2000);
+  $wedding = ['names' => [$w1, $w2], 'hosts' => $hosts, 'events' => $events, 'rsvp' => $rsvp ?: preg_replace('/[^\d+]/', '', $phone), 'language' => $lang ?: 'English', 'dress_code' => $dress, 'look' => $look, 'look_note' => $lookNote, 'video' => $p('w_video', 2) === '1'];
   $recipient = "$w1 & $w2";
 }
 $mWhen = $p('music_when', 40); $mAfter = $p('music_after', 60); $mNote = $p('music_note', 200);
@@ -98,10 +98,11 @@ $saved = []; $music = null;
 $take = function (string $field, array $types, int $max, string $base) use ($fi, $dir, $ref) {
   $f = $_FILES[$field] ?? null;
   if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) return null;
+  if (in_array($f['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) throw new RuntimeException('One of the files is too large. Please choose a smaller one.');
   if ($f['error'] !== UPLOAD_ERR_OK) throw new RuntimeException('One of the files could not be uploaded. Please try again.');
   if ($f['size'] > $max) throw new RuntimeException('One of the files is too large.');
   $mime = $fi->file($f['tmp_name']);
-  if (!isset($types[$mime])) throw new RuntimeException('Please upload photos as JPG, PNG or WebP, and music as MP3 or M4A.');
+  if (!isset($types[$mime])) throw new RuntimeException('Please upload photos and screenshots as JPG, PNG or WebP, screen recordings as MP4 or MOV, and music as MP3 or M4A.');
   $name = $base . '.' . $types[$mime];
   if (!move_uploaded_file($f['tmp_name'], "$dir/files/$name")) throw new RuntimeException('Upload failed. Please try again.');
   return $name;
@@ -118,20 +119,27 @@ try {
   if ($occasion === WEDDING) for ($c = 0; $c < 6; $c++) if ($n = $take("couple_$c", $imgT, IMG_MAX_BYTES, 'couple-' . ($c + 1))) $saved[] = ['file' => $n, 'section' => 'Couple photos'];
   $music = $take('music', $audT, MUSIC_MAX_BYTES, 'song');
   $inspoFile = $take('inspo_img', $imgT, IMG_MAX_BYTES, 'inspiration-screenshot');
+  $refs = []; $vidT = ['video/mp4' => 'mp4', 'video/quicktime' => 'mov', 'video/webm' => 'webm', 'video/x-m4v' => 'mp4'];
+  for ($r = 0; $r < REF_MAX; $r++) {
+    $f = $_FILES["ref_$r"] ?? null; if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) continue;
+    $isVid = isset($vidT[$fi->file($f['tmp_name']) ?: '']);
+    if ($n = $take("ref_$r", $isVid ? $vidT : $imgT, $isVid ? REF_VIDEO_MAX_BYTES : IMG_MAX_BYTES, 'design-reference-' . ($r + 1))) $refs[] = $n;
+  }
 } catch (RuntimeException $e) {
   array_map('unlink', glob("$dir/files/*") ?: []); @rmdir("$dir/files"); @rmdir($dir);
   fail($e->getMessage());
 }
 
 $launch = launch_left() > 0;
-$amount = price_for(count($sections), $occasion, $launch);
-$listPrice = price_for(count($sections), $occasion, false);
+$videoAddon = ($wedding['video'] ?? false) ? VIDEO_ADDON : 0;
+$amount = price_for(count($sections), $occasion, $launch) + $videoAddon;
+$listPrice = price_for(count($sections), $occasion, false) + $videoAddon;
 /* Dearest Circle: a member code typed (or filled in from their link) earns that member 10% once the page is delivered. Own code = no reward. */
 $cm = cupid_match($refDetail);
 $cupid = $cm ? ['code' => $cm['code'], 'rate' => CUPID_RATE, 'self' => strcasecmp($cm['email'], $email) === 0] : null;
 $order = ['ref'=>$ref,'token'=>bin2hex(random_bytes(16)),'created'=>time(),'status'=>'created',
   'name'=>$name,'email'=>$email,'phone'=>$phone,'occasion'=>$occasion,'occasion_other'=>$occOther,'recipient'=>$recipient,
-  'needed_by'=>$needed,'vibe'=>$vibe,'sections'=>$sections,'section_notes'=>$secOther !== '' ? "Their own section idea (\"Something else\"): $secOther" : '','story'=>$story,'slug'=>$slug,'files'=>$saved,'music'=>$music,'wedding'=>$wedding,'music_plan'=>['when'=>$mWhen,'after'=>$mAfter,'note'=>$mNote],'inspiration'=>['links'=>$inspo,'note'=>$inspoNote,'screenshot'=>$inspoFile],
+  'needed_by'=>$needed,'vibe'=>$vibe,'sections'=>$sections,'section_notes'=>$secOther !== '' ? "Their own section idea (\"Something else\"): $secOther" : '','story'=>$story,'slug'=>$slug,'files'=>$saved,'music'=>$music,'wedding'=>$wedding,'music_plan'=>['when'=>$mWhen,'after'=>$mAfter,'note'=>$mNote],'inspiration'=>['links'=>$inspo,'note'=>$inspoNote,'screenshot'=>$inspoFile,'references'=>$refs],
   'amount'=>$amount,'media_later'=>$p('media_later', 2) === '1','launch'=>$launch,'list_price'=>$listPrice,'revisions'=>[],'emails'=>[],
   'ref_source'=>$refSource,'ref_detail'=>$refDetail,'cupid'=>$cupid,'landing'=>$landing,'ip_hash'=>substr(hash('sha256', client_ip()), 0, 12)];
 try {

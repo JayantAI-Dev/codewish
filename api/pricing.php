@@ -5,4 +5,4 @@ require __DIR__ . '/lib.php';
 header('Cache-Control: no-store');
 $left = launch_left();
 json_out(['ok' => true, 'regular' => PRICE_REGULAR, 'launch' => PRICE_LAUNCH, 'spots' => LAUNCH_SPOTS, 'left' => $left,
-  'active' => $left > 0, 'extra' => EXTRA_PRICE, 'sections' => BASE_SECTIONS, 'cap' => PRICE_CAP, 'revision' => REVISION_PRICE]);
+  'active' => $left > 0, 'extra' => EXTRA_PRICE, 'sections' => BASE_SECTIONS, 'cap' => PRICE_CAP, 'revision' => REVISION_PRICE, 'video_addon' => VIDEO_ADDON]);

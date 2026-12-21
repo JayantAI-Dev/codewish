@@ -36,6 +36,9 @@ const GALLERY = "Photo gallery";
 const GALLERY_MAX = 4;
 const IMG_MAX_BYTES = 6 * 1024 * 1024;
 const MUSIC_MAX_BYTES = 10 * 1024 * 1024;
+const REF_VIDEO_MAX_BYTES = 20 * 1024 * 1024;   // screen recordings of designs they like
+const REF_MAX = 6;                              // design references (screenshots / recordings)
+const VIDEO_ADDON = 100;                        // wedding invites: MP4 video invite, emailed with the link
 const SITE = 'https://fromdearest.tech';
 
 function priv_dir(): string { return dirname(__DIR__, 2) . '/private'; }
@@ -492,10 +495,10 @@ function mail_owner_new_order(array $o): void {
     ['owner' => true, 'kicker' => 'Owner alert', 'quote' => mb_substr($o['story'], 0, 600) . (mb_strlen($o['story']) > 600 ? '…' : ''),
      'card' => ['Order' => h($o['ref']), 'Customer' => h($o['name']) . '<br>' . h($o['email']) . '<br>' . h($o['phone']), 'Page' => h(page_url($o))] + (!empty($o['cupid']) ? ['Circle code' => h($o['cupid']['code']) . (!empty($o['cupid']['self']) ? ' (own code, no reward)' : ' · reward ₹' . cupid_commission($o) . ' after delivery')] : []) + [
                 'Sections' => h(implode(', ', $o['sections'])), 'Uploads' => count($o['files'] ?? []) . ' photos' . (!empty($o['music']) ? ' · 1 song' : ''),
-                'Wedding' => !empty($o['wedding']) ? implode('<br>', array_map(fn($e) => h($e['name'] . ' · ' . date('j M', strtotime($e['date'])) . ($e['time'] ? ' ' . $e['time'] : '') . ' · ' . $e['venue']), $o['wedding']['events'])) : '—',
+                'Wedding' => !empty($o['wedding']) ? implode('<br>', array_map(fn($e) => h($e['name'] . ' · ' . date('j M', strtotime($e['date'])) . ($e['time'] ? ' ' . $e['time'] : '') . ' · ' . $e['venue']), $o['wedding']['events'])) . (!empty($o['wedding']['video']) ? '<br>🎬 + MP4 video invite (₹' . VIDEO_ADDON . ')' : '') . '<br>Look: ' . h($o['wedding']['look'] ?? 'photos') : '—',
                 'Song plays' => !empty($o['music_plan']['when']) ? h($o['music_plan']['when'] . ($o['music_plan']['after'] ? ': ' . $o['music_plan']['after'] : '') . ($o['music_plan']['note'] ? ' (' . $o['music_plan']['note'] . ')' : '')) : '—',
                 'Needed by' => h($o['needed_by']), 'Came from' => h($src ?: 'Not given'),
-                'Inspiration' => ($o['inspiration']['links'] ?? []) || !empty($o['inspiration']['screenshot']) ? implode('<br>', array_map('h', $o['inspiration']['links'] ?? [])) . (!empty($o['inspiration']['screenshot']) ? '<br>+ screenshot' : '') . (($o['inspiration']['note'] ?? '') !== '' ? '<br><i>' . h($o['inspiration']['note']) . '</i>' : '') : 'None']]),
+                'Inspiration' => ($o['inspiration']['links'] ?? []) || !empty($o['inspiration']['screenshot']) ? implode('<br>', array_map('h', $o['inspiration']['links'] ?? [])) . (!empty($o['inspiration']['references']) ? '<br>+ ' . count($o['inspiration']['references']) . ' design reference file(s)' : '') . (!empty($o['inspiration']['screenshot']) ? '<br>+ screenshot' : '') . (($o['inspiration']['note'] ?? '') !== '' ? '<br><i>' . h($o['inspiration']['note']) . '</i>' : '') : 'None']]),
     "{$o['name']} · {$o['occasion']} for {$o['recipient']} · " . count($o['sections']) . ' sections. Building now.', $o['ref']);
 }
 function mail_ready(array $o): void {

@@ -806,6 +806,26 @@ textarea{min-height:120px;resize:vertical}
 .fbreak .tot{border-top:1px dashed var(--line);padding-top:8px;font-weight:700;font-size:15.5px}
 .fbreak .save{color:light-dark(#1d7a44,#7ed6a0);font-weight:600}
 .fbreak small{color:var(--mute)}
+.ibrief{display:grid;gap:12px;margin-top:14px;padding:16px;border-radius:18px;background:var(--paper);border:1px solid var(--line)}
+.ihead{margin:0;display:grid;gap:2px}.ihead small{color:var(--mute);font-size:13.5px}
+.iperson{display:grid;gap:8px;padding-top:10px;border-top:1px dashed var(--line)}
+.iwho{font-size:15.5px}.ilbl{font-size:13px;font-weight:700;color:var(--mute)}
+.chips.mini .chip span{min-height:38px;padding:0 13px;font-size:14px;gap:7px}
+.chips .chip .skin{position:static;flex:none;font-size:0;display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.18)}
+#outfits{display:grid;gap:8px}#outfits label{font-size:13.5px;font-weight:700;color:var(--mute);margin-bottom:-4px}
+.vadd{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:18px;background:light-dark(linear-gradient(160deg,#fff4ef,#ffe6ee),linear-gradient(160deg,#25101b,#2e1121));border:2px solid light-dark(#f2a9bd,#7a2a4a);cursor:pointer;color:var(--ink)}
+.vadd input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--coral-ink)}
+.vadd span{display:grid;gap:4px}.vadd small{color:var(--mute);font-size:13.5px;line-height:1.5}
+.vadd .vprice{font-style:normal;font-size:13px;font-weight:800;background:var(--coral-ink);color:#fff;border-radius:99px;padding:3px 9px;margin-left:6px;vertical-align:2px}
+.vadd:has(input:checked){border-style:solid;border-color:var(--coral-ink)}
+.refadd{display:flex;align-items:center;justify-content:center;min-height:56px;border:2px dashed var(--line);border-radius:14px;cursor:pointer;font-weight:700;color:var(--coral-ink);background:var(--bg)}
+.refadd:hover{border-color:var(--coral-ink)}.refadd input{display:none}
+.refl{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:8px}
+.refl figure{position:relative;margin:0;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--paper);border:1px solid var(--line);display:grid;place-items:center;font-size:12px;text-align:center;padding:4px}
+.refl img,.refl video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.refl .vtag{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:1px 5px;font-size:11px}
+.refl button{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(42,13,24,.78);color:#fff;cursor:pointer;z-index:1}
+#inspoUp{display:none}
 /* story */
 .sparks{display:flex;flex-wrap:wrap;gap:8px}
 .sparks button{border:1.5px dashed var(--line);background:var(--paper);color:var(--ink);border-radius:99px;padding:9px 14px;font:600 14px Figtree,sans-serif;cursor:pointer;transition:.2s}
@@ -874,7 +894,7 @@ textarea{min-height:120px;resize:vertical}
       <div id="forWrap"><label for="for">Who is it for? <i>*</i></label><input id="for" placeholder="e.g. My best friend, Riya" required minlength="2" maxlength="80"></div>
       <div id="wedWrap" class="inspo wed" hidden>
       <span class="lbl" style="font-size:17px">💍 Wedding invite details</span>
-      <p class="fhint" style="margin:0 0 14px;color:var(--mute)">The wedding price includes the invite essentials: every function with date, time, venue and a map button, a countdown, an RSVP button on WhatsApp, <b>and a video invite (MP4)</b> to forward on WhatsApp. Plus 3 sections of your choice below.</p>
+      <p class="fhint" style="margin:0 0 14px;color:var(--mute)">The wedding price includes the invite essentials: every function with date, time, venue and a map button, a countdown and an RSVP button on WhatsApp. Want a video too? Add an <b>MP4 video invite for ₹100</b> and we email it with your link. Plus 3 sections of your choice below.</p>
       <div class="row"><div><label for="wn1">Bride / partner's name <i>*</i></label><input id="wn1" maxlength="40" autocomplete="off" placeholder="e.g. Riya"></div>
         <div><label for="wn2">Groom / partner's name <i>*</i></label><input id="wn2" maxlength="40" autocomplete="off" placeholder="e.g. Arjun"></div></div>
       <div style="margin-top:14px"><label for="whosts">Invited by <small>(optional)</small></label><input id="whosts" maxlength="200" autocomplete="off" placeholder="e.g. The Sharma and Mehta families"></div>
@@ -908,11 +928,31 @@ textarea{min-height:120px;resize:vertical}
           <label class="chip"><input type="radio" name="wlook" value="illustration"><span><em aria-hidden="true">🎨</em><b>Illustrated couple</b><small>We draw a stylised bride and groom in your outfits and colours.</small></span></label>
           <label class="chip"><input type="radio" name="wlook" value="motifs"><span><em aria-hidden="true">🪔</em><b>Traditional art</b><small>Marigolds, diyas, mandap and mandala patterns. No people.</small></span></label>
         </div>
-        <div id="lookNoteWrap" hidden style="margin-top:12px"><label for="wlookNote">Describe the couple's look <small>(optional, helps the illustration)</small></label><textarea id="wlookNote" rows="2" maxlength="400" placeholder="e.g. Bride in a red lehenga with gold jewellery, groom in an ivory sherwani with a pink safa. She has long curly hair, he wears glasses."></textarea>
-          <p class="fhint">It's an artistic, illustrated style that matches your outfits and colours, not a lifelike portrait.</p></div>
+        <div id="lookNoteWrap" class="ibrief" hidden>
+          <p class="ihead"><b>🎨 Help us draw you two</b><small>The more you tell us, the more it will feel like you. Simple words are perfect.</small></p>
+          <div class="iperson"><b class="iwho">👰 Bride</b>
+            <span class="ilbl">Skin tone <i>*</i></span><div class="chips mini" id="bSkinC"><label class="chip"><input type="radio" name="bSkin" value="Fair"><span><b class="skin" style="background:#f1c9a5"></b>Fair</span></label><label class="chip"><input type="radio" name="bSkin" value="Wheatish"><span><b class="skin" style="background:#d9a577"></b>Wheatish</span></label><label class="chip"><input type="radio" name="bSkin" value="Dusky"><span><b class="skin" style="background:#b07a52"></b>Dusky</span></label><label class="chip"><input type="radio" name="bSkin" value="Deep"><span><b class="skin" style="background:#7a4a2c"></b>Deep</span></label></div>
+            <input id="bHair" type="text" maxlength="160" placeholder="Hair, e.g. long and curly, open / side bun with gajra" aria-label="Bride's hair">
+            <input id="bExtra" type="text" maxlength="200" placeholder="Anything else, e.g. glasses, nose ring, bindi, dimples" aria-label="Anything else about the bride">
+          </div>
+          <div class="iperson"><b class="iwho">🤵 Groom</b>
+            <span class="ilbl">Skin tone <i>*</i></span><div class="chips mini" id="gSkinC"><label class="chip"><input type="radio" name="gSkin" value="Fair"><span><b class="skin" style="background:#f1c9a5"></b>Fair</span></label><label class="chip"><input type="radio" name="gSkin" value="Wheatish"><span><b class="skin" style="background:#d9a577"></b>Wheatish</span></label><label class="chip"><input type="radio" name="gSkin" value="Dusky"><span><b class="skin" style="background:#b07a52"></b>Dusky</span></label><label class="chip"><input type="radio" name="gSkin" value="Deep"><span><b class="skin" style="background:#7a4a2c"></b>Deep</span></label></div>
+            <span class="ilbl">Beard</span><div class="chips mini" id="gBeardC"><label class="chip"><input type="radio" name="gBeard" value="Clean-shaven"><span>Clean-shaven</span></label><label class="chip"><input type="radio" name="gBeard" value="Stubble"><span>Stubble</span></label><label class="chip"><input type="radio" name="gBeard" value="Trimmed beard"><span>Trimmed beard</span></label><label class="chip"><input type="radio" name="gBeard" value="Full beard"><span>Full beard</span></label></div>
+            <input id="gHair" type="text" maxlength="160" placeholder="Hair, e.g. short and side-swept, curly, bald" aria-label="Groom's hair">
+            <input id="gExtra" type="text" maxlength="200" placeholder="Anything else, e.g. glasses, moustache style, safa colour" aria-label="Anything else about the groom">
+          </div>
+          <div class="iperson"><b class="iwho">👗 Outfits for each function <i>*</i></b>
+            <div id="outfits"></div>
+          </div>
+          <label for="wlookNote">Anything else for the illustration? <small>(optional)</small></label>
+          <textarea id="wlookNote" rows="2" maxlength="600" placeholder="e.g. Show us holding hands, she is a little shorter than him, add our pet dog"></textarea>
+          <p class="fhint">💡 Tip: add photos of your outfits or hairstyles under <b>Design references</b> below as a guide. We draw an artistic illustration in that style, not a lifelike portrait.</p>
+        </div>
       </div>
+      <div id="wedThemeSlot"></div>
       <label class="mlater" id="mlaterBox"><input type="checkbox" id="mlater"> <span><b>📸 I'll add photos &amp; song later</b><small>No photos handy? We'll send you a first draft made with lovely illustrations, plus a button to add your photos and song whenever you're ready. It doesn't use any of your free changes.</small></span></label>
       <div id="upWrap" hidden><span class="lbl" id="upLbl">Add photos <small>(optional, 1 per section, up to 4 for the gallery)</small></span><div class="ups" id="ups"></div></div>
+      <label class="vadd" id="vaddBox" hidden><input type="checkbox" id="wvideo"> <span><b>🎬 Also send it as a video invite (MP4) <em class="vprice">+₹100</em></b><small>A vertical video with your names, every function and your song, in the same design as your website. We email it to you along with your website link, ready to forward on WhatsApp.</small></span></label>
       <div id="musicRow"><span class="lbl">Add a song <small>(optional, 1 file, MP3 or M4A up to 10 MB)</small></span><div class="ups" id="musicUp"></div></div>
       <div id="mwWrap" class="inspo" hidden>
       <span class="lbl">When should the song play?</span>
@@ -932,11 +972,17 @@ textarea{min-height:120px;resize:vertical}
       <details class="inspo fmore" id="themeBox"><summary><span>🎨 Have a theme or style in mind? <small>(optional)</small></span></summary>
       <label for="inspoNote">Describe the theme, colours or mood</label>
       <div class="sparks themes" id="themeChips"></div>
-      <textarea id="inspoNote" rows="3" maxlength="600" placeholder="e.g. royal maroon and gold like a Rajasthani palace, lots of marigolds, elegant gold font" aria-label="Theme, colours or mood"></textarea>
+      <textarea id="inspoNote" rows="3" maxlength="1500" placeholder="e.g. royal maroon and gold like a Rajasthani palace, lots of marigolds, elegant gold font" aria-label="Theme, colours or mood"></textarea>
       <p class="fhint" style="margin:14px 0 10px;color:var(--mute)">Love the look of a website or page? Paste the link or add a screenshot and we'll match its feel: colours, layout and mood. We never copy another site's logos, words or photos.</p>
       <input id="inspo1" type="text" inputmode="url" maxlength="300" autocomplete="off" placeholder="https://a-website-you-like.com" aria-label="Inspiration link">
       <div id="inspo2Wrap" hidden style="margin-top:10px"><input id="inspo2" type="text" inputmode="url" maxlength="300" autocomplete="off" placeholder="Another link (optional)" aria-label="Second inspiration link"></div>
+      <div id="inspo3Wrap" hidden style="margin-top:10px"><input id="inspo3" type="text" inputmode="url" maxlength="300" autocomplete="off" placeholder="Another link (optional)" aria-label="Third inspiration link"></div>
+      <div id="inspo4Wrap" hidden style="margin-top:10px"><input id="inspo4" type="text" inputmode="url" maxlength="300" autocomplete="off" placeholder="Another link (optional)" aria-label="Fourth inspiration link"></div>
       <button type="button" class="inspoMore" id="inspoMore">+ Add another link</button>
+      <div class="refs"><span class="lbl" style="margin-top:14px">Design references <small>(optional)</small></span>
+        <label class="refadd"><input type="file" id="refIn" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm,.mov"><span>➕ Add screenshots or screen recordings</span></label>
+        <div class="refl" id="refList"></div>
+        <p class="fhint" style="margin:6px 0 0">Invites, designs, outfits or hairstyles you love. Up to 6 files: images up to 6 MB, screen recordings (MP4 or MOV) up to 20 MB, max 2.</p></div>
       <div class="ups" id="inspoUp"></div>
       </details>
     </section>
@@ -1040,7 +1086,7 @@ const OCC = [
   ["Best friend","Inside jokes, a memory wall and a mini game only they will get.","chai"],
   ["Apology","Say sorry properly, with a letter, memories and a way to forgive you.","apology"],
   ["Farewell & thank you","For a colleague, teacher or friend who is moving on.","farewell"],
-  ["Wedding invite","Built for all your guests. Every function with venue, time and map, a countdown, RSVP on WhatsApp, your song, plus a video invite to share.","wedding"],
+  ["Wedding invite","Built for all your guests. Every function with venue, time and map, a countdown, RSVP on WhatsApp and your song. Add an MP4 video invite for ₹100.","wedding"],
   ["Something else","Baby announcement, graduation, festival wishes. Just tell us.","mystery"]
 ];
 const SECS = ["Photo gallery","Love letter","Memory timeline","Countdown","Background music","Mini game","Quiz about you two","Reasons I love you","Friends' wishes wall","Wave out the candles","Smile to reveal","Clap to pop","Run to unlock","Something else"]; /* same order as api/lib.php */
@@ -1050,8 +1096,8 @@ const FAQ = [
   ["How long does it take?","Your page arrives by email within 4 hours of your order, often in 1 to 2 hours, day or night. Planning ahead? Order any time and tell us your date in the form."],
   ["How do I share it?","You get a link that opens on any phone or laptop. Send it on WhatsApp, Instagram, or turn it into a QR code for a card."],
   ["What is the Dearest Circle?","Our referral program. Join free at fromdearest.tech/circle, share your code, and earn 10% of every order placed with it, rising to 15% after 25 websites and 20% after 50, plus surprise bonuses. Rewards are confirmed once the website is delivered and paid every Friday between 8 and 10 pm."],
-  ["Why does a wedding invite cost more?","A wedding invite is built for all your guests, not one person. It includes every function (haldi, mehendi, sangeet, wedding, reception) with date, time, venue and a map button, a live countdown and an RSVP button on WhatsApp, plus 3 sections of your choice like a photo gallery, your love story or a song. You also get a short video invite (MP4) with your names, functions and song, ready to forward on WhatsApp next to the link. Extra sections are ₹50 each."],
-  ["Do I get a video for my wedding invite?","Yes. Every wedding invite comes with a vertical video invite (MP4) in the same design as your website: your names, every function with date, time and venue, and your song if you add one. It arrives attached to the same email as your website link, so you can forward both on WhatsApp."],
+  ["Why does a wedding invite cost more?","A wedding invite is built for all your guests, not one person. It includes every function (haldi, mehendi, sangeet, wedding, reception) with date, time, venue and a map button, a live countdown and an RSVP button on WhatsApp, plus 3 sections of your choice like a photo gallery, your love story or a song. You can also add a short MP4 video invite with your names, functions and song for ₹100, ready to forward on WhatsApp next to the link. Extra sections are ₹50 each."],
+  ["Can I get a video for my wedding invite?","Yes, as an add-on for ₹100. Tick \"Also send it as a video invite\" in the form and you get a vertical video invite (MP4) in the same design as your website: your names, every function with date, time and venue, and your song if you add one. It arrives attached to the same email as your website link, so you can forward both on WhatsApp."],
   ["Can I ask for changes?","Yes. Your 2-hour window starts the first time you open your page from the delivery email. During those 2 hours you can ask for changes from the link in that email (the first 3 rounds are free, then ₹49 each) or raise a refund request. After that your page is locked and no refund can be claimed, but if you need something changed later you can always email us at hello@fromdearest.tech."],
   ["Is it safe to turn on the camera?","Yes. Motion activities only open once the phone is offline, the phone itself spots the moves, and the camera turns off as soon as the internet is back. No video is uploaded, saved or seen by anyone."],
   ["How do I pay?","Online when you place your order, through Razorpay: UPI, cards, netbanking or wallets. You see the exact total before you pay."]
@@ -1148,7 +1194,8 @@ let PR={regular:{"Birthday surprise":199,"Best friend":199,"Apology":199,"Farewe
   launch:{"Birthday surprise":149,"Best friend":149,"Apology":149,"Farewell & thank you":149,"Anniversary":249,"Proposal":249,"Wedding invite":999,"Something else":299},spots:10,left:null,active:true,cap:1999};
 const occNow = () => document.querySelector('input[name=occ]:checked')?.value||'';
 const baseFor = (o,launch=PR.active) => (launch?PR.launch:PR.regular)[o] ?? Math.min(...Object.values(launch?PR.launch:PR.regular));
-const total = (n,launch=PR.active) => Math.min(PR.cap, baseFor(occNow(),launch) + Math.max(0,n-CONFIG.baseSections)*CONFIG.extraPrice);
+const videoAdd = () => (occNow()==='Wedding invite'&&document.getElementById('wvideo')?.checked) ? (PR.video_addon||100) : 0;
+const total = (n,launch=PR.active) => Math.min(PR.cap, baseFor(occNow(),launch) + Math.max(0,n-CONFIG.baseSections)*CONFIG.extraPrice) + videoAdd();
 const inr = v => '₹'+Number(v).toLocaleString('en-IN');
 function paintOffer(){
   const on=PR.active, left=PR.left, fromP=Math.min(...Object.values(on?PR.launch:PR.regular));
@@ -1157,7 +1204,7 @@ function paintOffer(){
   $('factFrom').textContent=inr(fromP); $('factLbl').textContent=on?'launch price':'starting price';
   $('plistTitle').textContent=on?'Launch prices':'Starting prices';
   $('mcPrice').textContent=on?`From ${inr(fromP)} · launch price`:`From ${inr(fromP)} · ready in 4 hours`;
-  const rows=[["Birthday, best friend, apology, farewell & thank you","Birthday surprise"],["Anniversary & proposal","Anniversary"],["Wedding invite","Wedding invite","Website for all your guests + a video invite (MP4)"],["Something else","Something else","Priced to what you need, up to "+inr(PR.cap)]];
+  const rows=[["Birthday, best friend, apology, farewell & thank you","Birthday surprise"],["Anniversary & proposal","Anniversary"],["Wedding invite","Wedding invite","Website for all your guests · MP4 video invite +₹100"],["Something else","Something else","Priced to what you need, up to "+inr(PR.cap)]];
   $('plist').innerHTML=rows.map(([lbl,k,sub])=>{const r=PR.regular[k], l=PR.launch[k], cut=on&&l<r;
     return `<li><span class="pn">${lbl}${sub?`<small>${sub}</small>`:''}</span><span class="pp">${cut?`<s>${inr(r)}</s>`:''}<b>${k==='Something else'?'from ':''}${inr(on?l:r)}</b></span></li>`}).join('');
   if(typeof paint==='function') paint();
@@ -1198,7 +1245,7 @@ function paint(){
   $('payBtn').innerHTML=`Pay ₹${total(n)} &amp; place order`;
   const se=$('stEst'), amt=inr(total(n)); if(se.textContent!==amt){se.textContent=amt; se.classList.remove('bump'); void se.offsetWidth; se.classList.add('bump');}
   $('stNote').textContent=isWed()?(extra>0?`Wedding invite + ${extra} extra section${extra>1?'s':''}`:'Wedding invite + 3 sections included'):n===0?'Pick your sections below':extra>0?`${n} sections · ${extra} extra × ₹${CONFIG.extraPrice}`:`${n} of 3 included sections`;
-  $('agreeTxt').textContent=isWed()?`I understand ${inr(base)} covers the wedding invite essentials, a video invite (MP4) and 3 sections, each extra section is ₹${CONFIG.extraPrice}, and my page includes 3 free rounds of changes (₹49 for each extra round) that I can request within 2 hours of first opening my delivered page. After those 2 hours no refund can be claimed.`:`I understand ${inr(base)} covers 3 sections${occ?' for this occasion':''}, each extra section is ₹${CONFIG.extraPrice}, and my page includes 3 free rounds of changes (₹49 for each extra round) that I can request within 2 hours of first opening my delivered page. After those 2 hours no refund can be claimed.`;
+  $('agreeTxt').textContent=isWed()?`I understand ${inr(base)} covers the wedding invite essentials and 3 sections (an MP4 video invite is an optional ₹100 add-on), each extra section is ₹${CONFIG.extraPrice}, and my page includes 3 free rounds of changes (₹49 for each extra round) that I can request within 2 hours of first opening my delivered page. After those 2 hours no refund can be claimed.`:`I understand ${inr(base)} covers 3 sections${occ?' for this occasion':''}, each extra section is ₹${CONFIG.extraPrice}, and my page includes 3 free rounds of changes (₹49 for each extra round) that I can request within 2 hours of first opening my delivered page. After those 2 hours no refund can be claimed.`;
   renderUps();
 }
 const slotHTML=(field,label,icon,cls='')=>`<label class="up ${cls}${files[field]?' has':''}" data-f="${field}"><input type="file" accept="${cls?'audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,.mp3,.m4a':'image/jpeg,image/png,image/webp'}" aria-label="${esc(label)}"><span class="th">${files[field]&&!cls?`<img src="${URL.createObjectURL(files[field])}" alt="">`:icon}</span><span><b>${files[field]?esc(cls?files[field].name:'Added'):esc(label)}</b>${cls&&!files[field]?'<br><small>Tap to choose a file</small>':''}</span><button type="button" class="x" aria-label="Remove">✕</button></label>`;
@@ -1254,7 +1301,7 @@ $('wevAdd').onclick=()=>{ addWev(); $('wevs').lastElementChild.querySelector('.w
 $('wevs').addEventListener('click',e=>{ const x=e.target.closest('.x'); if(!x)return; x.closest('.wev').remove(); if(!$('wevs').children.length) addWev(); $('wevAdd').hidden=false; save(); });
 document.querySelectorAll('[data-occ]').forEach(b=>b.onclick=()=>{ $('occ-'+b.dataset.occ).checked=true; otherToggle(); $('brief').scrollIntoView({behavior:'smooth'}); save(); });
 $('secChips').addEventListener('change',paint);
-$('inspoMore').onclick=()=>{ $('inspo2Wrap').hidden=false; $('inspoMore').hidden=true; $('inspo2').focus(); };
+$('inspoMore').onclick=()=>{ const nx=['inspo2','inspo3','inspo4'].find(k=>$(k+'Wrap').hidden); if(!nx) return; $(nx+'Wrap').hidden=false; $(nx).focus(); if(nx==='inspo4') $('inspoMore').hidden=true; };
 
 /* minimum date = today (local) */
 const t=new Date(), pad=n=>String(n).padStart(2,'0');
@@ -1281,11 +1328,11 @@ $('slug').addEventListener('input',()=>{
 });
 
 /* draft (text only, files are not saved) */
-const read = () => ({name:$('name').value,phone:$('phone').value,email:$('email').value,date:$('date').value,occ:document.querySelector('input[name=occ]:checked')?.value||'',other:$('other').value,for:$('for').value,vibe:$('vibe').value,secs:picked(),msg:$('msg').value,slug:$('slug').value,refsrc:$('refsrc').value,refby:$('refby').value,inspo1:$('inspo1').value,inspo2:$('inspo2').value,inspoNote:$('inspoNote').value,mw:document.querySelector('input[name=mw]:checked')?.value||'',mwAfter:$('mwAfter').value,mwNote:$('mwNote').value,wn1:$('wn1').value,wn2:$('wn2').value,whosts:$('whosts').value,wrsvp:$('wrsvp').value,wlang:$('wlang').value,wdress:$('wdress').value,wevs:readWevs(),mlater:$('mlater').checked,secOther:$('secOther').value,wlook:document.querySelector('input[name=wlook]:checked')?.value||'',wlookNote:$('wlookNote').value});
+const read = () => ({name:$('name').value,phone:$('phone').value,email:$('email').value,date:$('date').value,occ:document.querySelector('input[name=occ]:checked')?.value||'',other:$('other').value,for:$('for').value,vibe:$('vibe').value,secs:picked(),msg:$('msg').value,slug:$('slug').value,refsrc:$('refsrc').value,refby:$('refby').value,inspo1:$('inspo1').value,inspo2:$('inspo2').value,inspo3:$('inspo3').value,inspo4:$('inspo4').value,inspoNote:$('inspoNote').value,mw:document.querySelector('input[name=mw]:checked')?.value||'',mwAfter:$('mwAfter').value,mwNote:$('mwNote').value,wn1:$('wn1').value,wn2:$('wn2').value,whosts:$('whosts').value,wrsvp:$('wrsvp').value,wlang:$('wlang').value,wdress:$('wdress').value,wevs:readWevs(),mlater:$('mlater').checked,secOther:$('secOther').value,wlook:document.querySelector('input[name=wlook]:checked')?.value||'',wlookNote:$('wlookNote').value,wvideo:$('wvideo').checked,illus:typeof readIllus==='function'?readIllus():{}});
 function save(){ try{localStorage.setItem(KEY,JSON.stringify(read()))}catch(e){} }
 const setLater=()=>{ f.classList.toggle('later',$('mlater').checked); };
 $('mlater').addEventListener('change',()=>{ setLater(); save(); journeySoon(); });
-try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d){ ['name','phone','email','date','other','for','vibe','msg','slug','refsrc','refby','inspo1','inspo2','inspoNote','mwNote','wn1','wn2','whosts','wrsvp','wlang','wdress','secOther','wlookNote'].forEach(k=>{if(d[k])$(k).value=d[k]}); if(d.wlook){ const lk=document.querySelector(`input[name=wlook][value="${d.wlook}"]`); if(lk) lk.checked=true; } document.querySelectorAll('input[name=occ],input[name=sec]').forEach(i=>{ if(i.name==='occ'&&i.value===d.occ)i.checked=true; }); if(d.mw){ const r=[...document.querySelectorAll('input[name=mw]')].find(x=>x.value===d.mw); if(r)r.checked=true; } if(d.mwAfter)$('mwAfter').dataset.want=d.mwAfter; if(Array.isArray(d.wevs)&&d.wevs.length){ $('wevs').innerHTML=''; d.wevs.slice(0,8).forEach(addWev); } otherToggle(); if(d.mlater){ $('mlater').checked=true; setLater(); } if(d.inspo2){ $('inspo2Wrap').hidden=false; $('inspoMore').hidden=true; } } }catch(e){}
+try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d){ ['name','phone','email','date','other','for','vibe','msg','slug','refsrc','refby','inspo1','inspo2','inspo3','inspo4','inspoNote','mwNote','wn1','wn2','whosts','wrsvp','wlang','wdress','secOther','wlookNote'].forEach(k=>{if(d[k])$(k).value=d[k]}); if(d.wlook){ const lk=document.querySelector(`input[name=wlook][value="${d.wlook}"]`); if(lk) lk.checked=true; } document.querySelectorAll('input[name=occ],input[name=sec]').forEach(i=>{ if(i.name==='occ'&&i.value===d.occ)i.checked=true; }); if(d.mw){ const r=[...document.querySelectorAll('input[name=mw]')].find(x=>x.value===d.mw); if(r)r.checked=true; } if(d.mwAfter)$('mwAfter').dataset.want=d.mwAfter; if(Array.isArray(d.wevs)&&d.wevs.length){ $('wevs').innerHTML=''; d.wevs.slice(0,8).forEach(addWev); } otherToggle(); if(d.mlater){ $('mlater').checked=true; setLater(); } ['inspo2','inspo3','inspo4'].forEach(k=>{ if(d[k]) $(k+'Wrap').hidden=false; }); if(d.inspo4) $('inspoMore').hidden=true; } }catch(e){}
 (function(){ let t=0, last='';
   const chk=()=>{ const v=$('refby').value.trim(); const m=v.match(/[A-Za-z0-9-]{4,16}/g)||[]; const c=(m.find(x=>/\d/.test(x))||m[0]||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
     if(c===last) return; last=c; if(!c){ $('cupidOk').textContent=''; return; }
@@ -1323,9 +1370,10 @@ f.addEventListener('submit',async e=>{
   $('err').textContent=''; const btn=$('payBtn'), label=btn.innerHTML; btn.disabled=true; btn.textContent='Uploading your details…';
   try{
     const fd=new FormData();
-    Object.entries({name:d.name,email:d.email,phone:d.phone,occasion:d.occ,occasion_other:d.other,recipient:d.for,needed_by:d.date,vibe:d.vibe,story:d.msg,slug:d.slug.replace(/-$/,''),agree:'1',ref_source:d.refsrc,ref_detail:d.refby.trim(),landing:REFD?.landing||'',website:$('website').value,elapsed:String(Date.now()-FORM_T0),inspo_1:d.inspo1.trim(),inspo_2:d.inspo2.trim(),inspo_note:d.inspoNote.trim(),music_when:$('mwWrap').hidden?'':(d.mw||'You decide'),music_after:$('mwWrap').hidden?'':d.mwAfter,music_note:$('mwWrap').hidden?'':d.mwNote.trim(),...(d.occ==='Wedding invite'?{w_name1:d.wn1.trim(),w_name2:d.wn2.trim(),w_hosts:d.whosts.trim(),w_rsvp:d.wrsvp.trim(),w_lang:d.wlang,w_dress:d.wdress.trim(),w_events:JSON.stringify(d.wevs.filter(e=>e.name||e.date||e.venue)),w_look:d.wlook,w_look_note:d.wlook==='illustration'?d.wlookNote.trim():''}:{})}).forEach(([k,v])=>fd.append(k,v));
+    Object.entries({name:d.name,email:d.email,phone:d.phone,occasion:d.occ,occasion_other:d.other,recipient:d.for,needed_by:d.date,vibe:d.vibe,story:d.msg,slug:d.slug.replace(/-$/,''),agree:'1',ref_source:d.refsrc,ref_detail:d.refby.trim(),landing:REFD?.landing||'',website:$('website').value,elapsed:String(Date.now()-FORM_T0),inspo_1:d.inspo1.trim(),inspo_2:d.inspo2.trim(),inspo_3:d.inspo3.trim(),inspo_4:d.inspo4.trim(),inspo_note:d.inspoNote.trim(),music_when:$('mwWrap').hidden?'':(d.mw||'You decide'),music_after:$('mwWrap').hidden?'':d.mwAfter,music_note:$('mwWrap').hidden?'':d.mwNote.trim(),...(d.occ==='Wedding invite'?{w_name1:d.wn1.trim(),w_name2:d.wn2.trim(),w_hosts:d.whosts.trim(),w_rsvp:d.wrsvp.trim(),w_lang:d.wlang,w_dress:d.wdress.trim(),w_events:JSON.stringify(d.wevs.filter(e=>e.name||e.date||e.venue)),w_look:d.wlook,w_look_note:d.wlook==='illustration'?illusNote(d):'',w_video:d.wvideo?'1':''}:{})}).forEach(([k,v])=>fd.append(k,v));
     fd.append('sections',JSON.stringify(d.secs)); if(d.secs.includes('Something else')) fd.append('section_other',d.secOther.trim());
     const art=d.occ==='Wedding invite'&&d.wlook&&d.wlook!=='photos';
+    REFS.forEach((fl,i)=>fd.append('ref_'+i,fl,fl.name));
     if(d.mlater&&!art) fd.append('media_later','1'); else Object.entries(files).forEach(([k,v])=>{ if(art&&k!=='music') return; fd.append(k,v,v.name); });
     window.dearestStep&&dearestStep('pay');
     const [res]=await Promise.all([fetch('/api/order.php',{method:'POST',body:fd}),loadRzp()]);
@@ -1422,12 +1470,17 @@ function problems(st,mark){
     } else need(d.for.trim().length>=2,'who it is for','for');
   }
   if(st==='sections'){ if(d.occ!=='Wedding invite') need(d.secs.some(x=>MOTION[x]),'one motion magic moment (pick 1 of the 4)'); need(d.secs.length>0,'at least one section'); if(d.secs.includes('Something else')) need(d.secOther.trim().length>=5,'a few words about your own section idea','secOther'); }
+  const themeSt=d.occ==='Wedding invite'?'media':'story';
+  if(st===themeSt){ if(mark&&[d.inspo1,d.inspo2,d.inspo3,d.inspo4].some(u=>!okUrl(u))) $('themeBox').open=true;
+    ['inspo1','inspo2','inspo3','inspo4'].forEach((k,i)=>need(okUrl(d[k]),`a valid design link${i?' ('+(i+1)+')':''} (like https://example.com)`,k)); }
   if(st==='media'&&d.occ==='Wedding invite'){ need(!!d.wlook,'how your invite should look (photos, illustrated couple or traditional art)');
+    need(d.inspoNote.trim().length>=8,'your theme and colours (a few words is fine)','inspoNote');
+    if(d.wlook==='illustration'){ const I=d.illus; need(!!I.bSkin,"the bride's skin tone"); need(!!I.gSkin,"the groom's skin tone");
+      document.querySelectorAll('#outfits .ofit').forEach(i=>{ if(i.value.trim().length<3){ need(false,`the outfits for ${i.dataset.ev}`,i.id); } }); }
     if(d.wlook==='photos'&&!d.mlater) need(Object.keys(files).some(k=>k.startsWith('couple_')),"at least one couple photo, or tick 'I'll add photos & song later'"); }
   if(st==='media'&&!d.mlater&&!$('mwWrap').hidden&&(d.mw==='After a game or reveal'||d.mw==='When a section appears')) need(!!d.mwAfter,d.mw==='After a game or reveal'?'which game or reveal the song plays after':'which section the song plays in','mwAfter');
   if(st==='story'){ need(d.msg.trim().length>=20,'a little more of your story','msg');
-    if(mark&&(!okUrl(d.inspo1)||!okUrl(d.inspo2))) document.querySelector('.fmore').open=true;
-    need(okUrl(d.inspo1),'a valid inspiration link (like https://example.com)','inspo1'); need(okUrl(d.inspo2),'a valid second inspiration link','inspo2'); }
+  }
   if(st==='details'){
     need(/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(d.email.trim()),'a valid email','email');
     const pd=d.phone.replace(/\D/g,''); need(pd.length>=10&&pd.length<=15&&/^\+?[0-9\-\s()]+$/.test(d.phone.trim()),'a valid WhatsApp number','phone');
@@ -1450,7 +1503,7 @@ function burst(el,n=10,chars=['💗','✨','💖','🌸']){
     document.body.appendChild(s); setTimeout(()=>s.remove(),950); }
 }
 function renderReview(){
-  const d=read(), photos=Object.keys(files).filter(k=>k!=='music'&&k!=='inspo_img').length, n=d.secs.length;
+  const d=read(), photos=Object.keys(files).filter(k=>k!=='music'&&k!=='inspo_img').length, n=d.secs.length, wed=d.occ==='Wedding invite';
   const row=(i,k,v,st)=>`<div class="rr"><span class="ri">${i}</span><div><div class="rk">${k}</div><div class="rv2">${v}</div></div><button type="button" data-go="${st}">Edit</button></div>`;
   const who=d.occ==='Wedding invite'?`${esc(d.wn1)} &amp; ${esc(d.wn2)}`:esc(d.for);
   const LOOKS={photos:'Our photos',illustration:'Illustrated couple',motifs:'Traditional art, no people'};
@@ -1461,7 +1514,9 @@ function renderReview(){
     +row('✨','Sections',`${n} · ${esc(d.secs.join(', '))}${d.secs.includes('Something else')&&d.secOther.trim()?`<br><small style="color:var(--mute)">Your idea: ${esc(d.secOther.trim().slice(0,120))}</small>`:''}`,'sections')
     +row('📸',d.occ==='Wedding invite'?'Look, photos & song':'Photos & song',(d.occ==='Wedding invite'&&d.wlook==='photos'?'Our photos · ':'')+media,'media')
     +row('💌','Your story',story,'story')
-    +(d.inspoNote.trim()?row('🎨','Theme & style',esc(d.inspoNote.trim().slice(0,140)),'story'):'')
+    +(d.inspoNote.trim()||REFS.length?row('🎨','Theme & style',esc(d.inspoNote.trim().slice(0,140))+(REFS.length?`<br><small style="color:var(--mute)">+ ${REFS.length} design reference${REFS.length>1?'s':''}</small>`:''),wed?'media':'story'):'')
+    +(wed&&d.wlook==='illustration'?row('👰','Illustration',esc([d.illus.bSkin&&'Bride '+d.illus.bSkin.toLowerCase(),d.illus.gSkin&&'Groom '+d.illus.gSkin.toLowerCase(),d.illus.gBeard].filter(Boolean).join(' · '))+'<br><small style="color:var(--mute)">'+esc(Object.entries(d.illus.outfits||{}).map(([k,v])=>k+': '+v).join(' | ').slice(0,160))+'</small>','media'):'')
+    +(wed?row('🎬','Video invite (MP4)',d.wvideo?`Yes, emailed with your website link (+${inr(PR.video_addon||100)})`:'Not added','media'):'')
     +row('📬','Send it to',`${esc(d.email)} · by ${esc(d.date?new Date(d.date+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'')}`,'details')
     +row('🔗','Page address',d.slug?`fromdearest.tech/${esc(d.slug.replace(/-$/,''))}`:"We'll make one from their name",'details')
     +`<div class="rt"><span>Your total</span><b>${inr(total(n))}</b></div>`;
@@ -1494,7 +1549,8 @@ function readyCheck(){ const st=STEPS[cur]; $('fNext').classList.toggle('ready',
 /* wedding invites: choose photos, an illustrated couple, or traditional art */
 function paintLook(){
   const w=isWed(), lk=document.querySelector('input[name=wlook]:checked')?.value||'';
-  $('wedLook').hidden=!w; $('lookNoteWrap').hidden=!(w&&lk==='illustration');
+  $('wedLook').hidden=!w; $('lookNoteWrap').hidden=!(w&&lk==='illustration'); $('vaddBox').hidden=!w;
+  if(storyAnchor){ if(w&&$('themeBox').parentNode!==$('wedThemeSlot')) $('wedThemeSlot').appendChild($('themeBox')); else if(!w&&$('themeBox').parentNode===$('wedThemeSlot')) storyAnchor.after($('themeBox')); }
   f.classList.toggle('wedart',w&&!!lk&&lk!=='photos'); f.classList.toggle('wednolook',w&&!lk);
   $('upLbl').innerHTML=w?'Couple photos <small>(up to 6: pre-wedding, engagement or your favourites'+(picked().includes(GALLERY)?', plus 4 for the gallery':'')+')</small>':'Add photos <small>(optional, 1 per section, up to 4 for the gallery)</small>';
   document.querySelector('[data-s=media] .fq').textContent=w?'The look of your invite 💍':'Photos & a song 📸🎵';
@@ -1508,10 +1564,49 @@ paintLook(); renderUps();
 const THEMES={wed:["👑 Royal maroon & gold","🌸 Pastel floral","🛕 South Indian temple gold","🤍 Minimal ivory & white","🌿 Boho greenery","🌼 Haldi yellow & marigold","💗 Modern pink & rose gold","🌙 Midnight blue & silver"],
   any:["🎈 Bright & playful","🌸 Soft pastel","🖤 Dark & elegant","📼 Retro","🌿 Calm & natural","✨ Sparkly & glam"]};
 function paintThemes(){ const w=isWed(); $('themeChips').innerHTML=(w?THEMES.wed:THEMES.any).map(t=>`<button type="button" data-t="${esc(t.replace(/^\S+\s/,''))}">${esc(t)}</button>`).join('');
-  if(w) $('themeBox').open=true; $('themeBox').querySelector('summary span').innerHTML=w?'🎨 Theme &amp; colours for your invite <small>(recommended)</small>':'🎨 Have a theme or style in mind? <small>(optional)</small>'; }
+  if(w) $('themeBox').open=true; $('themeBox').querySelector('summary span').innerHTML=w?'🎨 Theme, colours &amp; design references <small>(required)</small>':'🎨 Have a theme or style in mind? <small>(optional)</small>';
+  $('themeBox').querySelector('label[for=inspoNote]').innerHTML=w?'Describe the theme you want <i>*</i> <small>(colours, mood, motifs, fonts, anything)</small>':'Describe the theme, colours or mood';
+  $('inspoNote').placeholder=w?'e.g. Royal Rajasthani palace theme in maroon and gold, marigold garlands, elegant gold Hindi font. Haldi in bright yellow, sangeet in purple with fairy lights.':'e.g. soft pastel colours, lots of flowers, a handwritten font'; }
 $('themeChips').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const n=$('inspoNote'), t=b.dataset.t;
   if(!n.value.toLowerCase().includes(t.toLowerCase())) n.value=(n.value.trim()?n.value.trim().replace(/[.,]$/,'')+', ':'')+t; b.classList.add('used'); save(); });
 $('occChips').addEventListener('change',paintThemes); paintThemes();
+
+/* ===== wedding: illustration brief, theme, design references, video add-on ===== */
+let REFS=[];
+const REF_IMG=['image/jpeg','image/png','image/webp'], REF_VID=['video/mp4','video/quicktime','video/webm','video/x-m4v'];
+function paintRefs(){ const box=$('refList'); box.innerHTML='';
+  REFS.forEach((fl,i)=>{ const fig=document.createElement('figure'), u=URL.createObjectURL(fl), vid=!REF_IMG.includes(fl.type);
+    fig.innerHTML=(vid?`<video src="${u}" muted playsinline preload="metadata"></video><span class="vtag">🎬 video</span>`:`<img src="${u}" alt="">`)+'<button type="button" aria-label="Remove">×</button>';
+    fig.querySelector('button').onclick=()=>{ REFS.splice(i,1); paintRefs(); }; box.appendChild(fig); }); }
+$('refIn').addEventListener('change',e=>{ $('err').textContent='';
+  for(const fl of e.target.files){ const vid=REF_VID.includes(fl.type)||/\.(mov|mp4|webm)$/i.test(fl.name), img=REF_IMG.includes(fl.type);
+    if(REFS.length>=6){ $('err').textContent='You can add up to 6 design references.'; break; }
+    if(!vid&&!img){ $('err').textContent='Please add screenshots (JPG, PNG, WebP) or screen recordings (MP4, MOV).'; continue; }
+    if(vid&&REFS.filter(x=>!REF_IMG.includes(x.type)).length>=2){ $('err').textContent='You can add up to 2 screen recordings.'; continue; }
+    if(fl.size>(vid?20:6)*1024*1024){ $('err').textContent=`${fl.name} is too large (${vid?'20':'6'} MB max).`; continue; }
+    REFS.push(fl); }
+  e.target.value=''; paintRefs(); });
+const radioVal=n=>document.querySelector(`input[name=${n}]:checked`)?.value||'';
+function renderOutfits(){ const keep=readOutfits(), ev=readWevs().filter(e=>e.name);
+  const list=ev.length?ev.map(e=>e.name):['Wedding'];
+  $('outfits').innerHTML=list.map((nm,i)=>`<label for="of${i}">${esc(nm)}</label><input id="of${i}" class="ofit" data-ev="${esc(nm)}" type="text" maxlength="200" value="${esc(keep[nm]||'')}" placeholder="Bride: ${i%2?'pink saree':'red lehenga'} · Groom: ${i%2?'pink kurta':'ivory sherwani with safa'}">`).join(''); }
+function readOutfits(){ const o={}; document.querySelectorAll('#outfits .ofit').forEach(i=>{ o[i.dataset.ev]=i.value; }); return o; }
+function readIllus(){ return {bSkin:radioVal('bSkin'),gSkin:radioVal('gSkin'),gBeard:radioVal('gBeard'),bHair:$('bHair').value,bExtra:$('bExtra').value,gHair:$('gHair').value,gExtra:$('gExtra').value,outfits:readOutfits()}; }
+function illusNote(d){ const I=d.illus||{}, part=(a)=>a.filter(Boolean).join('; ');
+  return [ 'Bride: '+part([I.bSkin&&'skin tone '+I.bSkin, I.bHair&&'hair: '+I.bHair.trim(), I.bExtra&&I.bExtra.trim()]),
+    'Groom: '+part([I.gSkin&&'skin tone '+I.gSkin, I.gBeard&&I.gBeard, I.gHair&&'hair: '+I.gHair.trim(), I.gExtra&&I.gExtra.trim()]),
+    'Outfits: '+Object.entries(I.outfits||{}).filter(([,v])=>v.trim()).map(([k,v])=>`${k}: ${v.trim()}`).join(' | '),
+    d.wlookNote.trim()&&'Other: '+d.wlookNote.trim() ].filter(Boolean).join('\n'); }
+/* restore the brief from the saved draft */
+try{ const dd=JSON.parse(localStorage.getItem(KEY)||'null'); if(dd&&dd.illus){ const I=dd.illus;
+  ['bSkin','gSkin','gBeard'].forEach(n=>{ if(I[n]){ const x=document.querySelector(`input[name=${n}][value="${I[n]}"]`); if(x) x.checked=true; } });
+  ['bHair','bExtra','gHair','gExtra'].forEach(k=>{ if(I[k]) $(k).value=I[k]; });
+  renderOutfits(); document.querySelectorAll('#outfits .ofit').forEach(i=>{ if(I.outfits&&I.outfits[i.dataset.ev]) i.value=I.outfits[i.dataset.ev]; }); }
+  if(dd&&dd.wvideo) $('wvideo').checked=true; }catch(e){}
+renderOutfits();
+$('wevs').addEventListener('input',e=>{ if(e.target.classList.contains('wn')) renderOutfits(); });
+$('wvideo').addEventListener('change',e=>{ if(e.target.checked) burst(e.target.nextElementSibling,8,['🎬','✨','💗']); paint(); save(); });
+var storyAnchor=document.createComment('theme'); $('themeBox').before(storyAnchor); paintLook();
 
 /* the progress bar: a dot per step, tap one to jump there */
 let maxSeen=0;
@@ -1530,6 +1625,7 @@ function paintBreak(){
   $('fBreak').innerHTML=`<div><span>${esc(occ==='Something else'?'Your occasion':occ)}${PR.active?' <small>(launch price)</small>':''}</span><b>${inr(baseFor(occ))}</b></div>`
     +`<div><span>${Math.min(n,CONFIG.baseSections)} of ${CONFIG.baseSections} sections included</span><span>₹0</span></div>`
     +(extra?`<div><span>${extra} extra section${extra>1?'s':''} × ₹${CONFIG.extraPrice}</span><span>${inr(extra*CONFIG.extraPrice)}</span></div>`:'')
+    +(videoAdd()?`<div><span>🎬 Video invite (MP4)</span><span>${inr(videoAdd())}</span></div>`:'')
     +`<div><span>Photos, song &amp; 3 rounds of changes</span><span>Free</span></div>`
     +(now===PR.cap&&baseFor(occ)+extra*CONFIG.extraPrice>PR.cap?`<div><span>Price cap</span><span>max ${inr(PR.cap)}</span></div>`:'')
     +`<div class="tot"><span>Your total</span><span>${inr(now)}</span></div>`

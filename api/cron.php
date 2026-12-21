@@ -95,6 +95,7 @@ foreach (glob(orders_dir() . '/*/order.json') ?: [] as $f) {
         foreach ($o['files'] as $x) $extra["orders/$ref/files/{$x['file']}"] = "$dir/files/{$x['file']}";
         if ($o['music']) $extra["orders/$ref/files/{$o['music']}"] = "$dir/files/{$o['music']}";
         if ($s = $o['inspiration']['screenshot'] ?? null) $extra["orders/$ref/files/$s"] = "$dir/files/$s";
+        foreach ($o['inspiration']['references'] ?? [] as $s) $extra["orders/$ref/files/$s"] = "$dir/files/$s";   // design screenshots / screen recordings
         push_brief($o, $extra);
         $o['status'] = 'synced'; $o['synced_at'] = time(); save_order($o); $log("$ref pushed to builder");
         return;
