@@ -826,6 +826,11 @@ textarea{min-height:120px;resize:vertical}
 .refl .vtag{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:1px 5px;font-size:11px}
 .refl button{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(42,13,24,.78);color:#fff;cursor:pointer;z-index:1}
 #inspoUp{display:none}
+.saveme{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;border:1.5px dashed var(--line);cursor:pointer;color:var(--ink);font-size:14.5px}
+.saveme input{width:20px;height:20px;margin-top:1px;flex:none;accent-color:var(--coral-ink)}
+.saveme span{display:grid;gap:2px}.saveme small{color:var(--mute);font-size:13px;line-height:1.45}
+.saveme:has(input:checked){border-style:solid;border-color:var(--coral-ink)}
+#earlyMailWrap{margin-top:-6px}
 /* story */
 .sparks{display:flex;flex-wrap:wrap;gap:8px}
 .sparks button{border:1.5px dashed var(--line);background:var(--paper);color:var(--ink);border-radius:99px;padding:9px 14px;font:600 14px Figtree,sans-serif;cursor:pointer;transition:.2s}
@@ -878,9 +883,12 @@ textarea{min-height:120px;resize:vertical}
     <section class="fstep" data-s="name">
       <h3 class="fq" tabindex="-1">Hi there 👋<br>What's your name?</h3>
       <p class="fsub" id="fHello">So we know who this lovely surprise is from.</p>
+
       <p class="easy">✍️ <span><b>No writing skills needed.</b> Takes about 3 minutes. Just tell us in your own simple words, and we'll make them beautiful.</span></p>
       <div><label for="name">Your name <i>*</i></label><input id="name" autocomplete="name" required minlength="2" maxlength="80"></div>
-      <p class="savednote">🔒 Your progress is saved as you go, so you can come back to it. Until you place your order we keep only your first name and your choices. <a href="/privacy/#progress" target="_blank">How we use it</a></p>
+      <p class="savednote">🔒 Your progress is saved as you go, so you can come back to it. Until you place your order we keep only your first name and your choices (and your email, only if you ask for a reminder). <a href="/privacy/#progress" target="_blank">How we use it</a></p>
+      <label class="saveme" id="saveBox"><input type="checkbox" id="remindEarly"> <span><b>📩 Save my progress &amp; email me a link</b><small>In case you need to finish later. Just one email, and only if you leave without ordering.</small></span></label>
+      <div id="earlyMailWrap" hidden><input id="emailEarly" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="Your email" aria-label="Your email for the reminder"></div>
     </section>
     <section class="fstep" data-s="occasion">
       <h3 class="fq" tabindex="-1">Lovely to meet you<span class="fnmc"></span>! What are we celebrating?</h3>
@@ -1462,7 +1470,8 @@ function personalise(){
 function problems(st,mark){
   const d=read(), P=[], need=(ok,label,id)=>{ if(!ok) P.push([label,id]); };
   const okUrl=u=>{ if(!u.trim())return true; try{ const x=new URL(/^https?:\/\//i.test(u.trim())?u.trim():'https://'+u.trim()); return /^https?:$/.test(x.protocol)&&/\.[a-z]{2,}$/i.test(x.hostname) }catch(e){ return false } };
-  if(st==='name') need(d.name.trim().length>=2&&/\p{L}/u.test(d.name),'your name','name');
+  if(st==='name'){ need(d.name.trim().length>=2&&/\p{L}/u.test(d.name),'your name','name');
+    if($('remindEarly').checked) need(/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(d.email.trim()),'a valid email for your reminder (or untick it)','emailEarly'); }
   if(st==='occasion'){ need(!!d.occ,'the occasion'); if(d.occ==='Something else') need(d.other.trim().length>=2,'the occasion name','other'); }
   if(st==='who'){
     if(d.occ==='Wedding invite'){
@@ -1613,6 +1622,17 @@ renderOutfits();
 $('wevs').addEventListener('input',e=>{ if(e.target.classList.contains('wn')) renderOutfits(); });
 $('wvideo').addEventListener('change',e=>{ if(e.target.checked) burst(e.target.nextElementSibling,8,['🎬','✨','💗']); paint(); save(); });
 var storyAnchor=document.createComment('theme'); $('themeBox').before(storyAnchor); paintLook();
+
+/* "save my progress" from step 1: same reminder as on the contact step, kept in sync both ways */
+function syncEarly(from){ const on=from==='early'?$('remindEarly').checked:$('remind').checked;
+  $('remind').checked=on; $('remindEarly').checked=on; $('earlyMailWrap').hidden=!on;
+  if(on&&from==='early'&&!$('emailEarly').value&&$('email').value) $('emailEarly').value=$('email').value;
+  if(on&&from==='early') setTimeout(()=>{ if(!$('emailEarly').value) $('emailEarly').focus(); },60); }
+$('remindEarly').addEventListener('change',()=>{ syncEarly('early'); save(); journeySoon(); });
+$('remind').addEventListener('change',()=>syncEarly('late'));
+$('emailEarly').addEventListener('input',()=>{ $('email').value=$('emailEarly').value; save(); journeySoon(); });
+$('email').addEventListener('input',()=>{ if($('remindEarly').checked) $('emailEarly').value=$('email').value; });
+if($('remind').checked){ $('remindEarly').checked=true; $('earlyMailWrap').hidden=false; $('emailEarly').value=$('email').value; }
 
 /* the progress bar: a dot per step, tap one to jump there */
 let maxSeen=0;
