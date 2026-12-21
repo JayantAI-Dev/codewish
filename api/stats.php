@@ -103,8 +103,8 @@ function stats_summary(int $days): array {
 }
 
 /* ---------- form journeys (see journey.php) ---------- */
-const JOURNEY_STEPS = ['details' => 'Name & contact', 'occasion' => 'Occasion & date', 'who' => 'Who it’s for & the feel', 'sections' => 'Sections',
-                       'media' => 'Photos & song', 'story' => 'Their story', 'extras' => 'Final details', 'agree' => 'Ready to pay'];
+const JOURNEY_STEPS = ['name' => 'Your name', 'occasion' => 'Occasion', 'who' => 'Who it’s for & the feel', 'sections' => 'Sections',
+                       'media' => 'Photos & song', 'story' => 'Their story', 'details' => 'Contact & date', 'agree' => 'Review & pay'];
 function journeys_dir(): string { $d = priv_dir() . '/journeys'; if (!is_dir($d)) @mkdir($d, 0700, true); return $d; }
 
 /* Journeys active in the last $days days, newest first, with their order status. Older than 45 days are removed. */
@@ -121,7 +121,7 @@ function journeys_list(int $days): array {
     $o = !empty($j['order']) ? ($orders[$j['order']] ?? null) : null;
     $status = $o && !empty($o['paid_at']) ? 'paid' : ($o ? 'payment' : ($now - $j['updated'] < 1800 ? 'active' : (!empty($j['reminded']) ? 'reminded' : 'left')));
     $keys = array_keys(JOURNEY_STEPS); $reached = (int)($j['reached'] ?? -1);
-    if ($status === 'left' || $status === 'reminded') { $k = $keys[max(0, min(count($keys) - 1, $reached + 1))] ?? 'details'; $stop[$k]++; }
+    if ($status === 'left' || $status === 'reminded') { $k = $keys[max(0, min(count($keys) - 1, $reached + 1))] ?? 'name'; $stop[$k]++; }
     $rows[] = ['first' => $j['first'] ?? '', 'created' => $j['created'], 'updated' => $j['updated'], 'source' => $j['source'] ?? '', 'device' => $j['device'] ?? '',
                'occ' => $j['occ'] ?? '', 'nsec' => $j['nsec'] ?? 0, 'steps' => $j['steps'] ?? [], 'reached' => $reached, 'status' => $status,
                'remind' => !empty($j['remind']), 'reminded' => $j['reminded'] ?? null, 'order' => $o ? $j['order'] : null, 'name' => $o['name'] ?? null];
