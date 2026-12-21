@@ -17,7 +17,7 @@ $recipient = $p('recipient', 80); $needed = $p('needed_by', 20); $vibe = $p('vib
 $story = $p('story', 6000); $slugIn = $p('slug', 60);
 $refSource = $p('ref_source', 40); $refDetail = $p('ref_detail', 60); $landing = $p('landing', 120);
 $sections = json_decode((string)($_POST['sections'] ?? '[]'), true);
-$inspoNote = $p('inspo_note', 400); $inspo = [];
+$inspoNote = $p('inspo_note', 600); $inspo = [];
 foreach (['inspo_1', 'inspo_2'] as $k) {
   $u = $p($k, 300); if ($u === '') continue;
   if (!preg_match('~^https?://~i', $u)) $u = 'https://' . $u;
