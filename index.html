@@ -715,11 +715,22 @@ textarea{min-height:120px;resize:vertical}
 #f.stepform{gap:16px;overflow:hidden}
 .fhead{display:grid;gap:10px}
 .fmeta{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:700;color:var(--mute);letter-spacing:.02em}
-.fmeta b{font:20px/1 "Young Serif",serif;color:light-dark(#5b1230,#fbeef2);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:6px 12px;display:inline-block}
-.fmeta b.bump{animation:stbump .45s cubic-bezier(.3,1.6,.5,1)}
-.fprog{position:relative;height:8px;border-radius:99px;background:var(--line);margin:4px 10px 6px 0}
+.fmeta #fTot{cursor:pointer;display:inline-flex;align-items:center;gap:6px;font:20px/1 "Young Serif",serif;color:light-dark(#5b1230,#fbeef2);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:6px 12px;display:inline-block}
+.fmeta #fTot::after{content:'ⓘ';font:600 13px Figtree,sans-serif;opacity:.6}
+.fmeta #fTot:hover{border-color:var(--coral-ink)}
+.fmeta #fTot.bump{animation:stbump .45s cubic-bezier(.3,1.6,.5,1)}
+.fprog{position:relative;height:8px;border-radius:99px;background:var(--line);margin:10px 12px 10px 12px}
 .fprog i{position:absolute;inset:0 auto 0 0;width:0;border-radius:99px;background:linear-gradient(90deg,#f39bb4,var(--coral-ink));transition:width .7s cubic-bezier(.2,.8,.2,1)}
-.fheart{position:absolute;top:50%;left:0;transform:translate(-50%,-50%);font-size:20px;line-height:1;transition:left .7s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 3px 4px rgba(120,20,50,.3))}
+.fdot{position:absolute;top:50%;width:30px;height:30px;transform:translate(-50%,-50%);border:0;background:none;padding:0;cursor:pointer;z-index:1}
+.fdot::before{content:"";position:absolute;inset:9px;border-radius:50%;background:light-dark(#f0d9cc,#43202f);border:2px solid var(--bg);transition:background .3s,transform .2s}
+.fdot.past::before{background:var(--coral-ink)}
+.fdot.locked{cursor:default}
+.fdot:not(.locked):hover::before{transform:scale(1.35)}
+.fdot .tip{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%) translateY(4px);white-space:nowrap;font:600 12px Figtree,sans-serif;background:var(--cobalt);color:#fff;border-radius:8px;padding:4px 8px;opacity:0;pointer-events:none;transition:.2s}
+.fdot:hover .tip,.fdot:focus-visible .tip{opacity:1;transform:translateX(-50%)}
+.fdot:first-of-type .tip{left:0;transform:translateY(4px)}.fdot:first-of-type:hover .tip{transform:none}
+.fdot:last-of-type .tip{left:auto;right:0;transform:translateY(4px)}.fdot:last-of-type:hover .tip{transform:none}
+.fheart{pointer-events:none;z-index:2;position:absolute;top:50%;left:0;transform:translate(-50%,-50%);font-size:20px;line-height:1;transition:left .7s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 3px 4px rgba(120,20,50,.3))}
 .fheart.beat{animation:fbeat .6s}
 @keyframes fbeat{30%{transform:translate(-50%,-50%) scale(1.5)}60%{transform:translate(-50%,-50%) scale(.9)}}
 .fstep{display:none}
@@ -783,6 +794,11 @@ textarea{min-height:120px;resize:vertical}
 .mgrid .chip input:checked+span::after{content:"✓";position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:#f9c6d3;color:#5b1230;font-weight:800;font-size:14px;display:grid;place-items:center}
 .easy{display:flex;gap:10px;align-items:flex-start;margin:0;padding:12px 14px;border-radius:14px;background:light-dark(#eef8f1,#12261b);border:1px solid light-dark(#cfe9d8,#244a33);font-size:14.5px;line-height:1.5;color:var(--ink)}
 .easy b{font-weight:700}
+.fbreak{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:6px;font-size:14px;animation:fup .3s cubic-bezier(.2,.8,.2,1)}
+.fbreak div{display:flex;justify-content:space-between;gap:12px}
+.fbreak .tot{border-top:1px dashed var(--line);padding-top:8px;font-weight:700;font-size:15.5px}
+.fbreak .save{color:light-dark(#1d7a44,#7ed6a0);font-weight:600}
+.fbreak small{color:var(--mute)}
 /* story */
 .sparks{display:flex;flex-wrap:wrap;gap:8px}
 .sparks button{border:1.5px dashed var(--line);background:var(--paper);color:var(--ink);border-radius:99px;padding:9px 14px;font:600 14px Figtree,sans-serif;cursor:pointer;transition:.2s}
@@ -825,9 +841,10 @@ textarea{min-height:120px;resize:vertical}
     <p class="note">Each extra section is a flat ₹50. Your total updates as you choose.</p>
   </div>
   <form id="f" novalidate class="rv stepform" onfocusin="window.dearestStep&&dearestStep('form')">
-    <div class="fhead" aria-hidden="true">
-      <div class="fmeta"><span id="fStepTxt">Step 1 of 8</span><b id="fTot">₹149</b></div>
-      <div class="fprog"><i id="fBar"></i><span class="fheart" id="fHeart">💗</span></div>
+    <div class="fhead">
+      <div class="fmeta"><span id="fStepTxt" aria-live="polite">Step 1 of 8</span><button type="button" id="fTot" aria-expanded="false" aria-controls="fBreak" title="See how your price adds up">₹149</button></div>
+      <div class="fbreak" id="fBreak" hidden></div>
+      <div class="fprog" id="fProg" role="group" aria-label="Jump to a step"><i id="fBar"></i><span class="fheart" id="fHeart" aria-hidden="true">💗</span></div>
     </div>
     <div class="fsteps" id="fsteps">
     <section class="fstep" data-s="name">
@@ -1430,6 +1447,7 @@ function go(i,opts={}){
   $('fStepTxt').textContent=`Step ${i+1} of ${STEPS.length} · ${STEP_NAME[STEPS[i]]}`;
   const pct=Math.round(i/(STEPS.length-1)*100); $('fBar').style.width=pct+'%'; $('fHeart').style.left=pct+'%';
   const h=$('fHeart'); h.classList.remove('beat'); void h.offsetWidth; h.classList.add('beat');
+  if(typeof paintDots==='function'&&document.querySelector('.fdot')) paintDots(); if(!$('fBreak').hidden) paintBreak();
   $('fBack').classList.toggle('gone',i===0); $('fNext').hidden=STEPS[i]==='agree';
   $('fNext').textContent=i===STEPS.length-2?'Review my page →':'Next →'; readyCheck();
   try{ localStorage.setItem(KEY+'-step',STEPS[i]); }catch(e){}
@@ -1445,6 +1463,31 @@ function next(){
   burst($('fNext'),6); go(STEPS[cur]==='name'&&window.__occPicked&&!problems('occasion').length?cur+2:cur+1);
 }
 function readyCheck(){ const st=STEPS[cur]; $('fNext').classList.toggle('ready',st!=='agree'&&!['media'].includes(st)&&problems(st).length===0&&!document.querySelector('.fstep.on [aria-invalid]')); }
+
+/* the progress bar: a dot per step, tap one to jump there */
+let maxSeen=0;
+$('fProg').insertAdjacentHTML('beforeend',STEPS.map((st,i)=>`<button type="button" class="fdot" data-i="${i}" style="left:${i/(STEPS.length-1)*100}%" aria-label="Step ${i+1}: ${STEP_NAME[st]}"><span class="tip">${i+1}. ${STEP_NAME[st]}</span></button>`).join(''));
+function paintDots(){ maxSeen=Math.max(maxSeen,cur);
+  document.querySelectorAll('.fdot').forEach((d,i)=>{ d.classList.toggle('past',i<cur||(i<=maxSeen&&i!==cur&&!problems(STEPS[i]).length)); d.classList.toggle('locked',i>maxSeen+1);
+    d.setAttribute('aria-current',i===cur?'step':'false'); }); }
+$('fProg').addEventListener('click',e=>{ const d=e.target.closest('.fdot'); if(!d) return; const to=+d.dataset.i; if(to===cur) return;
+  if(to<cur){ go(to); return; }
+  for(let k=cur;k<to;k++){ const P=problems(STEPS[k],true); if(P.length){ if(k!==cur) go(k); setTimeout(()=>showProblems(P),k===cur?0:60); return; } }
+  go(to); });
+/* the price pill: how the total adds up */
+function paintBreak(){
+  const d=read(), n=d.secs.length, occ=d.occ, extra=Math.max(0,n-CONFIG.baseSections), now=total(n), reg=total(n,false);
+  if(!occ){ $('fBreak').innerHTML=`<div><span>Pick an occasion to see your price</span></div><small>From ${inr(Math.min(...Object.values(PR.active?PR.launch:PR.regular)))} with 3 sections included, then ₹${CONFIG.extraPrice} for each extra section.</small>`; return; }
+  $('fBreak').innerHTML=`<div><span>${esc(occ==='Something else'?'Your occasion':occ)}${PR.active?' <small>(launch price)</small>':''}</span><b>${inr(baseFor(occ))}</b></div>`
+    +`<div><span>${Math.min(n,CONFIG.baseSections)} of ${CONFIG.baseSections} sections included</span><span>₹0</span></div>`
+    +(extra?`<div><span>${extra} extra section${extra>1?'s':''} × ₹${CONFIG.extraPrice}</span><span>${inr(extra*CONFIG.extraPrice)}</span></div>`:'')
+    +`<div><span>Photos, song &amp; 3 rounds of changes</span><span>Free</span></div>`
+    +(now===PR.cap&&baseFor(occ)+extra*CONFIG.extraPrice>PR.cap?`<div><span>Price cap</span><span>max ${inr(PR.cap)}</span></div>`:'')
+    +`<div class="tot"><span>Your total</span><span>${inr(now)}</span></div>`
+    +(reg>now?`<div class="save"><span>You save with the launch offer</span><span>${inr(reg-now)}</span></div>`:'');
+}
+$('fTot').addEventListener('click',()=>{ const b=$('fBreak'), open=b.hidden; if(open) paintBreak(); b.hidden=!open; $('fTot').setAttribute('aria-expanded',String(open)); });
+f.addEventListener('change',()=>{ if(!$('fBreak').hidden) paintBreak(); });
 $('fNext').addEventListener('click',next);
 $('fBack').addEventListener('click',()=>go(cur-1));
 f.addEventListener('input',()=>{ readyCheck(); if(STEPS[cur]==='name'||STEPS[cur]==='who') personalise(); });
@@ -1463,8 +1506,9 @@ document.querySelectorAll('[data-occ]').forEach(b=>b.addEventListener('click',()
   let want=0; try{ want=Math.max(0,STEPS.indexOf(localStorage.getItem(KEY+'-step')||'')); }catch(e){}
   const firstGap=STEPS.findIndex(s=>s!=='agree'&&problems(s).length); const start=firstGap<0?want:Math.min(want,firstGap);
   document.querySelectorAll('#f [aria-invalid]').forEach(el=>el.removeAttribute('aria-invalid'));
-  go(start,{quiet:true});
+  maxSeen=Math.max(want,start); go(start,{quiet:true});
 })();
+f.addEventListener('change',()=>paintDots());
 
 /* scroll reveal + progress */
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12,rootMargin:'0px 0px -40px 0px'});
