@@ -29,7 +29,7 @@ if (isset($_GET['journey_diag'])) {   // owner check: what happened to the form 
     $o = !empty($j['order']) ? ($orders[$j['order']] ?? null) : null;
     $out['journeys'][] = ['first' => $j['first'] ?? '', 'started' => $ist($j['created']), 'last_active' => $ist($j['updated']), 'minutes' => round(((int)$j['updated'] - (int)$j['created']) / 60, 1),
       'device' => $j['device'] ?? '', 'source' => $j['source'] ?? '', 'occasion' => $j['occ'] ?? '', 'sections' => $j['nsec'] ?? 0, 'steps' => $j['steps'] ?? [], 'reached' => $j['reached'] ?? -1,
-      'on_step' => $j['at'] ?? null, 'messages' => array_map(fn($e) => [$ist($e[0]), $e[1], $e[2]], $j['errs'] ?? []), 'script_errors' => array_map(fn($e) => [$ist($e[0]), $e[1], $e[2]], $j['jserrs'] ?? []),
+      'on_step' => $j['at'] ?? null, 'ticked_reminder' => !empty($j['remind']), 'reminder_sent' => $ist($j['reminded'] ?? 0), 'messages' => array_map(fn($e) => [$ist($e[0]), $e[1], $e[2]], $j['errs'] ?? []), 'script_errors' => array_map(fn($e) => [$ist($e[0]), $e[1], $e[2]], $j['jserrs'] ?? []),
       'order' => $o ? ['ref' => $o['ref'], 'status' => $o['status'], 'amount' => $o['amount'], 'paid' => !empty($o['paid_at']), 'created' => $ist($o['created'])] : null];
   }
   foreach ($orders as $o) if (empty($o['paid_at'])) $out['unpaid_orders'][] = ['ref' => $o['ref'], 'first' => preg_split('/\s+/', trim($o['name']))[0], 'created' => $ist($o['created']), 'occasion' => $o['occasion'], 'amount' => $o['amount'], 'status' => $o['status'], 'files' => count($o['files'] ?? [])];
