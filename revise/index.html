@@ -61,7 +61,7 @@ function render(d, note){
   else if (!d.open) form = `<p class="ok" style="background:#fde4e4;border-color:#f5c2c7;color:#8a1230"><b>Your page is now locked.</b> Changes and refund requests were possible for 2 hours from when you first opened your page, until ${esc(d.deadline)}. That window has closed, so changes can't be sent from here and refunds can't be claimed.<br><br>Need something changed? Email <a href="mailto:hello@fromdearest.tech?subject=${encodeURIComponent('Change request '+d.ref)}">hello@fromdearest.tech</a> with your order number (${esc(d.ref)}) and we'll see what we can do. 💌</p>`;
   else if (d.pending) form = `<p class="ok">Your last change is being made right now. We will email you when it is live, and then you can send the next one.</p>`;
   else form = `<label for="t" style="display:block;font-weight:700;margin:18px 0 8px">What would you like changed?</label>
-      <textarea id="t" placeholder="Be as specific as you can, e.g. 'Change the photo in the letter section to a smiling one' or 'Fix the spelling of her name in the title'"></textarea>
+      <textarea id="t" placeholder="Tell us anything to improve: the illustrations, theme or colours, animations, photos, wording or music. e.g. 'Make the colours more pastel' or 'Fix the spelling of her name in the title'"></textarea>
       <p class="err" id="err" role="alert"></p>
       <div class="row"><button class="btn" id="send">${d.free_left>0?'Send my change (free)':'Pay ₹'+d.price+' and send'}</button></div>`;
   const closed = d.delivered && !d.open;
