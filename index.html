@@ -760,6 +760,27 @@ textarea{min-height:120px;resize:vertical}
 @keyframes fpop{50%{transform:scale(1.07)}}
 .chips:not(.occs) .chip span em{font-size:17px;margin-right:7px}
 .chip input:focus-visible+span{outline:3px solid var(--coral);outline-offset:2px}
+
+/* motion magic picker */
+.motionbox{position:relative;display:grid;gap:12px;padding:16px;border-radius:22px;background:light-dark(linear-gradient(160deg,#fff4ef,#ffe6ee),linear-gradient(160deg,#25101b,#2e1121));border:2px solid light-dark(#f2a9bd,#7a2a4a);box-shadow:0 10px 30px light-dark(rgba(200,54,95,.12),rgba(0,0,0,.35))}
+.motionbox .mhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.motionbox .lbl{margin:0;font-size:17px}
+.mtag{font-style:normal;font-size:12.5px;font-weight:700;background:var(--coral-ink);color:#fff;border-radius:99px;padding:3px 9px;margin-left:6px;vertical-align:2px}
+.mgrid .chip{border-radius:18px;display:block}
+@media(max-width:480px){.msig{display:none}}
+.msig{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--coral-ink)}
+.motionbox .fhint{margin:-6px 0 0}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:1100px){.mgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.mgrid .chip span{display:grid;justify-items:center;align-content:start;text-align:center;gap:4px;min-height:0;height:100%;padding:12px 10px 14px;border-radius:18px;background:var(--bg);position:relative;transition:transform .25s,border-color .25s,background .25s}
+.mgrid .chip:hover span{transform:translateY(-3px);border-color:var(--coral-ink)}
+.mgrid .chip img{width:62px;height:62px;object-fit:contain;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.mgrid .chip b{font-size:15px;line-height:1.25}
+.mgrid .chip small{font-size:12.5px;line-height:1.35;color:var(--mute)}
+.mgrid .chip input:checked+span{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.mgrid .chip input:checked+span small{color:#f6d3dd}
+.mgrid .chip input:checked+span img{transform:scale(1.12) rotate(-6deg)}
+.mgrid .chip input:checked+span::after{content:"✓";position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:#f9c6d3;color:#5b1230;font-weight:800;font-size:14px;display:grid;place-items:center}
 /* story */
 .sparks{display:flex;flex-wrap:wrap;gap:8px}
 .sparks button{border:1.5px dashed var(--line);background:var(--paper);color:var(--ink);border-radius:99px;padding:9px 14px;font:600 14px Figtree,sans-serif;cursor:pointer;transition:.2s}
@@ -840,9 +861,13 @@ textarea{min-height:120px;resize:vertical}
     </section>
     <section class="fstep" data-s="sections">
       <h3 class="fq" tabindex="-1">Pick the magic for <span class="frc">them</span> ✨</h3>
-      <p class="fsub">Choose what goes on the page. The first 3 are included, each extra one is ₹50.</p>
-      <div><span class="lbl">Sections <em class="secCount" id="secCount">3 included</em></span><div class="chips" id="secChips"></div>
-      <p class="fhint">Motion sections use the phone's camera or mic, fully offline.</p></div>
+      <p class="fsub">Start with one bit of motion magic, then add the rest. Your first 3 sections are included, each extra one is ₹50.</p>
+      <div class="motionbox">
+        <div class="mhead"><span class="lbl">✨ Motion magic <em class="mtag">Pick 1</em></span><span class="msig">Our signature</span></div>
+        <p class="fhint">They move, the page reacts. Uses the phone's camera or mic, fully offline. <span id="motOpt"></span></p>
+        <div class="mgrid" id="motChips" role="group" aria-label="Motion magic"></div>
+      </div>
+      <div><span class="lbl">Now add the rest <em class="secCount" id="secCount">3 included</em></span><div class="chips" id="secChips"></div></div>
     </section>
     <section class="fstep" data-s="media">
       <h3 class="fq" tabindex="-1">Photos &amp; a song 📸🎵</h3>
@@ -1284,6 +1309,13 @@ const SPARKS=[["💭","How we met"],["😂","Our inside joke"],["💖","What I l
 let cur=0;
 /* icons on the chips */
 document.querySelectorAll('#occChips .chip span').forEach(sp=>sp.insertAdjacentHTML('afterbegin',`<em aria-hidden="true">${OCC_ICON[sp.previousElementSibling.value]||'✨'}</em>`));
+/* motion magic: its own highlighted block, one pick */
+const MOTION={"Wave out the candles":["cake","Wave a hand at the camera to fan out every candle."],"Smile to reveal":["polaroid","A big smile reveals the final surprise."],"Clap to pop":["balloon","Every clap pops a balloon with a photo inside."],"Run to unlock":["step-link","Jog on the spot to open a hidden letter."]};
+document.querySelectorAll('#secChips .chip').forEach(c=>{ const v=c.querySelector('input').value; if(!MOTION[v]) return;
+  c.querySelector('span').innerHTML=`<img src="assets/${MOTION[v][0]}.webp" alt="" loading="lazy"><b>${esc(v)}</b><small>${esc(MOTION[v][1])}</small>`; $('motChips').appendChild(c); });
+const motIns=()=>[...document.querySelectorAll('#motChips input')];
+$('motChips').addEventListener('change',e=>{ if(e.target.checked){ motIns().forEach(i=>{ if(i!==e.target) i.checked=false; }); burst(e.target.nextElementSibling,8,['✨','💫','💗']); } paint(); save(); });
+{ let seen=false; motIns().forEach(i=>{ if(i.checked){ if(seen) i.checked=false; seen=true; } }); }
 document.querySelectorAll('#secChips .chip span').forEach(sp=>sp.insertAdjacentHTML('afterbegin',`<em aria-hidden="true">${ICON[sp.textContent]||'✨'}</em>`));
 $('vibeChips').innerHTML=VIBES.map(([v,e],i)=>`<label class="chip"><input type="radio" name="vibeC" value="${esc(v)}" id="vibe-${i}"><span><em aria-hidden="true">${e}</em>${esc(v)}</span></label>`).join('');
 const syncVibe=()=>{ const r=document.querySelector(`input[name=vibeC][value="${CSS.escape($('vibe').value)}"]`); if(r) r.checked=true; };
@@ -1320,7 +1352,7 @@ function personalise(){
   document.querySelectorAll('.fnmc').forEach(e=>e.textContent=fn?', '+fn:'');
   document.querySelectorAll('.frc').forEach(e=>e.textContent=rc?(e.closest('[data-s=agree]')?rc+(/s$/i.test(rc)?"'":"'s"):rc):(e.closest('[data-s=agree]')?'their':'them'));
   $('fHello').textContent=d.occ?`Let's make a ${d.occ==='Something else'?'special':d.occ.toLowerCase()} page together. First, who's it from?`:'So we know who this lovely surprise is from.';
-  const w=d.occ==='Wedding invite';
+  const w=d.occ==='Wedding invite'; $('motOpt').textContent=w?'Optional for wedding invites.':'';
   $('fWhoQ').textContent=w?'Tell us about the wedding 💍':"Who's the lucky one?";
   $('fWhoSub').textContent=w?'The couple, the functions, and the feel of the invite.':'Their name, and the feeling you want them to have.';
 }
@@ -1341,7 +1373,7 @@ function problems(st,mark){
       if(bad) P.push(['the name, date and venue for each function']); if(badMap) P.push(['a valid map link']);
     } else need(d.for.trim().length>=2,'who it is for','for');
   }
-  if(st==='sections') need(d.secs.length>0,'at least one section');
+  if(st==='sections'){ if(d.occ!=='Wedding invite') need(d.secs.some(x=>MOTION[x]),'one motion magic moment (pick 1 of the 4)'); need(d.secs.length>0,'at least one section'); }
   if(st==='media'&&!d.mlater&&!$('mwWrap').hidden&&(d.mw==='After a game or reveal'||d.mw==='When a section appears')) need(!!d.mwAfter,d.mw==='After a game or reveal'?'which game or reveal the song plays after':'which section the song plays in','mwAfter');
   if(st==='story'){ need(d.msg.trim().length>=20,'a little more of your story','msg');
     if(mark&&(!okUrl(d.inspo1)||!okUrl(d.inspo2))) document.querySelector('.fmore').open=true;
