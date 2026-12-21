@@ -1061,5 +1061,6 @@ tag('serve','coin'); tag('resetFood','whoosh'); tag('apply','coin'); tag('blow',
 const b=$('blow'); if(b) b.addEventListener('click',()=>SFX.play(document.querySelector('.cake.out')?'puff':'tap'));
 const cb=window.confettiBurst; if(cb) window.confettiBurst=function(){ if(!window.__sfxQuiet) setTimeout(()=>SFX.play('win'),250); return cb.apply(this,arguments); };
 })();</script>
+<script src="/assets/madeby.js" defer></script>
 </body>
 </html>

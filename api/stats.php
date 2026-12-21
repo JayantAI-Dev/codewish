@@ -25,6 +25,7 @@ function stats_source(string $ref, string $utm, string $referrer): string {
   $ref = strtolower(preg_replace('/[^a-z0-9_.-]/i', '', $ref)); $utm = strtolower(preg_replace('/[^a-z0-9_.-]/i', '', $utm));
   $named = ['instagram' => 'Instagram', 'ig' => 'Instagram', 'whatsapp' => 'WhatsApp', 'wa' => 'WhatsApp', 'facebook' => 'Facebook', 'fb' => 'Facebook',
             'youtube' => 'YouTube', 'yt' => 'YouTube', 'google' => 'Google', 'poster' => 'Poster (QR code)', 'qr' => 'QR code', 'linkedin' => 'LinkedIn', 'x' => 'X (Twitter)', 'twitter' => 'X (Twitter)', 'email' => 'Email'];
+  if ($ref === 'madeby') return 'Made with Dearest link';
   foreach ([$ref, $utm] as $k) if ($k !== '') return $named[$k] ?? ('Link: ' . substr($k, 0, 30));
   $host = strtolower((string)parse_url($referrer, PHP_URL_HOST));
   $host = preg_replace('/^(www|m|l|lm|mobile)\./', '', $host);
