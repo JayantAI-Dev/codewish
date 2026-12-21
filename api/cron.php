@@ -116,6 +116,12 @@ foreach (glob(orders_dir() . '/*/order.json') ?: [] as $f) {
           return;
         }
         if (($st['status'] ?? '') === 'delivered' && page_live($o['slug'])) {
+          if (!empty($st['video'])) {   // wedding invites: wait (up to 30 min) for the video to finish deploying, so it can go in the email
+            $o['video'] = basename((string)$st['video']);
+            if (!is_file(video_path($o))) { $o['video_wait'] = $o['video_wait'] ?? time(); save_order($o);
+              if (time() - $o['video_wait'] < 1800) { $log("$ref waiting for the video invite to deploy"); return; }
+              unset($o['video']); $log("$ref video invite missing, delivering without it"); }
+          }
           $o['status'] = 'delivered'; $o['delivered_at'] = time(); unset($o['needs_help']);   // the 2-hour change window starts now
           mail_ready($o); save_order($o); $log("$ref delivered and emailed");
           mail_owner_delivered($o);
@@ -135,6 +141,7 @@ foreach (glob(orders_dir() . '/*/order.json') ?: [] as $f) {
           } elseif ($r['status'] === 'synced') {
             $st = builder_status($ref);
             if (in_array($r['n'], $st['revisions_done'] ?? [], true) && page_live($o['slug'])) {
+              if (!empty($st['video']) && is_file(dirname(__DIR__) . '/' . $o['slug'] . '/' . basename((string)$st['video']))) $o['video'] = basename((string)$st['video']);
               $o['revisions'][$i]['status'] = 'emailed'; $changed = true; $log("$ref revision {$r['n']} emailed");
               mail_revision_live($o, $o['revisions'][$i]);
             }

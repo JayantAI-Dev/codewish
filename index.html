@@ -870,7 +870,7 @@ textarea{min-height:120px;resize:vertical}
       <div id="forWrap"><label for="for">Who is it for? <i>*</i></label><input id="for" placeholder="e.g. My best friend, Riya" required minlength="2" maxlength="80"></div>
       <div id="wedWrap" class="inspo wed" hidden>
       <span class="lbl" style="font-size:17px">💍 Wedding invite details</span>
-      <p class="fhint" style="margin:0 0 14px;color:var(--mute)">The wedding price includes the invite essentials: every function with date, time, venue and a map button, a countdown, and an RSVP button on WhatsApp. Plus 3 sections of your choice below.</p>
+      <p class="fhint" style="margin:0 0 14px;color:var(--mute)">The wedding price includes the invite essentials: every function with date, time, venue and a map button, a countdown, an RSVP button on WhatsApp, <b>and a video invite (MP4)</b> to forward on WhatsApp. Plus 3 sections of your choice below.</p>
       <div class="row"><div><label for="wn1">Bride / partner's name <i>*</i></label><input id="wn1" maxlength="40" autocomplete="off" placeholder="e.g. Riya"></div>
         <div><label for="wn2">Groom / partner's name <i>*</i></label><input id="wn2" maxlength="40" autocomplete="off" placeholder="e.g. Arjun"></div></div>
       <div style="margin-top:14px"><label for="whosts">Invited by <small>(optional)</small></label><input id="whosts" maxlength="200" autocomplete="off" placeholder="e.g. The Sharma and Mehta families"></div>
@@ -1024,7 +1024,7 @@ const OCC = [
   ["Best friend","Inside jokes, a memory wall and a mini game only they will get.","chai"],
   ["Apology","Say sorry properly, with a letter, memories and a way to forgive you.","apology"],
   ["Farewell & thank you","For a colleague, teacher or friend who is moving on.","farewell"],
-  ["Wedding invite","Built for all your guests. Every function with venue, time and map, a countdown, RSVP on WhatsApp and your song.","wedding"],
+  ["Wedding invite","Built for all your guests. Every function with venue, time and map, a countdown, RSVP on WhatsApp, your song, plus a video invite to share.","wedding"],
   ["Something else","Baby announcement, graduation, festival wishes. Just tell us.","mystery"]
 ];
 const SECS = ["Photo gallery","Love letter","Memory timeline","Countdown","Background music","Mini game","Quiz about you two","Reasons I love you","Friends' wishes wall","Wave out the candles","Smile to reveal","Clap to pop","Run to unlock","Something else"]; /* same order as api/lib.php */
@@ -1034,7 +1034,8 @@ const FAQ = [
   ["How long does it take?","Your page arrives by email within 4 hours of your order, often in 1 to 2 hours, day or night. Planning ahead? Order any time and tell us your date in the form."],
   ["How do I share it?","You get a link that opens on any phone or laptop. Send it on WhatsApp, Instagram, or turn it into a QR code for a card."],
   ["What is the Dearest Circle?","Our referral program. Join free at fromdearest.tech/circle, share your code, and earn 10% of every order placed with it, rising to 15% after 25 websites and 20% after 50, plus surprise bonuses. Rewards are confirmed once the website is delivered and paid every Friday between 8 and 10 pm."],
-  ["Why does a wedding invite cost more?","A wedding invite is built for all your guests, not one person. It includes every function (haldi, mehendi, sangeet, wedding, reception) with date, time, venue and a map button, a live countdown and an RSVP button on WhatsApp, plus 3 sections of your choice like a photo gallery, your love story or a song. Extra sections are ₹50 each."],
+  ["Why does a wedding invite cost more?","A wedding invite is built for all your guests, not one person. It includes every function (haldi, mehendi, sangeet, wedding, reception) with date, time, venue and a map button, a live countdown and an RSVP button on WhatsApp, plus 3 sections of your choice like a photo gallery, your love story or a song. You also get a short video invite (MP4) with your names, functions and song, ready to forward on WhatsApp next to the link. Extra sections are ₹50 each."],
+  ["Do I get a video for my wedding invite?","Yes. Every wedding invite comes with a vertical video invite (MP4) in the same design as your website: your names, every function with date, time and venue, and your song if you add one. It arrives attached to the same email as your website link, so you can forward both on WhatsApp."],
   ["Can I ask for changes?","Yes. Your 2-hour window starts the first time you open your page from the delivery email. During those 2 hours you can ask for changes from the link in that email (the first 3 rounds are free, then ₹49 each) or raise a refund request. After that your page is locked and no refund can be claimed, but if you need something changed later you can always email us at hello@fromdearest.tech."],
   ["Is it safe to turn on the camera?","Yes. Motion activities only open once the phone is offline, the phone itself spots the moves, and the camera turns off as soon as the internet is back. No video is uploaded, saved or seen by anyone."],
   ["How do I pay?","Online when you place your order, through Razorpay: UPI, cards, netbanking or wallets. You see the exact total before you pay."]
@@ -1140,7 +1141,7 @@ function paintOffer(){
   $('factFrom').textContent=inr(fromP); $('factLbl').textContent=on?'launch price':'starting price';
   $('plistTitle').textContent=on?'Launch prices':'Starting prices';
   $('mcPrice').textContent=on?`From ${inr(fromP)} · launch price`:`From ${inr(fromP)} · ready in 4 hours`;
-  const rows=[["Birthday, best friend, apology, farewell & thank you","Birthday surprise"],["Anniversary & proposal","Anniversary"],["Wedding invite","Wedding invite","For all your guests, with every function"],["Something else","Something else","Priced to what you need, up to "+inr(PR.cap)]];
+  const rows=[["Birthday, best friend, apology, farewell & thank you","Birthday surprise"],["Anniversary & proposal","Anniversary"],["Wedding invite","Wedding invite","Website for all your guests + a video invite (MP4)"],["Something else","Something else","Priced to what you need, up to "+inr(PR.cap)]];
   $('plist').innerHTML=rows.map(([lbl,k,sub])=>{const r=PR.regular[k], l=PR.launch[k], cut=on&&l<r;
     return `<li><span class="pn">${lbl}${sub?`<small>${sub}</small>`:''}</span><span class="pp">${cut?`<s>${inr(r)}</s>`:''}<b>${k==='Something else'?'from ':''}${inr(on?l:r)}</b></span></li>`}).join('');
   if(typeof paint==='function') paint();
@@ -1181,7 +1182,7 @@ function paint(){
   $('payBtn').innerHTML=`Pay ₹${total(n)} &amp; place order`;
   const se=$('stEst'), amt=inr(total(n)); if(se.textContent!==amt){se.textContent=amt; se.classList.remove('bump'); void se.offsetWidth; se.classList.add('bump');}
   $('stNote').textContent=isWed()?(extra>0?`Wedding invite + ${extra} extra section${extra>1?'s':''}`:'Wedding invite + 3 sections included'):n===0?'Pick your sections below':extra>0?`${n} sections · ${extra} extra × ₹${CONFIG.extraPrice}`:`${n} of 3 included sections`;
-  $('agreeTxt').textContent=isWed()?`I understand ${inr(base)} covers the wedding invite essentials and 3 sections, each extra section is ₹${CONFIG.extraPrice}, and my page includes 3 free rounds of changes (₹49 for each extra round) that I can request within 2 hours of first opening my delivered page. After those 2 hours no refund can be claimed.`:`I understand ${inr(base)} covers 3 sections${occ?' for this occasion':''}, each extra section is ₹${CONFIG.extraPrice}, and my page includes 3 free rounds of changes (₹49 for each extra round) that I can request within 2 hours of first opening my delivered page. After those 2 hours no refund can be claimed.`;
+  $('agreeTxt').textContent=isWed()?`I understand ${inr(base)} covers the wedding invite essentials, a video invite (MP4) and 3 sections, each extra section is ₹${CONFIG.extraPrice}, and my page includes 3 free rounds of changes (₹49 for each extra round) that I can request within 2 hours of first opening my delivered page. After those 2 hours no refund can be claimed.`:`I understand ${inr(base)} covers 3 sections${occ?' for this occasion':''}, each extra section is ₹${CONFIG.extraPrice}, and my page includes 3 free rounds of changes (₹49 for each extra round) that I can request within 2 hours of first opening my delivered page. After those 2 hours no refund can be claimed.`;
   renderUps();
 }
 const slotHTML=(field,label,icon,cls='')=>`<label class="up ${cls}${files[field]?' has':''}" data-f="${field}"><input type="file" accept="${cls?'audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,.mp3,.m4a':'image/jpeg,image/png,image/webp'}" aria-label="${esc(label)}"><span class="th">${files[field]&&!cls?`<img src="${URL.createObjectURL(files[field])}" alt="">`:icon}</span><span><b>${files[field]?esc(cls?files[field].name:'Added'):esc(label)}</b>${cls&&!files[field]?'<br><small>Tap to choose a file</small>':''}</span><button type="button" class="x" aria-label="Remove">✕</button></label>`;

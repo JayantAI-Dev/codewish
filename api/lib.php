@@ -215,8 +215,10 @@ function html_to_text(string $html): string {
   $t = preg_replace("/[ \t]+/", ' ', $t); $t = preg_replace("/\n\s*\n+/", "\n\n", $t);
   return trim(implode("\n", array_map('trim', explode("\n", $t))));
 }
-function build_mime(string $from, string $to, string $subject, string $html): array {
-  $bound = 'dearest_' . bin2hex(random_bytes(8));
+/* $attach: [[file name, path on disk, mime type], ...] */
+function build_mime(string $from, string $to, string $subject, string $html, array $attach = []): array {
+  $bound = 'dearest_' . bin2hex(random_bytes(8)); $mix = 'dearestmix_' . bin2hex(random_bytes(8));
+  $attach = array_values(array_filter($attach, fn($a) => is_file($a[1]) && filesize($a[1]) <= 18 * 1024 * 1024));
   $headers = [
     'Date: ' . date('r'), 'From: Dearest <' . $from . '>', 'To: <' . $to . '>', 'Reply-To: Dearest <' . $from . '>',
     'Subject: =?UTF-8?B?' . base64_encode($subject) . '?=', 'Message-ID: <' . bin2hex(random_bytes(12)) . '@fromdearest.tech>',
@@ -224,6 +226,15 @@ function build_mime(string $from, string $to, string $subject, string $html): ar
   ];
   $body = "--$bound\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode(html_to_text($html)))
         . "--$bound\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($html)) . "--$bound--\r\n";
+  if ($attach) {   // wrap the message and add the files
+    $headers = array_map(fn($h) => str_starts_with($h, 'Content-Type: multipart/alternative') ? 'Content-Type: multipart/mixed; boundary="' . $mix . '"' : $h, $headers);
+    $body = "--$mix\r\nContent-Type: multipart/alternative; boundary=\"$bound\"\r\n\r\n" . $body;
+    foreach ($attach as [$name, $path, $mime]) {
+      $name = preg_replace('/[^\w .-]/', '', $name) ?: 'file';
+      $body .= "--$mix\r\nContent-Type: $mime; name=\"$name\"\r\nContent-Disposition: attachment; filename=\"$name\"\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode((string)file_get_contents($path)));
+    }
+    $body .= "--$mix--\r\n";
+  }
   return [$headers, $body];
 }
 function smtp_send(string $from, string $to, array $headers, string $body): void {
@@ -253,10 +264,10 @@ function smtp_send(string $from, string $to, array $headers, string $body): void
     fwrite($fp, $data . "\r\n.\r\n"); $cmd(null, [250]); @fwrite($fp, "QUIT\r\n");
   } finally { fclose($fp); }
 }
-function send_mail(string $to, string $subject, string $html): bool {
+function send_mail(string $to, string $subject, string $html, array $attach = []): bool {
   $from = (string)cfg('mail_from', 'hello@fromdearest.tech'); $GLOBALS['MAIL_LAST_ERROR'] = '';
   if (!filter_var($to, FILTER_VALIDATE_EMAIL)) { $GLOBALS['MAIL_LAST_ERROR'] = 'invalid address'; return false; }
-  [$headers, $body] = build_mime($from, $to, $subject, $html);
+  [$headers, $body] = build_mime($from, $to, $subject, $html, $attach);
   if ($m = cfg('mock')) { $GLOBALS['MAIL_SENT'] = ($GLOBALS['MAIL_SENT'] ?? 0) + 1; @mkdir("$m/_mail", 0777, true); file_put_contents("$m/_mail/" . sprintf('%.6f', microtime(true)) . '-' . bin2hex(random_bytes(3)) . '.html', "To: $to\nSubject: $subject\n\n$html"); return true; }
   try {
     if (cfg('smtp_pass')) { smtp_send($from, $to, $headers, $body); mail_log($to, $subject, 'ok'); $GLOBALS['MAIL_SENT'] = ($GLOBALS['MAIL_SENT'] ?? 0) + 1; return true; }
@@ -334,6 +345,20 @@ function media_received(array $o): bool { foreach ($o['revisions'] ?? [] as $r) 
 /* no photos or song yet: the page is built with illustrations, and every email offers the "add your photos & song" button */
 function media_pending(array $o): bool { return !media_received($o) && (!empty($o['media_later']) || (empty($o['files']) && empty($o['music']))); }
 function media_open(array $o): bool { return empty($o['delivered_at']) || time() <= (int)$o['delivered_at'] + MEDIA_DAYS * 86400; }
+/* wedding invites come with an MP4 video invite, built next to the page (codewish/<slug>/invite.mp4) */
+function video_path(array $o): string { return dirname(__DIR__) . '/' . $o['slug'] . '/' . basename((string)($o['video'] ?? 'invite.mp4')); }
+function video_url(array $o): string { return SITE . '/' . $o['slug'] . '/' . rawurlencode(basename((string)($o['video'] ?? 'invite.mp4'))); }
+function video_attach(array $o): array {
+  if (empty($o['video']) || !is_file(video_path($o))) return [];
+  $nm = 'Wedding invite ' . preg_replace('/[^\w &-]/u', '', implode(' and ', array_filter((array)($o['wedding']['names'] ?? []))) ?: $o['recipient']) . '.mp4';
+  return [[$nm, video_path($o), 'video/mp4']];
+}
+function video_box(array $o, string $lead): string {
+  if (empty($o['video'])) return '';
+  return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 0;border-radius:16px;background:#5b1230"><tr><td style="padding:18px 20px;font-family:Helvetica,Arial,sans-serif;font-size:14.5px;line-height:1.6;color:#ffffff">'
+    . '<b style="font-size:16px">🎬 Your video invite</b><br>' . $lead
+    . '<p style="margin:14px 0 0;text-align:center"><a href="' . h(video_url($o)) . '" style="display:inline-block;background:#f9c6d3;color:#3a0a1d;font-weight:700;text-decoration:none;padding:12px 24px;border-radius:99px">Download the video</a></p></td></tr></table>';
+}
 function media_box(array $o, string $lead): string {
   return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 0;border-radius:16px;background:#fff0e6;border:2px dashed #c8365f"><tr><td style="padding:18px 20px;font-family:Helvetica,Arial,sans-serif;font-size:14.5px;line-height:1.6;color:#2a0d18">'
     . '<b style="font-size:16px;color:#a3174a">📸 Make it truly theirs: add your photos &amp; song</b><br>' . $lead
@@ -473,6 +498,7 @@ function mail_ready(array $o): void {
   $url = page_url($o); $go = open_url($o);   // the button and link record the first open
   send_mail($o['email'], $o['recipient'] . "'s page is ready 💌", mail_layout('It\'s ready, ' . first_name($o['name']) . '!',
     '<p style="margin:0 0 6px">The page for <b>' . h($o['recipient']) . '</b> is live. Open it on your phone first, then send it when the moment is right.</p>'
+    . video_box($o, 'Your invite also comes as a short video, attached to this email. Send it on WhatsApp along with the link, so guests can watch it right in the chat.')
     . (media_pending($o) ? media_box($o, 'Here\'s the first draft of the page, made with illustrations in place of photos. Add your photos and song with the button below and we will swap them in for you, usually within a few hours.') : '')
     . '<p style="margin:12px 0 0;padding:10px 14px;background:#fde4e4;border-radius:12px;color:#8a1230;font-size:14.5px"><b>⏰ Important:</b> changes and refund requests are possible for <b>2 hours from the moment you first open your page</b> using the button below. After that the page is locked.</p>'
     . '<p style="margin:14px 0 0;text-align:center;font-size:17px"><a href="' . h($go) . '" style="color:#a3174a;font-weight:700;text-decoration:none">' . h(str_replace('https://', '', $url)) . '</a></p>',
@@ -485,11 +511,11 @@ function mail_ready(array $o): void {
        . 'Your 2-hour window starts <b>the first time you open your page</b> from this email. For those 2 hours you can ask for changes (' . FREE_REVISIONS . ' free rounds) or raise a refund request. '
        . '<b>After that, your page is locked:</b> changes can no longer be requested from the link and no refund can be claimed. Need something changed later? Just email us at <a href="mailto:hello@fromdearest.tech" style="color:#a3174a">hello@fromdearest.tech</a> and we will see what we can do.'
        . '<br><span style="color:#6b4a55;font-size:13.5px">If you don\'t open it within 24 hours, the 2 hours start automatically (until ' . h(ist_time((int)$o['delivered_at'] + CHANGE_AUTOSTART + CHANGE_WINDOW)) . ' IST at the latest).</span>'
-       . '<p style="margin:14px 0 0;text-align:center"><a href="' . h(revise_url($o)) . '" style="display:inline-block;background:#5b1230;color:#ffffff;font-weight:700;text-decoration:none;padding:11px 22px;border-radius:99px">Ask for a change</a></p></td></tr></table>']));
+       . '<p style="margin:14px 0 0;text-align:center"><a href="' . h(revise_url($o)) . '" style="display:inline-block;background:#5b1230;color:#ffffff;font-weight:700;text-decoration:none;padding:11px 22px;border-radius:99px">Ask for a change</a></p></td></tr></table>']), video_attach($o));
 }
 function mail_owner_delivered(array $o): void {
   notify_owner("✅ Delivered: {$o['recipient']} ({$o['ref']})", mail_layout('Page delivered', '<p style="margin:0">' . h($o['recipient']) . '\'s page is live and ' . h($o['name']) . ' has been emailed the link.</p>', 'Open the page', page_url($o),
-    ['owner' => true, 'kicker' => 'Owner alert', 'card' => ['Order' => h($o['ref']), 'Customer' => h($o['name']) . '<br>' . h($o['email']), 'Page' => h(page_url($o))]]),
+    ['owner' => true, 'kicker' => 'Owner alert', 'card' => ['Order' => h($o['ref']), 'Customer' => h($o['name']) . '<br>' . h($o['email']), 'Page' => h(page_url($o))] + (!empty($o['video']) ? ['Video invite' => '<a href="' . h(video_url($o)) . '">' . h(basename($o['video'])) . '</a> · attached for the customer'] : [])]),
     "Live at fromdearest.tech/{$o['slug']} · {$o['name']} has the link.", $o['ref']);
 }
 function mail_revision_live(array $o, array $r): void {
@@ -503,14 +529,15 @@ function mail_revision_live(array $o, array $r): void {
   }
   $left = max(0, FREE_REVISIONS - count(array_filter($o['revisions'], fn($x) => empty($x['paid']) && ($x['status'] ?? '') !== 'awaiting_payment' && ($x['kind'] ?? '') !== 'media')));
   send_mail($o['email'], 'Your changes are live ✨', mail_layout('Updated!',
-    '<p style="margin:0">Change #' . (int)$r['n'] . ' is now live on <b>' . h($o['recipient']) . '\'s</b> page. Refresh the page to see it.</p>',
+    '<p style="margin:0">Change #' . (int)$r['n'] . ' is now live on <b>' . h($o['recipient']) . '\'s</b> page. Refresh the page to see it.</p>' . (!empty($o['video']) ? '<p style="margin:10px 0 0">🎬 Your video invite has been updated too. The new one is attached, or <a href="' . h(video_url($o)) . '" style="color:#a3174a;font-weight:700">download it here</a>.</p>' : ''),
     'See the update', open_url($o),
     ['kicker' => 'Change #' . $r['n'] . ' done', 'hero' => 'confetti', 'pre' => 'Your change is live. Refresh the page to see it.', 'quote' => $r['text'],
      'after' => changes_open($o)
        ? '<p style="margin:20px 0 0;font-size:14.5px;color:#6b4a55;text-align:center">' . ($left ? "You have <b>$left free change" . ($left > 1 ? 's' : '') . '</b> left.' : 'Further changes are ₹' . REVISION_PRICE . ' each.')
          . '<br>⏰ ' . (change_deadline($o) ? 'Changes are possible until <b>' . h(ist_time(change_deadline($o))) . '</b>.' : 'Your 2-hour window starts when you first open your page.') . ' After that your page is locked (no refunds; for later edits, email hello@fromdearest.tech).'
          . '<br><a href="' . h(revise_url($o)) . '" style="color:#a3174a;font-weight:700">Ask for another change</a></p>'
-       : '<p style="margin:20px 0 0;font-size:14.5px;color:#6b4a55;text-align:center">The 2-hour window for changes has closed, so your page is now locked. Need something changed later? Email <a href="mailto:hello@fromdearest.tech" style="color:#a3174a">hello@fromdearest.tech</a> and we will see what we can do. 💌</p>']));
+       : '<p style="margin:20px 0 0;font-size:14.5px;color:#6b4a55;text-align:center">The 2-hour window for changes has closed, so your page is now locked. Need something changed later? Email <a href="mailto:hello@fromdearest.tech" style="color:#a3174a">hello@fromdearest.tech</a> and we will see what we can do. 💌</p>'])
+     , video_attach($o));
   notify_owner("✅ Change #{$r['n']} live: {$o['recipient']} ({$o['ref']})", mail_layout('Change delivered', '<p style="margin:0">Change #' . (int)$r['n'] . ' is live and ' . h($o['name']) . ' has been emailed.</p>', 'Open the page', page_url($o),
     ['owner' => true, 'kicker' => 'Owner alert', 'quote' => $r['text']]),
     "Change #{$r['n']} is live and {$o['name']} has been emailed.", $o['ref']);
