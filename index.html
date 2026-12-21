@@ -715,7 +715,7 @@ textarea{min-height:120px;resize:vertical}
 #f.stepform{gap:16px;overflow:hidden}
 .fhead{display:grid;gap:10px}
 .fmeta{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:700;color:var(--mute);letter-spacing:.02em}
-.fmeta b{font:20px/1 "Young Serif",serif;color:var(--cobalt);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:6px 12px;display:inline-block}
+.fmeta b{font:20px/1 "Young Serif",serif;color:light-dark(#5b1230,#fbeef2);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:6px 12px;display:inline-block}
 .fmeta b.bump{animation:stbump .45s cubic-bezier(.3,1.6,.5,1)}
 .fprog{position:relative;height:8px;border-radius:99px;background:var(--line);margin:4px 10px 6px 0}
 .fprog i{position:absolute;inset:0 auto 0 0;width:0;border-radius:99px;background:linear-gradient(90deg,#f39bb4,var(--coral-ink));transition:width .7s cubic-bezier(.2,.8,.2,1)}
@@ -748,6 +748,11 @@ textarea{min-height:120px;resize:vertical}
 @media(min-width:1100px){.chips.occs{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .chips.occs .chip span{display:flex;flex-direction:column;justify-content:center;gap:6px;width:100%;min-height:104px;border-radius:20px;padding:12px 8px;text-align:center;font-weight:600;font-size:15px;line-height:1.25;background:var(--bg)}
 .chips.occs .chip input:checked+span{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.chips.occs .op{display:flex;gap:6px;align-items:baseline;justify-content:center;font:700 14px Figtree,sans-serif;color:var(--coral-ink)}
+.chips.occs .op s{font-weight:500;font-size:12.5px;color:var(--mute)}
+.chips.occs .chip input:checked+span .op,.chips.occs .chip input:checked+span .op s{color:#f9c6d3}
+.chips.occs .ogrp{grid-column:1/-1;font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin:6px 0 -2px}
+.chips.occs .ogrp:first-child{margin-top:0}
 .chip span em{font-style:normal;font-size:30px;line-height:1;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
 .chips.occs .chip:hover span{border-color:var(--coral-ink);transform:translateY(-2px)}
 .chip input:checked+span em{transform:scale(1.25) rotate(-8deg)}
@@ -759,10 +764,10 @@ textarea{min-height:120px;resize:vertical}
 .sparks{display:flex;flex-wrap:wrap;gap:8px}
 .sparks button{border:1.5px dashed var(--line);background:var(--paper);color:var(--ink);border-radius:99px;padding:9px 14px;font:600 14px Figtree,sans-serif;cursor:pointer;transition:.2s}
 .sparks button:hover{border-color:var(--coral-ink);transform:translateY(-1px)}
-.sparks button.used{border-style:solid;border-color:var(--coral-ink);background:#ffe2d3}
+.sparks button.used{border-style:solid;border-color:var(--coral-ink);background:light-dark(#ffe2d3,#3d1729)}
 #msg{min-height:170px}
 .fmeter{margin:-10px 0 0;font-size:13.5px;font-weight:600;color:var(--mute);min-height:1.2em;transition:color .3s}
-.fmeter.good{color:#1d7a44}
+.fmeter.good{color:light-dark(#1d7a44,#7ed6a0)}
 .fmore summary{cursor:pointer;font-weight:600;list-style:none;padding:2px 0;min-height:0;align-items:center}.fmore summary span{flex:1}
 .fmore summary::-webkit-details-marker{display:none}
 .fmore[open] summary{margin-bottom:12px}
@@ -783,10 +788,10 @@ textarea{min-height:120px;resize:vertical}
 @media(max-width:560px){.row{grid-template-columns:1fr}}
 </style>
 <style>
-.mlater{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:#fff0e6;border:1.5px dashed var(--coral,#c8365f);cursor:pointer;transition:background .25s,border-color .25s}
+.mlater{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:light-dark(#fff0e6,#2a1320);color:var(--ink);border:1.5px dashed var(--coral,#c8365f);cursor:pointer;transition:background .25s,border-color .25s}
 .mlater input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--coral,#c8365f)}
 .mlater span{display:grid;gap:4px}.mlater small{color:var(--mute);font-size:13.5px;line-height:1.5}
-.mlater:has(input:checked){background:#ffe2d3;border-style:solid}
+.mlater:has(input:checked){background:light-dark(#ffe2d3,#3d1729);border-style:solid}
 #f.later #upWrap,#f.later #musicRow,#f.later #mwWrap{display:none!important}
 </style>
 <section class="band" id="brief"><div class="wrap formgrid">
@@ -1088,6 +1093,7 @@ function paintOffer(){
   $('plist').innerHTML=rows.map(([lbl,k,sub])=>{const r=PR.regular[k], l=PR.launch[k], cut=on&&l<r;
     return `<li><span class="pn">${lbl}${sub?`<small>${sub}</small>`:''}</span><span class="pp">${cut?`<s>${inr(r)}</s>`:''}<b>${k==='Something else'?'from ':''}${inr(on?l:r)}</b></span></li>`}).join('');
   if(typeof paint==='function') paint();
+  if(typeof paintOcc==='function') paintOcc();
 }
 (function(){
   /* swipe rows: a dot per card, the current one highlighted */
@@ -1277,12 +1283,26 @@ const VIBES=[["Fun and playful","🎈"],["Romantic","🌹"],["Emotional and hear
 const SPARKS=[["💭","How we met"],["😂","Our inside joke"],["💖","What I love about them"],["🌟","A memory I'll never forget"],["✍️","Words I want them to read"]];
 let cur=0;
 /* icons on the chips */
-document.querySelectorAll('#occChips .chip span').forEach(sp=>sp.insertAdjacentHTML('afterbegin',`<em aria-hidden="true">${OCC_ICON[sp.textContent]||'✨'}</em>`));
+document.querySelectorAll('#occChips .chip span').forEach(sp=>sp.insertAdjacentHTML('afterbegin',`<em aria-hidden="true">${OCC_ICON[sp.previousElementSibling.value]||'✨'}</em>`));
 document.querySelectorAll('#secChips .chip span').forEach(sp=>sp.insertAdjacentHTML('afterbegin',`<em aria-hidden="true">${ICON[sp.textContent]||'✨'}</em>`));
 $('vibeChips').innerHTML=VIBES.map(([v,e],i)=>`<label class="chip"><input type="radio" name="vibeC" value="${esc(v)}" id="vibe-${i}"><span><em aria-hidden="true">${e}</em>${esc(v)}</span></label>`).join('');
 const syncVibe=()=>{ const r=document.querySelector(`input[name=vibeC][value="${CSS.escape($('vibe').value)}"]`); if(r) r.checked=true; };
 $('vibeChips').addEventListener('change',e=>{ $('vibe').value=e.target.value; save(); });
 syncVibe();
+/* occasion cards grouped by price, cheapest first; prices follow the live launch offer */
+function paintOcc(){
+  const OCC_ORDER=["Birthday surprise","Best friend","Apology","Farewell & thank you","Anniversary","Proposal","Wedding invite","Something else"];
+  const box=$('occChips'); box.querySelectorAll('.ogrp').forEach(g=>g.remove());
+  const chips=[...box.querySelectorAll('.chip')], by=v=>chips.find(c=>c.querySelector('input').value===v);
+  let last=null;
+  OCC_ORDER.forEach(v=>{ const c=by(v); if(!c) return; const now=baseFor(v), reg=baseFor(v,false), sp=c.querySelector('span');
+    const grp=v==='Something else'||v==='Wedding invite'?'More occasions':inr(now);
+    if(grp!==last){ box.insertAdjacentHTML('beforeend',`<span class="ogrp" aria-hidden="true">${grp==='More occasions'?grp:grp+' each'}</span>`); last=grp; }
+    let op=sp.querySelector('.op'); if(!op){ op=document.createElement('small'); op.className='op'; sp.appendChild(op); }
+    op.innerHTML=(v==='Something else'?'from ':'')+inr(now)+(now<reg?` <s>${inr(reg)}</s>`:'');
+    box.appendChild(c); });
+}
+paintOcc();
 $('sparks').innerHTML=SPARKS.map(([e,t])=>`<button type="button" data-t="${esc(t)}">${e} ${esc(t)}</button>`).join('');
 $('sparks').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const m=$('msg');
   m.value=(m.value.trim()?m.value.replace(/\s+$/,'')+'\n\n':'')+b.dataset.t+': '; b.classList.add('used');
