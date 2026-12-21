@@ -1,0 +1,255 @@
+/* Dearie: Dearest's little helper. A soft heart who greets visitors, cheers them through the order form,
+   gives tips where people tend to get stuck, and answers questions from a built-in knowledge base
+   (no AI service, nothing sent anywhere). Silent, easy to hide, and calm for people who prefer less motion. */
+(function () {
+  'use strict';
+  if (window.__dearie) return; window.__dearie = true;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  const ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isHidden = () => Date.now() < +(store.get('dearie-hide') || 0);
+
+  /* ---------- live facts (prices follow the site's own price list) ---------- */
+  const D = () => window.__dearest || null;
+  const P = () => (D() && D().PR) || null;
+  const readForm = () => { try { return D() ? D().read() : null; } catch (e) { return null; } };
+  const inr = (n) => '₹' + Number(n).toLocaleString('en-IN');
+  const price = (occ) => { const p = P(); if (!p) return null; return (p.active ? p.launch : p.regular)[occ]; };
+  const reg = (occ) => { const p = P(); return p ? p.regular[occ] : null; };
+  function priceList() {
+    const p = P(); if (!p) return 'Prices start from ₹149 with the launch offer. You see the exact total before you pay.';
+    const row = (label, occ) => `<li>${label}: <b>${inr(price(occ))}</b>${p.active && price(occ) < reg(occ) ? ` <s>${inr(reg(occ))}</s>` : ''}</li>`;
+    return `${p.active ? `🎉 Launch prices right now (${p.left} spot${p.left === 1 ? '' : 's'} left):` : 'Our prices:'}<ul>`
+      + row('Birthday, best friend, apology, farewell', 'Birthday surprise') + row('Anniversary, proposal', 'Anniversary')
+      + row('Wedding invite', 'Wedding invite') + `<li>Something else: from <b>${inr(price('Something else'))}</b></li></ul>`
+      + `Every page includes 3 sections, then ${inr(p.extra || 50)} per extra section, and never more than ${inr(p.cap || 1999)}. Photos, your song and 3 rounds of changes are free. You see the exact total before paying.`;
+  }
+
+  /* ---------- the brain: questions it can answer ---------- */
+  const go = (step) => `<button type="button" class="dz-act" data-go="${step}">${step === 'start' ? 'Start my page ✨' : 'Take me there'}</button>`;
+  const KB = [
+    { id: 'price', q: 'How much does it cost?', k: ['price', 'cost', 'kitna', 'kitne', 'kitni', 'rate', 'charge', 'charges', 'paise', 'rs', 'rupees', 'fee', 'fees', 'pricing', 'how much', 'costly', 'cheap', 'budget', 'amount', 'paisa'], a: () => priceList() + go('start') },
+    { id: 'launch', q: 'Is there an offer?', k: ['offer', 'discount', 'launch', 'deal', 'coupon', 'sale', 'special'], a: () => { const p = P(); return p && p.active ? `Yes! Our first customers get launch prices, and <b>${p.left} spot${p.left === 1 ? '' : 's'}</b> are left. Birthdays from <b>${inr(price('Birthday surprise'))}</b> instead of ${inr(reg('Birthday surprise'))}. ${go('start')}` : 'The launch offer has ended, but every page still includes 3 sections, photos, your song and 3 rounds of changes. And if a friend shares their Dearest Circle code with you, they earn a little thank-you 💗'; } },
+    { id: 'time', q: 'How fast will I get it?', k: ['fast', 'time', 'kab', 'when', 'deliver', 'delivery', 'milega', 'ready', 'quick', 'hours', 'tonight', 'today', 'urgent', 'der', 'jaldi', 'soon'], a: () => 'Your page link arrives by email <b>within 4 hours</b> of paying, day or night, and usually in 1 to 2 hours. If it ever takes longer than 24 hours, you get a full refund.' },
+    { id: 'how', q: 'How does it work?', k: ['how', 'work', 'works', 'process', 'steps', 'kaise', 'order', 'procedure', 'how does'], a: () => 'It takes about 3 minutes:<ol><li>Answer a few simple questions (who it\'s for, your story, photos).</li><li>Pay securely.</li><li>Get your page link by email, ready to send on WhatsApp.</li></ol>No writing skills needed, just tell us in your own words. ' + go('start') },
+    { id: 'what', q: 'What is Dearest?', k: ['what', 'dearest', 'kya', 'about', 'website', 'idea', 'exactly', 'explain'], a: () => 'Dearest turns your wishes into a <b>personal website</b> made just for the person you love: their photos, your song, a letter, little games and a surprise. You send them one link instead of the usual "HBD" message 💌' },
+    { id: 'motion', q: 'What is motion magic?', k: ['motion', 'magic', 'camera', 'wave', 'smile', 'clap', 'run', 'candles', 'mic', 'microphone', 'balloon', 'reveal', 'unlock'], a: () => 'Motion magic is our signature ✨ The page reacts to them: they <b>wave</b> to blow out the candles, <b>smile</b> to reveal a surprise, <b>clap</b> to pop balloons or <b>run on the spot</b> to unlock a letter. It uses the phone\'s camera or mic for that moment only, fully on the phone: nothing is recorded or sent anywhere.' },
+    { id: 'photos', q: 'Do I need photos?', k: ['photo', 'photos', 'pic', 'pics', 'picture', 'pictures', 'image', 'images', 'later', 'tasveer', 'selfie'], a: () => 'Photos make it feel like yours, but you can <b>add them later</b>. Tick "I\'ll add photos & song later" and we\'ll send a first draft with lovely illustrations, plus a button to add your photos and song whenever you\'re ready (up to 7 days after delivery, free).' },
+    { id: 'song', q: 'Can I add our song?', k: ['song', 'music', 'gaana', 'gana', 'audio', 'mp3', 'track', 'bollywood', 'play'], a: () => 'Yes! Upload your song as an MP3 or M4A (up to 10 MB) and tell us when it should start playing. Please use a song you\'re happy to share, since it plays on the page.' },
+    { id: 'changes', q: 'Can I make changes after?', k: ['change', 'changes', 'edit', 'edits', 'modify', 'correct', 'mistake', 'badal', 'update', 'revision', 'fix', 'typo', 'spelling'], a: () => 'Yes, <b>3 rounds of changes are free</b> (then ₹49 a round). Use the "Ask for a change" button in your email within <b>2 hours of first opening your page</b>. After that the page is locked, but you can still email hello@fromdearest.tech and we\'ll see what we can do.' },
+    { id: 'refund', q: 'What about refunds?', k: ['refund', 'refunds', 'money back', 'wapas', 'cancel', 'cancellation', 'return'], a: () => 'Full refund if we can\'t deliver within 24 hours, or if you cancel before delivery. After delivery, refunds are possible only within the 2-hour window from first opening your page, if something is genuinely broken. Refunds go back via Razorpay in 5 to 7 working days. <a href="/refunds/">Read the refund policy</a>' },
+    { id: 'wedding', q: 'Tell me about wedding invites', k: ['wedding', 'shaadi', 'shadi', 'vivah', 'marriage', 'invite', 'invitation', 'sangeet', 'haldi', 'mehendi', 'reception', 'engagement', 'rsvp', 'guests'], a: () => `A wedding invite website for all your guests: every function with date, time, venue and map, a countdown, RSVP on WhatsApp and your song, in the theme you choose (Rajasthani, pastel floral, royal maroon and gold…). Choose your photos, an illustrated couple or traditional art. ${price('Wedding invite') ? `It's <b>${inr(price('Wedding invite'))}</b>, and you can` : 'You can'} add an <b>MP4 video invite for ₹100</b> to forward on WhatsApp. ${go('start')}` },
+    { id: 'video', q: 'Can I get a video?', k: ['video', 'mp4', 'reel', 'clip', 'status'], a: () => 'For wedding invites, yes: tick "Also send it as a video invite" for <b>₹100</b> and we email you a vertical MP4 with your names, every function and your song, in the same design, along with your website link.' },
+    { id: 'pay', q: 'How do I pay?', k: ['pay', 'payment', 'upi', 'gpay', 'phonepe', 'paytm', 'card', 'netbanking', 'razorpay', 'secure', 'safe pay'], a: () => 'Payment is through <b>Razorpay</b>: UPI (GPay, PhonePe, Paytm), cards and netbanking. It\'s secure, and we never see or store your card or UPI details.' },
+    { id: 'privacy', q: 'Is it private?', k: ['private', 'privacy', 'safe', 'secure data', 'public', 'google', 'search', 'share', 'who can see', 'data'], a: () => 'Your page is at its own address, not listed anywhere and hidden from search engines, so only people with the link can open it. Until you order we keep only your first name and choices. <a href="/privacy/">Privacy policy</a>' },
+    { id: 'online', q: 'How long does it stay online?', k: ['expire', 'expiry', 'forever', 'stay', 'online', 'months', 'year', 'delete', 'remove', 'take down', 'kab tak'], a: () => 'Your page stays online for <b>at least 12 months</b> from delivery. Want it taken down sooner? Just email hello@fromdearest.tech.' },
+    { id: 'hindi', q: 'Can I write in Hindi?', k: ['hindi', 'hinglish', 'language', 'bhasha', 'english', 'telugu', 'tamil', 'marathi', 'bengali', 'gujarati'], a: () => 'Of course! Write your story in English, Hindi or Hinglish, short points and spelling mistakes are fine. We turn it into something beautiful. If you want the page itself in Hindi, just say so in your story (wedding invites have a language option).' },
+    { id: 'write', q: "I don't know what to write", k: ['write', 'writing', 'story', 'kya likhu', 'likhna', 'words', 'letter', 'message', 'content', 'ideas', 'idea', 'not good'], a: () => 'No writing skills needed! Just tell us like you\'d tell a friend: how you met, an inside joke, what you love about them, a memory. Even short points work. We make the words beautiful 💌 In the story step you can tap ideas like "How we met" to get started.' },
+    { id: 'examples', q: 'Can I see examples?', k: ['example', 'examples', 'sample', 'samples', 'demo', 'preview', 'see', 'show', 'portfolio', 'dekh', 'look like'], a: () => 'Yes! Have a look at real pages we\'ve made in the stories section. <button type="button" class="dz-act" data-scroll="stories">Show me examples</button>' },
+    { id: 'occasions', q: 'What occasions can I choose?', k: ['occasion', 'occasions', 'birthday', 'anniversary', 'proposal', 'apology', 'sorry', 'farewell', 'friend', 'bestie', 'propose', 'valentine', 'mother', 'father', 'thank'], a: () => 'Birthdays, best friends, anniversaries, proposals, apologies, farewells and thank-yous, wedding invites, and "something else" for anything special (Valentine\'s, Mother\'s Day, a promotion…). ' + go('start') },
+    { id: 'circle', q: 'Can I earn by sharing?', k: ['earn', 'refer', 'referral', 'circle', 'commission', 'share code', 'code', 'affiliate', 'money'], a: () => 'Yes! Join the <b>Dearest Circle</b> for free and get your own code. When someone orders with it, you earn 10% (15% after 25 delivered pages, 20% after 50), paid every Friday. <a href="/circle/">Join the Circle</a>' },
+    { id: 'contact', q: 'How do I contact you?', k: ['contact', 'help', 'call', 'number', 'whatsapp', 'email', 'mail', 'support', 'talk', 'human', 'person', 'instagram', 'dm'], a: () => 'Email us at <a href="mailto:hello@fromdearest.tech">hello@fromdearest.tech</a> or DM us on Instagram at <a href="https://instagram.com/fromdearest.tech" target="_blank" rel="noopener">@fromdearest.tech</a>. We reply quickly 💗' },
+    { id: 'schedule', q: 'Can it arrive on their birthday?', k: ['schedule', 'midnight', '12', 'exact time', 'surprise time', 'date', 'on the day', 'advance', 'early'], a: () => 'You get the link first, and <b>you</b> decide when to send it, so the surprise is perfectly timed (midnight wishes work great!). In the form, tell us the date you need it by, and order a little early to be safe.' },
+    { id: 'hi', q: '', k: ['hi', 'hello', 'hey', 'namaste', 'hii', 'heyy', 'yo', 'sup'], a: () => 'Hi there! 💗 I\'m Dearie, Dearest\'s little helper. Ask me anything about making a page, or tap a question below.' },
+    { id: 'thanks', q: '', k: ['thanks', 'thank you', 'thankyou', 'thx', 'shukriya', 'dhanyavad', 'great', 'cool', 'nice', 'awesome', 'ok', 'okay'], a: () => 'Anytime! 💗 I\'m right here if you need me.' },
+  ];
+  const SUGGEST = ['price', 'time', 'motion', 'photos', 'wedding', 'examples'];
+  const GENERIC = new Set(['what', 'how', 'see', 'show', 'code', 'money', 'date', '12', 'share', 'data', 'play', 'when', 'time', 'kya', 'about', 'help', 'order', 'stay', 'ok', 'okay', 'nice', 'great', 'cool', 'idea', 'early']);
+  const norm = (s) => ' ' + s.toLowerCase().replace(/[^a-z0-9₹\u0900-\u097f\s]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+  function answer(text) {
+    const t = norm(text); let best = null, score = 0;
+    for (const e of KB) {
+      let s = 0; for (const k of e.k) if (t.includes(' ' + k + ' ') || (k.length > 4 && t.includes(k))) s += GENERIC.has(k) ? 0.5 : k.includes(' ') ? 2 : 1;
+      if (e.id === 'how' && /\b(much|long)\b/.test(t)) s -= 2;                      // "how much" / "how long" mean price / time
+      if (e.id === 'what' && s && t.includes('motion')) s -= 2;
+      if (s > score) { score = s; best = e; }
+    }
+    return best && score > 0 ? best : null;
+  }
+
+  /* ---------- the character ---------- */
+  const face = `<svg viewBox="0 0 120 116" aria-hidden="true" class="dz-svg">
+    <g class="dz-body"><path class="dz-arm dz-al" d="M21 66 C9 62 5 50 11 45" /><path class="dz-arm dz-ar" d="M99 64 C111 58 113 42 105 37" />
+    <path class="dz-heart" d="M60 40 C43 8 1 24 17 64 C27 88 50 100 60 110 C70 100 93 88 103 64 C119 24 77 8 60 40Z"/>
+    <path class="dz-shine" d="M45 30 C35 26 25 34 27 44"/>
+    <g class="dz-eyes"><g class="dz-open"><circle cx="48" cy="59" r="4.2"/><circle cx="72" cy="59" r="4.2"/><circle class="dz-glint" cx="49.3" cy="57.6" r="1.4"/><circle class="dz-glint" cx="73.3" cy="57.6" r="1.4"/></g>
+    <g class="dz-joy"><path d="M43 60 Q48 53 53 60"/><path d="M67 60 Q72 53 77 60"/></g></g>
+    <ellipse class="dz-blush" cx="38" cy="68" rx="5.5" ry="3.2"/><ellipse class="dz-blush" cx="82" cy="68" rx="5.5" ry="3.2"/>
+    <path class="dz-mouth dz-smile" d="M53 68 Q60 76 67 68"/><ellipse class="dz-mouth dz-o" cx="60" cy="71" rx="3.6" ry="4.4"/></g></svg>`;
+  const css = `
+  .dz{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:70;font:15px/1.5 Figtree,system-ui,sans-serif;color:#2a0d18;transition:bottom .35s cubic-bezier(.2,.8,.2,1),opacity .3s}
+  .dz.lift{bottom:calc(84px + env(safe-area-inset-bottom))}.dz.gone{opacity:0;pointer-events:none}
+  .dz-btn{position:relative;display:block;width:74px;height:72px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 8px 14px rgba(120,20,50,.28))}
+  .dz-btn:focus-visible{outline:3px solid #f39bb4;outline-offset:3px;border-radius:50%}
+  .dz-svg{width:100%;height:100%;overflow:visible}
+  .dz-heart{fill:#e85a7f}.dz-shine{fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;opacity:.65}
+  .dz-arm{fill:none;stroke:#a3174a;stroke-width:4;stroke-linecap:round}
+  .dz-open circle{fill:#2a0d18}.dz-open .dz-glint{fill:#fff}.dz-joy path{fill:none;stroke:#2a0d18;stroke-width:3;stroke-linecap:round}
+  .dz-blush{fill:#fbc4d2}.dz-smile{fill:none;stroke:#2a0d18;stroke-width:2.6;stroke-linecap:round}.dz-o{fill:#7a1030}
+  .dz-joy,.dz-o{display:none}
+  .dz[data-mood=happy] .dz-open,.dz[data-mood=cheer] .dz-open{display:none}.dz[data-mood=happy] .dz-joy,.dz[data-mood=cheer] .dz-joy{display:inline}
+  .dz[data-mood=wow] .dz-smile{display:none}.dz[data-mood=wow] .dz-o{display:inline}
+  .dz[data-mood=think] .dz-open{transform:translate(2px,-3px)}.dz[data-mood=think] .dz-smile{transform:translate(1px,1px) scale(.85);transform-origin:60px 70px}
+  .dz-body{transform-origin:60px 110px;animation:dzBob 3.2s ease-in-out infinite}
+  .dz-open{transform-origin:60px 59px;animation:dzBlink 5.5s infinite}
+  .dz[data-mood=wave] .dz-ar{transform-origin:99px 64px;animation:dzWave .5s ease-in-out 4 alternate}
+  .dz[data-mood=cheer] .dz-body{animation:dzJump .55s cubic-bezier(.3,1.6,.5,1) 3}.dz[data-mood=cheer] .dz-arm{transform-origin:60px 64px;animation:dzArms .28s ease-in-out 6 alternate}
+  .dz[data-mood=think] .dz-body{animation:dzTilt 1.6s ease-in-out infinite alternate}
+  @keyframes dzBob{50%{transform:translateY(-4px) scaleY(1.02)}}
+  @keyframes dzBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+  @keyframes dzWave{from{transform:rotate(0)}to{transform:rotate(-28deg)}}
+  @keyframes dzJump{50%{transform:translateY(-16px) scale(1.05,.97)}}
+  @keyframes dzArms{to{transform:translateY(-6px)}}
+  @keyframes dzTilt{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+  .dz-tip{position:absolute;right:6px;bottom:80px;width:min(270px,calc(100vw - 40px));background:#fff;border:1px solid #f1d3db;border-radius:18px 18px 6px 18px;padding:12px 34px 12px 14px;box-shadow:0 12px 30px rgba(90,15,40,.16);font-size:14.5px;line-height:1.45;opacity:0;transform:translateY(8px) scale(.96);transform-origin:90% 100%;transition:.3s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+  .dz-tip.on{opacity:1;transform:none;pointer-events:auto}
+  .dz-tip .dz-x{position:absolute;top:6px;right:6px;width:26px;height:26px;border:0;border-radius:50%;background:#fbeef2;color:#7a1030;cursor:pointer;font-size:15px;line-height:1}
+  .dz-tip .dz-act{margin-top:8px}
+  .dz-act{display:inline-flex;align-items:center;gap:6px;margin:8px 6px 0 0;padding:8px 13px;border-radius:99px;border:0;background:#c8365f;color:#fff;font:700 13.5px Figtree,system-ui,sans-serif;cursor:pointer}
+  .dz-panel{position:absolute;right:0;bottom:84px;width:min(360px,calc(100vw - 28px));height:min(540px,calc(100vh - 140px));display:none;flex-direction:column;background:#fff8f4;border:1px solid #f1d3db;border-radius:22px;box-shadow:0 18px 50px rgba(90,15,40,.25);overflow:hidden}
+  .dz.open .dz-panel{display:flex;animation:dzIn .32s cubic-bezier(.2,.8,.2,1)}.dz.open .dz-tip{display:none}
+  @keyframes dzIn{from{opacity:0;transform:translateY(14px) scale(.97)}}
+  .dz-head{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 16px;background:#5b1230;color:#fff}
+  .dz-head b{font:18px/1.1 "Young Serif",Georgia,serif;display:block}.dz-head small{opacity:.8;font-size:12.5px}
+  .dz-head .dz-close{margin-left:auto;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:18px;cursor:pointer}
+  .dz-log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+  .dz-m{max-width:88%;padding:10px 13px;border-radius:16px;font-size:14.5px;line-height:1.5;animation:dzPop .28s ease-out}
+  .dz-m.bot{align-self:flex-start;background:#fff;border:1px solid #f1d3db;border-bottom-left-radius:5px}
+  .dz-m.me{align-self:flex-end;background:#c8365f;color:#fff;border-bottom-right-radius:5px}
+  .dz-m ul,.dz-m ol{margin:6px 0;padding-left:20px}.dz-m a{color:#a3174a;font-weight:700}.dz-m s{color:#8a6a74}
+  .dz-typing{align-self:flex-start;display:flex;gap:4px;padding:12px 14px;background:#fff;border:1px solid #f1d3db;border-radius:16px}
+  .dz-typing i{width:7px;height:7px;border-radius:50%;background:#e85a7f;animation:dzDot 1s infinite}.dz-typing i:nth-child(2){animation-delay:.15s}.dz-typing i:nth-child(3){animation-delay:.3s}
+  @keyframes dzDot{50%{transform:translateY(-4px);opacity:.5}}@keyframes dzPop{from{opacity:0;transform:translateY(6px)}}
+  .dz-chips{display:flex;gap:6px;overflow-x:auto;padding:0 12px 10px;scrollbar-width:none}.dz-chips::-webkit-scrollbar{display:none}
+  .dz-chips button{flex:none;padding:7px 12px;border-radius:99px;border:1.5px solid #f1c0cd;background:#fff;color:#7a1030;font:600 13px Figtree,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+  .dz-form{display:flex;gap:8px;padding:10px 12px 12px;border-top:1px solid #f1d3db;background:#fff}
+  .dz-form input{flex:1;min-width:0;border:1.5px solid #f1d3db;border-radius:99px;padding:10px 14px;font:15px Figtree,system-ui,sans-serif;color:#2a0d18;background:#fff}
+  .dz-form input:focus{outline:none;border-color:#c8365f}
+  .dz-form button{width:42px;height:42px;flex:none;border-radius:50%;border:0;background:#c8365f;color:#fff;font-size:18px;cursor:pointer}
+  .dz-foot{padding:0 12px 10px;background:#fff;font-size:12px;color:#8a6a74;text-align:center}.dz-foot button{border:0;background:none;color:#8a6a74;text-decoration:underline;cursor:pointer;font:inherit}
+  .dz-burst{position:fixed;z-index:71;pointer-events:none;font-size:16px;animation:dzFly .9s ease-out forwards}
+  @keyframes dzFly{to{transform:translate(var(--dx),var(--dy)) scale(.6);opacity:0}}
+  @media (prefers-reduced-motion:reduce){.dz *,.dz{animation:none!important;transition:none!important}}
+  @media (max-width:520px){.dz-panel{position:fixed;left:10px;right:10px;width:auto;bottom:calc(96px + env(safe-area-inset-bottom));height:min(520px,calc(100vh - 150px))}.dz.lift .dz-panel{bottom:calc(164px + env(safe-area-inset-bottom))}}
+  `;
+  document.head.insertAdjacentHTML('beforeend', `<style id="dz-css">${css}</style>`);
+  const root = document.createElement('div');
+  root.className = 'dz'; root.dataset.mood = 'idle';
+  root.innerHTML = `<div class="dz-tip" role="status" aria-live="polite"><button type="button" class="dz-x" aria-label="Close tip">×</button><div class="dz-tipt"></div></div>
+    <div class="dz-panel" role="dialog" aria-label="Chat with Dearie">
+      <div class="dz-head"><span style="width:40px;height:38px;display:block">${face.replace('class="dz-svg"', 'class="dz-svg" style="filter:none"')}</span><span><b>Dearie</b><small>Dearest's little helper · replies instantly</small></span><button type="button" class="dz-close" aria-label="Close chat">×</button></div>
+      <div class="dz-log" aria-live="polite"></div>
+      <div class="dz-chips"></div>
+      <form class="dz-form" autocomplete="off"><input type="text" maxlength="200" placeholder="Ask me anything…" aria-label="Your question"><button type="submit" aria-label="Send">➤</button></form>
+      <div class="dz-foot">Instant answers from Dearie, not a person. <button type="button" class="dz-hide">Hide Dearie</button></div>
+    </div>
+    <button type="button" class="dz-btn" aria-label="Chat with Dearie, Dearest's helper">${face}</button>`;
+  const tip = root.querySelector('.dz-tip'), tipt = root.querySelector('.dz-tipt'), log = root.querySelector('.dz-log'), chips = root.querySelector('.dz-chips'), input = root.querySelector('.dz-form input');
+  let moodT = 0, tipT = 0, lastTip = 0;
+
+  function mood(m, ms = 2600) { clearTimeout(moodT); root.dataset.mood = m; if (m !== 'idle') moodT = setTimeout(() => { root.dataset.mood = 'idle'; }, ms); }
+  function burst(n = 10, set = ['💗', '✨', '💖', '🌸']) {
+    if (calm) return; const r = root.querySelector('.dz-btn').getBoundingClientRect();
+    for (let i = 0; i < n; i++) { const s = document.createElement('span'); s.className = 'dz-burst'; s.textContent = set[i % set.length];
+      s.style.left = (r.left + r.width / 2 - 8) + 'px'; s.style.top = (r.top + 10) + 'px';
+      const a = -Math.PI / 2 + (Math.random() - .5) * 2.2, d = 50 + Math.random() * 60;
+      s.style.setProperty('--dx', Math.cos(a) * d + 'px'); s.style.setProperty('--dy', Math.sin(a) * d + 'px');
+      document.body.appendChild(s); setTimeout(() => s.remove(), 950); }
+  }
+  function say(html, opt = {}) {
+    if (root.classList.contains('open') || root.classList.contains('gone')) return false;
+    if (!opt.force && Date.now() - lastTip < (opt.gap ?? 12000)) return false;
+    lastTip = Date.now(); tipt.innerHTML = html; tip.classList.add('on'); mood(opt.mood || 'happy', opt.moodMs || 2600);
+    clearTimeout(tipT); tipT = setTimeout(() => tip.classList.remove('on'), opt.ms || 8000); return true;
+  }
+  const once = (key, fn) => { if (ss.get('dz-' + key)) return; if (fn() !== false) ss.set('dz-' + key, '1'); };
+
+  /* ---------- the chat ---------- */
+  function addMsg(html, who) { const m = document.createElement('div'); m.className = 'dz-m ' + who; m.innerHTML = html; log.appendChild(m); log.scrollTop = log.scrollHeight; return m; }
+  function paintChips(ids) { chips.innerHTML = ids.map((id) => { const e = KB.find((x) => x.id === id); return e && e.q ? `<button type="button" data-q="${id}">${esc(e.q)}</button>` : ''; }).join(''); }
+  function reply(e, asked) {
+    const t = document.createElement('div'); t.className = 'dz-typing'; t.innerHTML = '<i></i><i></i><i></i>'; log.appendChild(t); log.scrollTop = log.scrollHeight;
+    root.dataset.mood = 'think';
+    setTimeout(() => {
+      t.remove();
+      if (e) { addMsg(e.a(), 'bot'); mood('happy', 1800); paintChips(SUGGEST.filter((id) => id !== e.id).slice(0, 5)); }
+      else { addMsg(`Hmm, I'm not sure about that one 🤔 I'm still learning! You can ask us directly at <a href="mailto:hello@fromdearest.tech?subject=${encodeURIComponent('Question: ' + asked.slice(0, 60))}">hello@fromdearest.tech</a> or DM <a href="https://instagram.com/fromdearest.tech" target="_blank" rel="noopener">@fromdearest.tech</a> on Instagram.`, 'bot'); mood('wow', 1600); paintChips(SUGGEST); }
+    }, calm ? 150 : 550 + Math.random() * 350);
+  }
+  function ask(text) { text = text.trim(); if (!text) return; addMsg(esc(text), 'me'); reply(answer(text), text); }
+  function openChat() {
+    root.classList.add('open'); tip.classList.remove('on');
+    if (!log.children.length) { addMsg(`Hi${readForm() && readForm().name.trim() ? ' ' + esc(readForm().name.trim().split(/\s+/)[0]) : ''}! 💗 I'm <b>Dearie</b>, Dearest's little helper. Ask me anything about making a page, or tap a question.`, 'bot'); paintChips(SUGGEST); }
+    mood('wave', 2200); setTimeout(() => { if (matchMedia('(pointer:fine)').matches) input.focus(); }, 200);
+  }
+  const closeChat = () => { root.classList.remove('open'); mood('idle'); root.querySelector('.dz-btn').focus(); };
+  root.querySelector('.dz-btn').addEventListener('click', () => (root.classList.contains('open') ? closeChat() : openChat()));
+  root.querySelector('.dz-close').addEventListener('click', closeChat);
+  root.querySelector('.dz-x').addEventListener('click', () => tip.classList.remove('on'));
+  root.querySelector('.dz-form').addEventListener('submit', (e) => { e.preventDefault(); const v = input.value; input.value = ''; ask(v); });
+  chips.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const k = KB.find((x) => x.id === b.dataset.q); addMsg(esc(k.q), 'me'); reply(k, k.q); });
+  root.querySelector('.dz-hide').addEventListener('click', () => { store.set('dearie-hide', String(Date.now() + 7 * 86400e3)); closeChat(); root.classList.add('gone'); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && root.classList.contains('open')) closeChat(); });
+  root.addEventListener('click', (e) => {
+    const b = e.target.closest('.dz-act'); if (!b) return;
+    if (b.dataset.scroll) { closeChat(); document.getElementById(b.dataset.scroll)?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); return; }
+    if (b.dataset.go === 'start') { closeChat(); document.getElementById('brief')?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); return; }
+    if (b.dataset.go === 'save') { tip.classList.remove('on'); try { D().go(0); $('remindEarly').checked || $('saveBox').click(); setTimeout(() => $('emailEarly').focus(), 400); } catch (x) {} }
+  });
+
+  /* ---------- keep clear of the floating "Start now" bar and the Pay button ---------- */
+  const bar = $('mcta');
+  const lift = () => root.classList.toggle('lift', !!(bar && bar.classList.contains('on')));
+  if (bar) new MutationObserver(lift).observe(bar, { attributes: true, attributeFilter: ['class'] }); lift();
+  /* on phones, sit just above the form's Back / Next / Pay buttons when they reach the bottom of the screen */
+  const avoid = () => [$('fNav'), $('payBtn')].filter((el) => el && el.offsetParent);
+  let raf = 0;
+  function place() {
+    raf = 0; let up = 0;
+    if (innerWidth < 700) for (const el of avoid()) { const r = el.getBoundingClientRect(); if (r.bottom > innerHeight - 100 && r.top < innerHeight) up = Math.max(up, innerHeight - r.top + 8); }
+    root.style.bottom = up ? up + 'px' : '';
+  }
+  const queue = () => { if (!raf) raf = requestAnimationFrame(place); };
+  addEventListener('scroll', queue, { passive: true }); addEventListener('resize', queue);
+  document.addEventListener('dearest:step', () => setTimeout(place, 600)); setTimeout(place, 500);
+
+  /* ---------- reacting to the form ---------- */
+  const TIPS = {
+    who: () => 'Tip: write their name the way you call them. Nicknames are perfect 🥰',
+    sections: () => 'Pick <b>1 motion magic</b> first. It\'s the part everyone remembers! ✨',
+    media: () => (readForm() && readForm().occ === 'Wedding invite') ? 'Describe your theme in simple words, and add screenshots or reels you love. That\'s how we make it truly yours 💍' : 'No photos handy? Tick <b>"add later"</b>. We\'ll send a draft with illustrations first 📸',
+    story: () => 'Write it like you\'d tell a friend. Short points and Hinglish are totally fine! I\'ll make the words beautiful 💌',
+    details: () => 'Almost done! Your link arrives by email, usually within 1 to 2 hours 💗',
+    agree: () => 'Everything looks lovely! Tap <b>Edit</b> on any line to change it 💗',
+  };
+  document.addEventListener('dearest:step', (e) => { const s = e.detail && e.detail.step; if (TIPS[s]) once('tip-' + s, () => say(TIPS[s](), { gap: 4000, mood: s === 'agree' ? 'cheer' : 'happy', ms: s === 'agree' ? 5000 : 8000 })); armIdle(); });
+  document.addEventListener('dearest:pick', (e) => {
+    const d = e.detail || {}; burst(d.kind === 'motion' ? 8 : 10); mood('cheer', 1800);
+    if (d.kind === 'occasion' && d.value) once('occ', () => say(d.value === 'Wedding invite' ? 'A wedding! 💍 Congratulations to the couple!' : d.value === 'Apology' ? 'Aww, making up is sweet. They\'ll love this 🥺💗' : `Ooh, ${esc(d.value.toLowerCase())}! Someone's very lucky 💌`, { force: true, mood: 'cheer', ms: 4500 }));
+    if (d.kind === 'motion') once('motion', () => say('Great choice! That\'s going to make them smile so much ✨', { force: true, mood: 'cheer', ms: 4000 }));
+  });
+  document.addEventListener('dearest:paid', () => { if (isHidden()) return; root.classList.remove('gone'); burst(16, ['💗', '🎉', '✨', '💖']); mood('cheer', 4000); say('Yay! 🎉 We\'re making your page now. Watch your inbox 💌', { force: true, mood: 'cheer', ms: 12000 }); });
+
+  /* gone quiet in the middle of the form: offer to email a link (once) */
+  let idleT = 0;
+  function armIdle() {
+    clearTimeout(idleT);
+    idleT = setTimeout(() => {
+      const s = D() ? D().step : '';
+      if (!s || s === 'agree' || ($('remindEarly') && $('remindEarly').checked) || document.hidden) return;
+      const r = $('brief') && $('brief').getBoundingClientRect(); if (!r || r.bottom < 0 || r.top > innerHeight) return;
+      once('idle', () => say('Need a little break? I can email you a link so you can finish later 💌<br><button type="button" class="dz-act" data-go="save">Email me a link</button>', { force: true, mood: 'wave', ms: 15000 }));
+    }, 75000);
+  }
+  document.addEventListener('input', (e) => { if (e.target.closest && e.target.closest('#f')) armIdle(); }, true);
+
+  /* hello on the home page, once per visit */
+  let busy = false; document.addEventListener('focusin', (e) => { if (e.target.closest && e.target.closest('#f')) busy = true; });
+  setTimeout(() => !busy && once('hello', () => say('Hi! I\'m Dearie 💗 Making something for someone special? Tap me if you have any questions!', { force: true, mood: 'wave', ms: 9000 })), 7000);
+
+  if (isHidden()) root.classList.add('gone');
+  document.body.appendChild(root);
+  window.Dearie = { say, mood, open: openChat, ask };
+})();
