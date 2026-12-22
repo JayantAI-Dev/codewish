@@ -241,6 +241,13 @@
   .dz.lift{bottom:calc(84px + env(safe-area-inset-bottom))}.dz.gone{opacity:0;pointer-events:none}
   .dz-btn{position:relative;display:block;width:74px;height:72px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 8px 14px rgba(120,20,50,.28))}
   .dz-btn:focus-visible{outline:3px solid #f39bb4;outline-offset:3px;border-radius:50%}
+  .dz-btn::before{content:"";position:absolute;left:50%;top:52%;width:112px;height:104px;margin:-52px 0 0 -56px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,120,165,.42),rgba(255,120,165,.16) 60%,rgba(255,120,165,0));z-index:-1;pointer-events:none;animation:dzAura 3.2s ease-in-out infinite}
+  @media (prefers-color-scheme:dark){.dz-btn::before{background:radial-gradient(closest-side,rgba(255,110,160,.5),rgba(255,110,160,.18) 60%,rgba(255,110,160,0))}}
+  :root[data-theme=dark] .dz-btn::before{background:radial-gradient(closest-side,rgba(255,110,160,.5),rgba(255,110,160,.18) 60%,rgba(255,110,160,0))}
+  :root[data-theme=light] .dz-btn::before{background:radial-gradient(closest-side,rgba(255,120,165,.42),rgba(255,120,165,.16) 60%,rgba(255,120,165,0))}
+  @keyframes dzAura{0%,100%{opacity:.7;transform:scale(.94)}50%{opacity:1;transform:scale(1.06)}}
+  .dz.asleep .dz-btn::before{animation-duration:4.8s;opacity:.5}
+  @media (prefers-reduced-motion:reduce){.dz-btn::before{animation:none;opacity:.8}}
   .dz-svg{width:100%;height:100%;overflow:visible}
   .dz-heart{fill:#e85a7f}.dz-shine{fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;opacity:.65}
   .dz-arm{fill:none;stroke:#a3174a;stroke-width:4;stroke-linecap:round}
