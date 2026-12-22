@@ -260,10 +260,10 @@ footer{margin-top:64px;font-size:15px}footer a{color:#fff;padding:12px;display:i
     tap:     t => { run([N.E7, N.G7], t, 0.045, 0.35, 0.13); shimmer(t, 0.25, 0.05); },                           // every button: a tiny twinkle
     tick:    t => bell(N.G7, t, 0.18, 0.07),                                                                       // small steps
     pop:     t => { run([N.C7, N.G7, N.E7], t, 0.04, 0.4, 0.17); shimmer(t, 0.3, 0.08); },                         // balloons, confetti taps
-    puff:    t => { noise(t, 0.3, { vol: 0.35, type: 'lowpass', f: 1400, to: 200 }); run([N.G7, N.E7, N.C7, N.G6], t + 0.12, 0.06, 0.6, 0.15); },  // candle out, then twinkles
-    whoosh:  t => { noise(t, 0.4, { vol: 0.25, f: 1200, to: 6000, q: 0.8 }); run([N.C7, N.E7, N.G7], t + 0.15, 0.05, 0.5, 0.15); },
+    puff:    t => { run([N.G7, N.E7, N.C7, N.G6], t, 0.06, 0.6, 0.15); shimmer(t, 0.5, 0.07); },  // candle out, then twinkles
+    whoosh:  t => { run([N.C7, N.E7, N.G7], t, 0.05, 0.5, 0.15); shimmer(t, 0.4, 0.07); },
     coin:    t => { run([N.E7, N.A6 * 2], t, 0.07, 0.45, 0.2); shimmer(t + 0.05, 0.3, 0.06); },                   // point scored
-    open:    t => { noise(t, 0.4, { vol: 0.2, f: 800, to: 5000, q: 1 }); run([N.C6, N.E6, N.G6, N.C7, N.E7], t + 0.1, 0.07, 0.9, 0.2); shimmer(t + 0.2, 0.9, 0.08); },  // tap-to-open intro
+    open:    t => { run([N.C6, N.E6, N.G6, N.C7, N.E7], t, 0.07, 0.9, 0.2); shimmer(t + 0.1, 0.9, 0.08); },  // tap-to-open intro
     reveal:  t => { run([N.C6, N.E6, N.G6, N.C7, N.E7, N.G7], t, 0.07, 1.2, 0.22); shimmer(t, 1.2, 0.1); },       // secret unlocked
     win:     t => { run([N.C6, N.E6, N.G6, N.C7], t, 0.09, 1.0, 0.24); run([N.E7, N.G7, N.E7, N.G7 * 1.335], t + 0.4, 0.06, 0.7, 0.14); shimmer(t + 0.35, 1.1, 0.1); },  // game won: a sparkle cascade
     wrong:   t => { bell(N.E5, t, 0.35, 0.18); bell(N.C5 * 0.95, t + 0.14, 0.5, 0.16); },                          // gentle "try again"
@@ -308,7 +308,7 @@ footer{margin-top:64px;font-size:15px}footer a{color:#fff;padding:12px;display:i
     <div class="sleepy" id="sleepy"><b>Shhh.</b><span>Ishita is sleeping. Again.<br>Tap her to wake her up.</span></div>
     <div class="hi" id="hi" aria-hidden="true"><h1>Happy Birthday <span>Ishita!</span></h1><p>Good morning, birthday girl! Six years of us, and I would pick you all over again.</p></div>
   </div>
-  <button class="bed" id="bed" type="button" aria-label="Wake Ishita up" data-sfx="open">
+  <button class="bed" id="bed" type="button" aria-label="Wake Ishita up" data-sfx="sparkle">
   <svg viewBox="0 0 400 350" aria-hidden="true">
     <rect x="30" y="112" width="340" height="190" rx="60" fill="#fff"/><path d="M62 150c-8 30-8 70 0 104M338 150c8 30 8 70 0 104" stroke="#f3c4d8" stroke-width="5" fill="none" stroke-linecap="round"/>
     <g class="head-g">
@@ -422,7 +422,7 @@ const Song=(()=>{const VOL=.62;let raw=null,buf=null,dec=null,src=null,gain=null
   function prime(){ /* inside the tap that starts the game, so iPhones allow the song later */
     try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
     const c=SFX.ctx;if(c){const s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start(0);decode().catch(()=>{})}
-    if(!on)try{const p=el.play();el.pause();el.currentTime=0;p&&p.catch(()=>{})}catch(e){}}
+    if(!on)try{el.muted=true;const p=el.play();el.pause();el.currentTime=0;const un=()=>{el.muted=false};p&&p.then?p.then(un,un):setTimeout(un,300)}catch(e){el.muted=false}}
   function ui(){$('snd').classList.toggle('playing',on);SFX.setLevel(on?.19:.32);document.querySelectorAll('[data-song]').forEach(b=>b.textContent=on?'Pause the song':'🔊 Play the song')}
   async function play(){unlocked=true;if(on)return true;
     try{const c=SFX.ctx;if(c.state!=='running')await Promise.race([c.resume(),new Promise(r=>setTimeout(r,700))]);
@@ -441,7 +441,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-song]');if
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 {let s='';for(let i=0;i<26;i++)s+=`<i style="left:${(i*61.8+7)%97}%;top:${(i*i*7.3+i*13)%60}%;animation-delay:${(i%7)*.4}s"></i>`;$('night').innerHTML=s}
 let awake=false;
-$('bed').onclick=()=>{if(awake){SFX.play('pop');return party(16)}awake=true;Song.prime();$('hero').classList.add('awake');document.body.classList.remove('asleep');$('hi').removeAttribute('aria-hidden');$('sleepy').setAttribute('aria-hidden','true');
+$('bed').onclick=()=>{if(awake){SFX.play('sparkle');return party(16)}awake=true;Song.prime();$('hero').classList.add('awake');document.body.classList.remove('asleep');$('hi').removeAttribute('aria-hidden');$('sleepy').setAttribute('aria-hidden','true');
   $('bed').setAttribute('aria-label','Ishita is awake. Tap for confetti');setTimeout(()=>{$('hm').setAttribute('d','M178 228Q200 256 222 228');SFX.play('win');party(40)},650)};
 $('sleepy').onclick=()=>$('bed').click();
 
