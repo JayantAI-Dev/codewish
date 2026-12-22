@@ -223,7 +223,7 @@ function build_mime(string $from, string $to, string $subject, string $html, arr
   $bound = 'dearest_' . bin2hex(random_bytes(8)); $mix = 'dearestmix_' . bin2hex(random_bytes(8));
   $attach = array_values(array_filter($attach, fn($a) => is_file($a[1]) && filesize($a[1]) <= 18 * 1024 * 1024));
   $headers = [
-    'Date: ' . date('r'), 'From: Dearest <' . $from . '>', 'To: <' . $to . '>', 'Reply-To: Dearest <' . $from . '>',
+    'Date: ' . date('r'), 'From: Dearest <' . $from . '>', 'To: <' . $to . '>', 'Reply-To: ' . (filter_var($GLOBALS['MAIL_REPLY_TO'] ?? '', FILTER_VALIDATE_EMAIL) ? '<' . $GLOBALS['MAIL_REPLY_TO'] . '>' : 'Dearest <' . $from . '>'),
     'Subject: =?UTF-8?B?' . base64_encode($subject) . '?=', 'Message-ID: <' . bin2hex(random_bytes(12)) . '@fromdearest.tech>',
     'MIME-Version: 1.0', 'Content-Type: multipart/alternative; boundary="' . $bound . '"', 'X-Mailer: Dearest',
   ];

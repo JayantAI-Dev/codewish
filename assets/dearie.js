@@ -55,12 +55,12 @@
     { id: 'examples', q: 'Can I see examples?', k: ['example', 'examples', 'sample', 'samples', 'demo', 'preview', 'see', 'show', 'portfolio', 'dekh', 'look like'], a: () => 'Yes! Have a look at real pages we\'ve made in the stories section. <button type="button" class="dz-act" data-scroll="stories">Show me examples</button>' },
     { id: 'occasions', q: 'What occasions can I choose?', k: ['occasion', 'occasions', 'birthday', 'anniversary', 'proposal', 'apology', 'sorry', 'farewell', 'friend', 'bestie', 'propose', 'valentine', 'mother', 'father', 'thank'], a: () => 'Birthdays, best friends, anniversaries, proposals, apologies, farewells and thank-yous, wedding invites, and "something else" for anything special (Valentine\'s, Mother\'s Day, a promotion…). ' + go('start') },
     { id: 'circle', q: 'Can I earn by sharing?', k: ['earn', 'refer', 'referral', 'circle', 'commission', 'share code', 'code', 'affiliate', 'money'], a: () => 'Yes! Join the <b>Dearest Circle</b> for free and get your own code. When someone orders with it, you earn 10% (15% after 25 delivered pages, 20% after 50), paid every Friday. <a href="/circle/">Join the Circle</a>' },
-    { id: 'contact', q: 'How do I contact you?', k: ['contact', 'help', 'call', 'number', 'whatsapp', 'email', 'mail', 'support', 'talk', 'human', 'person', 'instagram', 'dm'], a: () => 'Email us at <a href="mailto:hello@fromdearest.tech">hello@fromdearest.tech</a> or DM us on Instagram at <a href="https://instagram.com/fromdearest.tech" target="_blank" rel="noopener">@fromdearest.tech</a>. We reply quickly 💗' },
+    { id: 'contact', q: 'Talk to the team 💬', k: ['contact', 'help', 'call', 'number', 'whatsapp', 'email', 'mail', 'support', 'talk', 'human', 'person', 'instagram', 'dm'], a: () => 'Send us a message right here and we\'ll reply by email 💌<br><button type="button" class="dz-act" data-go="help">Message the Dearest team 💬</button><br><small>Or email <a href="mailto:hello@fromdearest.tech">hello@fromdearest.tech</a>, or DM <a href="https://instagram.com/fromdearest.tech" target="_blank" rel="noopener">@fromdearest.tech</a> on Instagram.</small>' },
     { id: 'schedule', q: 'Can it arrive on their birthday?', k: ['schedule', 'midnight', '12', 'exact time', 'surprise time', 'date', 'on the day', 'advance', 'early'], a: () => 'You get the link first, and <b>you</b> decide when to send it, so the surprise is perfectly timed (midnight wishes work great!). In the form, tell us the date you need it by, and order a little early to be safe.' },
     { id: 'hi', q: '', k: ['hi', 'hello', 'hey', 'namaste', 'hii', 'heyy', 'yo', 'sup'], a: () => 'Hi there! 💗 I\'m Dearie, Dearest\'s little helper. Ask me anything about making a page, or tap a question below.' },
     { id: 'thanks', q: '', k: ['thanks', 'thank you', 'thankyou', 'thx', 'shukriya', 'dhanyavad', 'great', 'cool', 'nice', 'awesome', 'ok', 'okay'], a: () => 'Anytime! 💗 I\'m right here if you need me.' },
   ];
-  const SUGGEST = ['price', 'time', 'motion', 'storyhelp', 'theme', 'brief', 'pick', 'photos', 'wedding', 'examples'];
+  const SUGGEST = ['price', 'time', 'contact', 'motion', 'storyhelp', 'theme', 'brief', 'pick', 'photos', 'wedding', 'examples'];
   const GENERIC = new Set(['what', 'how', 'see', 'show', 'code', 'money', 'date', '12', 'share', 'data', 'play', 'when', 'time', 'kya', 'about', 'help', 'order', 'stay', 'ok', 'okay', 'sections', 'nice', 'great', 'cool', 'idea', 'early']);
   const norm = (s) => ' ' + s.toLowerCase().replace(/[^a-z0-9₹\u0900-\u097f\s]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
   function answer(text) {
@@ -261,6 +261,8 @@
   .dz-tip.on{opacity:1;transform:none;pointer-events:auto}
   .dz-tip .dz-x{position:absolute;top:6px;right:6px;width:26px;height:26px;border:0;border-radius:50%;background:#fbeef2;color:#7a1030;cursor:pointer;font-size:15px;line-height:1}
   .dz-tip .dz-act{margin-top:8px}
+  .dz-foot .dz-person{margin:0 4px;padding:3px 9px;font-size:12px;background:none;color:#a3174a;border:1.5px solid #f1c0cd;text-decoration:none}
+  .dz-help{display:grid;gap:8px;margin:0}.dz-help span{font-size:13px;color:#6b4a55}.dz-help input,.dz-help textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid #f1c0cd;border-radius:12px;background:#fff;color:#2a0d18;font:15px/1.4 Figtree,system-ui,sans-serif;min-height:0;resize:vertical}.dz-help input:focus,.dz-help textarea:focus{outline:2px solid #c8365f;outline-offset:1px}.dz-help .dz-act{justify-self:start;margin:2px 0 0}.dz-help .dz-act:disabled{opacity:.7}.dz-herr{font-style:normal;font-size:13px;color:#b3123f}.dz-herr:empty{display:none}.dz-hp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0}
   .dz-act{display:inline-flex;align-items:center;gap:6px;margin:8px 6px 0 0;padding:8px 13px;border-radius:99px;border:0;background:#c8365f;color:#fff;font:700 13.5px Figtree,system-ui,sans-serif;cursor:pointer}
   .dz-panel{position:absolute;right:0;bottom:84px;width:min(360px,calc(100vw - 28px));height:min(540px,calc(100vh - 140px));display:none;flex-direction:column;background:#fff8f4;border:1px solid #f1d3db;border-radius:22px;box-shadow:0 18px 50px rgba(90,15,40,.25);overflow:hidden}
   .dz.open .dz-panel{display:flex;animation:dzIn .32s cubic-bezier(.2,.8,.2,1)}.dz.open .dz-tip{display:none}
@@ -305,7 +307,7 @@
       <div class="dz-log" aria-live="polite"></div>
       <div class="dz-chips"></div>
       <form class="dz-form" autocomplete="off"><input type="text" maxlength="200" placeholder="Ask me anything…" aria-label="Your question"><button type="submit" aria-label="Send">➤</button></form>
-      <div class="dz-foot">Instant answers from Dearie, not a person. <button type="button" class="dz-hide">Hide Dearie</button></div>
+      <div class="dz-foot">Instant answers from Dearie. <button type="button" class="dz-act dz-person" data-go="help">Message a person 💬</button> <button type="button" class="dz-hide">Hide Dearie</button></div>
     </div>
     <button type="button" class="dz-btn" aria-label="Chat with Dearie, Dearest's helper">${face}</button>`;
   const tip = root.querySelector('.dz-tip'), tipt = root.querySelector('.dz-tipt'), log = root.querySelector('.dz-log'), chips = root.querySelector('.dz-chips'), input = root.querySelector('.dz-form input');
@@ -337,7 +339,7 @@
     setTimeout(() => {
       t.remove();
       if (e) { addMsg(e.a(), 'bot'); mood('happy', 1800); paintChips(SUGGEST.filter((id) => id !== e.id).slice(0, 5)); }
-      else { addMsg(`Hmm, I'm not sure about that one 🤔 I'm still learning! You can ask us directly at <a href="mailto:hello@fromdearest.tech?subject=${encodeURIComponent('Question: ' + asked.slice(0, 60))}">hello@fromdearest.tech</a> or DM <a href="https://instagram.com/fromdearest.tech" target="_blank" rel="noopener">@fromdearest.tech</a> on Instagram.`, 'bot'); mood('wow', 1600); paintChips(SUGGEST); }
+      else { lastAsk = asked; addMsg('Hmm, I\'m not sure about that one 🤔 I\'m still learning! Want to ask the Dearest team? We\'ll reply by email.<br><button type="button" class="dz-act" data-go="help">Message the team 💬</button>', 'bot'); mood('wow', 1600); paintChips(SUGGEST); }
     }, calm ? 150 : 550 + Math.random() * 350);
   }
   function ask(text) { text = text.trim(); if (!text) return; addMsg(esc(text), 'me'); if (story) { storyAnswer(text); return; } if (flow) { flowPick(text, text); return; } if (navTo(text)) return; reply(answer(text), text); }
@@ -363,6 +365,7 @@
     if (b.dataset.scroll) { closeChat(); document.getElementById(b.dataset.scroll)?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); return; }
     if (b.dataset.go === 'start') { closeChat(); document.getElementById('brief')?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); return; }
     if (b.dataset.auto) { autoFix(b.dataset.auto); return; }
+    if (b.dataset.go === 'help') { openHelp(); return; }
     if (b.dataset.go === 'fixall') { tip.classList.remove('on'); fixAll(); return; }
     if (b.dataset.theme) { D() && D().addTheme(b.dataset.theme); b.disabled = true; addMsg(magic('Done! ✨ Your theme is in. Add anything you like in your own words too 💗') + ' ' + goBtn(themeStep(), 'See my theme'), 'bot'); return; }
     if (b.dataset.fix) { const fx = b.dataset.fix; tip.classList.remove('on');
@@ -411,6 +414,34 @@
     if (left && steps.indexOf(s) > steps.indexOf(left)) { const b = brief(); const miss = b ? b.items.filter((x) => !x.ok && x.step === left && x.weight >= 2) : [];
       if (miss.length && !ss.get('dz-nudge-' + left)) { ss.set('dz-nudge-' + left, '1'); const it = miss.sort((a, c) => c.weight - a.weight)[0];
         setTimeout(() => say(`Quick tip before you go on 💡 ${esc(it.tip)}<br>${fixBtn(it)}`, { force: true, mood: 'think', moodMs: 1800, ms: 12000 }), 700); return; } }
+  });
+
+  /* ---------- "message the team": a small form in the chat, emailed to us (we reply by email) ---------- */
+  let lastAsk = '';
+  function helpForm() {
+    const f = readForm() || {};
+    return `<form class="dz-help" novalidate><b>Message the Dearest team 💬</b><span>We'll reply to your email, usually within a few hours.</span>
+      <input name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="Your email" value="${esc((f.email || '').trim())}" required aria-label="Your email">
+      <input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="WhatsApp number (optional)" value="${esc((f.phone || '').trim())}" aria-label="WhatsApp number, optional">
+      <textarea name="message" rows="3" maxlength="1500" placeholder="How can we help?" required aria-label="Your message">${esc(lastAsk)}</textarea>
+      <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="dz-hp">
+      <button type="submit" class="dz-act">Send message 💌</button><em class="dz-herr" role="alert"></em></form>`;
+  }
+  function openHelp() { if (!root.classList.contains('open')) openChat(); tip.classList.remove('on'); const m = addMsg(helpForm(), 'bot');
+    const fm = m.querySelector('form'); const first = [...fm.querySelectorAll('input[name=email],textarea')].find((x) => !x.value.trim()); setTimeout(() => (first || fm.message).focus(), 150); }
+  root.addEventListener('submit', async (e) => { const fm = e.target.closest('.dz-help'); if (!fm) return; e.preventDefault(); e.stopPropagation();
+    const err = fm.querySelector('.dz-herr'), btn = fm.querySelector('button'); err.textContent = '';
+    const email = fm.email.value.trim(), message = fm.message.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Please enter your email so we can reply.'; fm.email.focus(); return; }
+    if (message.length < 5) { err.textContent = 'Write a few words about what you need.'; fm.message.focus(); return; }
+    btn.disabled = true; btn.textContent = 'Sending…'; const f = readForm() || {};
+    try { const res = await fetch('/api/help.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, phone: fm.phone.value.trim(), message, website: fm.website.value, name: (f.name || '').trim(), occ: f.occ || '', at: D() ? D().step : '', page: location.pathname }) });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok || !j.ok) throw new Error(j.error || 'Something went wrong.');
+      fm.querySelectorAll('input,textarea,button').forEach((x) => { x.disabled = true; }); btn.textContent = 'Sent ✓'; lastAsk = '';
+      addMsg(magic(`Sent! ✅ The Dearest team will reply to <b>${esc(email)}</b>, usually within a few hours. We also emailed you a confirmation 💌`), 'bot');
+    } catch (x) { btn.disabled = false; btn.textContent = 'Send message 💌'; err.innerHTML = esc(x.message) + ' You can also email <a href="mailto:hello@fromdearest.tech">hello@fromdearest.tech</a>.'; }
   });
   /* ---------- live coach: Dearie reads along as they type the theme or story and suggests what to add ---------- */
   const STYLES = [
