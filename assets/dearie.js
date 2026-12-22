@@ -55,7 +55,7 @@
     { id: 'examples', q: 'Can I see examples?', k: ['example', 'examples', 'sample', 'samples', 'demo', 'preview', 'see', 'show', 'portfolio', 'dekh', 'look like'], a: () => 'Yes! Have a look at real pages we\'ve made in the stories section. <button type="button" class="dz-act" data-scroll="stories">Show me examples</button>' },
     { id: 'occasions', q: 'What occasions can I choose?', k: ['occasion', 'occasions', 'birthday', 'anniversary', 'proposal', 'apology', 'sorry', 'farewell', 'friend', 'bestie', 'propose', 'valentine', 'mother', 'father', 'thank'], a: () => 'Birthdays, best friends, anniversaries, proposals, apologies, farewells and thank-yous, wedding invites, and "something else" for anything special (Valentine\'s, Mother\'s Day, a promotion…). ' + go('start') },
     { id: 'circle', q: 'Can I earn by sharing?', k: ['earn', 'refer', 'referral', 'circle', 'commission', 'share code', 'code', 'affiliate', 'money'], a: () => 'Yes! Join the <b>Dearest Circle</b> for free and get your own code. When someone orders with it, you earn 10% (15% after 25 delivered pages, 20% after 50), paid every Friday. <a href="/circle/">Join the Circle</a>' },
-    { id: 'contact', q: 'Talk to the team 💬', k: ['contact', 'help', 'call', 'number', 'whatsapp', 'email', 'mail', 'support', 'talk', 'human', 'person', 'instagram', 'dm'], a: () => 'Send us a message right here and we\'ll reply by email 💌<br><button type="button" class="dz-act" data-go="help">Message the Dearest team 💬</button><br><small>Or email <a href="mailto:hello@fromdearest.tech">hello@fromdearest.tech</a>, or DM <a href="https://instagram.com/fromdearest.tech" target="_blank" rel="noopener">@fromdearest.tech</a> on Instagram.</small>' },
+    { id: 'contact', q: 'Talk to the team 💬', k: ['contact', 'help', 'call', 'number', 'whatsapp', 'email', 'mail', 'support', 'talk', 'human', 'person', 'instagram', 'dm', 'corporate', 'bulk', 'business', 'company', 'collab', 'collaboration', 'partner', 'custom request'], a: () => 'Send us a message right here and we\'ll reply by email 💌<br><button type="button" class="dz-act" data-go="help">Message the Dearest team 💬</button><br><small>Or email <a href="mailto:hello@fromdearest.tech">hello@fromdearest.tech</a>, or DM <a href="https://instagram.com/fromdearest.tech" target="_blank" rel="noopener">@fromdearest.tech</a> on Instagram.</small>' },
     { id: 'schedule', q: 'Can it arrive on their birthday?', k: ['schedule', 'midnight', '12', 'exact time', 'surprise time', 'date', 'on the day', 'advance', 'early'], a: () => 'You get the link first, and <b>you</b> decide when to send it, so the surprise is perfectly timed (midnight wishes work great!). In the form, tell us the date you need it by, and order a little early to be safe.' },
     { id: 'hi', q: '', k: ['hi', 'hello', 'hey', 'namaste', 'hii', 'heyy', 'yo', 'sup'], a: () => 'Hi there! 💗 I\'m Dearie, Dearest\'s little helper. Ask me anything about making a page, or tap a question below.' },
     { id: 'thanks', q: '', k: ['thanks', 'thank you', 'thankyou', 'thx', 'shukriya', 'dhanyavad', 'great', 'cool', 'nice', 'awesome', 'ok', 'okay'], a: () => 'Anytime! 💗 I\'m right here if you need me.' },
@@ -71,7 +71,7 @@
       if (e.id === 'what' && s && t.includes('motion')) s -= 2;
       if (s > score) { score = s; best = e; }
     }
-    return best && score > 0 ? best : null;
+    return best && score >= 1 ? best : null;
   }
 
   /* ---------- actions on the form ---------- */
@@ -228,10 +228,12 @@
     <g class="dz-body"><path class="dz-arm dz-al" d="M21 66 C9 62 5 50 11 45" /><path class="dz-arm dz-ar" d="M99 64 C111 58 113 42 105 37" />
     <path class="dz-heart" d="M60 40 C43 8 1 24 17 64 C27 88 50 100 60 110 C70 100 93 88 103 64 C119 24 77 8 60 40Z"/>
     <path class="dz-shine" d="M45 30 C35 26 25 34 27 44"/>
-    <g class="dz-eyes"><g class="dz-open"><circle cx="48" cy="59" r="4.2"/><circle cx="72" cy="59" r="4.2"/><circle class="dz-glint" cx="49.3" cy="57.6" r="1.4"/><circle class="dz-glint" cx="73.3" cy="57.6" r="1.4"/></g>
+    <g class="dz-eyes"><g class="dz-open"><g class="dz-look"><circle class="dz-pupil" cx="48" cy="59" r="4.2"/><circle class="dz-pupil" cx="72" cy="59" r="4.2"/><circle class="dz-glint" cx="49.3" cy="57.6" r="1.4"/><circle class="dz-glint" cx="73.3" cy="57.6" r="1.4"/></g></g>
+    <g class="dz-shut"><path d="M43 58 Q48 63 53 58"/><path d="M67 58 Q72 63 77 58"/></g>
     <g class="dz-joy"><path d="M43 60 Q48 53 53 60"/><path d="M67 60 Q72 53 77 60"/></g></g>
     <ellipse class="dz-blush" cx="38" cy="68" rx="5.5" ry="3.2"/><ellipse class="dz-blush" cx="82" cy="68" rx="5.5" ry="3.2"/>
-    <path class="dz-mouth dz-smile" d="M53 68 Q60 76 67 68"/><ellipse class="dz-mouth dz-o" cx="60" cy="71" rx="3.6" ry="4.4"/></g></svg>`;
+    <path class="dz-mouth dz-smile" d="M53 68 Q60 76 67 68"/><ellipse class="dz-mouth dz-o" cx="60" cy="71" rx="3.6" ry="4.4"/></g>
+    <g class="dz-zz"><text x="92" y="30">z</text><text x="100" y="18">z</text><text x="108" y="6">Z</text></g></svg>`;
   const css = `
   .dz{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:70;font:15px/1.5 Figtree,system-ui,sans-serif;color:#2a0d18;transition:bottom .35s cubic-bezier(.2,.8,.2,1),opacity .3s}
   .dz.lift{bottom:calc(84px + env(safe-area-inset-bottom))}.dz.gone{opacity:0;pointer-events:none}
@@ -247,6 +249,18 @@
   .dz[data-mood=wow] .dz-smile{display:none}.dz[data-mood=wow] .dz-o{display:inline}
   .dz[data-mood=think] .dz-open{transform:translate(2px,-3px)}.dz[data-mood=think] .dz-smile{transform:translate(1px,1px) scale(.85);transform-origin:60px 70px}
   .dz-body{transform-origin:60px 110px;animation:dzBob 3.2s ease-in-out infinite}
+  .dz-look{transition:transform .18s ease-out}.dz-open{animation:none!important}.dz.blink .dz-open{transform:scaleY(.08)}.dz-open{transition:transform .07s}
+  .dz-shut,.dz-zz{display:none}.dz-shut path{fill:none;stroke:#2a0d18;stroke-width:3;stroke-linecap:round}
+  .dz-zz text{font:700 13px Figtree,system-ui,sans-serif;fill:#a3174a;opacity:0;animation:dzZ 3s ease-in-out infinite}.dz-zz text:nth-child(2){animation-delay:1s;font-size:15px}.dz-zz text:nth-child(3){animation-delay:2s;font-size:18px}
+  .dz.asleep .dz-open,.dz.asleep .dz-joy,.dz.asleep .dz-o{display:none!important}.dz.asleep .dz-shut,.dz.asleep .dz-zz,.dz.asleep .dz-smile{display:inline!important}
+  .dz.asleep .dz-body{animation:dzBreathe 3.6s ease-in-out infinite}.dz.asleep .dz-smile{transform:scale(.7);transform-origin:60px 72px}.dz.asleep .dz-heart{fill:#e07796}
+  @keyframes dzBreathe{50%{transform:scale(1.035,.97)}}@keyframes dzZ{0%{opacity:0;transform:translate(0,6px)}30%{opacity:.9}100%{opacity:0;transform:translate(6px,-10px)}}
+  .dz.eyeglow .dz-open{display:inline!important}.dz.eyeglow .dz-joy{display:none!important}
+  .dz.eyeglow .dz-pupil{fill:#ff2f74;filter:drop-shadow(0 0 2.5px #ff8fb1) drop-shadow(0 0 6px #ffd1e0);transition:fill .15s}
+  .dz.eyeglow .dz-glint{transform-box:fill-box;transform-origin:center;animation:dzGlint .9s ease-in-out 2}
+  .dz.eyeglow .dz-btn{filter:drop-shadow(0 0 14px rgba(255,120,170,.75)) drop-shadow(0 8px 14px rgba(120,20,50,.28))}
+  @keyframes dzGlint{50%{transform:scale(2.1)}}
+  .dz-snd{width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:16px;cursor:pointer;margin-left:auto;margin-right:6px}
   .dz-open{transform-origin:60px 59px;animation:dzBlink 5.5s infinite}
   .dz[data-mood=wave] .dz-ar{transform-origin:99px 64px;animation:dzWave .5s ease-in-out 4 alternate}
   .dz[data-mood=cheer] .dz-body{animation:dzJump .55s cubic-bezier(.3,1.6,.5,1) 3}.dz[data-mood=cheer] .dz-arm{transform-origin:60px 64px;animation:dzArms .28s ease-in-out 6 alternate}
@@ -303,7 +317,7 @@
   root.className = 'dz'; root.dataset.mood = 'idle';
   root.innerHTML = `<div class="dz-tip" role="status" aria-live="polite"><button type="button" class="dz-x" aria-label="Close tip">×</button><div class="dz-tipt"></div></div>
     <div class="dz-panel" role="dialog" aria-label="Chat with Dearie">
-      <div class="dz-head"><span style="width:40px;height:38px;display:block">${face.replace('class="dz-svg"', 'class="dz-svg" style="filter:none"')}</span><span><b>Dearie</b><small>Dearest's little helper · replies instantly</small></span><button type="button" class="dz-close" aria-label="Close chat">×</button></div>
+      <div class="dz-head"><span style="width:40px;height:38px;display:block">${face.replace('class="dz-svg"', 'class="dz-svg" style="filter:none"')}</span><span><b>Dearie</b><small>Dearest's little helper · replies instantly</small></span><button type="button" class="dz-snd" aria-label="Sound on" title="Sound">🔔</button><button type="button" class="dz-close" aria-label="Close chat" style="margin-left:0">×</button></div>
       <div class="dz-log" aria-live="polite"></div>
       <div class="dz-chips"></div>
       <form class="dz-form" autocomplete="off"><input type="text" maxlength="200" placeholder="Ask me anything…" aria-label="Your question"><button type="submit" aria-label="Send">➤</button></form>
@@ -325,6 +339,7 @@
   function say(html, opt = {}) {
     if (root.classList.contains('open') || root.classList.contains('gone')) return false;
     if (!opt.force && Date.now() - lastTip < (opt.gap ?? 12000)) return false;
+    if (root.classList.contains('asleep')) root.classList.remove('asleep');
     lastTip = Date.now(); tipt.innerHTML = html; tip.classList.add('on'); mood(opt.mood || 'happy', opt.moodMs || 2600);
     clearTimeout(tipT); tipT = setTimeout(() => tip.classList.remove('on'), opt.ms || 8000); return true;
   }
@@ -349,7 +364,7 @@
     mood('wave', 2200); setTimeout(() => { if (matchMedia('(pointer:fine)').matches) input.focus(); }, 200);
   }
   const closeChat = () => { root.classList.remove('open'); mood('idle'); root.querySelector('.dz-btn').focus(); };
-  root.querySelector('.dz-btn').addEventListener('click', () => (root.classList.contains('open') ? closeChat() : openChat()));
+  root.querySelector('.dz-btn').addEventListener('click', () => { const was = root.classList.contains('asleep'); wake(true); eyeGlow(); if (root.classList.contains('open')) closeChat(); else { chime(); openChat(); if (was) addMsg('*yawns* Oh hi! 😴💗 I was just resting my eyes. How can I help?', 'bot'); } });
   root.querySelector('.dz-close').addEventListener('click', closeChat);
   root.querySelector('.dz-x').addEventListener('click', () => tip.classList.remove('on'));
   root.querySelector('.dz-form').addEventListener('submit', (e) => { e.preventDefault(); const v = input.value; input.value = ''; ask(v); });
@@ -568,10 +583,62 @@
   }
   document.addEventListener('input', (e) => { if (e.target.closest && e.target.closest('#f')) armIdle(); }, true);
 
+
+  /* ---------- alive: blinking, eyes that follow you, glowing eyes on tap, sleeping, a little chime ---------- */
+  const look = root.querySelector('.dz-btn .dz-look');
+  let lookT = 0;
+  function lookAt(x, y, hold = 1800) { if (!look || root.classList.contains('asleep')) return; const b = root.querySelector('.dz-btn').getBoundingClientRect();
+    const cx = b.left + b.width / 2, cy = b.top + b.height * 0.5, dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 160);
+    look.style.transform = `translate(${(dx / d * 2.6 * k).toFixed(2)}px,${(dy / d * 2.4 * k).toFixed(2)}px)`;
+    clearTimeout(lookT); lookT = setTimeout(() => { look.style.transform = ''; }, hold); }
+  const lookEl = (el) => { if (!el || !el.getBoundingClientRect) return; const r = el.getBoundingClientRect(); lookAt(r.left + Math.min(r.width, 200) / 2, r.top + r.height / 2, 2600); };
+  if (matchMedia('(pointer:fine)').matches) { let raf2 = 0; addEventListener('pointermove', (e) => { if (raf2) return; raf2 = requestAnimationFrame(() => { raf2 = 0; lookAt(e.clientX, e.clientY, 2500); }); }, { passive: true }); }
+  addEventListener('pointerdown', (e) => { if (!root.contains(e.target)) lookAt(e.clientX, e.clientY, 1600); }, { passive: true });
+  document.addEventListener('focusin', (e) => { if (e.target.closest && e.target.closest('#f')) lookEl(e.target); });
+  document.addEventListener('input', (e) => { if (e.target.closest && e.target.closest('#f') && Math.random() < 0.25) lookEl(e.target); }, true);
+  let lastY = scrollY; addEventListener('scroll', () => { const d = scrollY - lastY; lastY = scrollY; if (Math.abs(d) > 4 && look && !root.classList.contains('asleep')) { look.style.transform = `translate(0,${d > 0 ? 2.2 : -2.4}px)`; clearTimeout(lookT); lookT = setTimeout(() => { look.style.transform = ''; }, 900); } }, { passive: true });
+  /* natural blinking: random gaps, sometimes a double blink */
+  function blink() { if (!root.classList.contains('asleep')) { root.classList.add('blink'); setTimeout(() => root.classList.remove('blink'), 130);
+      if (Math.random() < 0.22) setTimeout(() => { root.classList.add('blink'); setTimeout(() => root.classList.remove('blink'), 120); }, 260); }
+    setTimeout(blink, 2200 + Math.random() * 4200); }
+  if (!calm) setTimeout(blink, 2500);
+  function eyeGlow() { root.classList.remove('eyeglow'); void root.offsetWidth; root.classList.add('eyeglow'); clearTimeout(eyeGlow.t); eyeGlow.t = setTimeout(() => root.classList.remove('eyeglow'), 1500); burst(6, ['✨', '💫', '✨']); }
+  /* a soft magic chime (made in the browser, no file), only when they tap Dearie; can be turned off */
+  let actx = null; const sndOn = () => store.get('dz-sound') !== 'off';
+  function chime() { if (!sndOn()) return; try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume();
+      const t0 = actx.currentTime, out = actx.createGain(); out.gain.value = 0.11; out.connect(actx.destination);
+      [1046.5, 1318.5, 1568, 2093, 2637].forEach((fq, i) => { const o = actx.createOscillator(), g = actx.createGain(), t = t0 + i * 0.075;
+        o.type = i % 2 ? 'triangle' : 'sine'; o.frequency.setValueAtTime(fq, t); o.frequency.exponentialRampToValueAtTime(fq * 1.01, t + 0.5);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.9 - i * 0.12, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.9 + i * 0.08);
+        o.connect(g); g.connect(out); o.start(t); o.stop(t + 1.2); });
+      const sh = actx.createOscillator(), sg = actx.createGain(); sh.type = 'sine'; sh.frequency.setValueAtTime(3136, t0 + 0.32); sh.frequency.exponentialRampToValueAtTime(4186, t0 + 0.8);
+      sg.gain.setValueAtTime(0, t0 + 0.32); sg.gain.linearRampToValueAtTime(0.18, t0 + 0.36); sg.gain.exponentialRampToValueAtTime(0.0005, t0 + 1.1); sh.connect(sg); sg.connect(out); sh.start(t0 + 0.32); sh.stop(t0 + 1.2);
+    } catch (e) {} }
+  const sndBtn = root.querySelector('.dz-snd');
+  const paintSnd = () => { sndBtn.textContent = sndOn() ? '🔔' : '🔕'; sndBtn.setAttribute('aria-label', sndOn() ? 'Turn sound off' : 'Turn sound on'); };
+  sndBtn.addEventListener('click', () => { store.set('dz-sound', sndOn() ? 'off' : 'on'); paintSnd(); if (sndOn()) chime(); }); paintSnd();
+  /* sleeping: when someone comes back to the site, Dearie is napping, and wakes up when they do something.
+     Also dozes off after a few quiet minutes. */
+  let sleptAt = 0, quietT = 0;
+  function sleep() { if (root.classList.contains('open') || tip.classList.contains('on') || root.classList.contains('gone')) return; root.classList.add('asleep'); sleptAt = Date.now(); if (look) look.style.transform = ''; }
+  function wake(byTap) { if (!root.classList.contains('asleep')) return false; root.classList.remove('asleep'); mood('wow', 900);
+    setTimeout(() => { mood('wave', 2200); if (!byTap && Date.now() - sleptAt > 2500) welcomeBack(); }, 900); return true; }
+  function welcomeBack() { const f = readForm(); const started = f && (f.name || '').trim();
+    once('welcomeback', () => say(started ? `Oh! You're back 😊💗 Your progress is saved, so you can pick up right where you left off.<br><button type="button" class="dz-act" data-go="start">Continue my page</button>` : 'Oh! You\'re back 😊💗 Tap me if you need anything!', { force: true, mood: 'wave', ms: 9000 })); }
+  const QUIET = 150000;
+  const stir = () => { clearTimeout(quietT); if (root.classList.contains('asleep') && Date.now() - sleptAt > 2200) wake(false); quietT = setTimeout(sleep, QUIET); };
+  ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((ev) => addEventListener(ev, stir, { passive: true }));
+  if (matchMedia('(pointer:fine)').matches) addEventListener('mousemove', () => { if (root.classList.contains('asleep') && Date.now() - sleptAt > 4000) stir(); }, { passive: true });
+  const lastVisit = +store.get('dz-visit') || 0; store.set('dz-visit', String(Date.now()));
+  const returning = lastVisit && Date.now() - lastVisit > 20 * 60e3 && !ss.get('dz-awake'); ss.set('dz-awake', '1');
+  if (returning) root.dataset.ret = '1';
+  if (returning && !calm) { sleep(); sleptAt = Date.now(); }
+  quietT = setTimeout(sleep, QUIET);
   /* hello on the home page, once per visit */
   let busy = false; document.addEventListener('focusin', (e) => { if (e.target.closest && e.target.closest('#f')) busy = true; });
-  setTimeout(() => !busy && once('hello', () => say('Hi! I\'m Dearie 💗 Making something for someone special? Tap me if you have any questions!', { force: true, mood: 'wave', ms: 9000 })), 7000);
+  setTimeout(() => !busy && !root.classList.contains('asleep') && !(+store.get('dz-visit') && returningVisit()) && once('hello', () => say('Hi! I\'m Dearie 💗 Making something for someone special? Tap me if you have any questions!', { force: true, mood: 'wave', ms: 9000 })), 7000);
 
+  function returningVisit() { return root.dataset.ret === '1'; }
   if (isHidden()) root.classList.add('gone');
   document.body.appendChild(root);
   window.Dearie = { say, mood, open: openChat, ask };
