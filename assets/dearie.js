@@ -229,6 +229,7 @@
     <path class="dz-heart" d="M60 40 C43 8 1 24 17 64 C27 88 50 100 60 110 C70 100 93 88 103 64 C119 24 77 8 60 40Z"/>
     <path class="dz-shine" d="M45 30 C35 26 25 34 27 44"/>
     <g class="dz-eyes"><g class="dz-open"><g class="dz-look"><circle class="dz-pupil" cx="48" cy="59" r="4.2"/><circle class="dz-pupil" cx="72" cy="59" r="4.2"/><circle class="dz-glint" cx="49.3" cy="57.6" r="1.4"/><circle class="dz-glint" cx="73.3" cy="57.6" r="1.4"/></g></g>
+    <g class="dz-star"><g transform="translate(48 58)"><path class="dz-se" d="M0 -9.5 C1.4 -2.2 2.2 -1.4 9.5 0 C2.2 1.4 1.4 2.2 0 9.5 C-1.4 2.2 -2.2 1.4 -9.5 0 C-2.2 -1.4 -1.4 -2.2 0 -9.5Z"/><circle class="dz-sg" cx="-2" cy="-2.5" r="1.5"/></g><g transform="translate(72 58)"><path class="dz-se dz-se2" d="M0 -9.5 C1.4 -2.2 2.2 -1.4 9.5 0 C2.2 1.4 1.4 2.2 0 9.5 C-1.4 2.2 -2.2 1.4 -9.5 0 C-2.2 -1.4 -1.4 -2.2 0 -9.5Z"/><circle class="dz-sg" cx="-2" cy="-2.5" r="1.5"/></g><g transform="translate(30 38)"><path class="dz-tw" style="animation-delay:0s;--s:1" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(60 30)"><path class="dz-tw" style="animation-delay:0.2s;--s:0.8" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(92 36)"><path class="dz-tw" style="animation-delay:0.1s;--s:1.1" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(22 62)"><path class="dz-tw" style="animation-delay:0.35s;--s:0.7" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(100 60)"><path class="dz-tw" style="animation-delay:0.28s;--s:0.9" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(42 46)"><path class="dz-tw" style="animation-delay:0.45s;--s:0.6" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(80 45)"><path class="dz-tw" style="animation-delay:0.55s;--s:0.65" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g></g>
     <g class="dz-shut"><path d="M43 58 Q48 63 53 58"/><path d="M67 58 Q72 63 77 58"/></g>
     <g class="dz-joy"><path d="M43 60 Q48 53 53 60"/><path d="M67 60 Q72 53 77 60"/></g></g>
     <ellipse class="dz-blush" cx="38" cy="68" rx="5.5" ry="3.2"/><ellipse class="dz-blush" cx="82" cy="68" rx="5.5" ry="3.2"/>
@@ -255,11 +256,12 @@
   .dz.asleep .dz-open,.dz.asleep .dz-joy,.dz.asleep .dz-o{display:none!important}.dz.asleep .dz-shut,.dz.asleep .dz-zz,.dz.asleep .dz-smile{display:inline!important}
   .dz.asleep .dz-body{animation:dzBreathe 3.6s ease-in-out infinite}.dz.asleep .dz-smile{transform:scale(.7);transform-origin:60px 72px}.dz.asleep .dz-heart{fill:#e07796}
   @keyframes dzBreathe{50%{transform:scale(1.035,.97)}}@keyframes dzZ{0%{opacity:0;transform:translate(0,6px)}30%{opacity:.9}100%{opacity:0;transform:translate(6px,-10px)}}
-  .dz.eyeglow .dz-open{display:inline!important}.dz.eyeglow .dz-joy{display:none!important}
-  .dz.eyeglow .dz-pupil{fill:#ff2f74;filter:drop-shadow(0 0 2.5px #ff8fb1) drop-shadow(0 0 6px #ffd1e0);transition:fill .15s}
-  .dz.eyeglow .dz-glint{transform-box:fill-box;transform-origin:center;animation:dzGlint .9s ease-in-out 2}
-  .dz.eyeglow .dz-btn{filter:drop-shadow(0 0 14px rgba(255,120,170,.75)) drop-shadow(0 8px 14px rgba(120,20,50,.28))}
-  @keyframes dzGlint{50%{transform:scale(2.1)}}
+  .dz-star{display:none}.dz.eyeglow .dz-star{display:inline}.dz.eyeglow .dz-open,.dz.eyeglow .dz-joy,.dz.eyeglow .dz-shut{display:none!important}
+  .dz-se{fill:#ffd84d;stroke:#b8325a;stroke-width:1.1;stroke-linejoin:round;transform-box:fill-box;transform-origin:center}.dz.eyeglow .dz-se{animation:dzStar .7s cubic-bezier(.3,1.6,.5,1) both,dzPulse .5s ease-in-out .7s 2 alternate}.dz.eyeglow .dz-se2{animation-delay:.06s,.76s}
+  .dz-tw{fill:#fff6c9;stroke:#f2a33a;stroke-width:.6;transform-box:fill-box;transform-origin:center;opacity:0}.dz.eyeglow .dz-tw{animation:dzTw .8s ease-in-out 2 both}.dz-sg{fill:#fff}
+  .dz.eyeglow .dz-smile{transform:scale(1.15);transform-origin:60px 70px}
+  @keyframes dzStar{0%{transform:scale(0) rotate(-120deg)}60%{transform:scale(1.25) rotate(12deg)}100%{transform:scale(1) rotate(0)}}@keyframes dzPulse{to{transform:scale(1.18) rotate(15deg)}}
+  @keyframes dzTw{0%,100%{opacity:0;transform:scale(.2) rotate(0)}45%{opacity:1;transform:scale(var(--s,1)) rotate(45deg)}60%{opacity:1}}
   .dz-snd{width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:16px;cursor:pointer;margin-left:auto;margin-right:6px}
   .dz-open{transform-origin:60px 59px;animation:dzBlink 5.5s infinite}
   .dz[data-mood=wave] .dz-ar{transform-origin:99px 64px;animation:dzWave .5s ease-in-out 4 alternate}
@@ -602,7 +604,7 @@
       if (Math.random() < 0.22) setTimeout(() => { root.classList.add('blink'); setTimeout(() => root.classList.remove('blink'), 120); }, 260); }
     setTimeout(blink, 2200 + Math.random() * 4200); }
   if (!calm) setTimeout(blink, 2500);
-  function eyeGlow() { root.classList.remove('eyeglow'); void root.offsetWidth; root.classList.add('eyeglow'); clearTimeout(eyeGlow.t); eyeGlow.t = setTimeout(() => root.classList.remove('eyeglow'), 1500); burst(6, ['✨', '💫', '✨']); }
+  function eyeGlow() { root.classList.remove('eyeglow'); void root.offsetWidth; root.classList.add('eyeglow'); clearTimeout(eyeGlow.t); eyeGlow.t = setTimeout(() => root.classList.remove('eyeglow'), 1900); burst(5, ['✨', '⭐', '✨']); }
   /* a soft magic chime (made in the browser, no file), only when they tap Dearie; can be turned off */
   let actx = null; const sndOn = () => store.get('dz-sound') !== 'off';
   function chime() { if (!sndOn()) return; try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume();
