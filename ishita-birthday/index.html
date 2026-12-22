@@ -268,7 +268,10 @@ footer{margin-top:64px;font-size:15px}footer a{color:#fff;padding:12px;display:i
     win:     t => { run([N.C6, N.E6, N.G6, N.C7], t, 0.09, 1.0, 0.24); run([N.E7, N.G7, N.E7, N.G7 * 1.335], t + 0.4, 0.06, 0.7, 0.14); shimmer(t + 0.35, 1.1, 0.1); },  // game won: a sparkle cascade
     wrong:   t => { bell(N.E5, t, 0.35, 0.18); bell(N.C5 * 0.95, t + 0.14, 0.5, 0.16); },                          // gentle "try again"
   };
+  /* this page: sound only on the header picture and the photos (both use the sparkle); everything else is silent */
+  const ONLY = ['sparkle'];
   function play(name) {
+    if (!ONLY.includes(name)) return;
     if (muted || performance.now() < holdUntil) return;
     const fn = SOUNDS[name]; if (!fn || !ensure()) return;
     const now = performance.now(); if (last[name] && now - last[name] < 45) return; last[name] = now;   // no machine-gun repeats
@@ -278,7 +281,7 @@ footer{margin-top:64px;font-size:15px}footer a{color:#fff;padding:12px;display:i
   addEventListener('pointerdown', e => {
     const el = e.target.closest && e.target.closest('[data-sfx], button, a.btn, [role="button"], summary, input[type="checkbox"], input[type="radio"]');
     if (!el || el.disabled) return;
-    const s = el.getAttribute('data-sfx') || 'tap';
+    const s = el.getAttribute('data-sfx') || 'none';
     if (s !== 'none') play(s);
   }, { passive: true });
 
