@@ -39,7 +39,7 @@ const IMG_MAX_BYTES = 6 * 1024 * 1024;
 const MUSIC_MAX_BYTES = 10 * 1024 * 1024;
 const REF_VIDEO_MAX_BYTES = 20 * 1024 * 1024;   // screen recordings of designs they like
 const REF_MAX = 6;                              // design references (screenshots / recordings)
-const VIDEO_ADDON = 100;                        // wedding invites: MP4 video invite, emailed with the link
+const VIDEO_ADDON = 199;                        // wedding invites: MP4 video invite, emailed with the link
 const SITE = 'https://fromdearest.tech';
 
 function priv_dir(): string { return dirname(__DIR__, 2) . '/private'; }
