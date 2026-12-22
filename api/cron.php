@@ -40,7 +40,12 @@ if (isset($_GET['journey_diag'])) {   // owner check: what happened to the form 
 }
 if (isset($_GET['stats_diag'])) {   // numbers only (no names, emails or phones), for a quick report
   header('Content-Type: application/json');
-  $since = 1797773400;   // launch: Sun 20 Dec 2026, 7 pm IST
+  echo json_encode(growth_snapshot(1797773400), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+  exit;
+}
+/* Numbers only (no names, emails or phones): traffic, form journeys and orders since $since.
+   Used by stats_diag and by the daily marketing snapshot the Instagram automation reads. */
+function growth_snapshot(int $since): array {
   $days = max(1, (int)ceil((time() - $since) / 86400) + 1);
   $st = stats_summary($days);
   $jr = journeys_list($days); $jrows = array_values(array_filter($jr['rows'] ?? $jr, fn($r) => is_array($r) && (int)($r['created'] ?? 0) >= $since));
@@ -54,9 +59,8 @@ if (isset($_GET['stats_diag'])) {   // numbers only (no names, emails or phones)
     $ord['paid']++; $ord['revenue'] += $r['revenue']; if (!empty($o['launch'])) $ord['launch_price']++;
     foreach (['occasion' => 'by_occasion', 'label' => 'by_status', 'ref_source' => 'by_source'] as $k => $t) { $v = (string)($r[$k] ?: '—'); $ord[$t][$v] = ($ord[$t][$v] ?? 0) + 1; }
   }
-  echo json_encode(['since' => date('c', $since), 'now' => date('c'), 'traffic' => ['totals' => $st['totals'] ?? null, 'daily' => $st['daily'] ?? null, 'sources' => $st['sources'] ?? null, 'pages' => array_slice($st['pages'] ?? [], 0, 12), 'devices' => $st['devices'] ?? null, 'countries' => $st['countries'] ?? null],
-    'form' => $js, 'orders' => $ord, 'launch_spots_left' => launch_left(), 'circle_members' => count(cupid_all())], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
-  exit;
+  return ['since' => date('c', $since), 'now' => date('c'), 'traffic' => ['totals' => $st['totals'] ?? null, 'daily' => $st['daily'] ?? null, 'sources' => $st['sources'] ?? null, 'pages' => array_slice($st['pages'] ?? [], 0, 12), 'devices' => $st['devices'] ?? null, 'countries' => $st['countries'] ?? null],
+    'form' => $js, 'orders' => $ord, 'launch_spots_left' => launch_left(), 'circle_members' => count(cupid_all())];
 }
 if (isset($_GET['mail_diag'])) {   // email check: alert list, how mail is sent, recent sends (addresses masked)
   echo 'alert emails: ' . implode(', ', array_map('mask_email', owner_emails())) . (owner_emails() ? '' : '(none!)') . "\n";
@@ -192,6 +196,17 @@ try {
     }
   }
 } catch (Throwable $e) { $log('cupid friday ERROR ' . $e->getMessage()); }
+/* Marketing: once a day after 8 am IST, push a numbers-only snapshot (last 7 days, and since launch) to the private
+   orders repo, for the weekly Instagram growth report. No names, emails or phones. */
+try {
+  $now = new DateTimeImmutable('now', new DateTimeZone('Asia/Kolkata')); $day = $now->format('Y-m-d'); $st = settings();
+  if ((int)$now->format('G') >= 8 && ($st['mkt_snap'] ?? '') !== $day) {
+    $st['mkt_snap'] = $day; save_settings($st);
+    $snap = ['date' => $day, 'last_7_days' => growth_snapshot(time() - 7 * 86400), 'since_launch' => growth_snapshot(1797773400)];
+    gh_commit(['marketing/stats/' . $day . '.json' => ['content' => json_encode($snap, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]], "Marketing snapshot $day");
+    $log("marketing snapshot $day pushed");
+  }
+} catch (Throwable $e) { $log('marketing snapshot ERROR ' . $e->getMessage()); }
 foreach ($GLOBALS['OWED_MAIL'] as $r) { try { send_pending_mails($r); } catch (Throwable $e) { $log("$r owed mail ERROR " . $e->getMessage()); } }
 try { journey_reminders($log); } catch (Throwable $e) { $log('reminders ERROR ' . $e->getMessage()); }
 $log('done');
