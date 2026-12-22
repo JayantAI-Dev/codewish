@@ -576,3 +576,45 @@ function admin_row(array $o): array {
     'revise_url'=>$paid ? revise_url($o) : null];
 }
 require_once __DIR__ . '/cupid.php';
+
+
+/* ---------- WhatsApp (Meta Cloud API) ----------
+   Sends the page link on WhatsApp next to the email, only to customers who ticked "send it on WhatsApp too".
+   Needs in private/secrets.php (entered by the owner): 'wa_token' (permanent access token), 'wa_phone_id'
+   (the WhatsApp phone number ID), and approved UTILITY templates named by 'wa_tpl_ready' (default dearest_page_ready)
+   and 'wa_tpl_change' (default dearest_change_ready), language 'wa_lang' (default en). Each template's body has
+   {{1}} customer's first name, {{2}} recipient's name, {{3}} the page link. Off until both keys are set.
+   Every send is logged (no token, last 4 digits of the number only) in private/wa.log. */
+function wa_enabled(): bool { return (string)cfg('wa_token', '') !== '' && (string)cfg('wa_phone_id', '') !== ''; }
+function wa_number(string $phone): string {
+  $d = preg_replace('/\D/', '', $phone);
+  if (strlen($d) === 11 && $d[0] === '0') $d = substr($d, 1);
+  if (strlen($d) === 10) $d = '91' . $d;          // Indian numbers typed without the country code
+  return (strlen($d) >= 11 && strlen($d) <= 15) ? $d : '';
+}
+function wa_log(string $line): void { @file_put_contents(priv_dir() . '/wa.log', date('c') . ' ' . $line . "\n", FILE_APPEND | LOCK_EX); }
+/* returns ['ok'=>bool, 'id'|'error'=>string] */
+function wa_template(string $phone, string $tpl, array $params, string $ref = ''): array {
+  if (!wa_enabled()) return ['ok' => false, 'error' => 'WhatsApp not set up'];
+  $to = wa_number($phone); if ($to === '') { wa_log("$ref skip: bad number"); return ['ok' => false, 'error' => 'bad number']; }
+  $body = ['messaging_product' => 'whatsapp', 'to' => $to, 'type' => 'template', 'template' => [
+    'name' => $tpl, 'language' => ['code' => (string)cfg('wa_lang', 'en')],
+    'components' => [['type' => 'body', 'parameters' => array_map(fn($v) => ['type' => 'text', 'text' => mb_substr(trim(preg_replace('/\s+/', ' ', (string)$v)), 0, 300)], $params)]]]];
+  $ch = curl_init('https://graph.facebook.com/' . cfg('wa_api_version', 'v21.0') . '/' . rawurlencode((string)cfg('wa_phone_id')) . '/messages');
+  curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15,
+    CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . cfg('wa_token'), 'Content-Type: application/json'],
+    CURLOPT_POSTFIELDS => json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]);
+  $res = curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); $err = curl_error($ch); curl_close($ch);
+  $j = json_decode((string)$res, true) ?: [];
+  $tail = '…' . substr($to, -4);
+  if ($code >= 200 && $code < 300 && !empty($j['messages'][0]['id'])) { wa_log("$ref $tpl to $tail sent"); return ['ok' => true, 'id' => $j['messages'][0]['id']]; }
+  $msg = $j['error']['message'] ?? ($err ?: "HTTP $code"); wa_log("$ref $tpl to $tail FAILED: " . mb_substr($msg, 0, 200));
+  return ['ok' => false, 'error' => $msg];
+}
+/* page ready / change live: only for customers who opted in; never blocks the email */
+function wa_ready(array &$o, string $kind = 'ready'): void {
+  if (empty($o['wa_optin']) || !wa_enabled()) return;
+  $tpl = $kind === 'change' ? (string)cfg('wa_tpl_change', 'dearest_change_ready') : (string)cfg('wa_tpl_ready', 'dearest_page_ready');
+  $r = wa_template((string)$o['phone'], $tpl, [first_name((string)$o['name']), (string)$o['recipient'], open_url($o)], (string)($o['ref'] ?? ''));
+  $o['wa'][] = ['at' => time(), 'kind' => $kind, 'ok' => $r['ok']] + ($r['ok'] ? [] : ['error' => mb_substr($r['error'], 0, 160)]);
+}

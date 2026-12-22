@@ -38,6 +38,13 @@ if (isset($_GET['journey_diag'])) {   // owner check: what happened to the form 
     $out['error_log'][basename(dirname($el)) . '/' . basename($el)] = array_map(fn($l) => preg_replace('/[^@\s]+@[^@\s]+/', '[email]', mb_substr($l, 0, 300)), $lines); }
   echo json_encode($out, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); exit;
 }
+if (isset($_GET['wa_diag'])) {   // owner check: is WhatsApp set up? with &to=<number>, sends one test template
+  header('Content-Type: application/json');
+  $out = ['enabled' => wa_enabled(), 'template_ready' => cfg('wa_tpl_ready', 'dearest_page_ready'), 'template_change' => cfg('wa_tpl_change', 'dearest_change_ready'), 'lang' => cfg('wa_lang', 'en')];
+  if (!empty($_GET['to'])) $out['test'] = wa_template((string)$_GET['to'], (string)cfg('wa_tpl_ready', 'dearest_page_ready'), ['Jayant', 'Golu', SITE . '/'], 'TEST');
+  $log = @file(priv_dir() . '/wa.log', FILE_IGNORE_NEW_LINES) ?: []; $out['recent'] = array_slice($log, -15);
+  echo json_encode($out, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); exit;
+}
 if (isset($_GET['stats_diag'])) {   // numbers only (no names, emails or phones), for a quick report
   header('Content-Type: application/json');
   echo json_encode(growth_snapshot(1797773400), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
@@ -151,7 +158,7 @@ foreach (glob(orders_dir() . '/*/order.json') ?: [] as $f) {
               unset($o['video']); $log("$ref video invite missing, delivering without it"); }
           }
           $o['status'] = 'delivered'; $o['delivered_at'] = time(); unset($o['needs_help']);   // the 2-hour change window starts now
-          mail_ready($o); save_order($o); $log("$ref delivered and emailed");
+          mail_ready($o); wa_ready($o); save_order($o); $log("$ref delivered and emailed" . (!empty($o['wa_optin']) ? (wa_enabled() ? ' + WhatsApp' : ' (WhatsApp not set up)') : ''));
           mail_owner_delivered($o);
           if (!empty($o['cupid']) && empty($o['cupid']['self']) && empty($o['emails']['cupid_earned']) && mail_cupid_earned($o)) { $o['emails']['cupid_earned'] = time(); save_order($o); }
         }
@@ -171,7 +178,7 @@ foreach (glob(orders_dir() . '/*/order.json') ?: [] as $f) {
             if (in_array($r['n'], $st['revisions_done'] ?? [], true) && page_live($o['slug'])) {
               if (!empty($st['video']) && is_file(dirname(__DIR__) . '/' . $o['slug'] . '/' . basename((string)$st['video']))) $o['video'] = basename((string)$st['video']);
               $o['revisions'][$i]['status'] = 'emailed'; $changed = true; $log("$ref revision {$r['n']} emailed");
-              mail_revision_live($o, $o['revisions'][$i]);
+              mail_revision_live($o, $o['revisions'][$i]); wa_ready($o, 'change');
             }
           }
         }
