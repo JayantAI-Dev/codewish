@@ -401,7 +401,7 @@
     sections: () => 'Pick <b>1 motion magic</b> first. It\'s the part everyone remembers! ✨ Not sure? I can choose the perfect ones for you.<br><button type="button" class="dz-act" data-go="pick">Pick for me ✨</button>',
     media: () => isWed() ? 'This step decides how your invite looks 💍 Describe your theme, and add screenshots or reels you love. Not sure how to describe it? I\'ll help.<br><button type="button" class="dz-act" data-fix="theme">Build my theme 🎨</button>' : 'No photos handy? Tick <b>"add later"</b>. We\'ll send a draft with illustrations first 📸',
     story: () => 'Write it like you\'d tell a friend. Short points and Hinglish are totally fine! Or let me ask you a few quick questions 💌<br><button type="button" class="dz-act" data-go="story-help">Write it with me ✍️</button>',
-    details: () => 'Almost done! Your link arrives by email, usually within 1 to 2 hours 💗',
+    details: () => 'Almost done! Your link arrives by email, usually within a few hours 💗',
     agree: () => { const b = brief(); return b && b.score < 85 ? meterHTML() : preflight(); },
   };
   /* moving on from a step that is still thin: one friendly nudge with a fix (once per step) */
