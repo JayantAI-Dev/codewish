@@ -66,6 +66,7 @@ $digits = preg_replace('/\D/', '', $phone);
 if (!preg_match('/^\+?[0-9\-\s()]{10,20}$/', $phone) || strlen($digits) < 10 || strlen($digits) > 15) fail('Please add a valid WhatsApp number.');
 if (!in_array($occasion, OCCASIONS, true)) fail('Please choose the occasion.');
 if ($occasion === 'Something else' && mb_strlen($occOther) < 2) fail('Please tell us the occasion.');
+if ($occasion === 'Congratulations' && mb_strlen($occOther) < 2) fail('Please tell us what you are celebrating.');
 if ($occasion !== WEDDING && mb_strlen($recipient) < 2) fail('Please tell us who the page is for.');
 $d = DateTime::createFromFormat('!Y-m-d', $needed);
 if (!$d || $d->format('Y-m-d') !== $needed || $needed < date('Y-m-d', time() - 86400) || $needed > date('Y-m-d', time() + 400 * 86400)) fail('Please choose the date you need it by.');
@@ -85,7 +86,7 @@ if ($slugIn !== '') {
   if (strlen($slug) < 3) fail('That page address is too short. Use at least 3 letters or numbers.');
   if (slug_taken($slug)) fail("fromdearest.tech/$slug is already taken. Please try another address.");
 } else {
-  $short = ['Birthday surprise'=>'birthday','Proposal'=>'proposal','Anniversary'=>'anniversary','Best friend'=>'bestie','Apology'=>'sorry','Farewell & thank you'=>'thank-you','Wedding invite'=>'wedding','Something else'=>''][$occasion];
+  $short = ['Birthday surprise'=>'birthday','Proposal'=>'proposal','Anniversary'=>'anniversary','Best friend'=>'bestie','Apology'=>'sorry','Farewell & thank you'=>'thank-you','Wedding invite'=>'wedding','Congratulations'=>'congrats','Something else'=>''][$occasion];
   if ($occasion === WEDDING) { $slug = free_slug($wedding['names'][0] . ' weds ' . $wedding['names'][1]); } else {
   $first = explode(' ', preg_replace('/^(my|our)\s+(best\s+friend|friend|love|wife|husband|girlfriend|boyfriend|mom|dad|sister|brother)[,\s]*/i', '', $recipient))[0] ?? $recipient;
   $slug = free_slug(trim(($first ?: $recipient) . ' ' . $short)); }

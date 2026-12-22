@@ -31,7 +31,8 @@ function open_url(array $o): string { return SITE . '/api/open.php?o=' . rawurle
 function ist_time(int $t): string { return (new DateTimeImmutable('@' . $t))->setTimezone(new DateTimeZone('Asia/Kolkata'))->format('g:i a, j M'); }
 const FREE_REVISIONS = 3;
 const SECTIONS = ["Photo gallery","Love letter","Memory timeline","Countdown","Background music","Mini game","Quiz about you two","Reasons I love you","Friends' wishes wall","Wave out the candles","Smile to reveal","Clap to pop","Run to unlock","Something else"];   // keep this order: photo fields are numbered by it
-const OCCASIONS = ["Birthday surprise","Proposal","Anniversary","Best friend","Apology","Farewell & thank you","Wedding invite","Something else"];
+const OCCASIONS = ["Birthday surprise","Proposal","Anniversary","Best friend","Apology","Farewell & thank you","Wedding invite","Congratulations","Something else"];
+const CONGRATS_FOR = ["Graduation / finishing studies","Great exam results","New job or promotion","Baby shower","New baby","New home","Engagement","Retirement","Big win or achievement"];
 const GALLERY = "Photo gallery";
 const GALLERY_MAX = 4;
 const IMG_MAX_BYTES = 6 * 1024 * 1024;
@@ -61,9 +62,9 @@ function json_out($data, int $code = 200): void {
 function fail(string $msg, int $code = 400): void { json_out(['ok' => false, 'error' => $msg], $code); }
 
 /* Starting price per occasion (includes 3 sections). LAUNCH prices apply to the first LAUNCH_SPOTS paid orders from LAUNCH_FROM. */
-const PRICE_REGULAR = ['Birthday surprise' => 199, 'Best friend' => 199, 'Apology' => 199, 'Farewell & thank you' => 199,
+const PRICE_REGULAR = ['Birthday surprise' => 199, 'Best friend' => 199, 'Apology' => 199, 'Farewell & thank you' => 199, 'Congratulations' => 199,
   'Anniversary' => 499, 'Proposal' => 499, 'Wedding invite' => 1499, 'Something else' => 299];
-const PRICE_LAUNCH = ['Birthday surprise' => 149, 'Best friend' => 149, 'Apology' => 149, 'Farewell & thank you' => 149,
+const PRICE_LAUNCH = ['Birthday surprise' => 149, 'Best friend' => 149, 'Apology' => 149, 'Farewell & thank you' => 149, 'Congratulations' => 149,
   'Anniversary' => 249, 'Proposal' => 249, 'Wedding invite' => 999, 'Something else' => 299];
 const PRICE_CAP = 1999;                 // no page costs more than this, however many sections
 const LAUNCH_SPOTS = 10;

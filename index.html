@@ -78,6 +78,7 @@ p{margin:0}a{color:inherit}
 
 .footmark{width:96px;height:auto;display:block;margin-bottom:14px}
 
+.cgChips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}.cgc{padding:8px 13px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:600 14px Figtree,system-ui,sans-serif;cursor:pointer}.cgc.on{background:#c8365f;border-color:#c8365f;color:#fff}
 /* iPhone fixes: date/time fields keep inside their box, ticks look the same in light and dark */
 input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;text-align:left}
 input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0}
@@ -903,7 +904,7 @@ textarea{min-height:120px;resize:vertical}
       <h3 class="fq" tabindex="-1">Lovely to meet you<span class="fnmc"></span>! What are we celebrating?</h3>
       <p class="fsub">Tap one to begin.</p>
       <div class="chips occs" id="occChips" role="radiogroup" aria-label="The occasion"></div>
-      <div id="otherWrap" hidden><label for="other">Tell us the occasion</label><input id="other" maxlength="120"></div>
+      <div id="otherWrap" hidden><label for="other" id="otherLbl">Tell us the occasion</label><div class="chips cgChips" id="cgChips" hidden></div><input id="other" maxlength="120"></div>
     </section>
     <section class="fstep" data-s="who">
       <h3 class="fq" tabindex="-1" id="fWhoQ">Who's the lucky one?</h3>
@@ -1104,7 +1105,8 @@ const OCC = [
   ["Apology","Say sorry properly, with a letter, memories and a way to forgive you.","apology"],
   ["Farewell & thank you","For a colleague, teacher or friend who is moving on.","farewell"],
   ["Wedding invite","Built for all your guests. Every function with venue, time and map, a countdown, RSVP on WhatsApp and your song. Add an MP4 video invite for ₹100.","wedding"],
-  ["Something else","Baby announcement, graduation, festival wishes. Just tell us.","mystery"]
+  ["Congratulations","Cheer someone on: finishing studies, great exam results, a new job, a baby shower, a new home or any big win.","congrats"],
+  ["Something else","Baby announcement, festival wishes, anything you can dream up. Just tell us.","mystery"]
 ];
 const SECS = ["Photo gallery","Love letter","Memory timeline","Countdown","Background music","Mini game","Quiz about you two","Reasons I love you","Friends' wishes wall","Wave out the candles","Smile to reveal","Clap to pop","Run to unlock","Something else"]; /* same order as api/lib.php */
 const FAQ = [
@@ -1207,8 +1209,8 @@ const files = {};            /* field name -> File (already resized) */
 const picked = () => [...document.querySelectorAll('input[name=sec]:checked')].map(i=>i.value);
 const isWed = () => document.querySelector('input[name=occ]:checked')?.value==='Wedding invite';
 /* prices come from the server (api/pricing.php); these are the same numbers, used until it answers */
-let PR={regular:{"Birthday surprise":199,"Best friend":199,"Apology":199,"Farewell & thank you":199,"Anniversary":499,"Proposal":499,"Wedding invite":1499,"Something else":299},
-  launch:{"Birthday surprise":149,"Best friend":149,"Apology":149,"Farewell & thank you":149,"Anniversary":249,"Proposal":249,"Wedding invite":999,"Something else":299},spots:10,left:null,active:true,cap:1999};
+let PR={regular:{"Birthday surprise":199,"Best friend":199,"Apology":199,"Farewell & thank you":199,"Congratulations":199,"Anniversary":499,"Proposal":499,"Wedding invite":1499,"Something else":299},
+  launch:{"Birthday surprise":149,"Best friend":149,"Apology":149,"Farewell & thank you":149,"Congratulations":149,"Anniversary":249,"Proposal":249,"Wedding invite":999,"Something else":299},spots:10,left:null,active:true,cap:1999};
 const occNow = () => document.querySelector('input[name=occ]:checked')?.value||'';
 const baseFor = (o,launch=PR.active) => (launch?PR.launch:PR.regular)[o] ?? Math.min(...Object.values(launch?PR.launch:PR.regular));
 const videoAdd = () => (occNow()==='Wedding invite'&&document.getElementById('wvideo')?.checked) ? (PR.video_addon||100) : 0;
@@ -1300,7 +1302,8 @@ f.addEventListener('change',async e=>{
 f.addEventListener('click',e=>{ const x=e.target.closest('.up .x'); if(!x)return; e.preventDefault(); delete files[x.closest('.up').dataset.f]; renderUps(); });
 
 /* occasion picks from cards */
-const otherToggle = () => { const v=document.querySelector('input[name=occ]:checked')?.value; $('otherWrap').hidden = v!=='Something else';
+const otherToggle = () => { const v=document.querySelector('input[name=occ]:checked')?.value, cg=v==='Congratulations'; $('otherWrap').hidden = v!=='Something else'&&!cg;
+  $('otherLbl').textContent=cg?'What are we celebrating? 🎉':'Tell us the occasion'; $('cgChips').hidden=!cg; $('other').placeholder=cg?'Pick one above or type it, e.g. Cleared CA finals':'e.g. Baby announcement, Diwali wishes'; if(cg) paintCg();
   const w=v==='Wedding invite'; $('wedWrap').hidden=!w; $('forWrap').hidden=w;
   const cd=[...document.querySelectorAll('input[name=sec]')].find(i=>i.value==='Countdown'); if(cd){ cd.closest('.chip').hidden=w; if(w&&cd.checked)cd.checked=false; }
   if(w&&!$('wevs').children.length) addWev(); if(typeof paint==='function') paint(); };
@@ -1312,6 +1315,10 @@ function addWev(v={}){ if($('wevs').children.length>=8) return;
   $('wevs').appendChild(d); $('wevAdd').hidden=$('wevs').children.length>=8; }
 const readWevs=()=>[...document.querySelectorAll('#wevs .wev')].map(d=>({name:d.querySelector('.wn').value.trim(),date:d.querySelector('.wd').value,time:d.querySelector('.wt').value,venue:d.querySelector('.wv').value.trim(),map:d.querySelector('.wm').value.trim()}));
 document.addEventListener('DOMContentLoaded',()=>{});
+const CG=[["🎓","Graduation / finishing studies"],["💯","Great exam results"],["💼","New job or promotion"],["🍼","Baby shower"],["👶","New baby"],["🏡","New home"],["💍","Engagement"],["🌅","Retirement"],["🏆","Big win or achievement"]];
+function paintCg(){ const box=$('cgChips'), cur=$('other').value.trim(); box.innerHTML=CG.map(([e,t])=>`<button type="button" class="cgc${cur===t?' on':''}" data-t="${esc(t)}">${e} ${esc(t)}</button>`).join(''); }
+$('cgChips').addEventListener('click',e=>{ const b=e.target.closest('.cgc'); if(!b) return; $('other').value=b.dataset.t; $('other').dispatchEvent(new Event('input',{bubbles:true})); paintCg(); save(); if(typeof readyCheck==='function') readyCheck(); });
+$('other').addEventListener('input',()=>{ if(!$('cgChips').hidden) document.querySelectorAll('#cgChips .cgc').forEach(b=>b.classList.toggle('on',b.dataset.t===$('other').value.trim())); });
 $('occChips').addEventListener('change',otherToggle);
 document.body.insertAdjacentHTML('beforeend','<datalist id="wevList">'+WEV_NAMES.map(n=>`<option value="${n}">`).join('')+'</datalist>');
 $('wevAdd').onclick=()=>{ addWev(); $('wevs').lastElementChild.querySelector('.wn').focus(); save(); };
@@ -1419,7 +1426,7 @@ f.addEventListener('submit',async e=>{
 /* ===== step-by-step form: one question at a time ===== */
 const STEPS=[...document.querySelectorAll('#fsteps .fstep')].map(el=>el.dataset.s);
 const STEP_NAME={name:'Your name',occasion:'The occasion',who:"Who it's for",sections:'Sections',media:'Photos & song',story:'Your story',details:'Your details',agree:'Review & pay'};
-const OCC_ICON={"Birthday surprise":"🎂","Proposal":"💍","Anniversary":"💞","Best friend":"🤝","Apology":"🥺","Farewell & thank you":"👋","Wedding invite":"💒","Something else":"✨"};
+const OCC_ICON={"Birthday surprise":"🎂","Proposal":"💍","Anniversary":"💞","Best friend":"🤝","Apology":"🥺","Farewell & thank you":"👋","Wedding invite":"💒","Congratulations":"🎉","Something else":"✨"};
 const VIBES=[["Fun and playful","🎈"],["Romantic","🌹"],["Emotional and heartfelt","🥹"],["Elegant and minimal","🤍"],["Surprise me","🎁"]];
 const SPARKS=[["💭","How we met"],["😂","Our inside joke"],["💖","What I love about them"],["🌟","A memory I'll never forget"],["✍️","Words I want them to read"]];
 let cur=0;
@@ -1442,7 +1449,7 @@ $('vibeChips').addEventListener('change',e=>{ $('vibe').value=e.target.value; sa
 syncVibe();
 /* occasion cards grouped by price, cheapest first; prices follow the live launch offer */
 function paintOcc(){
-  const OCC_ORDER=["Birthday surprise","Best friend","Apology","Farewell & thank you","Anniversary","Proposal","Wedding invite","Something else"];
+  const OCC_ORDER=["Birthday surprise","Best friend","Apology","Farewell & thank you","Congratulations","Anniversary","Proposal","Wedding invite","Something else"];
   const box=$('occChips'); box.querySelectorAll('.ogrp').forEach(g=>g.remove());
   const chips=[...box.querySelectorAll('.chip')], by=v=>chips.find(c=>c.querySelector('input').value===v);
   let last=null;
@@ -1481,7 +1488,7 @@ function problems(st,mark){
   const okUrl=u=>{ if(!u.trim())return true; try{ const x=new URL(/^https?:\/\//i.test(u.trim())?u.trim():'https://'+u.trim()); return /^https?:$/.test(x.protocol)&&/\.[a-z]{2,}$/i.test(x.hostname) }catch(e){ return false } };
   if(st==='name'){ need(d.name.trim().length>=2&&/\p{L}/u.test(d.name),'your name','name');
     if($('remindEarly').checked) need(/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(d.email.trim()),'a valid email for your reminder (or untick it)','emailEarly'); }
-  if(st==='occasion'){ need(!!d.occ,'the occasion'); if(d.occ==='Something else') need(d.other.trim().length>=2,'the occasion name','other'); }
+  if(st==='occasion'){ need(!!d.occ,'the occasion'); if(d.occ==='Something else') need(d.other.trim().length>=2,'the occasion name','other'); if(d.occ==='Congratulations') need(d.other.trim().length>=2,'what you are celebrating','other'); }
   if(st==='who'){
     if(d.occ==='Wedding invite'){
       need(d.wn1.trim().length>=2,"the bride / partner's name",'wn1'); need(d.wn2.trim().length>=2,"the groom / partner's name",'wn2');
@@ -1533,7 +1540,7 @@ function renderReview(){
   const LOOKS={photos:'Our photos',illustration:'Illustrated couple',motifs:'Traditional art, no people'};
   const media=(d.occ==='Wedding invite'&&d.wlook&&d.wlook!=='photos')?LOOKS[d.wlook]+(files.music?' + your song':''):d.mlater?'Adding them later. Your first draft comes with illustrations.':(photos||files.music)?[photos?`${photos} photo${photos>1?'s':''}`:'',files.music?'a song':''].filter(Boolean).join(' + '):'None added';
   const story=esc(d.msg.trim().slice(0,150))+(d.msg.trim().length>150?'…':'');
-  $('fRev').innerHTML=row(OCC_ICON[d.occ]||'🎉','Occasion',esc(d.occ==='Something else'?d.other:d.occ),'occasion')
+  $('fRev').innerHTML=row(OCC_ICON[d.occ]||'🎉','Occasion',esc(d.occ==='Something else'?d.other:d.occ==='Congratulations'?'Congratulations: '+d.other:d.occ),'occasion')
     +row('💝','For',`${who} · ${esc(d.vibe)}`,'who')
     +row('✨','Sections',`${n} · ${esc(d.secs.join(', '))}${d.secs.includes('Something else')&&d.secOther.trim()?`<br><small style="color:var(--mute)">Your idea: ${esc(d.secOther.trim().slice(0,120))}</small>`:''}`,'sections')
     +row('📸',d.occ==='Wedding invite'?'Look, photos & song':'Photos & song',(d.occ==='Wedding invite'&&d.wlook==='photos'?'Our photos · ':'')+media,'media')
@@ -2134,6 +2141,6 @@ function playLogo(svg,opt){const a=dearestLogo(svg,opt);if(RM){a.render(a.durati
  const ioF=new IntersectionObserver(es=>{if(es[0].isIntersecting){ioF.disconnect();fm.innerHTML='';playLogo(fm,{dark:true,id:'foot'})}},{threshold:.6});ioF.observe(fm)}
 }
 </script>
-<script src="/assets/dearie.js?v=12" defer></script>
+<script src="/assets/dearie.js?v=13" defer></script>
 </body>
 </html>
