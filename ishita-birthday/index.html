@@ -236,19 +236,37 @@ footer{margin-top:64px;font-size:15px}footer a{color:#fff;padding:12px;display:i
     g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     s.connect(fl); fl.connect(g); g.connect(master); s.start(t0); s.stop(t0 + dur + 0.05);
   }
-  const N = { C5: 523.25, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, E6: 1318.5, G6: 1568, C7: 2093 };
+  const N = { C5: 523.25, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, E6: 1318.5, G6: 1568, A6: 1760, C7: 2093, D7: 2349.3, E7: 2637, G7: 3136 };
+  /* magic: every sound is a little sparkle — soft bells that ring into a shimmering echo */
+  let echo = null;
+  function fx() {
+    if (echo) return echo;
+    const d = ctx.createDelay(1), fb = ctx.createGain(), wet = ctx.createGain(), lp = ctx.createBiquadFilter();
+    d.delayTime.value = 0.16; fb.gain.value = 0.42; wet.gain.value = 0.55; lp.type = 'lowpass'; lp.frequency.value = 5200;
+    d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(wet); wet.connect(master);
+    return (echo = d);
+  }
+  function bell(f, t0, dur, vol) {   // a glassy bell: two slightly detuned sines + a soft overtone, into the echo
+    [[1, vol], [1.0035, vol * 0.6], [2.76, vol * 0.18]].forEach(([m, v]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f * m, t0);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * (m > 2 ? 0.4 : 1));
+      o.connect(g); g.connect(master); g.connect(fx()); o.start(t0); o.stop(t0 + dur + 0.05);
+    });
+  }
+  function shimmer(t0, dur, vol) { noise(t0, dur, { vol, type: 'highpass', f: 6500, to: 11000 }); }
+  const run = (notes, t, gap, dur, vol) => notes.forEach((f, i) => bell(f, t + i * gap, dur, vol * (1 - i * 0.08)));
   const SOUNDS = {
-    tap:    t => tone(900, t, 0.06, { type: 'triangle', vol: 0.35, to: 1300 }),                       // buttons
-    tick:   t => tone(1800, t, 0.03, { type: 'square', vol: 0.08 }),                                 // small steps, toggles
-    pop:    t => { noise(t, 0.09, { vol: 0.7, f: 2200, to: 400, q: 0.8 }); tone(420, t, 0.12, { vol: 0.4, to: 140 }); },  // balloon, bubble
-    puff:   t => noise(t, 0.35, { vol: 0.55, type: 'lowpass', f: 1400, to: 200 }),                  // candle out, blow
-    whoosh: t => noise(t, 0.45, { vol: 1.4, f: 300, to: 3000, q: 1.2 }),                               // page turn, slide, open envelope
-    coin:   t => { tone(N.E6 * 0.75, t, 0.08, { type: 'square', vol: 0.2 }); tone(N.E6, t + 0.07, 0.22, { type: 'square', vol: 0.2 }); },  // point scored
-    win:    t => [N.C5, N.E5, N.G5, N.C6].forEach((f, i) => tone(f, t + i * 0.09, i === 3 ? 0.6 : 0.2, { type: 'triangle', vol: 0.45 })),  // game won
-    reveal: t => { [N.C6, N.E6, N.G6, N.C7].forEach((f, i) => tone(f, t + i * 0.07, 0.9, { vol: 0.22 })); noise(t, 0.8, { vol: 0.12, type: 'highpass', f: 6000 }); },  // secret unlocked
-    open:   t => { noise(t, 0.3, { vol: 0.3, f: 500, to: 2500, q: 1.5 }); tone(N.G5, t + 0.12, 0.5, { vol: 0.25 }); tone(N.C6, t + 0.2, 0.7, { vol: 0.25 }); },  // tap-to-open intro
-    sparkle: t => { [N.G6, N.C7, N.E6 * 2, N.G6 * 2].forEach((f, i) => tone(f, t + i * 0.055, 0.5 - i * 0.05, { vol: 0.16 - i * 0.02 })); noise(t + 0.03, 0.55, { vol: 0.1, type: 'highpass', f: 7000 }); },  // photo flip twinkle
-    wrong:  t => { tone(330, t, 0.16, { type: 'triangle', vol: 0.35 }); tone(247, t + 0.13, 0.28, { type: 'triangle', vol: 0.35 }); },  // gentle "try again"
+    sparkle: t => { run([N.G6, N.C7, N.E7, N.G7], t, 0.055, 0.7, 0.2); shimmer(t + 0.02, 0.6, 0.09); },          // photos, magic moments
+    tap:     t => { run([N.E7, N.G7], t, 0.045, 0.35, 0.13); shimmer(t, 0.25, 0.05); },                           // every button: a tiny twinkle
+    tick:    t => bell(N.G7, t, 0.18, 0.07),                                                                       // small steps
+    pop:     t => { run([N.C7, N.G7, N.E7], t, 0.04, 0.4, 0.17); shimmer(t, 0.3, 0.08); },                         // balloons, confetti taps
+    puff:    t => { noise(t, 0.3, { vol: 0.35, type: 'lowpass', f: 1400, to: 200 }); run([N.G7, N.E7, N.C7, N.G6], t + 0.12, 0.06, 0.6, 0.15); },  // candle out, then twinkles
+    whoosh:  t => { noise(t, 0.4, { vol: 0.25, f: 1200, to: 6000, q: 0.8 }); run([N.C7, N.E7, N.G7], t + 0.15, 0.05, 0.5, 0.15); },
+    coin:    t => { run([N.E7, N.A6 * 2], t, 0.07, 0.45, 0.2); shimmer(t + 0.05, 0.3, 0.06); },                   // point scored
+    open:    t => { noise(t, 0.4, { vol: 0.2, f: 800, to: 5000, q: 1 }); run([N.C6, N.E6, N.G6, N.C7, N.E7], t + 0.1, 0.07, 0.9, 0.2); shimmer(t + 0.2, 0.9, 0.08); },  // tap-to-open intro
+    reveal:  t => { run([N.C6, N.E6, N.G6, N.C7, N.E7, N.G7], t, 0.07, 1.2, 0.22); shimmer(t, 1.2, 0.1); },       // secret unlocked
+    win:     t => { run([N.C6, N.E6, N.G6, N.C7], t, 0.09, 1.0, 0.24); run([N.E7, N.G7, N.E7, N.G7 * 1.335], t + 0.4, 0.06, 0.7, 0.14); shimmer(t + 0.35, 1.1, 0.1); },  // game won: a sparkle cascade
+    wrong:   t => { bell(N.E5, t, 0.35, 0.18); bell(N.C5 * 0.95, t + 0.14, 0.5, 0.16); },                          // gentle "try again"
   };
   function play(name) {
     if (muted || performance.now() < holdUntil) return;
