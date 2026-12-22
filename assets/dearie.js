@@ -412,6 +412,108 @@
       if (miss.length && !ss.get('dz-nudge-' + left)) { ss.set('dz-nudge-' + left, '1'); const it = miss.sort((a, c) => c.weight - a.weight)[0];
         setTimeout(() => say(`Quick tip before you go on 💡 ${esc(it.tip)}<br>${fixBtn(it)}`, { force: true, mood: 'think', moodMs: 1800, ms: 12000 }), 700); return; } }
   });
+  /* ---------- live coach: Dearie reads along as they type the theme or story and suggests what to add ---------- */
+  const STYLES = [
+    { id: 'south', re: /south ?indian|tamil|telugu|kerala|malayal|kannad|temple|kanjeevaram|kanchi|chettinad|andhra|madras/i, name: 'South Indian temple style 🛕',
+      Motifs: ['Jasmine (mallige) strings', 'Banana leaves', 'Mango leaf torans', 'Temple bells', 'Brass lamps (kuthuvilakku)', 'Kolam borders', 'Gopuram arches', 'Lotus', 'Kanjeevaram silk borders'],
+      Colours: ['Temple gold & maroon', 'Kanjeevaram red & gold', 'Mango yellow & green', 'Ivory & gold'],
+      Fonts: ['Tamil script for the names', 'Telugu script for the names', 'Kannada script for the names', 'Malayalam script for the names', 'Elegant gold serif'],
+      Animations: ['Temple doors opening', 'Brass lamps lighting up one by one', 'Jasmine petals falling', 'Bells gently swaying', 'Kolam drawing itself'] },
+    { id: 'raj', re: /rajasthan|royal|palace|jaipur|udaipur|rajput|haveli|jharokh|maharaj/i, name: 'Royal Rajasthani style 👑',
+      Motifs: ['Palace arches & jharokhas', 'Peacocks', 'Elephants', 'Marigold garlands', 'Diyas', 'Mirror work', 'Chandeliers'],
+      Colours: ['Maroon & gold', 'Royal red & gold', 'Pink city pink & gold', 'Emerald & gold'], Fonts: ['Hindi calligraphy for the names', 'Elegant gold script', 'Classic serif'],
+      Animations: ['Palace doors opening', 'Curtains drawing back', 'Petals showering', 'Diyas lighting up', 'Peacock feathers unfolding'] },
+    { id: 'bengali', re: /bengal|bangla|kolkata|alpana|shola|shubho/i, name: 'Bengali style 🐟',
+      Motifs: ['Alpana patterns', 'Shola crowns (topor)', 'Red & white sarees', 'Conch shells', 'Rajnigandha flowers', 'Terracotta art'],
+      Colours: ['Red & white', 'Red & gold', 'Ivory & red'], Fonts: ['Bengali script for the names', 'Elegant serif'], Animations: ['Alpana drawing itself', 'Petals falling', 'Lamps lighting up'] },
+    { id: 'punjabi', re: /punjab|sikh|anand karaj|phulkari|gurdwara|lohri/i, name: 'Punjabi style 🌾',
+      Motifs: ['Phulkari embroidery', 'Kaleeras', 'Dhol', 'Mustard fields', 'Marigolds'], Colours: ['Phulkari pink & orange', 'Mustard yellow & green', 'Red & gold'],
+      Fonts: ['Gurmukhi script for the names', 'Bold festive fonts'], Animations: ['Dhol beats with confetti', 'Phulkari pattern unfolding', 'Petals showering'] },
+    { id: 'marathi', re: /marath|maharashtr|paithani|nauvari|mundavalya/i, name: 'Maharashtrian style 🌼',
+      Motifs: ['Paithani peacocks', 'Mundavalya', 'Rangoli', 'Banana leaves', 'Marigolds'], Colours: ['Paithani green & purple', 'Yellow & green', 'Maroon & gold'],
+      Fonts: ['Marathi (Devanagari) script for the names', 'Elegant serif'], Animations: ['Rangoli drawing itself', 'Petals falling', 'Lamps lighting up'] },
+    { id: 'guj', re: /gujarat|garba|kutch|bandhani|navratri|dandiya/i, name: 'Gujarati style 🪔',
+      Motifs: ['Bandhani patterns', 'Kutch mirror work', 'Dandiya sticks', 'Torans', 'Elephants'], Colours: ['Bandhani red & yellow', 'Pink & orange', 'Maroon & gold'],
+      Fonts: ['Gujarati script for the names', 'Bold festive fonts'], Animations: ['Garba dancers swirling', 'Mirror sparkles', 'Petals falling'] },
+    { id: 'church', re: /church|christian|white wedding|catholic|chapel|gown/i, name: 'Classic white wedding style 💒',
+      Motifs: ['White roses', 'Lilies', 'Church arches', 'Doves', 'Lace', 'Candles'], Colours: ['White & gold', 'Ivory & sage', 'Blush & white'],
+      Fonts: ['Elegant script', 'Classic serif'], Animations: ['Doves flying', 'Bells ringing', 'Petals falling', 'Candles flickering'] },
+    { id: 'nikah', re: /nikah|walima|islamic|mughal|arabic|urdu/i, name: 'Mughal style 🌙',
+      Motifs: ['Mughal arches', 'Lanterns', 'Crescent moon', 'Jaali patterns', 'Roses'], Colours: ['Emerald & gold', 'Ivory & gold', 'Deep blue & gold'],
+      Fonts: ['Urdu calligraphy for the names', 'Elegant script'], Animations: ['Lanterns glowing', 'Jaali pattern revealing', 'Stars twinkling'] },
+    { id: 'beach', re: /beach|goa|seaside|ocean|island/i, name: 'Beach style 🌊',
+      Motifs: ['Seashells', 'Palm leaves', 'Waves', 'Sunset', 'Fairy lights'], Colours: ['Sea blue & sand', 'Coral & white', 'Sunset orange & pink'],
+      Fonts: ['Breezy handwritten', 'Modern clean'], Animations: ['Waves rolling', 'Sunset fading in', 'Bubbles rising'] },
+  ];
+  const ASPECT = {
+    Colours: /\b(red|maroon|gold|golden|pink|blue|green|yellow|ivory|white|black|purple|lavender|peach|mint|orange|silver|beige|cream|teal|emerald|pastel|rose ?gold|colou?rs?|sage|coral|navy|magenta)\b/i,
+    Motifs: /flower|floral|marigold|rose|jasmine|mallige|lotus|peacock|elephant|arch|lamp|diya|bell|lea(f|ves)|kolam|rangoli|alpana|mandala|heart|star|balloon|butterfl|moon|polaroid|confetti|doodle|paisley|mehendi|mehndi|motif|lantern|garland|toran|shell|palm|candle|dove/i,
+    Fonts: /font|script|calligraph|typograph|serif|handwrit|lettering/i,
+    Animations: /petals? fall|doors? open|light(ing)? up|unfold|drawing itself|curtain|shower|sway|flying|glow|twinkl|confetti burst|fireworks/i,
+  };
+  const ANIM_ANY = ['Petals falling', 'Doors opening to reveal the names', 'Lamps lighting up one by one', 'Fireworks at the end', 'Names writing themselves in gold'];
+  const ANIM_FUN = ['Hearts floating up', 'Confetti burst', 'Envelope opening', 'Balloons rising', 'Polaroids dropping in'];
+  const coachCSS = `.dz-coach{display:flex;gap:10px;margin:10px 0 4px;padding:12px 12px 10px;border-radius:16px;border:1.5px dashed rgba(232,90,130,.55);background:rgba(243,155,180,.12);font:14.5px/1.5 Figtree,system-ui,sans-serif;animation:dzIn .35s ease both}
+  .dz-coach[hidden]{display:none}.dz-coach .dz-cf{flex:0 0 34px;height:33px}.dz-coach .dz-cb{flex:1;min-width:0}.dz-coach b{font-weight:700}
+  .dz-coach .dz-cg{margin-top:8px}.dz-coach .dz-cg small{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;opacity:.7;margin-bottom:4px}
+  .dz-coach .dz-cc{display:inline-block;margin:0 5px 6px 0;padding:5px 10px;border-radius:999px;border:1.5px solid rgba(232,90,130,.6);background:transparent;color:inherit;font:inherit;font-size:13.5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .dz-coach .dz-cc.on{background:#c8365f;border-color:#c8365f;color:#fff}.dz-coach .dz-cc.on::before{content:'✓ '}
+  .dz-coach .dz-cx{float:right;border:0;background:none;color:inherit;opacity:.6;font-size:18px;line-height:1;cursor:pointer;padding:0 0 4px 8px}
+  @keyframes dzIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}`;
+  { const st = document.createElement('style'); st.textContent = coachCSS; document.head.appendChild(st); }
+  const miniFace = face.replace('class="dz-svg"', 'class="dz-svg" style="filter:none;width:34px;height:33px"');
+  function coachBox(field) { let box = field.parentNode.querySelector(':scope > .dz-coach[data-for="' + field.id + '"]');
+    if (!box) { box = document.createElement('div'); box.className = 'dz-coach'; box.dataset.for = field.id; box.hidden = true; box.setAttribute('aria-live', 'polite'); field.insertAdjacentElement('afterend', box);
+      box.addEventListener('click', (e) => { const x = e.target.closest('.dz-cx'); if (x) { box.hidden = true; box.dataset.closed = '1'; return; }
+        const c = e.target.closest('.dz-cc'); if (!c || c.classList.contains('on')) return; c.classList.add('on'); addTo(field, c.dataset.add, c.dataset.mode); }); }
+    return box; }
+  let silent = false;
+  function addTo(field, text, mode) { silent = true;
+    if (mode === 'line') { field.value = field.value.replace(/\s+$/, '') + (field.value.trim() ? '\n' : '') + text; field.dispatchEvent(new Event('input', { bubbles: true })); field.focus(); try { field.setSelectionRange(field.value.length, field.value.length); } catch (e) {} }
+    else { const v = field.value.trim().replace(/[.,;]$/, ''); field.value = (v ? v + ', ' : '') + text.charAt(0).toLowerCase() + text.slice(1); field.dispatchEvent(new Event('input', { bubbles: true })); }
+    silent = false; glow(field); mood('cheer', 1400); if (D()) D().setField('#' + field.id, field.value); }
+  const chipsOf = (title, list, have) => { const L = list.filter((x) => !have.src.toLowerCase().includes(x.toLowerCase().replace(/ \(.*\)/, ''))).slice(0, 5); return L.length ? `<div class="dz-cg"><small>${title}</small>${L.map((x) => `<button type="button" class="dz-cc" data-add="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''; };
+  function coachTheme(field) {
+    const t = field.value.trim(), box = coachBox(field); if (t.length < 6 || box.dataset.closed) { box.hidden = true; return; }
+    const st = STYLES.find((x) => x.re.test(t)), wed = isWed(), base = wed ? THEME.wed : THEME.any;
+    const has = Object.fromEntries(Object.entries(ASPECT).map(([k, re]) => [k, re.test(t)]));
+    const wantsAnim = /animat|motion|moving|effect/i.test(t);
+    const sig = (st ? st.id : '-') + Object.values(has).map(Number).join('') + (wantsAnim ? 'a' : '') + (t.length >= 40 ? 'L' : '');
+    if (box.dataset.sig === sig && !box.hidden) return; box.dataset.sig = sig;
+    const seen = []; if (has.Colours) seen.push((t.match(ASPECT.Colours) || [])[0].toLowerCase()); if (has.Motifs) seen.push((t.match(ASPECT.Motifs) || [])[0].toLowerCase().replace(/^flower$/, 'flowers'));
+    let head = st ? `Love it! I can picture a <b>${st.name}</b>${seen.length ? ' with ' + esc(seen.join(' and ')) : ''}.` : seen.length ? `Nice, <b>${esc(seen.join(' and '))}</b> noted 💗` : 'Lovely start 💗';
+    const src = { test: true, src: t }; const groups = [];
+    const pack = st || base;
+    if (wantsAnim || !has.Animations) groups.push(['Which animations? ✨', st ? st.Animations : wed ? ANIM_ANY : ANIM_FUN]);
+    groups.push([has.Motifs ? (st ? 'More ' + st.name.replace(/ style.*$/, '') + ' details' : 'More details') : 'Motifs', pack.Motifs]);
+    if (!has.Colours) groups.push(['Colours', pack.Colours]);
+    if (!has.Fonts) groups.push(['Fonts', pack.Fonts]);
+    const body = groups.slice(0, 3).map(([g, l]) => chipsOf(g, l, src)).join('');
+    const ask = wantsAnim && !has.Animations ? ' Tell us <b>which animations</b> you imagine, so we get it right:' : ' Tap anything below to add it, so the designer gets every detail:';
+    box.innerHTML = `<span class="dz-cf">${miniFace}</span><div class="dz-cb"><button type="button" class="dz-cx" aria-label="Hide suggestions">×</button>${head}${body ? ask + body : ' This is a great brief!'}</div>`;
+    box.hidden = false; mood('happy', 1600);
+  }
+  const STORY_ADD = [
+    [/\bmet\b|first saw|first time|college|school|office|class|instagram|tinder|bumble|hinge|introduced/i, 'How we met: ', 'How you met'],
+    [/remember|trip|that day|first date|when we|once|night|holiday/i, 'A memory I never forget: ', 'A favourite memory'],
+    [/joke|😂|🤣|funny|nickname|call (her|him|me)|teases?|steal/i, 'Our inside joke: ', 'An inside joke or nickname'],
+    [/(she|he) (is|always)|love (how|that|the way)|kind|caring|smile|laugh/i, 'What I love about them: ', 'What you love about them'],
+    [/want (her|him|them)|wish|promise|thank|sorry|forever|always be/i, 'What I want them to feel: ', 'What you want to tell them'],
+  ];
+  function coachStory(field) {
+    const t = field.value.trim(), box = coachBox(field); if (t.length < 15 || box.dataset.closed) { box.hidden = true; return; }
+    const miss = STORY_ADD.filter(([re]) => !re.test(t)); const sig = miss.map((m) => m[2]).join('|') + (t.length >= 200 ? 'L' : '');
+    if (box.dataset.sig === sig && !box.hidden) return; box.dataset.sig = sig;
+    if (!miss.length) { box.innerHTML = `<span class="dz-cf">${miniFace}</span><div class="dz-cb"><button type="button" class="dz-cx" aria-label="Hide">×</button>This is beautiful 🥹 It has everything we need to make it feel personal.</div>`; box.hidden = false; mood('cheer', 1600); return; }
+    box.innerHTML = `<span class="dz-cf">${miniFace}</span><div class="dz-cb"><button type="button" class="dz-cx" aria-label="Hide suggestions">×</button>${t.length < 200 ? 'Nice start! ✍️' : 'Lovely 💗'} The best pages have little real details. Tap one to add a line, then finish it in your words (Hinglish is fine):<div class="dz-cg">${miss.slice(0, 4).map(([, add, label]) => `<button type="button" class="dz-cc" data-mode="line" data-add="${esc(add)}">+ ${esc(label)}</button>`).join('')}</div></div>`;
+    box.hidden = false; mood('happy', 1600);
+  }
+  const COACH = { inspoNote: coachTheme, msg: coachStory };
+  const coachT = {};
+  document.addEventListener('input', (e) => { const el = e.target; if (!el || !COACH[el.id] || silent) return;
+    tip.classList.remove('on'); if (root.dataset.mood === 'idle') mood('think', 1500); clearTimeout(coachT[el.id]); coachT[el.id] = setTimeout(() => COACH[el.id](el), 1300); }, true);
+  /* show suggestions for text that is already there (restored drafts) when they reach the field */
+  document.addEventListener('focusin', (e) => { const el = e.target; if (el && COACH[el.id] && el.value.trim()) setTimeout(() => COACH[el.id](el), 400); });
   /* about to describe a theme with an empty box: offer the builder */
   document.addEventListener('focusin', (e) => { if (e.target && e.target.id === 'inspoNote' && !e.target.value.trim()) once('themefocus', () => say('Not sure how to describe it? Tap what you like and I\'ll write it for you 🎨<br><button type="button" class="dz-act" data-fix="theme">Build my theme 🎨</button>', { force: true, mood: 'happy', ms: 10000 })); });
   document.addEventListener('dearest:step', (e) => { const s = e.detail && e.detail.step; if (TIPS[s]) once('tip-' + s, () => say(TIPS[s](), { force: true, mood: s === 'agree' ? 'cheer' : 'happy', ms: s === 'agree' ? 11000 : (s === 'sections' || s === 'story') ? 12000 : 8000 })); armIdle(); });
