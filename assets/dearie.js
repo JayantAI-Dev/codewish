@@ -35,6 +35,7 @@
     { id: 'launch', q: 'Is there an offer?', k: ['offer', 'discount', 'launch', 'deal', 'coupon', 'sale', 'special'], a: () => { const p = P(); return p && p.active ? `Yes! Our first customers get launch prices, and <b>${p.left} spot${p.left === 1 ? '' : 's'}</b> are left. Birthdays from <b>${inr(price('Birthday surprise'))}</b> instead of ${inr(reg('Birthday surprise'))}. ${go('start')}` : 'The launch offer has ended, but every page still includes 3 sections, photos, your song and 3 rounds of changes. And if a friend shares their Dearest Circle code with you, they earn a little thank-you 💗'; } },
     { id: 'time', q: 'How fast will I get it?', k: ['fast', 'time', 'kab', 'when', 'deliver', 'delivery', 'milega', 'ready', 'quick', 'hours', 'tonight', 'today', 'urgent', 'der', 'jaldi', 'soon'], a: () => 'Your page link arrives by email <b>within 4 hours</b> of paying, day or night, and usually in 1 to 2 hours. If it ever takes longer than 24 hours, you get a full refund.' },
     { id: 'how', q: 'How does it work?', k: ['how', 'work', 'works', 'process', 'steps', 'kaise', 'order', 'procedure', 'how does'], a: () => 'It takes about 3 minutes:<ol><li>Answer a few simple questions (who it\'s for, your story, photos).</li><li>Pay securely.</li><li>Get your page link by email, ready to send on WhatsApp.</li></ol>No writing skills needed, just tell us in your own words. ' + go('start') },
+    { id: 'make', q: 'Help me make a page ✨', k: [], a: () => '' },
     { id: 'what', q: 'What is Dearest?', k: ['what', 'dearest', 'kya', 'about', 'website', 'idea', 'exactly', 'explain'], a: () => 'Dearest turns your wishes into a <b>personal website</b> made just for the person you love: their photos, your song, a letter, little games and a surprise. You send them one link instead of the usual "HBD" message 💌' },
     { id: 'motion', q: 'What is motion magic?', k: ['motion', 'magic', 'camera', 'wave', 'smile', 'clap', 'run', 'candles', 'mic', 'microphone', 'balloon', 'reveal', 'unlock'], a: () => 'Motion magic is our signature ✨ The page reacts to them: they <b>wave</b> to blow out the candles, <b>smile</b> to reveal a surprise, <b>clap</b> to pop balloons or <b>run on the spot</b> to unlock a letter. It uses the phone\'s camera or mic for that moment only, fully on the phone: nothing is recorded or sent anywhere.' },
     { id: 'photos', q: 'Do I need photos?', k: ['photo', 'photos', 'pic', 'pics', 'picture', 'pictures', 'image', 'images', 'later', 'tasveer', 'selfie'], a: () => 'Photos make it feel like yours, but you can <b>add them later</b>. Tick "I\'ll add photos & song later" and we\'ll send a first draft with lovely illustrations, plus a button to add your photos and song whenever you\'re ready (up to 7 days after delivery, free).' },
@@ -60,7 +61,7 @@
     { id: 'hi', q: '', k: ['hi', 'hello', 'hey', 'namaste', 'hii', 'heyy', 'yo', 'sup'], a: () => 'Hi there! 💗 I\'m Dearie, Dearest\'s little helper. Ask me anything about making a page, or tap a question below.' },
     { id: 'thanks', q: '', k: ['thanks', 'thank you', 'thankyou', 'thx', 'shukriya', 'dhanyavad', 'great', 'cool', 'nice', 'awesome', 'ok', 'okay'], a: () => 'Anytime! 💗 I\'m right here if you need me.' },
   ];
-  const SUGGEST = ['price', 'time', 'contact', 'motion', 'storyhelp', 'theme', 'brief', 'pick', 'photos', 'wedding', 'examples'];
+  const SUGGEST = ['make', 'price', 'time', 'contact', 'motion', 'storyhelp', 'theme', 'brief', 'pick', 'photos', 'wedding', 'examples'];
   const GENERIC = new Set(['what', 'how', 'see', 'show', 'code', 'money', 'date', '12', 'share', 'data', 'play', 'when', 'time', 'kya', 'about', 'help', 'order', 'stay', 'ok', 'okay', 'sections', 'nice', 'great', 'cool', 'idea', 'early']);
   const norm = (s) => ' ' + s.toLowerCase().replace(/[^a-z0-9₹\u0900-\u097f\s]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
   function answer(text) {
@@ -172,11 +173,14 @@
   const COLORS = ['Red', 'Pink', 'Yellow', 'Green', 'Blue', 'Ivory', 'Gold', 'Maroon', 'Peach', 'Lavender'];
   let flow = null;   // a short guided pick in the chat: [{ q, chips:[[label,value]], type?, done(value) }]
   function runFlow(steps, intro) { if (!root.classList.contains('open')) openChat(); flow = { steps, i: 0 }; if (intro) addMsg(intro, 'bot'); flowAsk(); }
-  function flowAsk() { const st = flow.steps[flow.i]; addMsg(st.q, 'bot');
+  function flowAsk() { while (flow.steps[flow.i] && flow.steps[flow.i].skip && flow.steps[flow.i].skip()) flow.i++;
+    if (flow.i >= flow.steps.length) { flow.i--; flowPick('__skip', ''); return; }
+    const st = flow.steps[flow.i]; addMsg(st.q, 'bot');
     chips.innerHTML = (st.chips || []).map(([l, v]) => `<button type="button" data-flow="${esc(v)}">${esc(l)}</button>`).join('') + '<button type="button" data-flow="__skip">Skip</button>';
     input.placeholder = st.type ? st.type : 'Or type your own…'; if (st.type && matchMedia('(pointer:fine)').matches) input.focus(); }
-  function flowPick(v, label) { const st = flow.steps[flow.i]; addMsg(esc(label || v), 'me'); if (v !== '__skip') st.done(v); flow.i++;
+  function flowPick(v, label) { const st = flow.steps[flow.i]; if (label !== '') addMsg(esc(label || v), 'me'); if (v !== '__skip') st.done(v); flow.i++;
     if (flow.i < flow.steps.length) setTimeout(flowAsk, calm ? 50 : 300);
+    else if (flow.onEnd) { const fn = flow.onEnd; flow = null; input.placeholder = 'Ask me anything…'; paintChips(SUGGEST); fn(); }
     else { const end = flow.end; flow = null; input.placeholder = 'Ask me anything…'; paintChips(SUGGEST); addMsg(magic(end || 'Done! ✨ All fixed for you.') + ' ' + goBtn('agree', 'Back to my review'), 'bot'); } }
   const AUTO = {
     later: () => { D().setLater(); glow('#mlaterBox'); return magic('Done! ✨ I ticked "add photos & song later". We\'ll start with illustrations and email you a button to add photos whenever you like.'); },
@@ -285,6 +289,7 @@
   .dz-tip.on{opacity:1;transform:none;pointer-events:auto}
   .dz-tip .dz-x{position:absolute;top:6px;right:6px;width:26px;height:26px;border:0;border-radius:50%;background:#fbeef2;color:#7a1030;cursor:pointer;font-size:15px;line-height:1}
   .dz-tip .dz-act{margin-top:8px}
+  html.dz-noscroll,html.dz-noscroll body{overflow:hidden!important;overscroll-behavior:none}
   .dz-foot .dz-person{margin:0 4px;padding:3px 9px;font-size:12px;background:none;color:#a3174a;border:1.5px solid #f1c0cd;text-decoration:none}
   .dz-help{display:grid;gap:8px;margin:0}.dz-help span{font-size:13px;color:#6b4a55}.dz-help input,.dz-help textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid #f1c0cd;border-radius:12px;background:#fff;color:#2a0d18;font:15px/1.4 Figtree,system-ui,sans-serif;min-height:0;resize:vertical}.dz-help input:focus,.dz-help textarea:focus{outline:2px solid #c8365f;outline-offset:1px}.dz-help .dz-act{justify-self:start;margin:2px 0 0}.dz-help .dz-act:disabled{opacity:.7}.dz-herr{font-style:normal;font-size:13px;color:#b3123f}.dz-herr:empty{display:none}.dz-hp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0}
   .dz-act{display:inline-flex;align-items:center;gap:6px;margin:8px 6px 0 0;padding:8px 13px;border-radius:99px;border:0;background:#c8365f;color:#fff;font:700 13.5px Figtree,system-ui,sans-serif;cursor:pointer}
@@ -367,13 +372,35 @@
       else { lastAsk = asked; addMsg('Hmm, I\'m not sure about that one 🤔 I\'m still learning! Want to ask the Dearest team? We\'ll reply by email.<br><button type="button" class="dz-act" data-go="help">Message the team 💬</button>', 'bot'); mood('wow', 1600); paintChips(SUGGEST); }
     }, calm ? 150 : 550 + Math.random() * 350);
   }
-  function ask(text) { text = text.trim(); if (!text) return; addMsg(esc(text), 'me'); if (story) { storyAnswer(text); return; } if (flow) { flowPick(text, text); return; } if (navTo(text)) return; reply(answer(text), text); }
+  /* "help me create a website" → start right here in the chat: a few quick questions, then the form opens filled in */
+  const START_RE = /\b(create|make|build|design|start|begin|order|bana\w*)\b.*\b(website|web ?site|site|page|surprise|invite|invitation|one|it)\b|^\s*(start|get started|let'?s (start|begin|go|do it|make it)|i want (one|a page|a website|to make|to order)|make one|help me)\s*[.!?]*\s*$/i;
+  const OCC_EMO = { 'Birthday surprise': '🎂', 'Best friend': '🫶', 'Apology': '🥺', 'Farewell & thank you': '👋', 'Congratulations': '🎉', 'Anniversary': '💞', 'Proposal': '💍', 'Wedding invite': '💒', 'Something else': '✨' };
+  function startMaking() {
+    const f = readForm() || {}, steps = [], occs = [...document.querySelectorAll('#f input[name=occ]')].map((i) => i.value);
+    if (!(f.name || '').trim()) steps.push({ q: 'Yay, let\'s make it together! 💗 First, what\'s <b>your</b> name?', chips: [], type: 'Type your name…', done: (v) => D().setField('#name', v.trim().slice(0, 80)) });
+    if (!f.occ) steps.push({ q: (steps.length ? 'Lovely! ' : 'Yay, let\'s make it together! 💗 ') + 'What\'s the occasion?', chips: occs.map((o) => [(OCC_EMO[o] || '💗') + ' ' + o, o]), type: 'Or type it, e.g. birthday',
+      done: (v) => { const o = occs.find((x) => x.toLowerCase() === v.toLowerCase()) || occs.find((x) => new RegExp(v.trim().split(/\s+/)[0].replace(/[^\w]/g, ''), 'i').test(x)) || 'Something else';
+        const r = document.querySelector(`#f input[name=occ][value="${o.replace(/"/g, '\\"')}"]`); if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
+        if (o === 'Something else' && !occs.some((x) => x.toLowerCase() === v.toLowerCase())) D().setField('#other', v.trim().slice(0, 120)); } });
+    const forEl = document.getElementById('for');
+    if (forEl && !forEl.value.trim()) steps.push({ q: 'And who is it for? Their name, and who they are to you (e.g. "Riya, my sister").', chips: [], type: 'e.g. Riya, my sister', skip: () => (readForm() || {}).occ === 'Wedding invite', done: (v) => D().setField('#for', v.trim().slice(0, 120)) });
+    const finish = () => { addMsg(magic('Done! ✨ I\'ve filled that in and opened the form at the next step. Just keep going, I\'m right here if you need me 💗'), 'bot');
+      const d = readForm() || {}; const needOther = (d.occ === 'Congratulations' || d.occ === 'Something else') && !(d.other || '').trim();
+      const target = !(d.name || '').trim() ? 'name' : (!d.occ || needOther) ? 'occasion' : (d.occ === 'Wedding invite' || (forEl && !forEl.value.trim())) ? 'who' : 'sections';
+      setTimeout(() => { if (matchMedia('(max-width:700px)').matches) closeChat(); document.getElementById('brief')?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); D().goStep(target); }, calm ? 50 : 1300); };
+    if (!steps.length) { finish(); return; }
+    runFlow(steps); flow.onEnd = finish;
+  }
+  function ask(text) { text = text.trim(); if (!text) return; addMsg(esc(text), 'me'); if (story) { storyAnswer(text); return; } if (flow) { flowPick(text, text); return; } if (START_RE.test(text) && !/\bhow\b|\bkaise\b|\?$/.test(text.replace(/^help me\b.*/i, ''))) { startMaking(); return; } if (navTo(text)) return; reply(answer(text), text); }
+  /* while the chat is open the page behind it stays still (only the chat scrolls) */
+  const lockPage = (on) => { document.documentElement.classList.toggle('dz-noscroll', on); };
+  document.addEventListener('touchmove', (e) => { if (!root.classList.contains('open')) return; const sc = e.target.closest && e.target.closest('.dz-log,.dz-chips,.dz-help textarea,.dz-form input'); if (!sc) e.preventDefault(); }, { passive: false });
   function openChat() {
-    root.classList.add('open'); tip.classList.remove('on');
+    root.classList.add('open'); tip.classList.remove('on'); lockPage(true);
     if (!log.children.length) { addMsg(`Hi${readForm() && readForm().name.trim() ? ' ' + esc(readForm().name.trim().split(/\s+/)[0]) : ''}! 💗 I'm <b>Dearie</b>, Dearest's little helper. Ask me anything about making a page, or tap a question.`, 'bot'); paintChips(SUGGEST); }
     mood('wave', 2200); setTimeout(() => { if (matchMedia('(pointer:fine)').matches) input.focus(); }, 200);
   }
-  const closeChat = () => { root.classList.remove('open'); mood('idle'); root.querySelector('.dz-btn').focus(); };
+  const closeChat = () => { root.classList.remove('open'); lockPage(false); mood('idle'); root.querySelector('.dz-btn').focus(); };
   root.querySelector('.dz-btn').addEventListener('click', () => { const was = root.classList.contains('asleep'); wake(true); eyeGlow(); if (root.classList.contains('open')) closeChat(); else { chime(); openChat(); if (was) addMsg('*yawns* Oh hi! 😴💗 I was just resting my eyes. How can I help?', 'bot'); } });
   root.querySelector('.dz-close').addEventListener('click', closeChat);
   root.querySelector('.dz-x').addEventListener('click', () => tip.classList.remove('on'));
@@ -381,7 +408,7 @@
   chips.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.flow) { if (flow) flowPick(b.dataset.flow, b.textContent); return; }
     if (b.dataset.story) { if (!story) return; if (b.dataset.story === 'skip') { addMsg('Skip', 'me'); storyAnswer(''); } else { addMsg('Stop', 'me'); finishStory(); } return; }
-    const k = KB.find((x) => x.id === b.dataset.q); addMsg(esc(k.q), 'me'); reply(k, k.q); });
+    const k = KB.find((x) => x.id === b.dataset.q); addMsg(esc(k.q), 'me'); if (k.id === 'make') { startMaking(); return; } reply(k, k.q); });
   root.querySelector('.dz-hide').addEventListener('click', () => { store.set('dearie-hide', String(Date.now() + 7 * 86400e3)); closeChat(); root.classList.add('gone'); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && root.classList.contains('open')) closeChat(); });
   root.addEventListener('click', (e) => {
