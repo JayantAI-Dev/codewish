@@ -1681,6 +1681,7 @@ document.querySelectorAll('[data-occ]').forEach(b=>b.addEventListener('click',()
   maxSeen=Math.max(want,start); go(start,{quiet:true});
 })();
 f.addEventListener('change',()=>paintDots());
+const reviewAgain=()=>{ if(STEPS[cur]==='agree') renderReview(); };
 window.__dearest={get PR(){return PR}, read:()=>read(), get step(){return STEPS[cur]}, go:(i)=>go(i),   /* for Dearie, the helper */
   steps:STEPS, goStep:(name)=>{ const i=STEPS.indexOf(name); if(i<0) return; go(i); },
   photos:()=>Object.keys(files).filter(k=>k!=='music'&&k!=='inspo_img').length, hasSong:()=>!!files.music,
@@ -1689,12 +1690,15 @@ window.__dearest={get PR(){return PR}, read:()=>read(), get step(){return STEPS[
     $('secChips').dispatchEvent(new Event('change',{bubbles:true})); $('motChips').dispatchEvent(new Event('change',{bubbles:true})); paint(); save(); readyCheck(); },
   /* add text to their story, as if typed */
   refs:()=>REFS.length,
+  /* set a field for them (Dearie's "fix it for me"), as if typed */
+  setField:(sel,val)=>{ const el=document.querySelector(sel); if(!el) return false; el.value=val; el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); save(); readyCheck(); reviewAgain(); return el; },
+  setLater:()=>{ const c=$('mlater'); if(!c.checked){ c.checked=true; c.dispatchEvent(new Event('change',{bubbles:true})); } save(); reviewAgain(); },
   /* add to their theme description, as if typed, and open the theme box */
-  addTheme:(text)=>{ const n=$('inspoNote'); n.value=(n.value.trim()?n.value.trim().replace(/[.,;]$/,'')+'. ':'')+text; n.dispatchEvent(new Event('input',{bubbles:true})); $('themeBox').open=true; save(); },
+  addTheme:(text)=>{ const n=$('inspoNote'); n.value=(n.value.trim()?n.value.trim().replace(/[.,;]$/,'')+'. ':'')+text; n.dispatchEvent(new Event('input',{bubbles:true})); $('themeBox').open=true; save(); reviewAgain(); },
   /* go to the step that holds a field and put the cursor in it */
   fixField:(id)=>{ const el=$(id)||document.querySelector(id); if(!el) return; const st=el.closest('.fstep'); if(st&&STEPS[cur]!==st.dataset.s) go(STEPS.indexOf(st.dataset.s)); const box=el.closest('details'); if(box) box.open=true;
     setTimeout(()=>{ el.scrollIntoView({block:'center',behavior:'smooth'}); el.focus({preventScroll:true}); },450); },
-  addStory:(text)=>{ const m=$('msg'); m.value=(m.value.trim()?m.value.replace(/\s+$/,'')+'\n\n':'')+text; m.dispatchEvent(new Event('input',{bubbles:true})); save(); }};
+  addStory:(text)=>{ const m=$('msg'); m.value=(m.value.trim()?m.value.replace(/\s+$/,'')+'\n\n':'')+text; m.dispatchEvent(new Event('input',{bubbles:true})); save(); reviewAgain(); }};
 
 /* scroll reveal + progress */
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12,rootMargin:'0px 0px -40px 0px'});
@@ -2121,6 +2125,6 @@ function playLogo(svg,opt){const a=dearestLogo(svg,opt);if(RM){a.render(a.durati
  const ioF=new IntersectionObserver(es=>{if(es[0].isIntersecting){ioF.disconnect();fm.innerHTML='';playLogo(fm,{dark:true,id:'foot'})}},{threshold:.6});ioF.observe(fm)}
 }
 </script>
-<script src="/assets/dearie.js?v=4" defer></script>
+<script src="/assets/dearie.js?v=6" defer></script>
 </body>
 </html>
