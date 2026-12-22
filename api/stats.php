@@ -119,6 +119,8 @@ function journeys_list(int $days): array {
     $j = json_decode((string)file_get_contents($f), true); if (!$j) continue;
     if (($j['updated'] ?? 0) < $now - 45 * 86400) { @unlink($f); continue; }
     if (($j['updated'] ?? 0) < $since) continue;
+    // an in-app browser error with no visit to the form at all (no name, no step, no order) is not a journey
+    if (($j['first'] ?? '') === '' && (int)($j['reached'] ?? -1) < 0 && !array_filter($j['steps'] ?? []) && empty($j['order']) && empty($j['remind']) && empty($j['errs']) && !empty($j['jserrs'])) continue;
     $o = !empty($j['order']) ? ($orders[$j['order']] ?? null) : null;
     $status = $o && !empty($o['paid_at']) ? 'paid' : ($o ? 'payment' : ($now - $j['updated'] < 1800 ? 'active' : (!empty($j['reminded']) ? 'reminded' : 'left')));
     $keys = array_keys(JOURNEY_STEPS); $reached = (int)($j['reached'] ?? -1);

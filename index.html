@@ -1383,9 +1383,12 @@ function journeySend(){ clearTimeout(jTimer); jTimer=0; try{ const b=JSON.string
 /* what went wrong for them, if anything: the message they were shown, or a script error (no personal data) */
 const jErr=[], jsErr=[];
 new MutationObserver(()=>{ const t=$('err').textContent.trim(); if(t){ jErr.push(t.slice(0,200)); journeySoon(); } }).observe($('err'),{childList:true,characterData:true,subtree:true});
-addEventListener('error',e=>{ jsErr.push(((e.message||'error')+' @'+(e.filename||'').split('/').pop()+':'+(e.lineno||0)).slice(0,200)); try{ journeySoon(); }catch(x){} });
-addEventListener('unhandledrejection',e=>{ jsErr.push(('promise: '+(e.reason&&e.reason.message||e.reason||'')).slice(0,200)); try{ journeySoon(); }catch(x){} });
-function journeySoon(){ clearTimeout(jTimer); jTimer=setTimeout(journeySend,2500); }
+/* only our own script errors count, and they never start a journey by themselves: in-app browsers (Instagram, Facebook)
+   inject their own scripts that throw errors on every page load */
+let jTouched=false; const ownErr=e=>{ const fn=e.filename||''; if(!fn||/navigation_performance_logger|instagram|facebook|fbcdn/i.test(fn+(e.message||''))) return false; try{ return new URL(fn,location.href).host===location.host; }catch(x){ return false; } };
+addEventListener('error',e=>{ if(!ownErr(e)) return; jsErr.push(((e.message||'error')+' @'+(e.filename||'').split('/').pop()+':'+(e.lineno||0)).slice(0,200)); if(jTouched) try{ journeySoon(); }catch(x){} });
+addEventListener('unhandledrejection',e=>{ jsErr.push(('promise: '+(e.reason&&e.reason.message||e.reason||'')).slice(0,200)); if(jTouched) try{ journeySoon(); }catch(x){} });
+function journeySoon(){ jTouched=true; clearTimeout(jTimer); jTimer=setTimeout(journeySend,2500); }
 addEventListener('pagehide',()=>{ if(jTimer) journeySend(); }); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'&&jTimer) journeySend(); });
 
 /* place the order: upload, pay, confirm */
