@@ -50,6 +50,8 @@
     { id: 'write', q: "I don't know what to write", k: ['write', 'writing', 'story', 'kya likhu', 'likhna', 'words', 'letter', 'message', 'content', 'ideas', 'idea', 'not good'], a: () => 'No writing skills needed! Just tell us like you\'d tell a friend: how you met, an inside joke, what you love about them, a memory. Even short points work. We make the words beautiful 💌<br>Or I can ask you a few quick questions and write it down for you: <button type="button" class="dz-act" data-go="story-help">Write it with me ✍️</button>' },
     { id: 'storyhelp', q: 'Help me write my story', k: ['help me write', 'write for me', 'write with me', 'story help', 'help with story', 'help writing', 'likh do', 'likhne mein'], a: () => { setTimeout(startStory, 400); return 'Of course! Let\'s write it together ✍️'; } },
     { id: 'pick', q: 'Pick sections for me', k: ['pick for me', 'choose for me', 'suggest', 'recommend', 'which sections', 'what sections', 'best sections', 'not sure what to pick', 'sections'], a: () => { const n = pickForMe(); return n ? `Done! I picked <b>${esc(n.join(', '))}</b> for a ${esc(occName())}. Change anything you like on the sections step 💗` : 'Pick an occasion first, and then I can suggest the perfect sections for it! ' + goBtn('occasion', 'Choose the occasion'); } },
+    { id: 'brief', q: 'Is my brief good enough?', k: ['brief', 'good enough', 'enough', 'check my', 'is it okay', 'is this ok', 'missing', 'complete', 'kya bacha', 'theek hai'], a: () => meterHTML() },
+    { id: 'theme', q: 'Help me describe my theme', k: ['theme', 'colour', 'colours', 'color', 'colors', 'design', 'style', 'look', 'mood', 'font', 'fonts', 'motif', 'motifs', 'vibe', 'aesthetic'], a: () => themeCard() },
     { id: 'examples', q: 'Can I see examples?', k: ['example', 'examples', 'sample', 'samples', 'demo', 'preview', 'see', 'show', 'portfolio', 'dekh', 'look like'], a: () => 'Yes! Have a look at real pages we\'ve made in the stories section. <button type="button" class="dz-act" data-scroll="stories">Show me examples</button>' },
     { id: 'occasions', q: 'What occasions can I choose?', k: ['occasion', 'occasions', 'birthday', 'anniversary', 'proposal', 'apology', 'sorry', 'farewell', 'friend', 'bestie', 'propose', 'valentine', 'mother', 'father', 'thank'], a: () => 'Birthdays, best friends, anniversaries, proposals, apologies, farewells and thank-yous, wedding invites, and "something else" for anything special (Valentine\'s, Mother\'s Day, a promotion…). ' + go('start') },
     { id: 'circle', q: 'Can I earn by sharing?', k: ['earn', 'refer', 'referral', 'circle', 'commission', 'share code', 'code', 'affiliate', 'money'], a: () => 'Yes! Join the <b>Dearest Circle</b> for free and get your own code. When someone orders with it, you earn 10% (15% after 25 delivered pages, 20% after 50), paid every Friday. <a href="/circle/">Join the Circle</a>' },
@@ -58,7 +60,7 @@
     { id: 'hi', q: '', k: ['hi', 'hello', 'hey', 'namaste', 'hii', 'heyy', 'yo', 'sup'], a: () => 'Hi there! 💗 I\'m Dearie, Dearest\'s little helper. Ask me anything about making a page, or tap a question below.' },
     { id: 'thanks', q: '', k: ['thanks', 'thank you', 'thankyou', 'thx', 'shukriya', 'dhanyavad', 'great', 'cool', 'nice', 'awesome', 'ok', 'okay'], a: () => 'Anytime! 💗 I\'m right here if you need me.' },
   ];
-  const SUGGEST = ['price', 'time', 'motion', 'storyhelp', 'pick', 'photos', 'wedding', 'examples'];
+  const SUGGEST = ['price', 'time', 'motion', 'storyhelp', 'theme', 'brief', 'pick', 'photos', 'wedding', 'examples'];
   const GENERIC = new Set(['what', 'how', 'see', 'show', 'code', 'money', 'date', '12', 'share', 'data', 'play', 'when', 'time', 'kya', 'about', 'help', 'order', 'stay', 'ok', 'okay', 'sections', 'nice', 'great', 'cool', 'idea', 'early']);
   const norm = (s) => ' ' + s.toLowerCase().replace(/[^a-z0-9₹\u0900-\u097f\s]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
   function answer(text) {
@@ -110,6 +112,56 @@
   }
   const NAV = { photo: 'media', photos: 'media', song: 'media', music: 'media', look: 'media', story: 'story', sections: 'sections', section: 'sections', details: 'details', email: 'details', contact: 'details', review: 'agree', pay: 'agree', payment: 'agree', occasion: 'occasion', name: 'name', start: 'name' };
   function navTo(text) { const m = norm(text).match(/ (?:go to|take me to|open|show|back to) (?:the |my )?([a-z]+)/); if (!m || !NAV[m[1]] || !D()) return false; closeChat(); D().goStep(NAV[m[1]]); return true; }
+
+
+  /* ---------- the brief coach: reads what they've written and helps make it rich ---------- */
+  const isWed = () => { const f = readForm(); return !!(f && f.occ === 'Wedding invite'); };
+  const themeStep = () => (isWed() ? 'media' : 'story');
+  function brief() {
+    const f = readForm(); if (!f || !D()) return null; const w = f.occ === 'Wedding invite', I = [];
+    const add = (step, weight, ok, label, fix, tip) => I.push({ step, weight, ok: !!ok, label, fix, tip });
+    const story = (f.msg || '').trim().length;
+    add('story', 3, story >= 200, story < 20 ? 'Your story' : 'A story with real details', 'story-help', 'More details (how you met, a memory, an inside joke) make the page feel truly personal.');
+    const theme = (f.inspoNote || '').trim().length;
+    add(themeStep(), w ? 3 : 2, theme >= (w ? 40 : 25), 'Theme, colours and mood', 'theme', w ? 'Colours, motifs and fonts help us design exactly what you imagine.' : 'A few words about colours or mood helps us match your taste.');
+    const refs = [f.inspo1, f.inspo2, f.inspo3, f.inspo4].filter((x) => (x || '').trim()).length + (D().refs ? D().refs() : 0);
+    add(themeStep(), w ? 2 : 1, refs > 0, 'A design you love (link or screenshot)', 'field:#inspo1', 'A screenshot or reel of a design you love is the best way to get exactly what you imagine.');
+    if (!w || f.wlook === 'photos') add('media', 2, D().photos() > 0 || f.mlater, w ? 'Couple photos (or "add later")' : 'Photos (or "add later")', 'step:media', 'Photos make it feel like yours. No photos handy? Tick "add later".');
+    add('media', 1, D().hasSong(), 'Your song (optional)', 'step:media', 'A song makes the moment emotional.');
+    if ((f.secs || []).includes('Something else')) add('sections', 2, (f.secOther || '').trim().length >= 15, 'Your own section idea', 'field:secOther', 'Describe your own section idea in a bit more detail.');
+    if (w) {
+      const ev = (f.wevs || []).filter((e) => e.name || e.date || e.venue);
+      const gap = ev.findIndex((e) => !e.time); const nomap = ev.findIndex((e) => !e.map);
+      add('who', 2, ev.length && gap < 0, 'A time for every function', gap >= 0 ? `field:#wevs .wev:nth-child(${gap + 1}) .wt` : 'step:who', 'Guests need the time of each function.');
+      add('who', 1, ev.length && nomap < 0, 'Map links for the venues', nomap >= 0 ? `field:#wevs .wev:nth-child(${nomap + 1}) .wm` : 'step:who', 'A Google Maps link gives guests directions in one tap.');
+      add('who', 1, (f.whosts || '').trim().length > 2, 'Who is inviting (families)', 'field:whosts', 'Invites usually name the families inviting the guests.');
+      add('who', 1, (f.wrsvp || '').trim().length > 5, 'RSVP number', 'field:wrsvp', 'An RSVP number lets guests confirm on WhatsApp.');
+      if (f.wlook === 'illustration') { const o = Object.values((f.illus || {}).outfits || {}); const thin = o.findIndex((x) => (x || '').trim().length < 14);
+        add('media', 2, o.length && thin < 0, 'Outfit colours for each function', thin >= 0 ? `field:#of${thin}` : 'step:media', 'Name the outfit and its colour for each function, e.g. "Bride: mint green lehenga, Groom: ivory kurta".'); }
+    }
+    const tot = I.reduce((a, x) => a + x.weight, 0), got = I.reduce((a, x) => a + (x.ok ? x.weight : 0), 0);
+    return { score: tot ? Math.round(got / tot * 100) : 100, items: I };
+  }
+  const fixBtn = (it, label) => `<button type="button" class="dz-act" data-fix="${esc(it.fix)}">${label || (it.fix === 'story-help' ? 'Write it with me ✍️' : it.fix === 'theme' ? 'Build my theme 🎨' : /song/i.test(it.label) ? 'Add a song' : /photo/i.test(it.label) ? 'Add photos' : 'Add it')}</button>`;
+  function meterHTML() {
+    const b = brief(); if (!b) return 'Start the form and I\'ll check how complete your details are 💗';
+    const col = b.score >= 85 ? '#1d7a44' : b.score >= 60 ? '#c27a12' : '#c8365f';
+    const miss = b.items.filter((x) => !x.ok).sort((a, c) => c.weight - a.weight);
+    return `<b>Brief strength: ${b.score}%</b><div class="dz-meter"><i style="width:${b.score}%;background:${col}"></i></div>`
+      + (miss.length ? `${b.score >= 85 ? 'Looking great! A few extras if you like:' : 'The more you tell us, the more special it gets. Here\'s what would help most:'}<ul class="dz-fix">${miss.slice(0, 4).map((x) => `<li><span>${esc(x.label)}</span>${fixBtn(x)}</li>`).join('')}</ul>` : 'Everything we need is here. It\'s going to be beautiful 💗');
+  }
+  /* theme builder: tap what they like, Dearie writes it down */
+  const THEME = {
+    wed: { Mood: ['Royal', 'Elegant', 'Minimal', 'Dreamy', 'Traditional', 'Modern', 'Playful'], Colours: ['Maroon & gold', 'Red & gold', 'Pastel pink', 'Ivory & gold', 'Emerald & gold', 'Haldi yellow', 'Midnight blue', 'Peach & mint'],
+      Motifs: ['Palace arches', 'Peacocks', 'Marigolds', 'Lotus', 'Elephants', 'Mandap', 'Diyas', 'Mehendi patterns', 'Florals', 'Jharokhas'], Fonts: ['Elegant script', 'Classic serif', 'Hindi calligraphy', 'Modern clean'] },
+    any: { Mood: ['Cute', 'Romantic', 'Fun', 'Dreamy', 'Elegant', 'Retro', 'Minimal', 'Emotional'], Colours: ['Pink & white', 'Pastels', 'Red & black', 'Lavender', 'Sky blue', 'Sunset orange', 'Black & gold', 'Their favourite colour'],
+      Motifs: ['Hearts', 'Stars & moon', 'Flowers', 'Polaroids', 'Balloons', 'Confetti', 'Doodles', 'Fairy lights', 'Butterflies', 'Music notes'], Fonts: ['Handwritten', 'Bold & fun', 'Classic serif', 'Modern clean'] } };
+  function themeCard() {
+    const T = isWed() ? THEME.wed : THEME.any;
+    return 'Let\'s describe it together 🎨 Tap everything you like, then add it to your theme.'
+      + Object.entries(T).map(([g, opts]) => `<div class="dz-tg"><b>${g}</b><div>${opts.map((o) => `<button type="button" class="dz-tc" data-g="${g}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`).join('')
+      + '<button type="button" class="dz-act" data-go="theme-add">Add to my theme ✨</button>';
+  }
 
   /* ---------- the character ---------- */
   const face = `<svg viewBox="0 0 120 116" aria-hidden="true" class="dz-svg">
@@ -171,6 +223,11 @@
   .dz-form input:focus{outline:none;border-color:#c8365f}
   .dz-form button{width:42px;height:42px;flex:none;border-radius:50%;border:0;background:#c8365f;color:#fff;font-size:18px;cursor:pointer}
   .dz-foot{padding:0 12px 10px;background:#fff;font-size:12px;color:#8a6a74;text-align:center}.dz-foot button{border:0;background:none;color:#8a6a74;text-decoration:underline;cursor:pointer;font:inherit}
+  .dz-meter{height:9px;border-radius:99px;background:#f6dde4;margin:6px 0 8px;overflow:hidden}.dz-meter i{display:block;height:100%;border-radius:99px;transition:width .6s}
+  .dz-fix{list-style:none;padding:0!important;margin:6px 0 0!important;display:grid;gap:6px}.dz-fix li{display:flex;align-items:center;justify-content:space-between;gap:8px}.dz-fix li span{font-size:13.5px}.dz-fix .dz-act{margin:0;padding:6px 11px;font-size:12.5px;flex:none}
+  .dz-tg{margin-top:9px}.dz-tg b{display:block;font-size:12.5px;color:#8a4a5e;margin-bottom:5px}.dz-tg div{display:flex;flex-wrap:wrap;gap:5px}
+  .dz-tc{padding:6px 10px;border-radius:99px;border:1.5px solid #f1c0cd;background:#fff;color:#7a1030;font:600 12.5px Figtree,system-ui,sans-serif;cursor:pointer}.dz-tc.on{background:#c8365f;border-color:#c8365f;color:#fff}
+  .dz-tip .dz-fix li span{font-size:13px}
   .dz-burst{position:fixed;z-index:71;pointer-events:none;font-size:16px;animation:dzFly .9s ease-out forwards}
   @keyframes dzFly{to{transform:translate(var(--dx),var(--dy)) scale(.6);opacity:0}}
   @media (prefers-reduced-motion:reduce){.dz *,.dz{animation:none!important;transition:none!important}}
@@ -237,9 +294,18 @@
   root.querySelector('.dz-hide').addEventListener('click', () => { store.set('dearie-hide', String(Date.now() + 7 * 86400e3)); closeChat(); root.classList.add('gone'); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && root.classList.contains('open')) closeChat(); });
   root.addEventListener('click', (e) => {
+    const tc = e.target.closest('.dz-tc'); if (tc && !tc.disabled) { tc.classList.toggle('on'); return; }
     const b = e.target.closest('.dz-act'); if (!b) return;
     if (b.dataset.scroll) { closeChat(); document.getElementById(b.dataset.scroll)?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); return; }
     if (b.dataset.go === 'start') { closeChat(); document.getElementById('brief')?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); return; }
+    if (b.dataset.fix) { const fx = b.dataset.fix; tip.classList.remove('on');
+      if (fx === 'story-help') { startStory(); return; } if (fx === 'theme') { if (!root.classList.contains('open')) openChat(); addMsg(themeCard(), 'bot'); return; }
+      closeChat(); if (fx.startsWith('step:')) D() && D().goStep(fx.slice(5)); else if (fx.startsWith('field:')) D() && D().fixField(fx.slice(6)); return; }
+    if (b.dataset.go === 'theme-add') { const card = b.closest('.dz-m'); const picked = {}; card.querySelectorAll('.dz-tc.on').forEach((c) => { (picked[c.dataset.g] = picked[c.dataset.g] || []).push(c.dataset.v); });
+      if (!Object.keys(picked).length) { addMsg('Tap a few things you like first 💗', 'bot'); return; }
+      const text = Object.entries(picked).map(([g, v]) => `${g}: ${v.join(', ').toLowerCase()}`).join('. ') + '.';
+      D() && D().addTheme(text); card.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+      addMsg(`Added to your theme: <i>${esc(text)}</i><br>Add anything else in your own words too, like a palace you love or her favourite flower 💗 ` + goBtn(themeStep(), 'See my theme'), 'bot'); mood('cheer', 1800); burst(8, ['🎨', '✨', '💗']); return; }
     if (b.dataset.go === 'story-help') { tip.classList.remove('on'); startStory(); return; }
     if (b.dataset.go === 'pick') { tip.classList.remove('on'); const n = pickForMe(); if (n) say(`Done! I picked <b>${esc(n.join(', '))}</b>. Change anything you like 💗`, { force: true, mood: 'cheer', ms: 7000 }); return; }
     if (b.dataset.go && b.dataset.go.startsWith('step:')) { closeChat(); tip.classList.remove('on'); D() && D().goStep(b.dataset.go.slice(5)); return; }
@@ -266,11 +332,21 @@
   const TIPS = {
     who: () => 'Tip: write their name the way you call them. Nicknames are perfect 🥰',
     sections: () => 'Pick <b>1 motion magic</b> first. It\'s the part everyone remembers! ✨ Not sure? I can choose the perfect ones for you.<br><button type="button" class="dz-act" data-go="pick">Pick for me ✨</button>',
-    media: () => (readForm() && readForm().occ === 'Wedding invite') ? 'Describe your theme in simple words, and add screenshots or reels you love. That\'s how we make it truly yours 💍' : 'No photos handy? Tick <b>"add later"</b>. We\'ll send a draft with illustrations first 📸',
+    media: () => isWed() ? 'This step decides how your invite looks 💍 Describe your theme, and add screenshots or reels you love. Not sure how to describe it? I\'ll help.<br><button type="button" class="dz-act" data-fix="theme">Build my theme 🎨</button>' : 'No photos handy? Tick <b>"add later"</b>. We\'ll send a draft with illustrations first 📸',
     story: () => 'Write it like you\'d tell a friend. Short points and Hinglish are totally fine! Or let me ask you a few quick questions 💌<br><button type="button" class="dz-act" data-go="story-help">Write it with me ✍️</button>',
     details: () => 'Almost done! Your link arrives by email, usually within 1 to 2 hours 💗',
-    agree: () => preflight(),
+    agree: () => { const b = brief(); return b && b.score < 85 ? meterHTML() : preflight(); },
   };
+  /* moving on from a step that is still thin: one friendly nudge with a fix (once per step) */
+  let prevStep = '';
+  document.addEventListener('dearest:step', (e) => { const s = e.detail && e.detail.step, steps = D() ? D().steps : [];
+    const left = prevStep; prevStep = s;
+    if (left && steps.indexOf(s) > steps.indexOf(left)) { const b = brief(); const miss = b ? b.items.filter((x) => !x.ok && x.step === left && x.weight >= 2) : [];
+      if (miss.length && !ss.get('dz-nudge-' + left)) { ss.set('dz-nudge-' + left, '1'); const it = miss.sort((a, c) => c.weight - a.weight)[0];
+        setTimeout(() => say(`Quick tip before you go on 💡 ${esc(it.tip)}<br>${fixBtn(it)}`, { force: true, mood: 'think', moodMs: 1800, ms: 12000 }), 700); return; } }
+  });
+  /* about to describe a theme with an empty box: offer the builder */
+  document.addEventListener('focusin', (e) => { if (e.target && e.target.id === 'inspoNote' && !e.target.value.trim()) once('themefocus', () => say('Not sure how to describe it? Tap what you like and I\'ll write it for you 🎨<br><button type="button" class="dz-act" data-fix="theme">Build my theme 🎨</button>', { force: true, mood: 'happy', ms: 10000 })); });
   document.addEventListener('dearest:step', (e) => { const s = e.detail && e.detail.step; if (TIPS[s]) once('tip-' + s, () => say(TIPS[s](), { force: true, mood: s === 'agree' ? 'cheer' : 'happy', ms: s === 'agree' ? 11000 : (s === 'sections' || s === 'story') ? 12000 : 8000 })); armIdle(); });
   document.addEventListener('dearest:pick', (e) => {
     const d = e.detail || {}; burst(d.kind === 'motion' ? 8 : 10); mood('cheer', 1800);
