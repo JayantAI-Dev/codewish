@@ -152,6 +152,7 @@ PAGE = """<!doctype html>
 """
 
 def main():
+    return print('templates are being redesigned; build.py is off')
     v = os.environ.get('V', '1')
     cat = []
     for t in TEMPLATES:
