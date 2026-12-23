@@ -26,7 +26,7 @@ a{color:#a3174a}
 .top p{color:#f0d5de;max-width:36em;margin:0;font-size:17px}
 .pill{display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:6px 14px;font-weight:600;font-size:13.5px;margin:0 6px 14px 0}
 .wrap{max-width:1160px;margin:-26px auto 0;padding:0 max(5vw,16px) 80px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:36px;position:relative;z-index:2}
-@media(max-width:940px){.wrap{grid-template-columns:1fr}.side{display:none}}
+@media(max-width:940px){.wrap{grid-template-columns:1fr}}
 .box{background:#fff;border:1px solid #f0d9cc;border-radius:24px;padding:24px 22px;margin-bottom:18px;box-shadow:0 20px 40px -34px rgba(91,18,48,.5)}
 .box h2{font:400 22px "Young Serif",serif;margin:0 0 4px;color:#5b1230;display:flex;align-items:center;gap:10px}
 .box h2 .n{width:28px;height:28px;border-radius:50%;background:#5b1230;color:#fff;font:700 14px Figtree,sans-serif;display:grid;place-items:center;flex:none}
@@ -86,6 +86,14 @@ textarea{resize:vertical;min-height:96px}
 .done .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .done .acts .btn{margin:0}
 .stagebar{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99;background:#111;color:#fff;font:600 13px Figtree,sans-serif;padding:7px 13px;border-radius:999px;white-space:nowrap}
+@media(max-width:940px){
+  .side{position:fixed;right:12px;bottom:122px;top:auto;align-self:auto;width:106px;height:216px;z-index:40;border-radius:18px;box-shadow:0 18px 34px -12px rgba(42,7,22,.65);transition:transform .3s,opacity .3s}
+  .side .phone{width:340px;height:690px;transform:scale(.3118);transform-origin:0 0;padding:10px;border-radius:44px;box-shadow:none}
+  .side p{display:none}
+  .side .tapzone{position:absolute;inset:0;z-index:3;border:0;background:none;cursor:pointer;border-radius:18px}
+  .side .lbl{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);z-index:4;background:#5b1230;color:#fff;font:700 11.5px Figtree,sans-serif;padding:4px 10px;border-radius:99px;white-space:nowrap;pointer-events:none}
+  .side.hide{transform:translateX(140px);opacity:0;pointer-events:none}}
+@media(min-width:941px){.side .tapzone,.side .lbl{display:none}}
 </style>
 </head>
 <body>
@@ -165,7 +173,7 @@ textarea{resize:vertical;min-height:96px}
   <div class="pay"><div class="tot" id="tot">₹99<small id="totNote">Wish page</small></div><button class="btn" type="submit" id="go">Pay ₹99 &amp; make my wish</button><p class="err" id="err" role="alert"></p></div>
 </form>
 
-<aside class="side"><div class="phone"><iframe id="pv" src="page.html?preview=1" title="Preview of your wish"></iframe></div><p>Live preview · it updates as you type</p></aside>
+<aside class="side" id="side"><button type="button" class="tapzone" id="tapzone" aria-label="Open the full preview"></button><span class="lbl">👀 Live preview</span><div class="phone"><iframe id="pv" src="page.html?preview=1" title="Preview of your wish"></iframe></div><p>Live preview · it updates as you type</p></aside>
 </div>
 
 <div class="ov" id="ov" hidden><button class="x" type="button" id="ovx" aria-label="Close preview">×</button><div class="phone"><iframe id="pv2" title="Preview of your wish"></iframe></div></div>
@@ -209,7 +217,9 @@ function mode(){var s=door()==='secret';$('recBox').hidden=!s;$('fromWrap').hidd
 function price(){var v=$('video').checked,t=99+(v?50:0);$('tot').firstChild.nodeValue='₹'+t;$('totNote').textContent=v?'Wish page + status video':'Wish page';$('go').textContent='Pay ₹'+t+' & make my wish'}
 var qd=(location.search.match(/[?&]door=(secret|status)/)||[])[1];if(qd)f.querySelector('[name=door][value='+qd+']').checked=true;
 mode();price();
+if(matchMedia('(max-width:940px)').matches){f.addEventListener('focusin',function(e){if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&e.target.type!=='radio'&&e.target.type!=='checkbox')$('side').classList.add('hide')});f.addEventListener('focusout',function(){setTimeout(function(){if(!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))$('side').classList.remove('hide')},150)})}
 /* mobile preview */
+$('tapzone').onclick=function(){$('mprev').onclick()};
 $('mprev').onclick=function(){var o=$('ov');o.hidden=false;var fr=$('pv2');if(!fr.src){fr.src='page.html?preview=1'}else send('pv2')};
 $('ovx').onclick=function(){$('ov').hidden=true};
 /* checks */
