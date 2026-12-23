@@ -772,6 +772,36 @@ textarea{min-height:120px;resize:vertical}
 .fnext.ready{animation:fready 1.6s ease-in-out infinite}
 @keyframes fready{50%{box-shadow:0 0 0 8px rgba(242,123,150,.22)}}
 #f.stepform .sticktotal{display:none!important}
+/* ready-made designs (templates) in the form */
+.tpls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:900px){.tpls{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tcard{position:relative;display:flex;flex-direction:column;border:2px solid var(--line);border-radius:20px;overflow:hidden;background:var(--bg);transition:border-color .2s,transform .2s,box-shadow .2s}
+.tcard:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(91,18,48,.12)}
+.tcard.on{border-color:var(--cobalt);box-shadow:0 0 0 3px color-mix(in srgb,var(--cobalt) 25%,transparent)}
+.tcard .tth{position:relative;aspect-ratio:390/600;max-height:230px;overflow:hidden;background:var(--paper)}
+.tcard .tth img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.tcard .tmot{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(255,255,255,.92);color:#5b1230;border-radius:99px;padding:3px 9px;font:700 11px Figtree,sans-serif}
+.tcard .tsec{position:absolute;right:8px;top:8px;background:#5b1230;color:#fff;border-radius:99px;padding:3px 9px;font:700 11px Figtree,sans-serif}
+.tcard .tbody{padding:10px 12px 12px;display:grid;gap:4px;flex:1}
+.tcard .tbody b{font-size:15.5px;line-height:1.2}
+.tcard .tbody small{font-size:12.5px;color:var(--mute);line-height:1.35}
+.tcard .tprice{font:700 14px Figtree,sans-serif;color:var(--coral-ink)}
+.tcard .tbtns{display:flex;gap:6px;margin-top:auto;padding-top:8px}
+@media(max-width:420px){.tcard .tbtns{flex-direction:column}.tcard .tbody b{font-size:14.5px}}
+.tcard .tbtns a,.tcard .tbtns button{flex:1;min-height:40px;white-space:nowrap;padding:0 8px;border-radius:99px;font:700 13px Figtree,sans-serif;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
+.tcard .tbtns a{border:1.5px solid var(--line);color:var(--ink);background:transparent}
+.tcard .tbtns button{border:0;background:var(--cobalt);color:#fff}
+.tcard.on .tbtns button{background:#2e7d4f}
+.tcard input{position:absolute;opacity:0;pointer-events:none}
+.tplscratch{display:block;cursor:pointer}
+.tplscratch input{position:absolute;opacity:0}
+.tplscratch span{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;border:2px dashed var(--line);border-radius:20px;padding:14px 16px}
+.tplscratch em{grid-row:span 2;font-size:26px;font-style:normal}
+.tplscratch small{color:var(--mute);font-size:13px}
+.tplscratch input:checked+span{border-style:solid;border-color:var(--cobalt);background:var(--paper)}
+.tplpick{display:flex;gap:10px;align-items:center;border-radius:16px;padding:10px 12px;background:var(--paper);font-size:14px}
+.tplpick img{width:44px;height:58px;object-fit:cover;object-position:top;border-radius:8px}
+.tplpick button{margin-left:auto;border:0;background:none;color:var(--coral-ink);font:700 13px Figtree,sans-serif;cursor:pointer;text-decoration:underline}
 /* occasion cards */
 .chips.occs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(min-width:1100px){.chips.occs{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -909,6 +939,12 @@ textarea{min-height:120px;resize:vertical}
       <p class="fsub">Tap one to begin.</p>
       <div class="chips occs" id="occChips" role="radiogroup" aria-label="The occasion"></div>
       <div id="otherWrap" hidden><label for="other" id="otherLbl">Tell us the occasion</label><div class="chips cgChips" id="cgChips" hidden></div><input id="other" maxlength="120"></div>
+    </section>
+    <section class="fstep" data-s="look">
+      <h3 class="fq" tabindex="-1">Pick a ready-made design ✨</h3>
+      <p class="fsub">Tap <b>Live demo</b> to try one. Choose a design and just tell us what to change, or let us make one from scratch.</p>
+      <div class="tpls" id="tplGrid" role="radiogroup" aria-label="Choose a design"></div>
+      <label class="tplscratch"><input type="radio" name="tpl" value=""><span><em aria-hidden="true">🎁</em><b>Make it from scratch &amp; surprise me</b><small>You pick the sections and tell us the feel. We design a page that's all new.</small></span></label>
     </section>
     <section class="fstep" data-s="who">
       <h3 class="fq" tabindex="-1" id="fWhoQ">Who's the lucky one?</h3>
@@ -1357,7 +1393,7 @@ $('slug').addEventListener('input',()=>{
 });
 
 /* draft (text only, files are not saved) */
-const read = () => ({name:$('name').value,phone:$('phone').value,waOptin:$('waOptin').checked,email:$('email').value,date:$('date').value,occ:document.querySelector('input[name=occ]:checked')?.value||'',other:$('other').value,for:$('for').value,vibe:$('vibe').value,secs:picked(),msg:$('msg').value,slug:$('slug').value,refsrc:$('refsrc').value,refby:$('refby').value,inspo1:$('inspo1').value,inspo2:$('inspo2').value,inspo3:$('inspo3').value,inspo4:$('inspo4').value,inspoNote:$('inspoNote').value,mw:document.querySelector('input[name=mw]:checked')?.value||'',mwAfter:$('mwAfter').value,mwNote:$('mwNote').value,wn1:$('wn1').value,wn2:$('wn2').value,whosts:$('whosts').value,wrsvp:$('wrsvp').value,wlang:$('wlang').value,wdress:$('wdress').value,wevs:readWevs(),mlater:$('mlater').checked,secOther:$('secOther').value,wlook:document.querySelector('input[name=wlook]:checked')?.value||'',wlookNote:$('wlookNote').value,wvideo:$('wvideo').checked,illus:typeof readIllus==='function'?readIllus():{}});
+const read = () => ({tpl:window.__tsel??null,name:$('name').value,phone:$('phone').value,waOptin:$('waOptin').checked,email:$('email').value,date:$('date').value,occ:document.querySelector('input[name=occ]:checked')?.value||'',other:$('other').value,for:$('for').value,vibe:$('vibe').value,secs:picked(),msg:$('msg').value,slug:$('slug').value,refsrc:$('refsrc').value,refby:$('refby').value,inspo1:$('inspo1').value,inspo2:$('inspo2').value,inspo3:$('inspo3').value,inspo4:$('inspo4').value,inspoNote:$('inspoNote').value,mw:document.querySelector('input[name=mw]:checked')?.value||'',mwAfter:$('mwAfter').value,mwNote:$('mwNote').value,wn1:$('wn1').value,wn2:$('wn2').value,whosts:$('whosts').value,wrsvp:$('wrsvp').value,wlang:$('wlang').value,wdress:$('wdress').value,wevs:readWevs(),mlater:$('mlater').checked,secOther:$('secOther').value,wlook:document.querySelector('input[name=wlook]:checked')?.value||'',wlookNote:$('wlookNote').value,wvideo:$('wvideo').checked,illus:typeof readIllus==='function'?readIllus():{}});
 function save(){ try{localStorage.setItem(KEY,JSON.stringify(read()))}catch(e){} }
 const setLater=()=>{ f.classList.toggle('later',$('mlater').checked); };
 $('mlater').addEventListener('change',()=>{ setLater(); save(); journeySoon(); });
@@ -1396,6 +1432,53 @@ addEventListener('unhandledrejection',e=>{ jsErr.push(('promise: '+(e.reason&&e.
 function journeySoon(){ jTouched=true; clearTimeout(jTimer); jTimer=setTimeout(journeySend,2500); }
 addEventListener('pagehide',()=>{ if(jTimer) journeySend(); }); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'&&jTimer) journeySend(); });
 
+/* ready-made designs: /templates/catalog.json. Picking one fixes the sections (and the price for that many);
+   the story step then asks what to change. "From scratch" keeps the usual flow. */
+var TPLS=[]; window.__tsel=(()=>{ try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); return d&&typeof d.tpl==='string'?d.tpl:null; }catch(e){ return null; } })();
+function tplNow(){ return window.__tsel?TPLS.find(t=>t.id===window.__tsel)||{id:window.__tsel,sections:picked(),name:'',occ:occNow()}:null; }
+function tplsFor(o){ return TPLS.filter(t=>t.occ===o); }
+function skipStep(st){ return (st==='look'&&!tplsFor(occNow()).length) || (st==='sections'&&!!window.__tsel); }
+function tplPrice(n){ return Math.min(PR.cap, baseFor(occNow())+Math.max(0,n-CONFIG.baseSections)*CONFIG.extraPrice); }
+function paintTpls(){
+  const box=$('tplGrid'); if(!box) return; const list=tplsFor(occNow());
+  box.innerHTML=list.map(t=>`<div class="tcard${window.__tsel===t.id?' on':''}" data-t="${t.id}">
+    <div class="tth"><img src="${t.thumb}" alt="" loading="lazy" width="390" height="600"><span class="tmot">✨ ${esc(t.motionLabel||t.motion)}</span><span class="tsec">${t.count} sections</span></div>
+    <div class="tbody"><b>${esc(t.name)}</b><span class="tprice">${inr(tplPrice(t.count))}</span><small>${esc(t.sections.filter(x=>x!==t.motion).join(' · '))}</small>
+    <div class="tbtns"><a href="/templates/${t.id}/" target="_blank" rel="noopener" data-prev="${t.id}">Live demo</a><button type="button" data-use="${t.id}">${window.__tsel===t.id?'✓ Chosen':'Use this'}</button></div></div></div>`).join('');
+  const sc=document.querySelector('.tplscratch input'); if(sc) sc.checked=window.__tsel==='';
+}
+function useTpl(id){
+  const was=window.__tsel; window.__tsel=id;
+  if(id){ const t=TPLS.find(x=>x.id===id); if(t) window.__dearest.pickSections(t.sections); }
+  else if(was) window.__dearest.pickSections([]);
+  paintTpls(); paintTplStory(); paintLook(); paint(); save(); readyCheck(); journeySoon();
+  document.dispatchEvent(new CustomEvent('dearest:pick',{detail:{kind:'template',value:id}}));
+}
+function paintTplStory(){
+  const t=tplNow(), st=document.querySelector('[data-s=story]'); if(!st) return;
+  const q=st.querySelector('.fq'), sub=st.querySelector('.fsub'); q.dataset.d=q.dataset.d||q.innerHTML; sub.dataset.d=sub.dataset.d||sub.innerHTML;
+  let pick=st.querySelector('.tplpick'); if(pick) pick.remove();
+  if(t&&t.name){ q.textContent=`What should we change in ${t.name}? ✏️`;
+    sub.textContent="Tell us your memories and what to change: words, colours, the order, anything. We replace all of our demo text with yours.";
+    q.insertAdjacentHTML('afterend',`<div class="tplpick"><img src="${t.thumb}" alt=""><span>Your design: <b>${esc(t.name)}</b><br><small>${t.count} sections · <a href="/templates/${t.id}/" target="_blank" rel="noopener">Live demo</a></small></span><button type="button" data-tchange>Change</button></div>`); }
+  else { q.innerHTML=q.dataset.d; sub.innerHTML=sub.dataset.d; }
+}
+document.addEventListener('click',e=>{
+  const u=e.target.closest('[data-use]'); if(u){ burst(u,8); useTpl(u.dataset.use); setTimeout(()=>{ if(STEPS[cur]==='look') go(cur+1); },500); return; }
+  if(e.target.closest('[data-tchange]')) go(STEPS.indexOf('look'));
+});
+document.querySelector('.tplscratch input')?.addEventListener('change',()=>{ useTpl(''); setTimeout(()=>{ if(STEPS[cur]==='look') go(cur+1); },500); });
+/* a different occasion: a design from the old one no longer fits */
+$('occChips').addEventListener('change',()=>{ const t=window.__tsel&&TPLS.find(x=>x.id===window.__tsel); if(t&&t.occ!==occNow()) useTpl(null); else paintTpls(); });
+fetch('/templates/catalog.json',{cache:'no-cache'}).then(r=>r.json()).then(c=>{ TPLS=(c&&c.templates)||[];
+  if(window.__tsel&&!TPLS.some(t=>t.id===window.__tsel&&t.occ===occNow())) window.__tsel=null;
+  /* arriving from a template's "Use this template" button: /?tpl=<id>#brief */
+  try{ const q=new URLSearchParams(location.search).get('tpl'), t=TPLS.find(x=>x.id===q);
+    if(t){ const r=[...document.querySelectorAll('input[name=occ]')].find(i=>i.value===t.occ); if(r){ r.checked=true; otherToggle(); }
+      useTpl(t.id); history.replaceState(null,'',location.pathname+location.hash);
+      setTimeout(()=>{ go(problems('name').length?0:STEPS.indexOf('who')); $('brief')?.scrollIntoView({behavior:'smooth'}); },60); } }catch(e){}
+  paintTpls(); paintTplStory(); paintLook(); if(typeof paintDots==='function') paintDots(); }).catch(()=>{});
+
 /* place the order: upload, pay, confirm */
 let rzpReady=null;
 const loadRzp=()=>rzpReady||(rzpReady=new Promise((ok,no)=>{ if(window.Razorpay)return ok(); const s=document.createElement('script'); s.src='https://checkout.razorpay.com/v1/checkout.js'; s.onload=ok; s.onerror=()=>{rzpReady=null;no(new Error('The payment window could not load. Check your internet and try again.'))}; document.head.appendChild(s); }));
@@ -1409,7 +1492,7 @@ f.addEventListener('submit',async e=>{
   try{
     const fd=new FormData();
     Object.entries({name:d.name,email:d.email,phone:d.phone,wa_optin:d.waOptin?'1':'',occasion:d.occ,occasion_other:d.other,recipient:d.for,needed_by:d.date,vibe:d.vibe,story:d.msg,slug:d.slug.replace(/-$/,''),agree:'1',ref_source:d.refsrc,ref_detail:d.refby.trim(),landing:REFD?.landing||'',website:$('website').value,elapsed:String(Date.now()-FORM_T0),inspo_1:d.inspo1.trim(),inspo_2:d.inspo2.trim(),inspo_3:d.inspo3.trim(),inspo_4:d.inspo4.trim(),inspo_note:d.inspoNote.trim(),music_when:$('mwWrap').hidden?'':(d.mw||'You decide'),music_after:$('mwWrap').hidden?'':d.mwAfter,music_note:$('mwWrap').hidden?'':d.mwNote.trim(),...(d.occ==='Wedding invite'?{w_name1:d.wn1.trim(),w_name2:d.wn2.trim(),w_hosts:d.whosts.trim(),w_rsvp:d.wrsvp.trim(),w_lang:d.wlang,w_dress:d.wdress.trim(),w_events:JSON.stringify(d.wevs.filter(e=>e.name||e.date||e.venue)),w_look:d.wlook,w_look_note:d.wlook==='illustration'?illusNote(d):'',w_video:d.wvideo?'1':''}:{})}).forEach(([k,v])=>fd.append(k,v));
-    fd.append('sections',JSON.stringify(d.secs)); if(d.secs.includes('Something else')) fd.append('section_other',d.secOther.trim());
+    fd.append('sections',JSON.stringify(d.secs)); if(d.tpl) fd.append('template',d.tpl); if(d.secs.includes('Something else')) fd.append('section_other',d.secOther.trim());
     const art=d.occ==='Wedding invite'&&d.wlook&&d.wlook!=='photos';
     REFS.forEach((fl,i)=>fd.append('ref_'+i,fl,fl.name));
     if(d.mlater&&!art) fd.append('media_later','1'); else Object.entries(files).forEach(([k,v])=>{ if(art&&k!=='music') return; fd.append(k,v,v.name); });
@@ -1433,7 +1516,7 @@ f.addEventListener('submit',async e=>{
 
 /* ===== step-by-step form: one question at a time ===== */
 const STEPS=[...document.querySelectorAll('#fsteps .fstep')].map(el=>el.dataset.s);
-const STEP_NAME={name:'Your name',occasion:'The occasion',who:"Who it's for",sections:'Sections',media:'Photos & song',story:'Your story',details:'Your details',agree:'Review & pay'};
+const STEP_NAME={name:'Your name',occasion:'The occasion',look:'Design',who:"Who it's for",sections:'Sections',media:'Photos & song',story:'Your story',details:'Your details',agree:'Review & pay'};
 const OCC_ICON={"Birthday surprise":"🎂","Proposal":"💍","Anniversary":"💞","Best friend":"🤝","Apology":"🥺","Farewell & thank you":"👋","Wedding invite":"💒","Congratulations":"🎉","Something else":"✨"};
 const VIBES=[["Fun and playful","🎈"],["Romantic","🌹"],["Emotional and heartfelt","🥹"],["Elegant and minimal","🤍"],["Surprise me","🎁"]];
 const SPARKS=[["💭","How we met"],["😂","Our inside joke"],["💖","What I love about them"],["🌟","A memory I'll never forget"],["✍️","Words I want them to read"]];
@@ -1497,6 +1580,7 @@ function problems(st,mark){
   if(st==='name'){ need(d.name.trim().length>=2&&/\p{L}/u.test(d.name),'your name','name');
     if($('remindEarly').checked) need(/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(d.email.trim()),'a valid email for your reminder (or untick it)','emailEarly'); }
   if(st==='occasion'){ need(!!d.occ,'the occasion'); if(d.occ==='Something else') need(d.other.trim().length>=2,'the occasion name','other'); if(d.occ==='Congratulations') need(d.other.trim().length>=2,'what you are celebrating','other'); }
+  if(st==='look'&&tplsFor(d.occ).length) need(d.tpl!=null,'a design, or "Make it from scratch"');
   if(st==='who'){
     if(d.occ==='Wedding invite'){
       need(d.wn1.trim().length>=2,"the bride / partner's name",'wn1'); need(d.wn2.trim().length>=2,"the groom / partner's name",'wn2');
@@ -1512,7 +1596,7 @@ function problems(st,mark){
   const themeSt=d.occ==='Wedding invite'?'media':'story';
   if(st===themeSt){ if(mark&&[d.inspo1,d.inspo2,d.inspo3,d.inspo4].some(u=>!okUrl(u))) $('themeBox').open=true;
     ['inspo1','inspo2','inspo3','inspo4'].forEach((k,i)=>need(okUrl(d[k]),`a valid design link${i?' ('+(i+1)+')':''} (like https://example.com)`,k)); }
-  if(st==='media'&&d.occ==='Wedding invite'){ need(!!d.wlook,'how your invite should look (photos, illustrated couple or traditional art)');
+  if(st==='media'&&d.occ==='Wedding invite'&&!d.tpl){ need(!!d.wlook,'how your invite should look (photos, illustrated couple or traditional art)');
     need(d.inspoNote.trim().length>=8,'your theme and colours (a few words is fine)','inspoNote');
     if(d.wlook==='illustration'){ const I=d.illus; need(!!I.bSkin,"the bride's skin tone"); need(!!I.gSkin,"the groom's skin tone");
       document.querySelectorAll('#outfits .ofit').forEach(i=>{ if(i.value.trim().length<3){ need(false,`the outfits for ${i.dataset.ev}`,i.id); } }); }
@@ -1550,7 +1634,8 @@ function renderReview(){
   const story=esc(d.msg.trim().slice(0,150))+(d.msg.trim().length>150?'…':'');
   $('fRev').innerHTML=row(OCC_ICON[d.occ]||'🎉','Occasion',esc(d.occ==='Something else'?d.other:d.occ==='Congratulations'?'Congratulations: '+d.other:d.occ),'occasion')
     +row('💝','For',`${who} · ${esc(d.vibe)}`,'who')
-    +row('✨','Sections',`${n} · ${esc(d.secs.join(', '))}${d.secs.includes('Something else')&&d.secOther.trim()?`<br><small style="color:var(--mute)">Your idea: ${esc(d.secOther.trim().slice(0,120))}</small>`:''}`,'sections')
+    +(tplNow()&&tplNow().name?row('🖼️','Design',`${esc(tplNow().name)} · ready-made design <small style="color:var(--mute)">(<a href="/templates/${tplNow().id}/" target="_blank" rel="noopener">demo</a>)</small>`,'look'):'')
+    +row('✨','Sections',`${n} · ${esc(d.secs.join(', '))}${d.secs.includes('Something else')&&d.secOther.trim()?`<br><small style="color:var(--mute)">Your idea: ${esc(d.secOther.trim().slice(0,120))}</small>`:''}`,(tplNow()?'look':'sections'))
     +row('📸',d.occ==='Wedding invite'?'Look, photos & song':'Photos & song',(d.occ==='Wedding invite'&&d.wlook==='photos'?'Our photos · ':'')+media,'media')
     +row('💌','Your story',story,'story')
     +(d.inspoNote.trim()||REFS.length?row('🎨','Theme & style',esc(d.inspoNote.trim().slice(0,140))+(REFS.length?`<br><small style="color:var(--mute)">+ ${REFS.length} design reference${REFS.length>1?'s':''}</small>`:''),wed?'media':'story'):'')
@@ -1562,7 +1647,7 @@ function renderReview(){
 }
 $('fRev').addEventListener('click',e=>{ const b=e.target.closest('[data-go]'); if(b) go(STEPS.indexOf(b.dataset.go)); });
 function go(i,opts={}){
-  i=Math.max(0,Math.min(STEPS.length-1,i)); const back=i<cur; cur=i;
+  i=Math.max(0,Math.min(STEPS.length-1,i)); { const dir=i<cur?-1:1; while(i>0&&i<STEPS.length-1&&skipStep(STEPS[i])) i+=dir; } const back=i<cur; cur=i;
   document.querySelectorAll('#fsteps .fstep').forEach((el,k)=>{ el.classList.toggle('on',k===i); el.classList.toggle('back',k===i&&back); el.classList.remove('shake'); });
   $('err').textContent=''; personalise(); if(STEPS[i]==='agree') renderReview(); if(STEPS[i]==='story') meter();
   $('fStepTxt').textContent=`Step ${i+1} of ${STEPS.length} · ${STEP_NAME[STEPS[i]]}`;
@@ -1589,9 +1674,9 @@ function readyCheck(){ const st=STEPS[cur]; $('fNext').classList.toggle('ready',
 /* wedding invites: choose photos, an illustrated couple, or traditional art */
 function paintLook(){
   const w=isWed(), lk=document.querySelector('input[name=wlook]:checked')?.value||'';
-  $('wedLook').hidden=!w; $('lookNoteWrap').hidden=!(w&&lk==='illustration'); $('vaddBox').hidden=!w;
+  $('wedLook').hidden=!w||!!window.__tsel; $('lookNoteWrap').hidden=!(w&&lk==='illustration'); $('vaddBox').hidden=!w;
   if(storyAnchor){ if(w&&$('themeBox').parentNode!==$('wedThemeSlot')) $('wedThemeSlot').appendChild($('themeBox')); else if(!w&&$('themeBox').parentNode===$('wedThemeSlot')) storyAnchor.after($('themeBox')); }
-  f.classList.toggle('wedart',w&&!!lk&&lk!=='photos'); f.classList.toggle('wednolook',w&&!lk);
+  f.classList.toggle('wedart',w&&!window.__tsel&&!!lk&&lk!=='photos'); f.classList.toggle('wednolook',w&&!window.__tsel&&!lk);
   $('upLbl').innerHTML=w?'Couple photos <small>(up to 6: pre-wedding, engagement or your favourites'+(picked().includes(GALLERY)?', plus 4 for the gallery':'')+')</small>':'Add photos <small>(optional, 1 per section, up to 4 for the gallery)</small>';
   document.querySelector('[data-s=media] .fq').textContent=w?'The look of your invite 💍':'Photos & a song 📸🎵';
   document.querySelector('[data-s=media] .fsub').textContent=w?'Pick the look of your invite. It is used on the website and in your video invite.':'They make it feel like yours. No photos handy? Add them later.';
@@ -1696,7 +1781,7 @@ $('secChips').addEventListener('change',e=>{ if(e.target.checked) burst(e.target
 const fTotObs=new MutationObserver(()=>{ const b=$('fTot'), v=$('stEst').textContent; if(b.textContent!==v){ b.textContent=v; b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); } });
 fTotObs.observe($('stEst'),{childList:true,characterData:true,subtree:true}); $('fTot').textContent=$('stEst').textContent;
 /* "Plan this page" buttons on the occasion cards */
-document.querySelectorAll('[data-occ]').forEach(b=>b.addEventListener('click',()=>(window.__occPicked=1)&&setTimeout(()=>go(problems('name').length?0:STEPS.indexOf('who'),{quiet:true}),0)));
+document.querySelectorAll('[data-occ]').forEach(b=>b.addEventListener('click',()=>(window.__occPicked=1)&&setTimeout(()=>go(problems('name').length?0:STEPS.indexOf('look'),{quiet:true}),0)));
 /* where to start: back where they left off, but never past a step that still needs something */
 (function(){
   let want=0; try{ want=Math.max(0,STEPS.indexOf(localStorage.getItem(KEY+'-step')||'')); }catch(e){}
