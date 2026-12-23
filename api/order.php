@@ -75,15 +75,6 @@ if (mb_strlen($story) < 20) fail('Please share a little more of your story (at l
 if ($refSource !== '' && !in_array($refSource, REF_SOURCES, true)) $refSource = 'Other';
 if (!is_array($sections)) $sections = [];
 $sections = array_values(array_unique(array_filter($sections, fn($s) => is_string($s) && in_array($s, SECTIONS, true))));
-/* a ready-made template from /templates/: its sections are fixed, the price is the normal price for that many */
-$template = null; $tplId = preg_replace('/[^a-z0-9-]/', '', strtolower($p('template', 60)));
-if ($tplId !== '') {
-  $cat = json_decode((string)@file_get_contents(dirname(__DIR__) . '/templates/catalog.json'), true);
-  foreach (($cat['templates'] ?? []) as $t) if (($t['id'] ?? '') === $tplId && ($t['occ'] ?? '') === $occasion) $template = $t;
-  if (!$template) fail('That template is not available for this occasion. Please pick it again.');
-  $sections = array_values(array_filter($template['sections'], fn($s) => in_array($s, SECTIONS, true)));
-  $template = ['id' => $template['id'], 'name' => $template['name'], 'sections' => $sections, 'url' => SITE . '/templates/' . $template['id'] . '/'];
-}
 if (!$sections) fail('Please pick at least one section.');
 $secOther = in_array('Something else', $sections, true) ? $p('section_other', 400) : '';
 if (in_array('Something else', $sections, true) && mb_strlen($secOther) < 5) fail('Please tell us a little about the section you have in mind.');
@@ -149,7 +140,7 @@ $cm = cupid_match($refDetail);
 $cupid = $cm ? ['code' => $cm['code'], 'rate' => CUPID_RATE, 'self' => strcasecmp($cm['email'], $email) === 0] : null;
 $order = ['ref'=>$ref,'token'=>bin2hex(random_bytes(16)),'created'=>time(),'status'=>'created',
   'name'=>$name,'email'=>$email,'phone'=>$phone,'wa_optin'=>!empty($_POST['wa_optin']),'occasion'=>$occasion,'occasion_other'=>$occOther,'recipient'=>$recipient,
-  'needed_by'=>$needed,'vibe'=>$vibe,'template'=>$template,'sections'=>$sections,'section_notes'=>$secOther !== '' ? "Their own section idea (\"Something else\"): $secOther" : '','story'=>$story,'slug'=>$slug,'files'=>$saved,'music'=>$music,'wedding'=>$wedding,'music_plan'=>['when'=>$mWhen,'after'=>$mAfter,'note'=>$mNote],'inspiration'=>['links'=>$inspo,'note'=>$inspoNote,'screenshot'=>$inspoFile,'references'=>$refs],
+  'needed_by'=>$needed,'vibe'=>$vibe,'sections'=>$sections,'section_notes'=>$secOther !== '' ? "Their own section idea (\"Something else\"): $secOther" : '','story'=>$story,'slug'=>$slug,'files'=>$saved,'music'=>$music,'wedding'=>$wedding,'music_plan'=>['when'=>$mWhen,'after'=>$mAfter,'note'=>$mNote],'inspiration'=>['links'=>$inspo,'note'=>$inspoNote,'screenshot'=>$inspoFile,'references'=>$refs],
   'amount'=>$amount,'media_later'=>$p('media_later', 2) === '1','launch'=>$launch,'list_price'=>$listPrice,'revisions'=>[],'emails'=>[],
   'ref_source'=>$refSource,'ref_detail'=>$refDetail,'cupid'=>$cupid,'landing'=>$landing,'ip_hash'=>substr(hash('sha256', client_ip()), 0, 12)];
 try {
