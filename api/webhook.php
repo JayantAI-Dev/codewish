@@ -10,5 +10,7 @@ $e = json_decode($body, true) ?: [];
 $pay = $e['payload']['payment']['entity'] ?? null;
 if (!$pay || !in_array($e['event'] ?? '', ['payment.captured', 'order.paid'], true)) json_out(['ok' => true, 'ignored' => true]);
 $o = find_by_rzp((string)($pay['order_id'] ?? ''));
+if (!$o) { require_once __DIR__ . '/wishlib.php'; $wi = wish_find_by_rzp((string)($pay['order_id'] ?? ''));
+  if ($wi) { try { wish_mark_paid($wi['ref'], (string)$pay['order_id'], (string)$pay['id']); } catch (RuntimeException $x) { fail('retry', 500); } json_out(['ok' => true]); } }
 if ($o) { try { mark_paid($o['ref'], (string)$pay['order_id'], (string)$pay['id']); } catch (RuntimeException $x) { fail('retry', 500); } }
 json_out(['ok' => true]);

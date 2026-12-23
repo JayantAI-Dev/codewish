@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dearest Wish Week · a magical wish for ₹99</title>
+<meta name="description" content="Make a magical Christmas or New Year wish page in a minute. Send it secretly through Dearest, or post it on your WhatsApp status. ₹99, 25 Dec to 1 Jan.">
+<link rel="canonical" href="https://fromdearest.tech/wish/">
+<meta property="og:title" content="Dearest Wish Week · a magical wish for ₹99">
+<meta property="og:description" content="Send a secret wish, or make one for your WhatsApp status this Christmas and New Year.">
+<meta property="og:image" content="https://fromdearest.tech/assets/og-dearest.jpg">
+<meta name="theme-color" content="#2a0716">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:16px/1.55 Figtree,system-ui,sans-serif;color:#2a0d18;background:#fffaf6;-webkit-font-smoothing:antialiased}
+a{color:#a3174a}
+.top{background:radial-gradient(900px 400px at 80% -20%,#7a1c45,transparent 60%),radial-gradient(700px 400px at 0% 130%,#1f5c3b,transparent 55%),#2a0716;color:#fff;padding:18px max(5vw,16px) 46px;position:relative;overflow:hidden}
+.top nav{display:flex;align-items:center;gap:10px;max-width:1160px;margin:0 auto 26px}
+.top nav a{color:#fff;text-decoration:none;font:22px "Young Serif",serif;display:flex;align-items:center;gap:8px}
+.top nav img{height:40px;width:auto}
+.top .in{max-width:1160px;margin:0 auto}
+.top h1{font:400 clamp(32px,5vw,50px)/1.1 "Young Serif",serif;margin:0 0 10px}.top h1 em{font-style:normal;color:#f9c6d3}
+.top p{color:#f0d5de;max-width:36em;margin:0;font-size:17px}
+.pill{display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:6px 14px;font-weight:600;font-size:13.5px;margin:0 6px 14px 0}
+.wrap{max-width:1160px;margin:-26px auto 0;padding:0 max(5vw,16px) 80px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:36px;position:relative;z-index:2}
+@media(max-width:940px){.wrap{grid-template-columns:1fr}.side{display:none}}
+.box{background:#fff;border:1px solid #f0d9cc;border-radius:24px;padding:24px 22px;margin-bottom:18px;box-shadow:0 20px 40px -34px rgba(91,18,48,.5)}
+.box h2{font:400 22px "Young Serif",serif;margin:0 0 4px;color:#5b1230;display:flex;align-items:center;gap:10px}
+.box h2 .n{width:28px;height:28px;border-radius:50%;background:#5b1230;color:#fff;font:700 14px Figtree,sans-serif;display:grid;place-items:center;flex:none}
+.box .sub{color:#6b4a55;margin:0 0 16px;font-size:15px}
+label{display:block;font-weight:600;font-size:14.5px;margin:14px 0 6px}label small{font-weight:400;color:#6b4a55}
+input[type=text],input[type=email],input[type=tel],textarea,select{width:100%;font:16px Figtree,sans-serif;padding:12px 14px;border:1.5px solid #ead3c6;border-radius:14px;background:#fffdfb;color:#2a0d18}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#a3174a;box-shadow:0 0 0 4px rgba(163,23,74,.12)}
+textarea{resize:vertical;min-height:96px}
+.count{float:right;font-weight:400;color:#6b4a55;font-size:12.5px}
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:520px){.doors{grid-template-columns:1fr}}
+.opt{position:relative;display:block;border:2px solid #ead3c6;border-radius:18px;padding:16px;cursor:pointer;background:#fffdfb;transition:border-color .2s,transform .2s,box-shadow .2s;margin:0;font-weight:400}
+.opt:hover{transform:translateY(-2px)}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt b{display:block;font-size:17px;color:#2a0d18;margin-bottom:4px}.opt span{color:#6b4a55;font-size:14px;display:block}
+.opt:has(input:checked){border-color:#a3174a;box-shadow:0 0 0 4px rgba(163,23,74,.12);background:#fff5f8}
+.opt:has(input:focus-visible){outline:3px solid #a3174a;outline-offset:2px}
+.opt .tick{position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;border:2px solid #ead3c6;display:grid;place-items:center;font-size:12px;color:#fff}
+.opt:has(input:checked) .tick{background:#a3174a;border-color:#a3174a}
+.opt:has(input:checked) .tick:after{content:"✓"}
+.designs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:560px){.designs{grid-template-columns:1fr 1fr}}
+.designs .opt{padding:0;overflow:hidden}
+.sw{height:84px;display:grid;place-items:center;font:20px "Young Serif",serif;color:#fff}
+.sw.snow{background:radial-gradient(circle at 50% 0,#7a1c45,#2a0716)}.sw.fireworks{background:radial-gradient(circle at 50% 120%,#1b2a6b,#05071a)}
+.sw.gold{background:linear-gradient(180deg,#fffaf1,#efdcb8);color:#8a5a12}.sw.midnight{background:radial-gradient(circle at 80% 0,#2d2b6b,#06051a)}
+.designs .opt b{font-size:14.5px;padding:9px 12px 10px;margin:0}
+.secs{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:520px){.secs{grid-template-columns:1fr}}
+.secs .opt{padding:13px 14px 13px 46px}.secs .opt .tick{left:14px;top:14px;right:auto;border-radius:7px}
+.secs .opt b{font-size:15.5px}.secs .opt.off{opacity:.45;pointer-events:none}
+.extra{margin-top:6px;padding:14px;border-radius:16px;background:#fff5f0;border:1px dashed #e7c6b6}
+.extra[hidden]{display:none}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:520px){.row{grid-template-columns:1fr}}
+.note{font-size:13.5px;color:#6b4a55;margin:8px 0 0}
+.addon{display:flex;gap:14px;align-items:flex-start;border:2px solid #ead3c6;border-radius:18px;padding:14px 16px;cursor:pointer;margin-top:14px;font-weight:400}
+.addon:has(input:checked){border-color:#1f5c3b;background:#f2fbf5}
+.addon input{width:20px;height:20px;margin-top:2px;accent-color:#1f5c3b;flex:none}
+.agree{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14.5px;margin-top:16px}.agree input{width:18px;height:18px;margin-top:3px;accent-color:#a3174a;flex:none}
+.pay{position:sticky;bottom:0;background:linear-gradient(180deg,rgba(255,250,246,0),#fffaf6 30%);padding:18px 0 14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.pay .tot{font:400 30px "Young Serif",serif;color:#5b1230}.pay .tot small{display:block;font:500 13px Figtree,sans-serif;color:#6b4a55}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 26px;border-radius:999px;border:0;background:#5b1230;color:#fff;font:700 16.5px Figtree,sans-serif;cursor:pointer;margin-left:auto;text-decoration:none}
+.btn:hover{background:#7a1c45}.btn[disabled]{opacity:.6;cursor:wait}
+.btn.ghost{background:#fff;color:#5b1230;box-shadow:inset 0 0 0 2px #5b1230}
+.err{color:#b3123c;font-weight:600;font-size:14.5px;margin:6px 0 0;min-height:1em;width:100%}
+.side{position:sticky;top:18px;align-self:start}
+.phone{width:340px;height:690px;border-radius:46px;background:#111;padding:12px;box-shadow:0 40px 70px -30px rgba(42,7,22,.7);margin:0 auto;position:relative}
+.phone iframe{width:100%;height:100%;border:0;border-radius:36px;background:#2a0716;display:block}
+.phone:before{content:"";position:absolute;top:22px;left:50%;width:90px;height:22px;margin-left:-45px;background:#111;border-radius:99px;z-index:2}
+.side p{text-align:center;color:#6b4a55;font-size:13.5px;margin:12px 0 0}
+.mprev{display:none;margin:0 0 14px}@media(max-width:940px){.mprev{display:inline-flex}}
+.ov{position:fixed;inset:0;background:rgba(20,4,12,.85);z-index:50;display:grid;place-items:center;padding:16px}
+.ov[hidden]{display:none}
+.ov .phone{width:min(360px,92vw);height:min(720px,82vh)}
+.ov .x{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;font-size:22px;cursor:pointer}
+.done{text-align:center;padding:34px 22px}
+.done h2{justify-content:center;font-size:28px}
+.done .link{display:block;margin:18px auto;padding:14px;border-radius:14px;background:#fff5f0;border:1px dashed #e7c6b6;font-weight:700;word-break:break-all}
+.done .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.done .acts .btn{margin:0}
+.stagebar{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99;background:#111;color:#fff;font:600 13px Figtree,sans-serif;padding:7px 13px;border-radius:999px;white-space:nowrap}
+</style>
+</head>
+<body>
+<header class="top"><nav><a href="../"><img src="../assets/festive/logo-festive.webp" alt="" width="34" height="40">Dearest</a></nav>
+  <div class="in"><span class="pill">❄ 25 Dec – 1 Jan</span><span class="pill">Wish page ₹99</span><span class="pill">Status video +₹50</span>
+  <h1>Dearest <em>Wish Week</em></h1>
+  <p>Make a magical little wish page in about a minute. Send it secretly and let us deliver it, or post it on your WhatsApp status for everyone.</p></div></header>
+
+<div class="wrap">
+<form id="f" novalidate>
+  <button type="button" class="btn ghost mprev" id="mprev">👀 Preview your wish</button>
+
+  <div class="box"><h2><span class="n">1</span>How should it travel?</h2><p class="sub">Pick one. You can't change this after paying.</p>
+    <div class="doors">
+      <label class="opt"><input type="radio" name="door" value="secret"><span class="tick"></span><b>🤫 Secret wish</b><span>We deliver it to one special person by email (and WhatsApp). Your name stays hidden.</span></label>
+      <label class="opt"><input type="radio" name="door" value="status" checked><span class="tick"></span><b>📲 Status wish</b><span>You get the link right away to post on your WhatsApp status, signed with your name.</span></label>
+    </div></div>
+
+  <div class="box"><h2><span class="n">2</span>Choose a look</h2>
+    <div class="designs">
+      <label class="opt"><input type="radio" name="design" value="snow" checked><div class="sw snow">❄</div><b>Christmas snow</b></label>
+      <label class="opt"><input type="radio" name="design" value="fireworks"><div class="sw fireworks">✦</div><b>New Year fireworks</b></label>
+      <label class="opt"><input type="radio" name="design" value="gold"><div class="sw gold">✧</div><b>Gold &amp; ivory</b></label>
+      <label class="opt"><input type="radio" name="design" value="midnight"><div class="sw midnight">☾</div><b>Midnight sky</b></label>
+    </div></div>
+
+  <div class="box"><h2><span class="n">3</span>Write your wish</h2>
+    <div class="row">
+      <div><label for="greeting">Greeting</label><select id="greeting" name="greeting"><option>Merry Christmas</option><option>Happy New Year 2027</option><option>Merry Christmas &amp; Happy New Year</option><option>Season's Greetings</option></select></div>
+      <div><label for="to" id="toLbl">Who is it for? <small>(optional)</small></label><input type="text" id="to" name="to" maxlength="40" placeholder="e.g. Everyone we love"></div>
+    </div>
+    <label for="message">Your wish <span class="count" id="mc">0/280</span></label>
+    <textarea id="message" name="message" maxlength="280" placeholder="e.g. May your year be full of light, laughter and the people you love."></textarea>
+    <div id="fromWrap"><label for="from">Sign it as</label><input type="text" id="from" name="from" maxlength="40" placeholder="e.g. the Sharma family"></div>
+    <p class="note" id="secNote" hidden>🤫 Your name is never shown on a secret wish. The page ends with "from someone who cares".</p>
+  </div>
+
+  <div class="box"><h2><span class="n">4</span>Pick 2 magic sections</h2><p class="sub" id="secSub">Choose exactly 2. <b id="secLeft">2 left</b></p>
+    <div class="secs" id="secs">
+      <label class="opt"><input type="checkbox" name="sec" value="wishes"><span class="tick"></span><b>✨ Wishes, line by line</b><span>Up to 5 little wishes that appear one by one</span></label>
+      <label class="opt"><input type="checkbox" name="sec" value="gift"><span class="tick"></span><b>🎁 Tap-to-open gift</b><span>A gift box that bursts open with a message</span></label>
+      <label class="opt"><input type="checkbox" name="sec" value="lantern"><span class="tick"></span><b>🏮 Sky lantern</b><span>They tap to release a glowing lantern</span></label>
+      <label class="opt"><input type="checkbox" name="sec" value="photo"><span class="tick"></span><b>📷 A photo moment</b><span>One photo that develops like a polaroid</span></label>
+      <label class="opt"><input type="checkbox" name="sec" value="countdown"><span class="tick"></span><b>⏳ Countdown to 2027</b><span>Live countdown to midnight, 1 January</span></label>
+    </div>
+    <div class="extra" data-for="wishes" hidden><label for="w1">Your wishes <small>(one per line, up to 5)</small></label><textarea id="wishes" name="wishes" rows="4" maxlength="400" placeholder="More laughter at the dinner table&#10;A trip we keep talking about&#10;Good health for all of us"></textarea></div>
+    <div class="extra" data-for="gift" hidden><label for="gift">What's inside the gift?</label><input type="text" id="gift" name="gift" maxlength="120" placeholder="e.g. Dinner on us this New Year!"></div>
+    <div class="extra" data-for="lantern" hidden><label for="lantern">The wish on the lantern</label><input type="text" id="lantern" name="lantern" maxlength="120" placeholder="e.g. May all your dreams take flight in 2027"></div>
+    <div class="extra" data-for="photo" hidden><label for="photo">Your photo <small>(JPG, PNG or WebP, up to 6 MB)</small></label><input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp">
+      <label for="photoCaption">Caption <small>(optional)</small></label><input type="text" id="photoCaption" name="photoCaption" maxlength="40" placeholder="e.g. Us, Christmas 2026"></div>
+  </div>
+
+  <div class="box" id="recBox" hidden><h2><span class="n">5</span>Where should we send it?</h2><p class="sub">We'll deliver your secret wish here once our team has read it (within 4 hours). We only use this to send the wish.</p>
+    <div class="row"><div><label for="r_email">Their email</label><input type="email" id="r_email" name="r_email" maxlength="120" autocomplete="off"></div>
+      <div><label for="r_phone">Their WhatsApp <small>(optional)</small></label><input type="tel" id="r_phone" name="r_phone" maxlength="20" autocomplete="off" placeholder="+91"></div></div>
+    <p class="note">Add their email, their WhatsApp, or both.</p></div>
+
+  <div class="box"><h2><span class="n" id="youN">5</span>Your details</h2><p class="sub" id="youSub">So we can send you your link and receipt.</p>
+    <div class="row"><div><label for="name">Your name</label><input type="text" id="name" name="name" maxlength="80" autocomplete="name"></div>
+      <div><label for="email">Your email</label><input type="email" id="email" name="email" maxlength="120" autocomplete="email"></div></div>
+    <label for="phone">Your WhatsApp</label><input type="tel" id="phone" name="phone" maxlength="20" autocomplete="tel" placeholder="+91">
+    <label class="addon"><input type="checkbox" id="video" name="video" value="1"><span><b>🎬 Add a status video · +₹50</b><br><span style="color:#6b4a55;font-size:14px">A 20-second vertical video of your wish with music, made to post on your WhatsApp status. Emailed within 4 hours<span id="vidSec"> (for a secret wish, we send it to them too)</span>.</span></span></label>
+    <label class="agree"><input type="checkbox" id="agree" name="agree" value="1"><span>I agree to the <a href="/terms/" target="_blank">terms</a>. <span id="agreeSec" hidden>Secret wishes must be kind: our team reads every one before it goes out and won't send anything hurtful or unwanted (you'd get a full refund).</span></span></label>
+    <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+  </div>
+
+  <div class="pay"><div class="tot" id="tot">₹99<small id="totNote">Wish page</small></div><button class="btn" type="submit" id="go">Pay ₹99 &amp; make my wish</button><p class="err" id="err" role="alert"></p></div>
+</form>
+
+<aside class="side"><div class="phone"><iframe id="pv" src="page.html?preview=1" title="Preview of your wish"></iframe></div><p>Live preview · it updates as you type</p></aside>
+</div>
+
+<div class="ov" id="ov" hidden><button class="x" type="button" id="ovx" aria-label="Close preview">×</button><div class="phone"><iframe id="pv2" title="Preview of your wish"></iframe></div></div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},f=$('f'),t0=Date.now();
+var staging=!/fromdearest\.tech$/.test(location.hostname)&&!/^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+if(staging){var sb=document.createElement('div');sb.className='stagebar';sb.textContent='Staging preview · payments only work on the live site';document.body.appendChild(sb)}
+function val(n){var e=f.elements[n];return e?(e.value||'').trim():''}
+function door(){return f.querySelector('[name=door]:checked').value}
+function secs(){return [].map.call(f.querySelectorAll('[name=sec]:checked'),function(i){return i.value})}
+var photoUrl='';
+function data(){return{door:door(),design:f.querySelector('[name=design]:checked').value,greeting:val('greeting'),to:val('to'),from:door()==='secret'?'':val('from'),
+  message:val('message')||'Your wish will appear here, word by word.',sections:secs(),wishes:val('wishes').split('\n').map(function(s){return s.trim()}).filter(Boolean).slice(0,5),
+  gift:val('gift'),lantern:val('lantern'),photo:photoUrl,photoCaption:val('photoCaption')}}
+/* live preview */
+var ready={pv:false,pv2:false},jump=0;
+function send(which){var fr=$(which);if(!fr||!ready[which])return;fr.contentWindow.postMessage({type:'wish',wish:data(),jump:jump},location.origin)}
+function push(){send('pv');if(!$('ov').hidden)send('pv2')}
+addEventListener('message',function(e){if(e.origin!==location.origin||!e.data||e.data.type!=='wish-ready')return;['pv','pv2'].forEach(function(k){if($(k)&&$(k).contentWindow===e.source){ready[k]=true;send(k)}})});
+var tm=null;function later(j){if(j!=null)jump=j;clearTimeout(tm);tm=setTimeout(push,180)}
+f.addEventListener('input',function(e){var t=e.target;
+  if(t.name==='message'){$('mc').textContent=t.value.length+'/280';later(1)}
+  else if(['wishes','gift','lantern','photoCaption'].indexOf(t.name)>-1){var i=secs().indexOf(t.name==='photoCaption'?'photo':t.name);later(i>-1?i+2:0)}
+  else if(t.name==='to'||t.name==='greeting'||t.name==='design'||t.name==='door')later(0);
+  else if(t.name==='from')later(1);
+  else later()});
+f.addEventListener('change',function(e){var t=e.target;
+  if(t.name==='door')mode();
+  if(t.name==='sec'){var s=secs();[].forEach.call(f.querySelectorAll('[name=sec]'),function(c){c.closest('.opt').classList.toggle('off',!c.checked&&s.length>=2)});
+    $('secLeft').textContent=s.length>=2?'All set ✓':(2-s.length)+' left';
+    [].forEach.call(document.querySelectorAll('.extra'),function(x){x.hidden=s.indexOf(x.dataset.for)<0});later(t.checked?s.indexOf(t.value)+2:0)}
+  if(t.name==='photo'){var fl=t.files&&t.files[0];if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=fl?URL.createObjectURL(fl):'';
+    if(fl&&fl.size>6*1024*1024){$('err').textContent='That photo is larger than 6 MB. Please choose a smaller one.';t.value='';photoUrl=''}later(secs().indexOf('photo')+2)}
+  if(t.name==='video')price();
+  if(t.name==='design'||t.name==='greeting')later(0)});
+function mode(){var s=door()==='secret';$('recBox').hidden=!s;$('fromWrap').hidden=s;$('secNote').hidden=!s;$('agreeSec').hidden=!s;$('vidSec').hidden=!s;
+  $('toLbl').innerHTML=s?'Their name':'Who is it for? <small>(optional)</small>';$('to').placeholder=s?'e.g. Ananya':'e.g. Everyone we love';
+  $('youN').textContent=s?'6':'5';$('youSub').textContent=s?'Only for your receipt and updates. Never shown to them.':'So we can send you your link and receipt.';later(0)}
+function price(){var v=$('video').checked,t=99+(v?50:0);$('tot').firstChild.nodeValue='₹'+t;$('totNote').textContent=v?'Wish page + status video':'Wish page';$('go').textContent='Pay ₹'+t+' & make my wish'}
+var qd=(location.search.match(/[?&]door=(secret|status)/)||[])[1];if(qd)f.querySelector('[name=door][value='+qd+']').checked=true;
+mode();price();
+/* mobile preview */
+$('mprev').onclick=function(){var o=$('ov');o.hidden=false;var fr=$('pv2');if(!fr.src){fr.src='page.html?preview=1'}else send('pv2')};
+$('ovx').onclick=function(){$('ov').hidden=true};
+/* checks */
+function check(){var s=door()==='secret',e=function(m,id){$('err').textContent=m;if(id&&$(id))$(id).focus();return false};
+  var em=/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i;
+  if(s&&val('to').length<2)return e('Please add their name.','to');
+  if(val('message').length<10)return e('Please write your wish (at least a few words).','message');
+  if(!s&&val('from').length<2)return e('Please add how to sign it, e.g. your name or "the Sharma family".','from');
+  var S=secs();if(S.length!==2)return e('Please pick 2 magic sections.');
+  if(S.indexOf('wishes')>-1&&!val('wishes'))return e('Please add at least one wish for the wishes section.','wishes');
+  if(S.indexOf('gift')>-1&&val('gift').length<2)return e("Please add what's inside the gift.",'gift');
+  if(S.indexOf('lantern')>-1&&val('lantern').length<2)return e('Please add the wish on the lantern.','lantern');
+  if(S.indexOf('photo')>-1&&!($('photo').files||[]).length)return e('Please choose a photo for the photo moment.','photo');
+  if(s&&!em.test(val('r_email'))&&val('r_phone').replace(/\D/g,'').length<10)return e('Please add their email or WhatsApp number so we can send it.','r_email');
+  if(s&&val('r_email')&&!em.test(val('r_email')))return e('Please check their email address.','r_email');
+  if(val('name').length<2)return e('Please add your name.','name');
+  if(!em.test(val('email')))return e('Please add a valid email. Your receipt is sent there.','email');
+  if(val('phone').replace(/\D/g,'').length<10)return e('Please add your WhatsApp number.','phone');
+  if(!$('agree').checked)return e('Please tick the box to agree.','agree');
+  $('err').textContent='';return true}
+var rzpReady=null;
+function loadRzp(){return rzpReady||(rzpReady=new Promise(function(ok,no){if(window.Razorpay)return ok();var s=document.createElement('script');s.src='https://checkout.razorpay.com/v1/checkout.js';s.onload=ok;s.onerror=function(){rzpReady=null;no(new Error('The payment window could not load. Check your internet and try again.'))};document.head.appendChild(s)}))}
+f.addEventListener('submit',async function(ev){ev.preventDefault();if(!check())return;
+  if(staging){$('err').textContent='This is the staging preview, so payment is switched off here. On the live site this opens Razorpay.';return}
+  var b=$('go');b.disabled=true;var old=b.textContent;b.textContent='Just a moment…';
+  try{var fd=new FormData(f);fd.append('action','create');fd.append('elapsed',String(Date.now()-t0));fd.set('wishes',data().wishes.join('\n'));
+    secs().forEach(function(s,i){fd.append('sections[]',s)});
+    var o=await (await fetch('/api/wish.php',{method:'POST',body:fd})).json();if(!o.ok)throw new Error(o.error||'Something went wrong. Please try again.');
+    await loadRzp();
+    var v=await new Promise(function(ok,no){new Razorpay({key:o.key,order_id:o.rzp_order_id,amount:o.amount*100,currency:'INR',name:'Dearest',description:'Wish Week · '+(door()==='secret'?'secret wish':'status wish'),
+      prefill:o.prefill,theme:{color:'#5b1230'},handler:async function(r){try{var j=await (await fetch('/api/wish.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({action:'verify',ref:o.ref},r))})).json();j.ok?ok(j):no(new Error(j.error))}catch(x){no(x)}},
+      modal:{ondismiss:function(){no(new Error('Payment was cancelled. Your wish is saved on this page, so you can try again.'))}}}).open()});
+    done(v)}catch(x){$('err').textContent=x.message}finally{b.disabled=false;b.textContent=old}});
+function done(v){var w=document.querySelector('.wrap');var sec=v.door==='secret';
+  w.innerHTML='<div class="box done" style="grid-column:1/-1"><h2>'+(sec?'🤫 Your secret wish is with us':'🎉 Your wish is live!')+'</h2>'+
+  (sec?'<p>Thank you! Our team will read it and send it to <b>'+esc(v.to)+'</b> within 4 hours. We\'ll email you at <b>'+esc(v.email)+'</b> the moment it\'s delivered.</p><a class="link" href="'+esc(v.url)+'" target="_blank">Preview it: '+esc(v.url.replace('https://',''))+'</a>'
+   :'<p>Here\'s your link. Post it on your WhatsApp status or send it to anyone you love. We\'ve emailed it to <b>'+esc(v.email)+'</b> too.</p><a class="link" href="'+esc(v.url)+'" target="_blank">'+esc(v.url.replace('https://',''))+'</a>'+
+   '<div class="acts"><a class="btn" href="https://wa.me/?text='+encodeURIComponent(v.greeting+'! ✨ '+v.url)+'" target="_blank" rel="noopener">Share on WhatsApp</a><a class="btn ghost" href="'+esc(v.url)+'" target="_blank">Open my wish</a></div>')+
+  (v.video?'<p class="note" style="margin-top:18px">🎬 Your status video is being made and will reach your email within 4 hours.</p>':'')+'</div>';scrollTo(0,0)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+})();
+</script>
+</body>
+</html>
