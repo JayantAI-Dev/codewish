@@ -602,12 +602,12 @@ function wa_number(string $phone): string {
 }
 function wa_log(string $line): void { @file_put_contents(priv_dir() . '/wa.log', date('c') . ' ' . $line . "\n", FILE_APPEND | LOCK_EX); }
 /* returns ['ok'=>bool, 'id'|'error'=>string] */
-function wa_template(string $phone, string $tpl, array $params, string $ref = ''): array {
+function wa_template(string $phone, string $tpl, array $params, string $ref = '', string $lang = ''): array {
   if (!wa_enabled()) return ['ok' => false, 'error' => 'WhatsApp not set up'];
   $to = wa_number($phone); if ($to === '') { wa_log("$ref skip: bad number"); return ['ok' => false, 'error' => 'bad number']; }
   $body = ['messaging_product' => 'whatsapp', 'to' => $to, 'type' => 'template', 'template' => [
-    'name' => $tpl, 'language' => ['code' => (string)cfg('wa_lang', 'en')],
-    'components' => [['type' => 'body', 'parameters' => array_map(fn($v) => ['type' => 'text', 'text' => mb_substr(trim(preg_replace('/\s+/', ' ', (string)$v)), 0, 300)], $params)]]]];
+    'name' => $tpl, 'language' => ['code' => $lang !== '' ? $lang : (string)cfg('wa_lang', 'en')]]];
+  if ($params) $body['template']['components'] = [['type' => 'body', 'parameters' => array_map(fn($v) => ['type' => 'text', 'text' => mb_substr(trim(preg_replace('/\s+/', ' ', (string)$v)), 0, 300)], $params)]];
   $ch = curl_init('https://graph.facebook.com/' . cfg('wa_api_version', 'v25.0') . '/' . rawurlencode((string)cfg('wa_phone_id')) . '/messages');
   curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15,
     CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . cfg('wa_token'), 'Content-Type: application/json'],

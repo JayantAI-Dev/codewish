@@ -41,7 +41,8 @@ if (isset($_GET['journey_diag'])) {   // owner check: what happened to the form 
 if (isset($_GET['wa_diag'])) {   // owner check: is WhatsApp set up? with &to=<number>, sends one test template
   header('Content-Type: application/json');
   $out = ['enabled' => wa_enabled(), 'template_ready' => cfg('wa_tpl_ready', 'dearest_page_ready'), 'template_change' => cfg('wa_tpl_change', 'dearest_change_ready'), 'lang' => cfg('wa_lang', 'en')];
-  if (!empty($_GET['to'])) $out['test'] = wa_template((string)$_GET['to'], (string)cfg('wa_tpl_ready', 'dearest_page_ready'), ['Jayant', 'Golu', SITE . '/'], 'TEST');
+  if (!empty($_GET['to']) && isset($_GET['hello'])) $out['test'] = wa_template((string)$_GET['to'], 'hello_world', [], 'TEST', 'en_US');   // Meta's pre-approved test message
+  elseif (!empty($_GET['to'])) $out['test'] = wa_template((string)$_GET['to'], (string)cfg('wa_tpl_ready', 'dearest_page_ready'), ['Jayant', 'Golu', SITE . '/'], 'TEST');
   $log = @file(priv_dir() . '/wa.log', FILE_IGNORE_NEW_LINES) ?: []; $out['recent'] = array_slice($log, -15);
   echo json_encode($out, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); exit;
 }
