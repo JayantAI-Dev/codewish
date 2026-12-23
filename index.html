@@ -913,11 +913,12 @@ textarea{min-height:120px;resize:vertical}
     <section class="fstep" data-s="who">
       <h3 class="fq" tabindex="-1" id="fWhoQ">Who's the lucky one?</h3>
       <p class="fsub" id="fWhoSub">Their name, and the feeling you want them to have.</p>
-      <div id="forWrap"><label for="for">Who is it for? <i>*</i></label><input id="for" placeholder="e.g. My best friend, Riya" required minlength="2" maxlength="80"></div>
+      <div id="forWrap"><label for="for">Who is it for? <i>*</i></label><input id="for" placeholder="e.g. My best friend, Ananya" required minlength="2" maxlength="80"></div>
       <div id="wedWrap" class="inspo wed" hidden>
       <span class="lbl" style="font-size:17px">💍 Wedding invite details</span>
+      <p class="fhint" id="wedHand" style="margin:0 0 10px;color:var(--ink)">✋ <b>Every wedding invite is designed by hand by our team</b>, based on the style and references you share. We'll contact you to confirm the design before we build it.</p>
       <p class="fhint" style="margin:0 0 14px;color:var(--mute)">The wedding price includes the invite essentials: every function with date, time, venue and a map button, a countdown and an RSVP button on WhatsApp. Want a video too? Add an <b>MP4 video invite for ₹199</b> and we email it with your link. Plus 3 sections of your choice below.</p>
-      <div class="row"><div><label for="wn1">Bride / partner's name <i>*</i></label><input id="wn1" maxlength="40" autocomplete="off" placeholder="e.g. Riya"></div>
+      <div class="row"><div><label for="wn1">Bride / partner's name <i>*</i></label><input id="wn1" maxlength="40" autocomplete="off" placeholder="e.g. Ananya"></div>
         <div><label for="wn2">Groom / partner's name <i>*</i></label><input id="wn2" maxlength="40" autocomplete="off" placeholder="e.g. Arjun"></div></div>
       <div style="margin-top:14px"><label for="whosts">Invited by <small>(optional)</small></label><input id="whosts" maxlength="200" autocomplete="off" placeholder="e.g. The Sharma and Mehta families"></div>
       <span class="lbl" style="margin-top:16px">Functions <i>*</i></span>
@@ -991,7 +992,7 @@ textarea{min-height:120px;resize:vertical}
       <div class="sparks" id="sparks"></div>
       <div><label for="msg" class="sr">Your story and ideas</label><textarea id="msg" placeholder="e.g. we met in college canteen 2019, she always steals my fries 😂, she was there when I failed my exam, want her to know she is my family…" required minlength="20" maxlength="6000"></textarea></div>
       <p class="fmeter" id="fMeter" aria-live="polite"></p>
-      <details class="inspo fmore" id="themeBox"><summary><span>🎨 Have a theme or style in mind? <small>(optional)</small></span></summary>
+      <details class="inspo fmore" id="themeBox"><summary><span id="themeSum">🎨 Have a theme or style in mind? <small>(optional)</small></span></summary>
       <label for="inspoNote">Describe the theme, colours or mood</label>
       <div class="sparks themes" id="themeChips"></div>
       <textarea id="inspoNote" rows="3" maxlength="1500" placeholder="e.g. royal maroon and gold like a Rajasthani palace, lots of marigolds, elegant gold font" aria-label="Theme, colours or mood"></textarea>
@@ -1001,7 +1002,7 @@ textarea{min-height:120px;resize:vertical}
       <div id="inspo3Wrap" hidden style="margin-top:10px"><input id="inspo3" type="text" inputmode="url" maxlength="300" autocomplete="off" placeholder="Another link (optional)" aria-label="Third inspiration link"></div>
       <div id="inspo4Wrap" hidden style="margin-top:10px"><input id="inspo4" type="text" inputmode="url" maxlength="300" autocomplete="off" placeholder="Another link (optional)" aria-label="Fourth inspiration link"></div>
       <button type="button" class="inspoMore" id="inspoMore">+ Add another link</button>
-      <div class="refs"><span class="lbl" style="margin-top:14px">Design references <small>(optional)</small></span>
+      <div class="refs"><span class="lbl" style="margin-top:14px" id="refsLbl">Design references <small>(optional)</small></span>
         <label class="refadd"><input type="file" id="refIn" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm,.mov"><span>➕ Add screenshots or screen recordings</span></label>
         <div class="refl" id="refList"></div>
         <p class="fhint" style="margin:6px 0 0">Invites, designs, outfits or hairstyles you love. Up to 6 files: images up to 6 MB, screen recordings (MP4 or MOV) up to 20 MB, max 2.</p></div>
@@ -1425,7 +1426,7 @@ f.addEventListener('submit',async e=>{
         const v=await (await fetch('/api/verify.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ref:o.ref,...r})})).json();
         if(!v.ok) throw new Error(v.error); ok(); }catch(x){ no(x) } },
       modal:{ondismiss:()=>no(new Error('Payment was cancelled. Your details are saved, so you can try again anytime.'))}}).open());
-    $('doneText').innerHTML=`Payment confirmed. We have started on the page for <b>${esc(d.occ==='Wedding invite'?d.wn1+' & '+d.wn2:d.for)}</b>. You'll receive an email at <b>${esc(d.email)}</b> with your website link within 4 hours, usually much sooner.<br><br>It will live at <b>${esc(o.url.replace('https://',''))}</b><br><small>Order ${esc(o.ref)}</small>`;
+    $('doneText').innerHTML=d.occ==='Wedding invite'?`Payment confirmed. Our design team will create <b>${esc(d.wn1+' & '+d.wn2)}</b>'s wedding invite by hand, following your details, style and references. We'll contact you on WhatsApp or at <b>${esc(d.email)}</b> to go over the design and timeline before we build it.<br><br><small>Order ${esc(o.ref)}</small>`:`Payment confirmed. We have started on the page for <b>${esc(d.occ==='Wedding invite'?d.wn1+' & '+d.wn2:d.for)}</b>. You'll receive an email at <b>${esc(d.email)}</b> with your website link within 4 hours, usually much sooner.<br><br>It will live at <b>${esc(o.url.replace('https://',''))}</b><br><small>Order ${esc(o.ref)}</small>`;
     [...f.children].forEach(c=>{ if(c.id!=='done') c.hidden=true; }); $('done').classList.add('show'); document.dispatchEvent(new CustomEvent('dearest:paid')); $('done').focus(); $('done').scrollIntoView({behavior:'smooth',block:'center'});
     try{localStorage.removeItem(KEY)}catch(x){}
   }catch(x){ $('err').textContent=x.message||'Something went wrong. Please try again.'; btn.disabled=false; btn.innerHTML=label; }
@@ -1593,6 +1594,10 @@ function paintLook(){
   if(storyAnchor){ if(w&&$('themeBox').parentNode!==$('wedThemeSlot')) $('wedThemeSlot').appendChild($('themeBox')); else if(!w&&$('themeBox').parentNode===$('wedThemeSlot')) storyAnchor.after($('themeBox')); }
   f.classList.toggle('wedart',w&&!!lk&&lk!=='photos'); f.classList.toggle('wednolook',w&&!lk);
   $('upLbl').innerHTML=w?'Couple photos <small>(up to 6: pre-wedding, engagement or your favourites'+(picked().includes(GALLERY)?', plus 4 for the gallery':'')+')</small>':'Add photos <small>(optional, 1 per section, up to 4 for the gallery)</small>';
+  { const ts=$('themeSum'); ts.dataset.d=ts.dataset.d||ts.innerHTML; ts.innerHTML=w?'💍 What kind of invite are you looking for? <i>*</i>':ts.dataset.d;
+    const rl=$('refsLbl'); rl.dataset.d=rl.dataset.d||rl.innerHTML; rl.innerHTML=w?'Reference images, reels or screen recordings you love <small>(up to 6, any you have)</small>':rl.dataset.d;
+    const n=$('inspoNote'); n.dataset.d=n.dataset.d||n.placeholder; n.placeholder=w?'e.g. pastel florals with a velvet envelope and wax seal, like the reel I added. Royal maroon and gold for the sangeet. Elegant script fonts.':n.dataset.d;
+    if(w) $('themeBox').open=true; const hn=$('wedHand'); if(hn) hn.hidden=!w; }
   document.querySelector('[data-s=media] .fq').textContent=w?'The look of your invite 💍':'Photos & a song 📸🎵';
   document.querySelector('[data-s=media] .fsub').textContent=w?'Pick the look of your invite. It is used on the website and in your video invite.':'They make it feel like yours. No photos handy? Add them later.';
 }
@@ -2149,6 +2154,6 @@ function playLogo(svg,opt){const a=dearestLogo(svg,opt);if(RM){a.render(a.durati
  const ioF=new IntersectionObserver(es=>{if(es[0].isIntersecting){ioF.disconnect();fm.innerHTML='';playLogo(fm,{dark:true,id:'foot'})}},{threshold:.6});ioF.observe(fm)}
 }
 </script>
-<script src="/assets/dearie.js?v=18" defer></script>
+<script src="/assets/dearie.js?v=19" defer></script>
 </body>
 </html>

@@ -140,7 +140,7 @@ $cm = cupid_match($refDetail);
 $cupid = $cm ? ['code' => $cm['code'], 'rate' => CUPID_RATE, 'self' => strcasecmp($cm['email'], $email) === 0] : null;
 $order = ['ref'=>$ref,'token'=>bin2hex(random_bytes(16)),'created'=>time(),'status'=>'created',
   'name'=>$name,'email'=>$email,'phone'=>$phone,'wa_optin'=>!empty($_POST['wa_optin']),'occasion'=>$occasion,'occasion_other'=>$occOther,'recipient'=>$recipient,
-  'needed_by'=>$needed,'vibe'=>$vibe,'sections'=>$sections,'section_notes'=>$secOther !== '' ? "Their own section idea (\"Something else\"): $secOther" : '','story'=>$story,'slug'=>$slug,'files'=>$saved,'music'=>$music,'wedding'=>$wedding,'music_plan'=>['when'=>$mWhen,'after'=>$mAfter,'note'=>$mNote],'inspiration'=>['links'=>$inspo,'note'=>$inspoNote,'screenshot'=>$inspoFile,'references'=>$refs],
+  'needed_by'=>$needed,'vibe'=>$vibe,'manual'=>$occasion === WEDDING,'sections'=>$sections,'section_notes'=>$secOther !== '' ? "Their own section idea (\"Something else\"): $secOther" : '','story'=>$story,'slug'=>$slug,'files'=>$saved,'music'=>$music,'wedding'=>$wedding,'music_plan'=>['when'=>$mWhen,'after'=>$mAfter,'note'=>$mNote],'inspiration'=>['links'=>$inspo,'note'=>$inspoNote,'screenshot'=>$inspoFile,'references'=>$refs],
   'amount'=>$amount,'media_later'=>$p('media_later', 2) === '1','launch'=>$launch,'list_price'=>$listPrice,'revisions'=>[],'emails'=>[],
   'ref_source'=>$refSource,'ref_detail'=>$refDetail,'cupid'=>$cupid,'landing'=>$landing,'ip_hash'=>substr(hash('sha256', client_ip()), 0, 12)];
 try {

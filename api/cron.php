@@ -150,6 +150,7 @@ foreach (glob(orders_dir() . '/*/order.json') ?: [] as $f) {
           return;
         }
         if (($st['status'] ?? '') === 'delivered' && page_live($o['slug'])) {
+          if (!empty($o['manual']) && empty($st['team_ok'])) { $log("$ref wedding invite built, waiting for the team's go-ahead before emailing"); return; }   // team sets team_ok in status.json
           if (gh('GET', "contents/orders/$ref/HOLD_EMAIL", null, true) !== null) { $log("$ref built, but held by the owner before emailing"); return; }   // owner wants to check or redo it first
           if (!empty($st['video'])) {   // wedding invites: wait (up to 30 min) for the video to finish deploying, so it can go in the email
             $o['video'] = basename((string)$st['video']);

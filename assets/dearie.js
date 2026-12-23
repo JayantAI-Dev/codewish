@@ -383,7 +383,7 @@
         const r = document.querySelector(`#f input[name=occ][value="${o.replace(/"/g, '\\"')}"]`); if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
         if (o === 'Something else' && !occs.some((x) => x.toLowerCase() === v.toLowerCase())) D().setField('#other', v.trim().slice(0, 120)); } });
     const forEl = document.getElementById('for');
-    if (forEl && !forEl.value.trim()) steps.push({ q: 'And who is it for? Their name, and who they are to you (e.g. "Riya, my sister").', chips: [], type: 'e.g. Riya, my sister', skip: () => (readForm() || {}).occ === 'Wedding invite', done: (v) => D().setField('#for', v.trim().slice(0, 120)) });
+    if (forEl && !forEl.value.trim()) steps.push({ q: 'And who is it for? Their name, and who they are to you (e.g. "Ananya, my sister").', chips: [], type: 'e.g. Ananya, my sister', skip: () => (readForm() || {}).occ === 'Wedding invite', done: (v) => D().setField('#for', v.trim().slice(0, 120)) });
     const finish = () => { addMsg(magic('Done! ✨ I\'ve filled that in and opened the form at the next step. Just keep going, I\'m right here if you need me 💗'), 'bot');
       const d = readForm() || {}; const needOther = (d.occ === 'Congratulations' || d.occ === 'Something else') && !(d.other || '').trim();
       const target = !(d.name || '').trim() ? 'name' : (!d.occ || needOther) ? 'occasion' : (d.occ === 'Wedding invite' || (forEl && !forEl.value.trim())) ? 'who' : 'sections';

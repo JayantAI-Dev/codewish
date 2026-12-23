@@ -409,7 +409,7 @@ function gh_commit(array $files, string $message): void {
 
 /* What the builder sees: everything except internal payment/token fields. */
 function public_brief(array $o): array {
-  $keep = ['ref','created','name','occasion','occasion_other','recipient','needed_by','vibe','sections','section_notes','story','slug','files','music','music_plan','wedding','inspiration','amount','revisions','media_later'];
+  $keep = ['ref','created','manual','name','occasion','occasion_other','recipient','needed_by','vibe','sections','section_notes','story','slug','files','music','music_plan','wedding','inspiration','amount','revisions','media_later'];
   $b = array_intersect_key($o, array_flip($keep));
   $b['url'] = SITE . '/' . $o['slug'] . '/';
   if (media_pending($o)) $b['photos_coming_later'] = true;   // builder: use illustrations, photos & song arrive later as a 'media' revision
@@ -481,6 +481,14 @@ function send_pending_mails(string $ref): void {
 function send_mail_ok(callable $fn): bool { $before = $GLOBALS['MAIL_SENT'] ?? 0; $fn(); return ($GLOBALS['MAIL_SENT'] ?? 0) > $before; }
 function mail_order_received(array $o): void {
   $url = page_url($o); $n = count($o['sections']);
+  if (!empty($o['manual'])) {   // wedding invites: designed by the team, by hand, with the couple
+    send_mail($o['email'], 'Your wedding invite with Dearest 💍', mail_layout('Thank you, ' . first_name($o['name']) . '!',
+      '<p style="margin:0 0 10px">Your payment is confirmed. Our design team will now create <b>' . h($o['recipient']) . '\'s</b> wedding invite by hand, following the details, style and references you shared.</p>'
+      . '<p style="margin:0">We\'ll contact you on WhatsApp or email to go over the design and confirm the timeline before we build it. Nothing is sent to your guests until you\'re happy with it.</p>',
+      '', '', ['kicker' => 'Order confirmed', 'hero' => 'envelope', 'steps' => 2, 'pre' => 'Payment confirmed. Our team will reach out about your wedding invite.',
+        'card' => ['Order' => h($o['ref']), 'Couple' => h($o['recipient']), 'Paid' => '₹' . (int)$o['amount']]]));
+    return;
+  }
   send_mail($o['email'], "We're making something special for " . $o['recipient'] . ' 💌', mail_layout("Thank you, " . first_name($o['name']) . '!',
     '<p style="margin:0 0 10px">Your payment is confirmed and we have started on <b>' . h($o['recipient']) . '\'s</b> page. We read every word of your story, and it shows.</p>'
     . '<p style="margin:0">You\'ll get another email with the link as soon as it\'s ready: <b>within 4 hours</b>, usually much sooner.</p>',
@@ -492,7 +500,7 @@ function mail_order_received(array $o): void {
 function mail_owner_new_order(array $o): void {
   $src = trim(($o['ref_source'] ?? '') . (($o['ref_detail'] ?? '') !== '' ? ' · ' . $o['ref_detail'] : ''));
   notify_owner("💰 New order ₹{$o['amount']}: {$o['recipient']} ({$o['ref']})", mail_layout('New paid order · ₹' . (int)$o['amount'],
-    '<p style="margin:0">' . h($o['name']) . ' ordered a ' . h($o['occasion']) . ' page for ' . h($o['recipient']) . '. It goes to the builder automatically.</p>', 'Open dashboard', SITE . '/admin/',
+    '<p style="margin:0">' . h($o['name']) . ' ordered a ' . h($o['occasion']) . ' page for ' . h($o['recipient']) . '. ' . (!empty($o['manual']) ? '<b>Wedding invite: made by hand.</b> The scheduled builder will not touch it and nothing is emailed until the team tells Claude what to build.' : 'It goes to the builder automatically.') . '</p>', 'Open dashboard', SITE . '/admin/',
     ['owner' => true, 'kicker' => 'Owner alert', 'quote' => mb_substr($o['story'], 0, 600) . (mb_strlen($o['story']) > 600 ? '…' : ''),
      'card' => ['Order' => h($o['ref']), 'Customer' => h($o['name']) . '<br>' . h($o['email']) . '<br>' . h($o['phone']), 'Page' => h(page_url($o))] + (!empty($o['cupid']) ? ['Circle code' => h($o['cupid']['code']) . (!empty($o['cupid']['self']) ? ' (own code, no reward)' : ' · reward ₹' . cupid_commission($o) . ' after delivery')] : []) + [
                 'Sections' => h(implode(', ', $o['sections'])), 'Uploads' => count($o['files'] ?? []) . ' photos' . (!empty($o['music']) ? ' · 1 song' : ''),
