@@ -608,7 +608,7 @@ function wa_template(string $phone, string $tpl, array $params, string $ref = ''
   $body = ['messaging_product' => 'whatsapp', 'to' => $to, 'type' => 'template', 'template' => [
     'name' => $tpl, 'language' => ['code' => (string)cfg('wa_lang', 'en')],
     'components' => [['type' => 'body', 'parameters' => array_map(fn($v) => ['type' => 'text', 'text' => mb_substr(trim(preg_replace('/\s+/', ' ', (string)$v)), 0, 300)], $params)]]]];
-  $ch = curl_init('https://graph.facebook.com/' . cfg('wa_api_version', 'v21.0') . '/' . rawurlencode((string)cfg('wa_phone_id')) . '/messages');
+  $ch = curl_init('https://graph.facebook.com/' . cfg('wa_api_version', 'v25.0') . '/' . rawurlencode((string)cfg('wa_phone_id')) . '/messages');
   curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15,
     CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . cfg('wa_token'), 'Content-Type: application/json'],
     CURLOPT_POSTFIELDS => json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]);
