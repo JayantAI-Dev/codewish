@@ -27,8 +27,8 @@
   function isDark(y){for(var i=0;i<dark.length;i++)if(y>=dark[i][0]&&y<=dark[i][1])return true;return false}
   function size(){W=innerWidth;H=innerHeight;c.width=W*DPR;c.height=H*DPR;x.setTransform(DPR,0,0,DPR,0,0);mapDark()}
   size();addEventListener('resize',size);
-  var N=Math.round(Math.min(110,Math.max(40,innerWidth/13)));
-  function flake(top){var k=Math.random();return{x:Math.random()*W,y:top?-14:Math.random()*H,r:Math.random()*2.6+1.8,s:Math.random()*.6+.4,d:Math.random()*6.28,t:k<.16?'px':k<.34?'star':'dot',rot:Math.random()*6.28,vr:(Math.random()-.5)*.01,a:Math.random()*.35+.6}}
+  var N=innerWidth<700?12:24;
+  function flake(top){var k=Math.random();return{x:Math.random()*W,y:top?-14:Math.random()*H,r:Math.random()*2.6+1.8,s:Math.random()*.6+.4,d:Math.random()*6.28,t:k<.3?'star':'dot',rot:Math.random()*6.28,vr:(Math.random()-.5)*.01,a:Math.random()*.35+.6}}
   for(var i=0;i<N;i++)F.push(flake(false));
   var last=scrollY,wind=0,mapT=0;
   addEventListener('scroll',function(){var y=scrollY,d=y-last;last=y;wind=Math.max(-3,Math.min(3,wind+d*.02))},{passive:true});
