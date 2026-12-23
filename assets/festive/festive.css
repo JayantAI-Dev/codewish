@@ -36,17 +36,19 @@
 .mock{height:190px;border-radius:18px;display:grid;place-items:center;position:relative;overflow:hidden}
 .door.secret .mock{background:linear-gradient(160deg,#5b1230,#2a0716)}
 .door.status .mock{background:linear-gradient(160deg,#1f5c3b,#0f2e1e)}
-/* secret: an envelope with a wax seal that opens to a ? card */
-.env{position:relative;width:170px;height:110px;margin-top:30px}
-.env .back{position:absolute;inset:0;background:#f6e3d4;border-radius:8px}
-.env .card{position:absolute;left:12px;right:12px;top:10px;height:96px;background:#fff;border-radius:8px;display:grid;place-items:center;text-align:center;font:600 13px Figtree,sans-serif;color:#5b1230;padding:6px;animation:cardup 5s ease-in-out infinite;opacity:0}
-.env .card b{display:block;font:22px "Young Serif",serif}
-.env .front{position:absolute;inset:0;background:linear-gradient(160deg,#f9e9dc,#efd5c2);clip-path:polygon(0 35%,50% 70%,100% 35%,100% 100%,0 100%);border-radius:8px}
-.env .flap{position:absolute;left:0;right:0;top:0;height:60%;background:#ecd0bb;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;animation:flap 5s ease-in-out infinite;z-index:2}
-.env .seal{position:absolute;left:50%;top:48%;width:28px;height:28px;margin:-14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e0506f,#9b1638);z-index:3;animation:seal 5s ease-in-out infinite;display:grid;place-items:center;color:#fff;font-size:13px}
-@keyframes flap{0%,25%{transform:rotateX(0)}40%,75%{transform:rotateX(180deg);z-index:0}90%,100%{transform:rotateX(0)}}
-@keyframes seal{0%,20%{opacity:1;transform:scale(1)}30%,80%{opacity:0;transform:scale(.4)}95%{opacity:1;transform:scale(1)}}
-@keyframes cardup{0%,28%{transform:translateY(0);opacity:0}34%{opacity:1}45%,75%{transform:translateY(-58px);opacity:1}88%{opacity:1;transform:translateY(0)}92%,100%{opacity:0}}
+/* secret: an envelope whose flap opens and a little card rises out */
+.env{position:relative;width:180px;height:116px;margin-top:64px;perspective:700px}
+.env .back{position:absolute;inset:0;background:#e9cbb5;border-radius:10px;z-index:1}
+.env .wcard{position:absolute;left:14px;right:14px;top:8px;height:96px;background:#fffaf6;border-radius:8px;z-index:2;display:grid;place-items:center;text-align:center;font:600 12.5px/1.3 Figtree,sans-serif;color:#5b1230;padding:8px;box-shadow:0 6px 14px rgba(60,10,30,.18);animation:cardup 6s ease-in-out infinite}
+.env .wcard b{display:block;font:24px "Young Serif",serif;color:#c8365f}
+.env .front{position:absolute;inset:0;z-index:3;border-radius:10px;background:linear-gradient(160deg,#f9ebe0,#f0d8c6);clip-path:polygon(0 30%,50% 64%,100% 30%,100% 100%,0 100%)}
+.env .flap{position:absolute;left:0;right:0;top:0;height:64%;z-index:4;transform-origin:50% 0;animation:flap 6s ease-in-out infinite;transform-style:preserve-3d}
+.env .flap i{position:absolute;inset:0;background:linear-gradient(180deg,#f3dccb,#e6c4ad);clip-path:polygon(0 0,100% 0,50% 100%);backface-visibility:hidden}
+.env .flap i+i{background:#dfbaa1;transform:rotateY(180deg)}
+.env .seal{position:absolute;left:50%;top:64%;width:30px;height:30px;margin:-15px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e0506f,#9b1638);z-index:5;display:grid;place-items:center;color:#fff;font-size:13px;box-shadow:0 3px 6px rgba(60,10,30,.35);animation:seal 6s ease-in-out infinite}
+@keyframes flap{0%,18%{transform:rotateX(0);z-index:4}30%{transform:rotateX(180deg);z-index:4}31%,78%{transform:rotateX(180deg);z-index:0}79%{z-index:4;transform:rotateX(180deg)}92%,100%{transform:rotateX(0);z-index:4}}
+@keyframes seal{0%,12%{opacity:1;transform:scale(1)}20%,84%{opacity:0;transform:scale(.3)}94%,100%{opacity:1;transform:scale(1)}}
+@keyframes cardup{0%,22%{transform:translateY(0);opacity:0}26%{opacity:1;transform:translateY(0)}32%{transform:translateY(0)}44%,70%{transform:translateY(-58px);opacity:1}80%{transform:translateY(0);opacity:1}84%,100%{opacity:0;transform:translateY(0)}}
 /* status: a phone showing a WhatsApp-style status bar ring */
 .sphone{width:104px;height:170px;border-radius:18px;background:#111;border:3px solid #2b2b2b;position:relative;overflow:hidden;margin-top:10px;box-shadow:0 20px 30px -16px rgba(0,0,0,.7)}
 .sphone .bars{position:absolute;top:7px;left:7px;right:7px;display:flex;gap:3px}
@@ -65,7 +67,13 @@
 .stagebar{position:fixed;left:50%;top:72px;transform:translateX(-50%);z-index:9999;background:#111;color:#fff;font:600 13px Figtree,sans-serif;padding:8px 14px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;gap:8px;align-items:center;white-space:nowrap}
 .stagebar i{width:8px;height:8px;border-radius:50%;background:#f5b400;display:inline-block}
 @media(max-width:860px){.ww-hero{min-height:0;margin-top:-6px}.ww-hero img{width:min(190px,50vw)}}
-@media (prefers-reduced-motion:reduce){.env .flap,.env .seal,.env .card,.sphone .bars i::after,.ww-flake,.ww-hero .glow{animation:none}}
+@media (prefers-reduced-motion:reduce){.env .flap,.env .seal,.env .wcard,.sphone .bars i::after,.ww-flake,.ww-hero .glow{animation:none}}
 
 #heroMain img.fest-hat{position:absolute;width:22%!important;height:auto!important;max-width:none;left:28%;top:5%;transform:rotate(-14deg);filter:drop-shadow(0 8px 10px rgba(60,10,30,.3));pointer-events:none;animation:hatbob 3.2s ease-in-out infinite;transform-origin:30% 100%;z-index:2}
 @keyframes hatbob{50%{transform:rotate(-10deg) translateY(-3px)}}
+
+/* twinkling string lights along the top of the Wish Week section */
+.ww-lights{position:absolute;left:0;right:0;top:0;height:46px;pointer-events:none;z-index:1}
+.ww-lights svg{width:100%;height:46px;display:block}
+.ww-lights .bulb{animation:tw 2.4s ease-in-out infinite}
+@keyframes tw{50%{opacity:.35}}
