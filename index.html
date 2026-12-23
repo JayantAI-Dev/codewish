@@ -33,6 +33,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/festive/festive.css?v=1">
 <style>
 /* VOICE occasion: warm, festive, a dependable small studio
    IDEA a wish, coded into a gift: a card that unfolds into a website, section by section
@@ -151,6 +152,7 @@ nav .btn{min-height:42px;padding:0 18px}
 <div class="mcta" id="mcta" aria-hidden="true"><div class="mc-t"><b>Make their page</b><span id="mcPrice">From ₹149 · launch price</span></div><a href="#brief" tabindex="-1">Start now →</a></div>
 <header class="band hero" id="top"><div class="wrap">
   <div>
+    <a class="wwbar" href="#wishweek"><span class="t">NEW ❄ 25 Dec – 1 Jan</span>Dearest Wish Week: send a magical wish for just ₹99 <span class="g">→</span></a>
     <a class="launchbar" id="launchBar" href="#pricing"><span class="lb-tag">🎉 Launch offer</span><span class="lb-txt">Special prices for our <b>first 10 customers only</b>. <span id="lbLeft">Limited spots left</span></span><span class="lb-go">See prices →</span></a>
     <h1>Some feelings deserve more than a text.</h1>
     <p class="lead">So turn them into a little website, made for the one person who matters. Birthday surprises, proposals, anniversaries, apologies: tell us the moment and we'll design and code a page you share as a single link, delivered within 4 hours.</p>
@@ -176,6 +178,38 @@ nav .btn{min-height:42px;padding:0 18px}
 @keyframes tick{to{transform:translateX(-50%)}}
 </style>
 <div class="ticker" aria-hidden="true"><div id="tick"></div></div>
+
+<section class="band" id="wishweek" aria-labelledby="wwTitle">
+  <span class="ww-flake" style="top:-30px;left:-30px" aria-hidden="true">❄</span>
+  <span class="ww-flake" style="bottom:-40px;right:4%;font-size:180px;animation-direction:reverse" aria-hidden="true">❄</span>
+  <div class="wrap">
+  <div class="ww-top">
+    <div class="rv">
+      <span class="kick">❄ Christmas &amp; New Year · 25 Dec – 1 Jan</span>
+      <h2 id="wwTitle">Dearest <em>Wish Week</em></h2>
+      <p class="lead">Make a magical little wish page for someone this Christmas and New Year. Send it secretly and let us deliver it without your name, or post it on your WhatsApp status for everyone you love.</p>
+      <div class="ww-meta"><span>Wish page <b>₹99</b></span><span>Status video <b>+₹50</b></span><span>2 sections you choose</span><span>Takes about a minute</span></div>
+    </div>
+    <div class="ww-hero" aria-hidden="true"><span class="glow"></span><img src="assets/festive/logo-festive.webp" alt="" width="300" height="356" loading="lazy"></div>
+  </div>
+  <div class="ww-doors">
+    <article class="door secret rv">
+      <div class="mock" aria-hidden="true"><div class="env"><div class="back"></div><div class="card"><div><b>?</b>Someone made a wish for you ✨</div></div><div class="front"></div><div class="flap"></div><div class="seal">♥</div></div></div>
+      <h3>🤫 Send a secret wish</h3>
+      <p>The Dearest team delivers your wish to one special person. Your name stays hidden.</p>
+      <ul><li>Sent by us on email and WhatsApp</li><li>Every secret wish is read by our team before it goes out</li><li>Delivered within 4 hours</li></ul>
+      <a class="btn" href="#brief">Send a secret wish · ₹99</a>
+    </article>
+    <article class="door status rv">
+      <div class="mock" aria-hidden="true"><div class="sphone"><div class="bars"><i></i><i></i></div><div class="scr"><div><span class="tree">🎄</span><b>Merry Christmas</b><small>With love, the Sharma family</small></div></div></div></div>
+      <h3>📲 Make a status wish</h3>
+      <p>One wish for everyone. Post the link or a short video on your WhatsApp status.</p>
+      <ul><li>Your link is ready right away</li><li>Add a 20-second status video for ₹50</li><li>Proudly signed with your name</li></ul>
+      <a class="btn" href="#brief">Make a status wish · ₹99</a>
+    </article>
+  </div>
+  <p class="ww-foot">Only from <b>25 December to 1 January</b>. Our regular pages stay exactly as they are.</p>
+</div></section>
 
 <style>
 #occasions{background:var(--bg)}
@@ -2155,5 +2189,6 @@ function playLogo(svg,opt){const a=dearestLogo(svg,opt);if(RM){a.render(a.durati
 }
 </script>
 <script src="/assets/dearie.js?v=19" defer></script>
+<script src="assets/festive/festive.js?v=1" defer></script>
 </body>
 </html>

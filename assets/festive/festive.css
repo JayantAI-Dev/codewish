@@ -1,0 +1,71 @@
+/* Dearest Wish Week (25 Dec – 1 Jan): festive layer. Remove this file, festive.js and #wishweek to go back to normal. */
+#snow{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:60}
+.fest-logo{height:46px;width:auto;margin:-10px 0 -6px -4px;display:block;filter:drop-shadow(0 0 8px rgba(249,198,211,.35))}
+@media(max-width:420px){.fest-logo{height:40px}}
+.wwbar{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;margin:0 0 12px;padding:8px 16px 8px 10px;border-radius:999px;background:linear-gradient(90deg,#1f5c3b,#2e7d4f);color:#fff;text-decoration:none;font:600 14.5px Figtree,sans-serif;box-shadow:0 10px 24px -14px rgba(20,70,40,.8)}
+.wwbar .t{white-space:nowrap;background:#fff;color:#1f5c3b;border-radius:999px;padding:3px 10px;font-size:12.5px;letter-spacing:.02em}
+.wwbar .g{opacity:.9;margin-left:auto}
+@media(max-width:560px){.wwbar{font-size:13.5px;flex-wrap:wrap;row-gap:6px}.wwbar .g{display:none}}
+.wwbar:hover{filter:brightness(1.08)}
+#wishweek{position:relative;overflow:hidden;color:#fff;background:radial-gradient(1200px 600px at 80% -10%,#7a1c45 0%,transparent 60%),radial-gradient(900px 500px at 0% 110%,#1f5c3b 0%,transparent 55%),#2a0716}
+#wishweek .wrap{position:relative;z-index:1}
+#wishweek .ww-top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:860px){#wishweek .ww-top{grid-template-columns:1fr}}
+#wishweek .kick{display:inline-flex;gap:8px;align-items:center;font:600 13px Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#f9c6d3;margin-bottom:12px}
+#wishweek h2{color:#fff;margin:0 0 14px}
+#wishweek h2 em{font-style:normal;color:#f9c6d3}
+#wishweek .lead{color:#f3dbe3;font-size:18px;max-width:34em;margin:0 0 22px}
+.ww-meta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:6px}
+.ww-meta span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:7px 14px;font:600 14.5px Figtree,sans-serif}
+.ww-meta b{color:#f9c6d3}
+.ww-hero{position:relative;display:grid;place-items:center;min-height:300px}
+.ww-hero img{width:min(300px,70vw);height:auto;filter:drop-shadow(0 30px 40px rgba(0,0,0,.45))}
+.ww-hero .glow{position:absolute;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(249,198,211,.35),transparent 65%);animation:wwglow 4s ease-in-out infinite}
+@keyframes wwglow{50%{transform:scale(1.12);opacity:.7}}
+.ww-doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:clamp(28px,4vw,48px);perspective:1200px}
+@media(max-width:760px){.ww-doors{grid-template-columns:1fr}}
+.door{position:relative;border-radius:26px;padding:22px 22px 24px;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(6px);display:flex;flex-direction:column;gap:12px;transition:transform .5s cubic-bezier(.2,.9,.25,1.15),box-shadow .4s}
+.door:hover{transform:translateY(-6px) rotateX(3deg);box-shadow:0 40px 60px -30px rgba(0,0,0,.6)}
+.door h3{color:#fff;font-size:24px;margin:0}
+.door p{color:#efd3dc;margin:0}
+.door ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:15.5px;color:#fbe9ef}
+.door li::before{content:"❄";color:#f9c6d3;margin-right:8px}
+.door .btn{align-self:flex-start;margin-top:auto;background:#f9c6d3;color:#3a0a1d}
+.door .btn:hover{background:#fff}
+.door.status .btn{background:#bfe8cf;color:#123d26}.door.status .btn:hover{background:#fff}
+.mock{height:190px;border-radius:18px;display:grid;place-items:center;position:relative;overflow:hidden}
+.door.secret .mock{background:linear-gradient(160deg,#5b1230,#2a0716)}
+.door.status .mock{background:linear-gradient(160deg,#1f5c3b,#0f2e1e)}
+/* secret: an envelope with a wax seal that opens to a ? card */
+.env{position:relative;width:170px;height:110px;margin-top:30px}
+.env .back{position:absolute;inset:0;background:#f6e3d4;border-radius:8px}
+.env .card{position:absolute;left:12px;right:12px;top:10px;height:96px;background:#fff;border-radius:8px;display:grid;place-items:center;text-align:center;font:600 13px Figtree,sans-serif;color:#5b1230;padding:6px;animation:cardup 5s ease-in-out infinite;opacity:0}
+.env .card b{display:block;font:22px "Young Serif",serif}
+.env .front{position:absolute;inset:0;background:linear-gradient(160deg,#f9e9dc,#efd5c2);clip-path:polygon(0 35%,50% 70%,100% 35%,100% 100%,0 100%);border-radius:8px}
+.env .flap{position:absolute;left:0;right:0;top:0;height:60%;background:#ecd0bb;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;animation:flap 5s ease-in-out infinite;z-index:2}
+.env .seal{position:absolute;left:50%;top:48%;width:28px;height:28px;margin:-14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e0506f,#9b1638);z-index:3;animation:seal 5s ease-in-out infinite;display:grid;place-items:center;color:#fff;font-size:13px}
+@keyframes flap{0%,25%{transform:rotateX(0)}40%,75%{transform:rotateX(180deg);z-index:0}90%,100%{transform:rotateX(0)}}
+@keyframes seal{0%,20%{opacity:1;transform:scale(1)}30%,80%{opacity:0;transform:scale(.4)}95%{opacity:1;transform:scale(1)}}
+@keyframes cardup{0%,28%{transform:translateY(0);opacity:0}34%{opacity:1}45%,75%{transform:translateY(-58px);opacity:1}88%{opacity:1;transform:translateY(0)}92%,100%{opacity:0}}
+/* status: a phone showing a WhatsApp-style status bar ring */
+.sphone{width:104px;height:170px;border-radius:18px;background:#111;border:3px solid #2b2b2b;position:relative;overflow:hidden;margin-top:10px;box-shadow:0 20px 30px -16px rgba(0,0,0,.7)}
+.sphone .bars{position:absolute;top:7px;left:7px;right:7px;display:flex;gap:3px}
+.sphone .bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}
+.sphone .bars i::after{content:"";display:block;height:100%;width:0;background:#fff;animation:fillbar 6s linear infinite}
+.sphone .bars i:nth-child(2)::after{animation-delay:3s}
+@keyframes fillbar{0%{width:0}50%,100%{width:100%}}
+.sphone .scr{position:absolute;inset:16px 6px 6px;border-radius:12px;background:linear-gradient(170deg,#7a1c45,#2a0716);display:grid;place-items:center;text-align:center;color:#fff;padding:6px}
+.sphone .scr b{font:16px/1.15 "Young Serif",serif}
+.sphone .scr small{display:block;font-size:9.5px;opacity:.85;margin-top:6px}
+.sphone .scr .tree{font-size:26px;display:block;animation:bob 3s ease-in-out infinite}
+.ww-foot{margin-top:22px;color:#e9c7d2;font-size:14.5px;text-align:center}
+.ww-foot b{color:#fff}
+.ww-flake{position:absolute;color:rgba(255,255,255,.12);font-size:120px;line-height:1;pointer-events:none;animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.stagebar{position:fixed;left:50%;top:72px;transform:translateX(-50%);z-index:9999;background:#111;color:#fff;font:600 13px Figtree,sans-serif;padding:8px 14px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;gap:8px;align-items:center;white-space:nowrap}
+.stagebar i{width:8px;height:8px;border-radius:50%;background:#f5b400;display:inline-block}
+@media(max-width:860px){.ww-hero{min-height:0;margin-top:-6px}.ww-hero img{width:min(190px,50vw)}}
+@media (prefers-reduced-motion:reduce){.env .flap,.env .seal,.env .card,.sphone .bars i::after,.ww-flake,.ww-hero .glow{animation:none}}
+
+#heroMain img.fest-hat{position:absolute;width:22%!important;height:auto!important;max-width:none;left:28%;top:5%;transform:rotate(-14deg);filter:drop-shadow(0 8px 10px rgba(60,10,30,.3));pointer-events:none;animation:hatbob 3.2s ease-in-out infinite;transform-origin:30% 100%;z-index:2}
+@keyframes hatbob{50%{transform:rotate(-10deg) translateY(-3px)}}
