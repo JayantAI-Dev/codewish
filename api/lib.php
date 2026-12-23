@@ -483,9 +483,9 @@ function mail_order_received(array $o): void {
   $url = page_url($o); $n = count($o['sections']);
   if (!empty($o['manual'])) {   // wedding invites: designed by the team, by hand, with the couple
     send_mail($o['email'], 'Your wedding invite with Dearest 💍', mail_layout('Thank you, ' . first_name($o['name']) . '!',
-      '<p style="margin:0 0 10px">Your payment is confirmed. Our design team will now create <b>' . h($o['recipient']) . '\'s</b> wedding invite by hand, following the details, style and references you shared.</p>'
-      . '<p style="margin:0">We\'ll contact you on WhatsApp or email to go over the design and confirm the timeline before we build it. Nothing is sent to your guests until you\'re happy with it.</p>',
-      '', '', ['kicker' => 'Order confirmed', 'hero' => 'envelope', 'steps' => 2, 'pre' => 'Payment confirmed. Our team will reach out about your wedding invite.',
+      '<p style="margin:0 0 10px">Your payment is confirmed and a beautiful website is in progress for <b>' . h($o['recipient']) . '</b>. Our design team is creating it by hand, following the details, style and references you shared.</p>'
+      . '<p style="margin:0">We will reach out to you <b>within 4 hours</b> on WhatsApp or email to go over the design. Nothing is sent to your guests until you\'re happy with it.</p>',
+      '', '', ['kicker' => 'Order confirmed', 'hero' => 'envelope', 'steps' => 2, 'pre' => 'Payment confirmed. Your wedding website is in progress, and we will reach out within 4 hours.',
         'card' => ['Order' => h($o['ref']), 'Couple' => h($o['recipient']), 'Paid' => '₹' . (int)$o['amount']]]));
     return;
   }
