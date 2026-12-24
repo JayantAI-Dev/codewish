@@ -142,7 +142,7 @@ textarea{resize:vertical;min-height:96px}
       <label class="opt"><input type="checkbox" name="sec" value="gift"><span class="tick"></span><b>🎁 Tap-to-open gift</b><span>A gift box that bursts open with a message</span></label>
       <label class="opt"><input type="checkbox" name="sec" value="lantern"><span class="tick"></span><b>🏮 Sky lantern</b><span>They tap to release a glowing lantern</span></label>
       <label class="opt"><input type="checkbox" name="sec" value="photo"><span class="tick"></span><b>📷 A photo moment</b><span>One photo that develops like a polaroid</span></label>
-      <label class="opt"><input type="checkbox" name="sec" value="globe"><span class="tick"></span><b>🔮 Shake the snow globe <small style="color:#1f5c3b">· motion magic</small></b><span>They shake their phone (or tap) and it snows inside, revealing your message</span></label>
+      <label class="opt"><input type="checkbox" name="sec" value="smile"><span class="tick"></span><b>😊 Smile to reveal <small style="color:#1f5c3b">· motion magic</small></b><span>They smile at their phone's camera to unlock your message. The camera runs on their phone only, offline</span></label>
       <label class="opt"><input type="checkbox" name="sec" value="stars"><span class="tick"></span><b>⭐ Catch the falling stars</b><span>A tiny game: catch 5 stars to unlock your message</span></label>
       <label class="opt"><input type="checkbox" name="sec" value="scratch"><span class="tick"></span><b>🪙 Scratch to reveal</b><span>They rub a shiny card to uncover a surprise line</span></label>
       <label class="opt"><input type="checkbox" name="sec" value="countdown"><span class="tick"></span><b>⏳ Countdown to 2027</b><span>Live countdown to midnight, 1 January</span></label>
@@ -150,7 +150,7 @@ textarea{resize:vertical;min-height:96px}
     <div class="extra" data-for="wishes" hidden><label for="w1">Your wishes <small>(one per line, up to 5)</small></label><textarea id="wishes" name="wishes" rows="4" maxlength="400" placeholder="More laughter at the dinner table&#10;A trip we keep talking about&#10;Good health for all of us"></textarea></div>
     <div class="extra" data-for="gift" hidden><label for="gift">What's inside the gift?</label><input type="text" id="gift" name="gift" maxlength="120" placeholder="e.g. Dinner on us this New Year!"></div>
     <div class="extra" data-for="lantern" hidden><label for="lantern">The wish on the lantern</label><input type="text" id="lantern" name="lantern" maxlength="120" placeholder="e.g. May all your dreams take flight in 2027"></div>
-    <div class="extra" data-for="globe" hidden><label for="globe">The message that appears after the snow falls</label><input type="text" id="globe" name="globe" maxlength="120" placeholder="e.g. You make every winter feel warm"></div>
+    <div class="extra" data-for="smile" hidden><label for="smile">The message they unlock with a smile</label><input type="text" id="smile" name="smile" maxlength="120" placeholder="e.g. That smile makes every winter warm 😊"></div>
     <div class="extra" data-for="stars" hidden><label for="stars">The message they win</label><input type="text" id="stars" name="stars" maxlength="120" placeholder="e.g. You're the brightest star in our family ⭐"></div>
     <div class="extra" data-for="scratch" hidden><label for="scratch">The hidden line under the scratch card</label><input type="text" id="scratch" name="scratch" maxlength="120" placeholder="e.g. Pack your bags: Goa in January! 🏖️"></div>
     <div class="extra" data-for="photo" hidden><label for="photo">Your photo <small>(JPG, PNG or WebP, up to 6 MB)</small></label><input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp">
@@ -190,7 +190,7 @@ function secs(){return [].map.call(f.querySelectorAll('[name=sec]:checked'),func
 var photoUrl='';
 function data(){return{door:door(),design:f.querySelector('[name=design]:checked').value,greeting:val('greeting'),to:val('to'),from:door()==='secret'?'':val('from'),
   message:val('message')||'Your wish will appear here, word by word.',sections:secs(),wishes:val('wishes').split('\n').map(function(s){return s.trim()}).filter(Boolean).slice(0,5),
-  gift:val('gift'),lantern:val('lantern'),scratch:val('scratch'),globe:val('globe'),stars:val('stars'),photo:photoUrl,photoCaption:val('photoCaption'),hint:door()==='secret'?val('hint'):''}}
+  gift:val('gift'),lantern:val('lantern'),scratch:val('scratch'),smile:val('smile'),stars:val('stars'),photo:photoUrl,photoCaption:val('photoCaption'),hint:door()==='secret'?val('hint'):''}}
 /* live preview */
 var ready={pv:false,pv2:false},jump=0;
 function send(which){var fr=$(which);if(!fr||!ready[which])return;fr.contentWindow.postMessage({type:'wish',wish:data(),jump:jump},location.origin)}
@@ -199,7 +199,7 @@ addEventListener('message',function(e){if(e.origin!==location.origin||!e.data||e
 var tm=null;function later(j){if(j!=null)jump=j;clearTimeout(tm);tm=setTimeout(push,180)}
 f.addEventListener('input',function(e){var t=e.target;
   if(t.name==='message'){$('mc').textContent=t.value.length+'/280';later(1)}
-  else if(['wishes','gift','lantern','scratch','globe','stars','photoCaption'].indexOf(t.name)>-1){var i=secs().indexOf(t.name==='photoCaption'?'photo':t.name);later(i>-1?i+2:0)}
+  else if(['wishes','gift','lantern','scratch','smile','stars','photoCaption'].indexOf(t.name)>-1){var i=secs().indexOf(t.name==='photoCaption'?'photo':t.name);later(i>-1?i+2:0)}
   else if(t.name==='to'||t.name==='hint'||t.name==='greeting'||t.name==='design'||t.name==='door')later(0);
   else if(t.name==='from')later(1);
   else later()});
@@ -234,7 +234,7 @@ function check(){var s=door()==='secret',e=function(m,id){$('err').textContent=m
   if(S.indexOf('gift')>-1&&val('gift').length<2)return e("Please add what's inside the gift.",'gift');
   if(S.indexOf('lantern')>-1&&val('lantern').length<2)return e('Please add the wish on the lantern.','lantern');
   if(S.indexOf('scratch')>-1&&val('scratch').length<2)return e('Please add the hidden line under the scratch card.','scratch');
-  if(S.indexOf('globe')>-1&&val('globe').length<2)return e('Please add the snow globe message.','globe');
+  if(S.indexOf('smile')>-1&&val('smile').length<2)return e('Please add the message they unlock with a smile.','smile');
   if(S.indexOf('stars')>-1&&val('stars').length<2)return e('Please add the message they win.','stars');
   if(S.indexOf('photo')>-1&&!($('photo').files||[]).length)return e('Please choose a photo for the photo moment.','photo');
   if(s&&!em.test(val('r_email'))&&val('r_phone').replace(/\D/g,'').length<10)return e('Please add their email or WhatsApp number so we can send it.','r_email');

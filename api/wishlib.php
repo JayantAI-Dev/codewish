@@ -10,7 +10,7 @@ const WISH_PRICE = 99;
 const WISH_VIDEO = 50;
 const WISH_DESIGNS = ['snow', 'fireworks', 'gold', 'midnight', 'aurora', 'candy', 'forest', 'cozy'];
 const WISH_GREETINGS = ['Merry Christmas', 'Happy New Year 2027', 'Merry Christmas & Happy New Year', "Season's Greetings"];
-const WISH_SECTIONS = ['wishes' => 'Wishes, line by line', 'gift' => 'Tap-to-open gift', 'lantern' => 'Sky lantern', 'photo' => 'A photo moment', 'countdown' => 'Countdown to 2027', 'scratch' => 'Scratch to reveal', 'globe' => 'Shake the snow globe', 'stars' => 'Catch the falling stars'];
+const WISH_SECTIONS = ['wishes' => 'Wishes, line by line', 'gift' => 'Tap-to-open gift', 'lantern' => 'Sky lantern', 'photo' => 'A photo moment', 'countdown' => 'Countdown to 2027', 'scratch' => 'Scratch to reveal', 'smile' => 'Smile to reveal', 'stars' => 'Catch the falling stars'];
 const WISH_DESIGN_NAMES = ['snow' => 'Christmas snow', 'fireworks' => 'New Year fireworks', 'gold' => 'Gold & ivory', 'midnight' => 'Midnight sky', 'aurora' => 'Northern lights', 'candy' => 'Candy cane', 'forest' => 'Winter forest', 'cozy' => 'Cozy fireside'];
 
 function wishes_dir(): string { $d = priv_dir() . '/wishes'; if (!is_dir("$d/slugs")) @mkdir("$d/slugs", 0700, true); return $d; }
@@ -45,7 +45,7 @@ function wish_claim_slug(string $base, string $ref, bool $random): string {
 }
 /* What the page itself sees: never the customer's or recipient's contact details. */
 function wish_public(array $w): array {
-  $d = array_intersect_key($w, array_flip(['door', 'design', 'greeting', 'to', 'from', 'message', 'sections', 'wishes', 'gift', 'lantern', 'scratch', 'globe', 'stars', 'photoCaption', 'hint']));
+  $d = array_intersect_key($w, array_flip(['door', 'design', 'greeting', 'to', 'from', 'message', 'sections', 'wishes', 'gift', 'lantern', 'scratch', 'smile', 'stars', 'photoCaption', 'hint']));
   if ($w['door'] === 'secret') $d['from'] = ''; else $d['hint'] = '';
   $d['photo'] = !empty($w['photo']) ? '/w/' . $w['slug'] . '/photo' : '';
   $d['url'] = wish_url($w);
@@ -89,7 +89,7 @@ function wish_mail_owner_new(array $w): void {
     'From' => h($w['name']) . '<br>' . h($w['email']) . '<br>' . h($w['phone']), 'Greeting' => h($w['greeting']) . ($w['to'] !== '' ? ' · for ' . h($w['to']) : ''),
     'Sections' => h(implode(', ', array_map(fn($s) => WISH_SECTIONS[$s] ?? $s, $w['sections']))), 'Page' => '<a href="' . h(wish_url($w)) . '">' . h(wish_url($w)) . '</a>'];
   if ($secret) $rows['Send to'] = h(trim(($w['r_email'] ?? '') . ' ' . ($w['r_phone'] ?? '')));
-  $extra = implode("\n", array_filter([$w['wishes'] ? "Wishes: " . implode(' · ', $w['wishes']) : '', $w['gift'] ? "Gift: {$w['gift']}" : '', $w['lantern'] ? "Lantern: {$w['lantern']}" : '', ($w['scratch'] ?? '') ? "Scratch card: {$w['scratch']}" : '', ($w['globe'] ?? '') ? "Snow globe: {$w['globe']}" : '', ($w['stars'] ?? '') ? "After the stars: {$w['stars']}" : '', $w['photoCaption'] ? "Photo caption: {$w['photoCaption']}" : '']));
+  $extra = implode("\n", array_filter([$w['wishes'] ? "Wishes: " . implode(' · ', $w['wishes']) : '', $w['gift'] ? "Gift: {$w['gift']}" : '', $w['lantern'] ? "Lantern: {$w['lantern']}" : '', ($w['scratch'] ?? '') ? "Scratch card: {$w['scratch']}" : '', ($w['smile'] ?? '') ? "Smile to reveal: {$w['smile']}" : '', ($w['stars'] ?? '') ? "After the stars: {$w['stars']}" : '', $w['photoCaption'] ? "Photo caption: {$w['photoCaption']}" : '']));
   $todo = [];
   if ($secret) $todo[] = '<b>Read it, then approve or decline.</b> Nothing reaches ' . h($w['to']) . ' until you approve. Promised within 4 hours of payment.';
   if (!empty($w['video'])) $todo[] = '<b>🎬 Make the 20-second status video</b> (1080×1920, under 5 MB) and email it to ' . h($w['email']) . ($secret ? ' and to the recipient' : '') . ' within 4 hours.';

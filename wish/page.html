@@ -37,15 +37,20 @@ body.candy .greet{text-shadow:0 3px 0 #fff}
 .scratch{position:relative;width:min(320px,82vw);aspect-ratio:1.4;border-radius:22px;overflow:hidden;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;padding:20px}
 .scratch p{font:22px/1.4 "Young Serif",serif;margin:0;color:var(--ink)}
 .scratch canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
-/* snow globe (motion magic) */
-.globe{position:relative;width:min(280px,72vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),rgba(160,200,255,.12) 45%,rgba(20,30,60,.35));border:2px solid rgba(255,255,255,.4);box-shadow:inset 0 -20px 40px rgba(0,0,0,.25),0 30px 50px -24px rgba(0,0,0,.6);overflow:hidden;cursor:pointer;touch-action:manipulation}
-.globe canvas{position:absolute;inset:0;width:100%;height:100%}
-.globe .scene{position:absolute;left:0;right:0;bottom:0;height:42%;display:flex;align-items:flex-end;justify-content:center;font-size:64px;line-height:1;padding-bottom:6px}
-.globe .scene:before{content:"";position:absolute;left:0;right:0;bottom:0;height:36%;background:#fff;border-radius:50% 50% 0 0/40% 40% 0 0;opacity:.9}
-.globe .scene span{position:relative}
-.base{width:min(200px,52vw);height:34px;margin:-6px auto 0;border-radius:0 0 16px 16px;background:linear-gradient(180deg,#8a5a3a,#4a2a18)}
-.globemsg{margin-top:20px;font:22px/1.4 "Young Serif",serif;color:var(--ink);opacity:0;transform:translateY(10px);transition:all .8s;max-width:20em}
-.globemsg.in{opacity:1;transform:none}
+/* smile to reveal (motion magic: camera runs on the phone, offline only) */
+.smile{width:min(340px,88vw);background:var(--card);border:1px solid var(--line);border-radius:26px;padding:22px 20px;backdrop-filter:blur(6px)}
+.smile .face{font-size:84px;line-height:1;display:block;margin:4px auto 10px;transition:transform .2s}
+.smile .cam{position:relative;width:150px;height:150px;margin:0 auto 12px;border-radius:50%;overflow:hidden;border:4px solid var(--acc);display:none}
+.smile .cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.smile.live .cam{display:block}.smile.live .face{font-size:54px;margin:0 auto 6px}
+.smile h3{font:22px "Young Serif",serif;margin:0 0 6px;color:var(--ink)}
+.smile p{margin:0 0 12px;color:var(--soft);font-size:15px}
+.smile .bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:4px 0 14px}.smile .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .15s}
+.smile .go{font:700 16px Figtree,sans-serif;border:0;border-radius:999px;padding:13px 22px;background:var(--btn);color:var(--btnink);cursor:pointer}
+.smile .alt{display:block;margin:12px auto 0;background:none;border:0;color:var(--soft);font:600 13.5px Figtree,sans-serif;text-decoration:underline;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:none}
+.smile .net{display:inline-block;font:600 12px Figtree,sans-serif;padding:4px 10px;border-radius:99px;background:rgba(255,80,80,.18);color:var(--ink);margin-bottom:10px}.smile .net.off{background:rgba(80,200,120,.22)}
+.smilemsg{margin-top:20px;font:24px/1.4 "Young Serif",serif;color:var(--ink);opacity:0;transform:translateY(10px) scale(.96);transition:all .9s;max-width:20em}
+.smilemsg.in{opacity:1;transform:none}
 /* catch the stars */
 .game{position:relative;width:min(340px,86vw);height:360px;border-radius:24px;background:var(--card);border:1px solid var(--line);overflow:hidden;touch-action:none}
 .game .st{position:absolute;font-size:34px;line-height:1;cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .2s;filter:drop-shadow(0 0 10px rgba(255,220,120,.8))}
@@ -138,7 +143,7 @@ h2{font-size:30px;margin-bottom:22px;color:var(--ink)}
 var $=function(s,r){return (r||document).querySelector(s)},app=$('#app'),RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var W=null;try{W=JSON.parse($('#wishdata').textContent)}catch(e){}
-var sample={door:'status',design:'snow',greeting:'Merry Christmas',to:'Everyone we love',from:'the Sharma family',message:'May your days be merry and bright, and full of the people who make you smile.',sections:['wishes','gift'],wishes:['More laughter at the dinner table','A trip we keep talking about','Good health for all of us'],gift:'Dinner on us this New Year!',lantern:'',scratch:'',globe:'',stars:'',photo:'',photoCaption:''};
+var sample={door:'status',design:'snow',greeting:'Merry Christmas',to:'Everyone we love',from:'the Sharma family',message:'May your days be merry and bright, and full of the people who make you smile.',sections:['wishes','gift'],wishes:['More laughter at the dinner table','A trip we keep talking about','Good health for all of us'],gift:'Dinner on us this New Year!',lantern:'',scratch:'',smile:'',stars:'',photo:'',photoCaption:''};
 var fxStop=null,FX={tx:0,ty:0,burst:null,shake:null};
 /* ---------- background effects for each design (they lean with the phone and react to shakes and taps) ---------- */
 function fx(design){
@@ -187,7 +192,7 @@ function startMotion(){if(motionOn)return;motionOn=true;
     if(m>38&&Date.now()-lastShake>900){lastShake=Date.now();FX.shake&&FX.shake();onShake.forEach(function(f){f()})}})}
 function askMotion(){try{if(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==='function'){DeviceMotionEvent.requestPermission().then(function(r){if(r==='granted')startMotion()}).catch(function(){});
   if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function')DeviceOrientationEvent.requestPermission().catch(function(){})}else startMotion()}catch(e){}}
-document.addEventListener('pointerdown',function(e){if(e.target.closest('button,a,canvas.scr,.globe,.gate'))return;FX.burst&&FX.burst(e.clientX,e.clientY,false)});
+document.addEventListener('pointerdown',function(e){if(e.target.closest('button,a,canvas.scr,.smile,.gate'))return;FX.burst&&FX.burst(e.clientX,e.clientY,false)});
 addEventListener('mousemove',function(e){if(motionOn&&('ontouchstart' in window))return;FX.tx=(e.clientX/innerWidth-.5)*1.2;FX.ty=(e.clientY/innerHeight-.5)*.8});
 function confetti(){if(RM)return;var c=document.createElement('canvas');c.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9';document.body.appendChild(c);
   var x=c.getContext('2d'),w=c.width=innerWidth,h=c.height=innerHeight,cols=['#ffd36e','#ff6f91','#8fe3b0','#9fd0ff','#f9c6d3','#fff'],P=[];
@@ -210,7 +215,7 @@ function render(d){
     if(s==='gift')h+='<section><h2 class="rv">A little surprise</h2><button class="gift rv" type="button" aria-label="Open the gift"><span class="box"></span><span class="lid"></span><span class="rib"></span><span class="bow"></span></button><div class="tap">Tap the gift to open it</div><div class="reveal"><p>'+esc(d.gift||'')+'</p></div></section>';
     if(s==='lantern')h+='<section><h2 class="rv">Release a sky lantern</h2><button class="lan rv" type="button" aria-label="Release the lantern"><span class="body"></span></button><div class="tap">Tap the lantern to let your wish fly</div><div class="reveal"><p>'+esc(d.lantern||'')+'</p></div></section>';
     if(s==='scratch')h+='<section><h2 class="rv">Scratch to reveal</h2><div class="scratch rv"><p>'+esc(d.scratch||'')+'</p><canvas class="scr" aria-label="Scratch the card with your finger"></canvas></div><div class="tap">Rub the card with your finger ✨</div></section>';
-    if(s==='globe')h+='<section><h2 class="rv">Shake the snow globe</h2><div class="globe rv" role="button" tabindex="0" aria-label="Shake the snow globe"><canvas></canvas><div class="scene"><span>'+(({forest:'🌲🏡🌲',cozy:'🏡🔥',candy:'🍭🎄🍭',fireworks:'🎆🏙️',gold:'⭐🎄⭐',midnight:'🌙🏡',aurora:'🌌🦌'})[d.design]||'⛄🎄')+'</span></div></div><div class="base rv"></div><div class="tap" id="gtap">Shake your phone (or tap the globe) to make it snow</div><div class="globemsg">'+esc(d.globe||'')+'</div></section>';
+    if(s==='smile')h+='<section><h2 class="rv">Smile to reveal</h2><div class="smile rv" id="smile"><div class="cam"><video playsinline muted></video></div><span class="face">😐</span><div class="sp"></div></div><div class="smilemsg">'+esc(d.smile||'')+'</div></section>';
     if(s==='stars')h+='<section><h2 class="rv">Catch 5 falling stars</h2><div class="game rv"><div class="score">⭐ 0 / 5</div><div class="win"><p>'+esc(d.stars||'')+'</p></div></div><div class="tap">Tap the stars before they fall</div></section>';
     if(s==='countdown')h+='<section><h2 class="rv" id="cdh">Counting down to 2027</h2><div class="cd rv" id="cd"><div><b>0</b><small>Days</small></div><div><b>0</b><small>Hours</small></div><div><b>0</b><small>Mins</small></div><div><b>0</b><small>Secs</small></div></div></section>';
   });
@@ -227,7 +232,7 @@ function render(d){
   var ln=$('.lan');if(ln)ln.onclick=function(){if(ln.classList.contains('go'))return;ln.classList.add('go');ln.parentNode.querySelector('.tap').style.visibility='hidden';setTimeout(function(){ln.parentNode.querySelector('.reveal').classList.add('in')},1400)};
   if($('#cd'))tick();
   var sc=$('.scratch canvas');if(sc)scratch(sc);
-  var gl=$('.globe');if(gl)globe(gl);
+  var sm=$('#smile');if(sm)smileBox(sm,!!d.preview);
   var gm=$('.game');if(gm)stars(gm);
   if(!d.preview&&!$('.gate')){var gt=document.createElement('div');gt.className='gate';gt.innerHTML='<div><div class="orb">'+(({snow:'❄️',fireworks:'🎆',gold:'✨',midnight:'🌙',aurora:'🌌',candy:'🍭',forest:'🎄',cozy:'🕯️'})[d.design]||'✨')+'</div>'+
       (sec?'<p>'+(to?esc(to)+', someone':'Someone')+' made a wish for you</p><h1>It\'s a secret 🤫</h1>'+(d.hint?'<p class="hint2" style="margin:-12px 0 22px">Hint: '+esc(d.hint)+'</p>':''):'<p>'+esc(g0)+'</p><h1>'+(to?'A wish for '+esc(to):'A little wish for you')+'</h1>')+'<button type="button">Tap to open ✨</button><small>Tip: tilt and shake your phone inside</small></div>';
@@ -246,14 +251,64 @@ function scratch(cv){var box=cv.parentNode,x=cv.getContext('2d'),done=false,draw
   function rub(e){if(!down||done)return;var p=at(e);x.beginPath();x.arc(p[0],p[1],22,0,6.3);x.fill();if(++drawn%12===0){var d=x.getImageData(0,0,cv.width,cv.height).data,clear=0;for(var i=3;i<d.length;i+=64)if(d[i]===0)clear++;
       if(clear/(d.length/64)>.5){done=true;cv.style.transition='opacity .8s';cv.style.opacity=0;confetti()}}}
   cv.addEventListener('pointerdown',function(e){down=true;cv.setPointerCapture(e.pointerId);rub(e)});cv.addEventListener('pointermove',rub);cv.addEventListener('pointerup',function(){down=false})}
-function globe(el){var cv=el.querySelector('canvas'),x=cv.getContext('2d'),P=[],w,h,shook=false;
-  function size(){var r=el.getBoundingClientRect();w=cv.width=r.width;h=cv.height=r.height}size();
-  for(var i=0;i<90;i++)P.push({x:Math.random()*w,y:h*.55+Math.random()*h*.3,vx:0,vy:0,r:Math.random()*2+1,rest:true});
-  function shake(){P.forEach(function(p){p.vx=(Math.random()-.5)*9;p.vy=-Math.random()*9-3;p.rest=false});el.animate([{transform:'rotate(0)'},{transform:'rotate(-8deg)'},{transform:'rotate(8deg)'},{transform:'rotate(0)'}],{duration:500});
-    if(!shook){shook=true;setTimeout(function(){var m=el.parentNode.querySelector('.globemsg');m&&m.classList.add('in')},900)}}
-  el.addEventListener('click',shake);el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();shake()}});onShake.push(function(){var r=el.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)shake()});
-  (function f(){x.clearRect(0,0,w,h);x.fillStyle='#fff';P.forEach(function(p){if(!p.rest){p.vy+=.06;p.vx*=.985;p.vy*=.985;p.x+=p.vx+FX.tx*.6;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y>h*.78){p.y=h*.78;p.vy=0;p.vx=0;p.rest=true}}
-    else p.x+=FX.tx*.15;x.globalAlpha=.9;x.beginPath();x.arc(p.x,p.y,p.r,0,6.3);x.fill()});requestAnimationFrame(f)})()}
+/* Smile to reveal. Like every Dearest motion game, the face tracker is saved on the phone first and the camera only
+   switches on while the phone is offline, so nothing it sees can leave it. A press-and-hold reveals it without the camera. */
+var SM={files:null,mem:{},saved:0,ready:false,failed:false,stream:null,raf:0,done:false};
+function smBase(){var p=location.pathname;return /\/w\/[a-z0-9-]+\/?$/.test(p)?'/':p.replace(/wish\/page\.html.*$/,'')}
+function smileBox(el,preview){
+  var sp=el.querySelector('.sp'),fc=el.querySelector('.face'),msg=el.parentNode.querySelector('.smilemsg'),v=el.querySelector('video');
+  var can=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.WebAssembly);
+  var SIMD=(function(){try{return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,10,9,1,7,0,65,0,253,15,26,11]))}catch(e){return false}})(),V=SIMD?'simd_wasm_bin':'wasm_bin',B=smBase()+'vendor/face/';
+  var FILES=[['face_mesh.js',64913],['face_mesh_solution_packed_assets_loader.js',8928],['face_mesh_solution_packed_assets.data',3986256],['face_mesh.binarypb',939],['face_mesh_solution_'+V+'.js',330166],['face_mesh_solution_'+V+'.wasm',SIMD?6161697:6084312]];
+  var vurl=function(f){return SM.mem[f]||B+f};
+  var alt='<button class="alt" type="button" id="smAlt">No camera? Press and hold here to reveal</button>';
+  function show(st){if(SM.done)return;el.classList.toggle('live',st==='run');var on=navigator.onLine,net='<span class="net '+(on?'':'off')+'">'+(on?'Internet is on':'You are offline')+'</span>';
+    sp.innerHTML=({
+      nocam:'<h3>Smile, then press below</h3><p>This browser can\'t use the camera here.</p>',
+      prep:'<h3>Getting the smile game ready</h3><p>Saving it on this phone so it can run without internet.</p><div class="bar"><i></i></div>',
+      fail:'<h3>The camera game couldn\'t be saved</h3><p>Check your internet and try again.</p><button class="go" type="button" id="smRetry">Try again</button>',
+      online:net+'<h3>Now turn on airplane mode</h3><p>The camera only works while you\'re offline, so nothing it sees can leave your phone. Then come back here.</p>',
+      go:net+'<h3>Give it your biggest smile</h3><p>Keep a straight face for a second, then smile wide.</p><button class="go" type="button" id="smGo">Start the camera</button>',
+      denied:'<h3>The camera is blocked</h3><p>Allow the camera for this page in your browser settings, or use the button below.</p><button class="go" type="button" id="smGo">Try again</button>',
+      wake:'<h3>Waking up the smile detector…</h3><p>Only a few seconds.</p>',
+      run:'<h3 id="smH">Straight face first…</h3><div class="bar"><i id="smBar"></i></div>'
+    })[st]+(st==='wake'?'':alt);
+    var g=$('#smGo');if(g)g.onclick=start;var r=$('#smRetry');if(r)r.onclick=prep;bar();hold()}
+  function state(){if(preview)return show('go');if(!can)return show('nocam');if(SM.failed)return show('fail');if(!SM.ready)return show('prep');show(navigator.onLine?'online':'go')}
+  function bar(){var t=FILES.reduce(function(a,f){return a+f[1]},0),i=sp.querySelector('.bar i:not(#smBar)');if(i)i.style.width=Math.min(100,SM.saved/t*100)+'%'}
+  function hold(){var b=$('#smAlt');if(!b)return;var tm=null,t0=0;function up(){clearInterval(tm);tm=null;if(!SM.done){fc.textContent='😐';fc.style.transform=''}}
+    b.addEventListener('pointerdown',function(e){e.preventDefault();t0=Date.now();tm=setInterval(function(){var k=Math.min(1,(Date.now()-t0)/1800);fc.textContent=k<.5?'🙂':'😊';fc.style.transform='scale('+(1+k*.3)+')';if(k>=1){clearInterval(tm);reveal()}},60)});
+    ['pointerup','pointerleave','pointercancel'].forEach(function(n){b.addEventListener(n,up)})}
+  async function prep(){if(SM.ready||!can||preview)return state();SM.failed=false;show('prep');
+    try{var c=null;try{if(window.caches)c=await caches.open('cw-ml-v1')}catch(e){}
+      for(var i=0;i<FILES.length;i++){var f=FILES[i][0];if(!SM.mem[f]){var url=new URL(B+f,location.origin).href,r=null;if(c)try{r=await c.match(url)}catch(e){}
+          if(!r){r=await fetch(url);if(!r.ok)throw new Error(f);if(c)try{await c.put(url,r.clone())}catch(e){}}
+          SM.mem[f]=URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:/\.js$/.test(f)?'text/javascript':/\.wasm$/.test(f)?'application/wasm':'application/octet-stream'}))}
+        SM.saved+=FILES[i][1];bar()}
+      SM.ready=true}catch(e){SM.failed=true}state()}
+  function stop(){cancelAnimationFrame(SM.raf);if(SM.stream){SM.stream.getTracks().forEach(function(t){t.stop()});SM.stream=null}v.srcObject=null}
+  var mesh=null;
+  async function start(){if(navigator.onLine&&!preview)return state();if(preview){reveal();return}
+    var s;try{s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:480},height:{ideal:360}},audio:false})}catch(e){return show('denied')}
+    if(navigator.onLine){s.getTracks().forEach(function(t){t.stop()});return state()}
+    SM.stream=s;v.srcObject=s;v.play().catch(function(){});show('wake');
+    try{if(!mesh){await new Promise(function(ok,no){var e=document.createElement('script');e.src=vurl('face_mesh.js');e.onload=ok;e.onerror=no;document.head.appendChild(e)});
+        mesh=new FaceMesh({locateFile:function(f){return vurl(f)}});mesh.setOptions({maxNumFaces:1,refineLandmarks:false,minDetectionConfidence:.5,minTrackingConfidence:.5});await mesh.initialize()}}
+    catch(e){stop();sp.innerHTML='<h3>The smile detector couldn\'t start</h3><p>No problem, use the button below.</p>'+alt;hold();return}
+    show('run');var base=0,bn=0,t0=performance.now(),last=t0,held=0,cal=false;
+    mesh.onResults(function(r){if(!SM.stream||SM.done)return;var m=r.multiFaceLandmarks&&r.multiFaceLandmarks[0],now=performance.now(),dt=Math.min(.25,(now-last)/1000),h=$('#smH'),bi=$('#smBar');last=now;
+      if(!m){if(h)h.textContent='I can\'t see you. Bring your face into view.';return}
+      var ar=(v.videoWidth||4)/(v.videoHeight||3),D=function(a,b){return Math.hypot((a.x-b.x)*ar,a.y-b.y)},q=D(m[61],m[291])/D(m[234],m[454]);
+      if(!cal){base+=q;bn++;if(now-t0>1400&&bn>3){base/=bn;cal=true;t0=now}return}
+      if(h)h.textContent='Now smile! Big one! 😁';var need=now-t0>12000?.09:.15,x=Math.max(0,Math.min(1,(q/base-1)/need));if(bi)bi.style.width=x*100+'%';
+      fc.textContent=x<.35?'😐':x<.7?'🙂':'😊';fc.style.transform='scale('+(1+x*.25)+')';held=x>=1?held+dt:Math.max(0,held-dt);if(held>.6)reveal()});
+    var busy=false;(function step(){if(!SM.stream)return;if(!busy&&v.readyState>=2){busy=true;mesh.send({image:v}).catch(function(){}).then(function(){busy=false})}SM.raf=requestAnimationFrame(step)})()}
+  function reveal(){if(SM.done)return;SM.done=true;stop();el.classList.remove('live');fc.textContent='😄';fc.style.transform='scale(1.25)';
+    sp.innerHTML='<h3>There it is! ✨</h3><p>'+(preview?'':'You can turn your internet back on now.')+'</p>';msg.classList.add('in');confetti();var r=el.getBoundingClientRect();FX.burst&&FX.burst(r.left+r.width/2,r.top+60,true)}
+  addEventListener('online',function(){if(SM.stream){stop()}if(!SM.done)state()});addEventListener('offline',function(){if(!SM.done)state()});
+  document.addEventListener('visibilitychange',function(){if(document.hidden&&SM.stream){stop();state()}});
+  state();if(!preview&&can)new IntersectionObserver(function(e,o){if(e[0].isIntersecting){o.disconnect();prep()}},{rootMargin:'1200px 0px'}).observe(el);
+}
 function stars(el){var n=0,score=el.querySelector('.score'),win=el.querySelector('.win'),on=false,timer=null;
   function drop(){if(n>=5)return;var s=document.createElement('span');s.className='st';s.textContent='⭐';var W=el.clientWidth-40;s.style.left=(Math.random()*W+4)+'px';s.style.top='-40px';el.appendChild(s);
     var y=-40,sp=1.6+Math.random()*1.4+n*.25;(function fall(){if(!s.parentNode)return;y+=sp;s.style.top=y+'px';if(y>el.clientHeight){s.remove();return}requestAnimationFrame(fall)})();
