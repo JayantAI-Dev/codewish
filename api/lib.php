@@ -409,7 +409,7 @@ function gh_commit(array $files, string $message): void {
 
 /* What the builder sees: everything except internal payment/token fields. */
 function public_brief(array $o): array {
-  $keep = ['ref','created','manual','name','occasion','occasion_other','recipient','needed_by','vibe','sections','section_notes','story','slug','files','music','music_plan','wedding','inspiration','amount','revisions','media_later'];
+  $keep = ['ref','created','manual','name','occasion','occasion_other','recipient','needed_by','vibe','sections','section_notes','story','slug','files','music','music_plan','wedding','inspiration','amount','revisions','media_later','ai_draft'];
   $b = array_intersect_key($o, array_flip($keep));
   $b['url'] = SITE . '/' . $o['slug'] . '/';
   if (media_pending($o)) $b['photos_coming_later'] = true;   // builder: use illustrations, photos & song arrive later as a 'media' revision

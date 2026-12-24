@@ -38,6 +38,11 @@ if (isset($_GET['journey_diag'])) {   // owner check: what happened to the form 
     $out['error_log'][basename(dirname($el)) . '/' . basename($el)] = array_map(fn($l) => preg_replace('/[^@\s]+@[^@\s]+/', '[email]', mb_substr($l, 0, 300)), $lines); }
   echo json_encode($out, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); exit;
 }
+if (isset($_GET['draft_diag'])) {   // owner check: is the AI draft maker (/create/) ready?
+  $sf = priv_dir() . '/drafts/stats.json'; $st = is_file($sf) ? (json_decode((string)file_get_contents($sf), true) ?: []) : [];
+  $ef = priv_dir() . '/drafts/last_error.txt';
+  json_out(['ok' => true, 'key_set' => (string)cfg('anthropic_key', '') !== '', 'model' => (string)cfg('draft_model', 'claude-haiku-5-5'), 'daily_cap' => (int)cfg('draft_daily_cap', 300), 'curl' => function_exists('curl_init'), 'days' => array_slice($st, -7, null, true), 'last_error' => is_file($ef) ? substr((string)file_get_contents($ef), 0, 300) : null]);
+}
 if (isset($_GET['wish_diag'])) {   // owner check: is Wish Week ready on this server?
   require_once __DIR__ . '/wishlib.php';
   $d = wishes_dir(); $all = glob($d . '/W*/wish.json') ?: []; $by = [];
