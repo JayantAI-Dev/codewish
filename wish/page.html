@@ -71,6 +71,7 @@ h1,h2{font-family:"Young Serif",Georgia,serif;font-weight:400;margin:0}
 @keyframes bob{50%{transform:translateY(6px)}}
 .secret-intro{font-size:17px;color:var(--soft);max-width:22em;margin:0 0 26px}
 .secret-intro b{color:var(--ink)}
+.hint2{display:block;margin-top:12px;font:30px "Caveat",cursive;color:var(--acc)}
 .card{width:100%;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:30px 26px;backdrop-filter:blur(6px);box-shadow:0 30px 60px -40px rgba(0,0,0,.6)}
 .gold .card{box-shadow:0 30px 60px -40px rgba(120,80,20,.45)}
 .msg{font:24px/1.45 "Young Serif",Georgia,serif;color:var(--ink);white-space:pre-wrap;min-height:2em}
@@ -199,7 +200,7 @@ function render(d){
   d=d||sample;document.body.className=d.design||'snow';fx(d.design||'snow');
   var sec=d.door==='secret',to=d.to||'',from=d.from||'',g=d.greeting||'Merry Christmas',g0=g;
   var k=0,letters=g.split(' ').map(function(wd){return '<i class="wd">'+wd.split('').map(function(ch){return '<span style="animation-delay:'+((k++)*.05)+'s">'+esc(ch)+'</span>'}).join('')+'</i>'}).join(' ');
-  var h='<section class="open">'+(sec?'<p class="secret-intro rv in">'+(to?'<b>'+esc(to)+'</b>, someone':'Someone')+' who cares about you made this wish for you'+(g.indexOf('New Year')>-1?' this New Year':' this Christmas')+' ✨</p>':'<div class="kick">'+(d.design==='fireworks'?'✦ 2027 ✦':'❄ A wish for you ❄')+'</div>')+
+  var h='<section class="open">'+(sec?'<p class="secret-intro rv in">'+(to?'<b>'+esc(to)+'</b>, someone':'Someone')+' who cares about you made this wish for you'+(g.indexOf('New Year')>-1?' this New Year':' this Christmas')+' ✨'+(d.hint?'<span class="hint2">Their hint: '+esc(d.hint)+'</span>':'')+'</p>':'<div class="kick">'+(d.design==='fireworks'?'✦ 2027 ✦':'❄ A wish for you ❄')+'</div>')+
     '<h1 class="greet">'+letters+'</h1>'+(to&&!sec?'<p class="to">for<b>'+esc(to)+'</b></p>':'')+'<p class="hint">Scroll down ↓</p></section>';
   h+='<section><div class="card rv"><div class="msg" id="msg" data-t="'+esc(d.message||'')+'"></div>'+(sec?'':(from?'<div class="sig">— '+esc(from)+'</div>':''))+'</div></section>';
   (d.sections||[]).forEach(function(s){
@@ -214,7 +215,7 @@ function render(d){
     if(s==='countdown')h+='<section><h2 class="rv" id="cdh">Counting down to 2027</h2><div class="cd rv" id="cd"><div><b>0</b><small>Days</small></div><div><b>0</b><small>Hours</small></div><div><b>0</b><small>Mins</small></div><div><b>0</b><small>Secs</small></div></div></section>';
   });
   h+='<section class="end"><div class="rv">'+(sec?'<p>With love, from</p><div class="who">someone who cares 🤫</div>':'<p>With love,</p><div class="who">'+esc(from||'')+'</div>')+
-    '</div><div class="made rv">'+(d.preview?'':'<div class="share" id="share"></div>')+'<a class="btn" href="https://fromdearest.tech/wish/" target="_top">🎁 Make your own wish for ₹99</a><small>Made with <a href="https://fromdearest.tech/" target="_top">Dearest</a> · fromdearest.tech</small></div></section>';
+    '</div><div class="made rv">'+(d.preview?'':'<div class="share" id="share"></div>')+'<a class="btn" href="https://fromdearest.tech/wish/" target="_top">🎁 Make your own wish for ₹99</a><small>Made with <a href="https://fromdearest.tech/" target="_top">Dearest</a> · fromdearest.tech'+(sec?' · <a href="https://fromdearest.tech/wish/secret/" target="_top">What is this?</a>':'')+'</small></div></section>';
   app.innerHTML=h;
   /* reveal on scroll */
   if(IO)IO.disconnect();
@@ -229,7 +230,7 @@ function render(d){
   var gl=$('.globe');if(gl)globe(gl);
   var gm=$('.game');if(gm)stars(gm);
   if(!d.preview&&!$('.gate')){var gt=document.createElement('div');gt.className='gate';gt.innerHTML='<div><div class="orb">'+(({snow:'❄️',fireworks:'🎆',gold:'✨',midnight:'🌙',aurora:'🌌',candy:'🍭',forest:'🎄',cozy:'🕯️'})[d.design]||'✨')+'</div>'+
-      (sec?'<p>'+(to?esc(to)+', someone':'Someone')+' made a wish for you</p><h1>It\'s a secret 🤫</h1>':'<p>'+esc(g0)+'</p><h1>'+(to?'A wish for '+esc(to):'A little wish for you')+'</h1>')+'<button type="button">Tap to open ✨</button><small>Tip: tilt and shake your phone inside</small></div>';
+      (sec?'<p>'+(to?esc(to)+', someone':'Someone')+' made a wish for you</p><h1>It\'s a secret 🤫</h1>'+(d.hint?'<p class="hint2" style="margin:-12px 0 22px">Hint: '+esc(d.hint)+'</p>':''):'<p>'+esc(g0)+'</p><h1>'+(to?'A wish for '+esc(to):'A little wish for you')+'</h1>')+'<button type="button">Tap to open ✨</button><small>Tip: tilt and shake your phone inside</small></div>';
     document.body.appendChild(gt);document.body.style.overflow='hidden';
     gt.querySelector('button').onclick=function(){askMotion();gt.classList.add('go');document.body.style.overflow='';FX.burst&&FX.burst(innerWidth/2,innerHeight/2,true);
       [].forEach.call(app.querySelectorAll('.greet span'),function(sp){sp.style.animation='none';sp.offsetWidth;sp.style.animation=''});

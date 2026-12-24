@@ -20,6 +20,7 @@ RewriteRule (^|/)(README|readme)\.md$ - [F,L]
 RewriteRule \.(md|log|sql|bak|old|orig|swp|ini|env|lock|sh)$ - [F,L]
 RewriteRule ^api/(lib|push|stats|cupid|wishlib)\.php$ - [F,L]
 # Wish Week pages
+RewriteRule ^w/([a-z0-9-]+)/og\.png$ api/wish_page.php?s=$1&og=1 [L,QSA]
 RewriteRule ^w/([a-z0-9-]+)/photo$ api/wish_page.php?s=$1&img=1 [L,QSA]
 RewriteRule ^w/([a-z0-9-]+)/?$ api/wish_page.php?s=$1 [L,QSA]
 RewriteRule ^cupid-club/?$ /circle/ [R=301,L]

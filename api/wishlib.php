@@ -45,8 +45,8 @@ function wish_claim_slug(string $base, string $ref, bool $random): string {
 }
 /* What the page itself sees: never the customer's or recipient's contact details. */
 function wish_public(array $w): array {
-  $d = array_intersect_key($w, array_flip(['door', 'design', 'greeting', 'to', 'from', 'message', 'sections', 'wishes', 'gift', 'lantern', 'scratch', 'globe', 'stars', 'photoCaption']));
-  if ($w['door'] === 'secret') $d['from'] = '';
+  $d = array_intersect_key($w, array_flip(['door', 'design', 'greeting', 'to', 'from', 'message', 'sections', 'wishes', 'gift', 'lantern', 'scratch', 'globe', 'stars', 'photoCaption', 'hint']));
+  if ($w['door'] === 'secret') $d['from'] = ''; else $d['hint'] = '';
   $d['photo'] = !empty($w['photo']) ? '/w/' . $w['slug'] . '/photo' : '';
   $d['url'] = wish_url($w);
   return $d;
@@ -102,10 +102,14 @@ function wish_mail_owner_new(array $w): void {
 function wish_deliver_secret(array $w): array {
   $sent = [];
   if (!empty($w['r_email'])) {
-    $ok = send_mail($w['r_email'], 'Someone made a wish for you ✨', mail_layout(($w['to'] !== '' ? $w['to'] . ', s' : 'S') . 'omeone made a wish for you',
-      '<p style="margin:0">Someone who cares about you made this ' . (str_contains($w['greeting'], 'New Year') ? 'New Year' : 'Christmas') . ' wish just for you, and asked us to deliver it. They chose to keep their name a secret. 🤫</p>',
-      'Open your wish', wish_url($w), ['kicker' => 'A secret wish', 'hero' => 'envelope', 'pre' => 'Someone who cares about you made a wish for you. Tap to open it.',
-        'after' => '<p style="margin:18px 0 0;font-size:13px;color:#6b4a55;text-align:center">Sent by the Dearest team on behalf of someone special. You won\'t get any more emails about this wish.</p>']));
+    $occ = wish_occasion($w); $first = wish_first_line($w['message']);
+    $body = '<p style="margin:0">' . ($w['to'] !== '' ? 'Hi ' . h($w['to']) . ', s' : 'S') . 'omeone who cares about you made you a ' . $occ . ' wish and asked the Dearest team to deliver it. They chose to keep their name a secret 🤫</p>'
+      . '<p style="margin:16px 0 0;padding:14px 16px;border-left:4px solid #c8365f;background:#fff5f8;border-radius:10px;font-style:italic">It begins: “' . h($first) . '”</p>'
+      . (($w['hint'] ?? '') !== '' ? '<p style="margin:14px 0 0">Their hint: <b>' . h($w['hint']) . '</b></p>' : '')
+      . '<p style="margin:16px 0 0;font-size:14px;color:#6b4a55">It opens as a little page with your wish. No sign-up, no app, nothing to pay or download.</p>';
+    $ok = send_mail($w['r_email'], ($w['to'] !== '' ? $w['to'] . ', s' : 'S') . 'omeone made you a ' . $occ . ' wish 💌', mail_layout('A secret wish for ' . ($w['to'] !== '' ? $w['to'] : 'you'),
+      $body, 'Open my wish', wish_url($w), ['kicker' => 'Dearest · Secret wish', 'hero' => 'envelope', 'pre' => 'It begins: “' . $first . '” Someone made you a wish and kept their name a secret.',
+        'after' => '<p style="margin:18px 0 0;font-size:13px;color:#6b4a55;text-align:center">Sent by the Dearest team (fromdearest.tech) on behalf of someone special. <a href="' . SITE . '/wish/secret/" style="color:#a3174a">What is this?</a> You won\'t get any more emails about this wish.</p>']));
     $sent[] = $ok ? 'email' : 'email FAILED';
   }
   if (!empty($w['r_phone']) && wa_enabled() && ($tpl = (string)cfg('wa_tpl_secret', '')) !== '') {
@@ -116,4 +120,58 @@ function wish_deliver_secret(array $w): array {
     '<p style="margin:0">Your secret wish for <b>' . h($w['to']) . '</b> is on its way to them now. Your name stayed hidden.</p>',
     'See your wish', wish_url($w), ['kicker' => 'Dearest Wish Week', 'hero' => 'sparkle', 'pre' => 'Your secret wish has been delivered.']));
   return $sent;
+}
+
+/* ---------- link preview image for each wish (1200×630, cached next to the wish) ---------- */
+function wish_first_line(string $m, int $max = 90): string {
+  $m = trim(preg_replace('/\s+/u', ' ', $m));
+  if (preg_match('/^(.{12,}?[.!?…])(\s|$)/u', $m, $x)) $m = $x[1];
+  return mb_strlen($m) > $max ? rtrim(mb_substr($m, 0, $max - 1)) . '…' : $m;
+}
+function wish_occasion(array $w): string { return str_contains($w['greeting'], 'New Year') && !str_contains($w['greeting'], 'Christmas') ? 'New Year' : 'Christmas'; }
+function wish_og_png(array $w): ?string {
+  if (!function_exists('imagecreatetruecolor') || !function_exists('imagettftext')) return null;
+  $out = wish_path($w['ref']) . '/og.png';
+  if (is_file($out) && filemtime($out) >= (int)($w['og_v'] ?? 0)) return $out;
+  $F = __DIR__ . '/fonts/'; $serif = $F . 'YoungSerif-Regular.ttf'; $sans = $F . 'Figtree-SemiBold.ttf'; $hand = $F . 'Caveat-Bold.ttf';
+  $T = ['snow' => ['7a1c45', '2a0716', 'ffffff', 'f9c6d3'], 'fireworks' => ['1b2a6b', '05071a', 'ffffff', 'ffd36e'], 'gold' => ['fffaf1', 'efdcb8', '3b2a12', 'a8741e'],
+    'midnight' => ['2d2b6b', '06051a', 'ffffff', 'c6b8ff'], 'aurora' => ['1d6b6b', '030b12', 'ffffff', '7dffcf'], 'candy' => ['fff5f7', 'ffd1dc', '5a0f24', 'e0203f'],
+    'forest' => ['16533a', '0b2a22', 'ffffff', 'ffd36e'], 'cozy' => ['7a2e12', '1c0b05', 'fff4e6', 'ffb36b']][$w['design']] ?? ['7a1c45', '2a0716', 'ffffff', 'f9c6d3'];
+  $W = 1200; $H = 630; $im = imagecreatetruecolor($W, $H); imagealphablending($im, true); imageantialias($im, true);
+  $rgb = fn($hex, $a = 0) => imagecolorallocatealpha($im, hexdec(substr($hex, 0, 2)), hexdec(substr($hex, 2, 2)), hexdec(substr($hex, 4, 2)), $a);
+  [$c1, $c2] = [array_map('hexdec', str_split($T[0], 2)), array_map('hexdec', str_split($T[1], 2))];
+  for ($y = 0; $y < $H; $y++) { $k = $y / $H; imageline($im, 0, $y, $W, $y, imagecolorallocate($im, (int)($c1[0] + ($c2[0] - $c1[0]) * $k), (int)($c1[1] + ($c2[1] - $c1[1]) * $k), (int)($c1[2] + ($c2[2] - $c1[2]) * $k))); }
+  $dark = in_array($w['design'], ['gold', 'candy'], true);
+  mt_srand(crc32($w['slug']));
+  for ($i = 0; $i < 90; $i++) { $r = mt_rand(2, 6); imagefilledellipse($im, mt_rand(0, $W), mt_rand(0, $H), $r, $r, $dark ? $rgb($T[3], 90) : $rgb('ffffff', mt_rand(30, 90))); }
+  /* envelope with a heart seal */
+  $ex = 90; $ey = 175; $ew = 380; $eh = 260;
+  imagefilledrectangle($im, $ex + 8, $ey + 14, $ex + $ew + 8, $ey + $eh + 14, $rgb('000000', 95));
+  imagefilledrectangle($im, $ex, $ey, $ex + $ew, $ey + $eh, $rgb('f6e3d4'));
+  imagefilledpolygon($im, [$ex, $ey + $eh, $ex + $ew / 2, $ey + $eh * .48, $ex + $ew, $ey + $eh], $rgb('efd5c2'));
+  imagefilledpolygon($im, [$ex, $ey, $ex + $ew, $ey, $ex + $ew / 2, $ey + $eh * .56], $rgb('e9c6ae'));
+  $sx = $ex + $ew / 2; $sy = (int)($ey + $eh * .56);
+  imagefilledellipse($im, $sx, $sy, 92, 92, $rgb('9b1638')); imagefilledellipse($im, $sx - 4, $sy - 4, 84, 84, $rgb('c8365f'));
+  imagefilledellipse($im, $sx - 11, $sy - 6, 24, 24, $rgb('ffffff')); imagefilledellipse($im, $sx + 11, $sy - 6, 24, 24, $rgb('ffffff'));
+  imagefilledpolygon($im, [$sx - 22, $sy - 2, $sx + 22, $sy - 2, $sx, $sy + 22], $rgb('ffffff'));
+  /* words */
+  $ink = $rgb($T[2]); $acc = $rgb($T[3]); $soft = $rgb($T[2], 35); $tx = 540; $maxW = 610;
+  $wrap = function (string $s, string $font, int $size, int $max) { $lines = []; $cur = '';
+    foreach (preg_split('/\s+/u', trim($s)) as $wd) { $try = $cur === '' ? $wd : "$cur $wd"; $b = imagettfbbox($size, 0, $font, $try);
+      if ($b[2] - $b[0] > $max && $cur !== '') { $lines[] = $cur; $cur = $wd; } else $cur = $try; }
+    if ($cur !== '') $lines[] = $cur; return $lines; };
+  $secret = $w['door'] === 'secret'; $occ = wish_occasion($w);
+  $kick = $secret ? 'A SECRET ' . strtoupper($occ) . ' WISH' : 'A WISH FOR YOU';
+  $title = $secret ? ($w['to'] !== '' ? 'For ' . $w['to'] : 'For you') : $w['greeting'];
+  $sub = $secret ? 'Someone who cares about you made this wish for you.' : ($w['to'] !== '' ? 'for ' . $w['to'] . ', ' : '') . 'from ' . $w['from'];
+  $y = 175;
+  imagettftext($im, 20, 0, $tx, $y, $acc, $sans, $kick); $y += 24;
+  $size = 64; $lines = $wrap($title, $serif, $size, $maxW); if (count($lines) > 2) { $size = 48; $lines = array_slice($wrap($title, $serif, $size, $maxW), 0, 3); }
+  foreach ($lines as $l) { $y += (int)($size * 1.22); imagettftext($im, $size, 0, $tx, $y, $ink, $serif, $l); }
+  $y += 20;
+  foreach (array_slice($wrap($sub, $sans, 26, $maxW), 0, 2) as $l) { $y += 40; imagettftext($im, 26, 0, $tx, $y, $soft, $sans, $l); }
+  if ($secret && ($w['hint'] ?? '') !== '') { $y += 22; foreach (array_slice($wrap('Their hint: ' . $w['hint'], $hand, 38, $maxW), 0, 2) as $l) { $y += 46; imagettftext($im, 38, 0, $tx, $y, $acc, $hand, $l); } }
+  imagettftext($im, 22, 0, $tx, $H - 50, $acc, $sans, 'fromdearest.tech');
+  imagepng($im, $out, 6); imagedestroy($im);
+  return is_file($out) ? $out : null;
 }

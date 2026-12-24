@@ -34,7 +34,7 @@ if ($action === 'review' || $action === 'approve' || $action === 'decline') {
   echo '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Review wish ' . h($w['ref']) . '</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:640px;margin:0 auto;padding:20px;color:#2a0d18;background:#fffaf6}h1{font-size:22px;color:#5b1230}table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #f0d9cc;border-radius:12px;overflow:hidden}th,td{text-align:left;padding:10px;border-top:1px solid #f0d9cc;vertical-align:top;white-space:pre-wrap}th{width:32%;color:#6b4a55;font-weight:600}.m{padding:12px;border-radius:12px;background:#e9f7ee;font-weight:600;margin:12px 0}form{display:inline}button{font:700 16px system-ui;border:0;border-radius:99px;padding:14px 22px;cursor:pointer;margin:16px 8px 0 0}.ok{background:#1f5c3b;color:#fff}.no{background:#fff;color:#a3174a;box-shadow:inset 0 0 0 2px #a3174a}input{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin-top:8px;font:15px system-ui}a{color:#a3174a}</style>'
     . '<h1>🤫 Secret wish ' . h($w['ref']) . '</h1>' . ($msg ? '<div class="m">' . h($msg) . '</div>' : '')
     . '<p>Status: <b>' . h($w['status']) . '</b>' . ($w['status'] === 'review' ? ' · about ' . $mins . ' min left of the 4-hour promise' : '') . ' · <a href="' . h(wish_url($w)) . '" target="_blank">open the page</a></p><table>'
-    . $L('For', $w['to']) . $L('Send to', trim(($w['r_email'] ?? '') . "\n" . ($w['r_phone'] ?? ''))) . $L('Greeting', $w['greeting']) . $L('Wish', $w['message']) . $L('Wishes', $w['wishes']) . $L('Gift', $w['gift']) . $L('Lantern', $w['lantern']) . $L('Scratch card', $w['scratch'] ?? '') . $L('Snow globe', $w['globe'] ?? '') . $L('Stars prize', $w['stars'] ?? '') . $L('Photo caption', $w['photoCaption'])
+    . $L('For', $w['to']) . $L('Send to', trim(($w['r_email'] ?? '') . "\n" . ($w['r_phone'] ?? ''))) . $L('Greeting', $w['greeting']) . $L('Hint', $w['hint'] ?? '') . $L('Wish', $w['message']) . $L('Wishes', $w['wishes']) . $L('Gift', $w['gift']) . $L('Lantern', $w['lantern']) . $L('Scratch card', $w['scratch'] ?? '') . $L('Snow globe', $w['globe'] ?? '') . $L('Stars prize', $w['stars'] ?? '') . $L('Photo caption', $w['photoCaption'])
     . $L('Photo', $w['photo'] ? 'Yes (see the page)' : '') . $L('From (hidden)', $w['name'] . "\n" . $w['email'] . "\n" . $w['phone']) . $L('Video', !empty($w['video']) ? 'Yes · make and email it' : '') . '</table>'
     . ($w['status'] === 'review' ? '<form method="post"><input type="hidden" name="action" value="approve"><input type="hidden" name="ref" value="' . h($w['ref']) . '"><input type="hidden" name="k" value="' . h($k) . '"><button class="ok">✓ Approve &amp; send now</button></form>'
       . '<form method="post" onsubmit="return confirm(\'Decline and tell the customer they will be refunded?\')"><input type="hidden" name="action" value="decline"><input type="hidden" name="ref" value="' . h($w['ref']) . '"><input type="hidden" name="k" value="' . h($k) . '"><input name="note" maxlength="300" placeholder="Reason for the customer (optional)"><button class="no">Decline &amp; refund</button></form>' : '');
@@ -74,6 +74,7 @@ $wishes = in_array('wishes', $secs, true) ? array_slice(array_values(array_filte
 $gift = in_array('gift', $secs, true) ? $p('gift', 120) : '';
 $lantern = in_array('lantern', $secs, true) ? $p('lantern', 120) : '';
 $cap = in_array('photo', $secs, true) ? $p('photoCaption', 40) : '';
+$hint = $door === 'secret' ? $p('hint', 80) : '';
 $scratch = in_array('scratch', $secs, true) ? $p('scratch', 120) : ''; $globe = in_array('globe', $secs, true) ? $p('globe', 120) : ''; $stars = in_array('stars', $secs, true) ? $p('stars', 120) : '';
 $name = $p('name', 80); $email = strtolower($p('email', 120)); $phone = $p('phone', 30);
 $rEmail = $door === 'secret' ? strtolower($p('r_email', 120)) : ''; $rPhone = $door === 'secret' ? $p('r_phone', 20) : '';
@@ -111,9 +112,9 @@ if (in_array('photo', $secs, true)) {
   $photo = "photo.$ext";
 }
 $short = ['Merry Christmas' => 'christmas', 'Happy New Year 2027' => 'new-year', 'Merry Christmas & Happy New Year' => 'christmas-new-year', "Season's Greetings" => 'wishes'][$greeting];
-$slugBase = $door === 'secret' ? 'wish for ' . $to : preg_replace('/^(the|from)\s+/i', '', $from) . ' ' . $short;
+$slugBase = $door === 'secret' ? 'for ' . $to : preg_replace('/^(the|from)\s+/i', '', $from) . ' ' . $short;
 $w = ['ref' => $ref, 'created' => time(), 'status' => 'created', 'door' => $door, 'design' => $design, 'greeting' => $greeting, 'to' => $to, 'from' => $from, 'message' => $message,
-  'sections' => $secs, 'wishes' => $wishes, 'gift' => $gift, 'lantern' => $lantern, 'scratch' => $scratch, 'globe' => $globe, 'stars' => $stars, 'photo' => $photo, 'photoCaption' => $cap, 'video' => ($_POST['video'] ?? '') === '1',
+  'sections' => $secs, 'wishes' => $wishes, 'gift' => $gift, 'hint' => $hint, 'lantern' => $lantern, 'scratch' => $scratch, 'globe' => $globe, 'stars' => $stars, 'photo' => $photo, 'photoCaption' => $cap, 'video' => ($_POST['video'] ?? '') === '1',
   'name' => $name, 'email' => $email, 'phone' => $phone, 'r_email' => $rEmail, 'r_phone' => $rPhone, 'ip_hash' => substr(hash('sha256', client_ip()), 0, 12)];
 $w['slug'] = wish_claim_slug($slugBase, $ref, $door === 'secret');
 $w['amount'] = wish_total($w);
