@@ -3,7 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<style>html.dzchk body{visibility:hidden}</style>
+<style>html.dzchk body{visibility:hidden}.gtop{font-size:14px;margin-bottom:8px;color:var(--ink)}.gtop em{font-style:normal;color:#c8365f;font-weight:800}
+.gtabs{display:flex;gap:6px;margin-bottom:6px}.gtabs button{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--wine-ink);border-radius:999px;padding:7px 6px;font:700 13px Figtree,sans-serif;cursor:pointer}
+.gtabs button.on{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
+.ggoal{font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.gwrap{min-height:170px}
+.mtop,.wtop{display:flex;justify-content:space-between;font:700 12.5px Figtree,sans-serif;color:var(--muted);padding:8px 10px 0}
+.mgrid2{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px}
+.mc{position:relative;aspect-ratio:1;border:0;border-radius:12px;background:var(--btn);cursor:pointer;perspective:400px;padding:0;transition:transform .35s;transform-style:preserve-3d}
+.mc .bk{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;backface-visibility:hidden}
+.mc img{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain;transform:rotateY(180deg);backface-visibility:hidden}
+.mc.up{transform:rotateY(180deg);background:var(--soft)}.mc.ok{background:#fbe3ea;box-shadow:0 0 0 2px #e85a7f inset}
+.wans{display:flex;justify-content:center;gap:5px;padding:14px 8px 10px;flex-wrap:wrap}
+.wans i{width:30px;height:38px;border-radius:9px;border:2px solid var(--line);display:grid;place-items:center;font:800 18px Figtree,sans-serif;font-style:normal;color:var(--ink);background:var(--card);transition:background .2s}
+.wans i.ok{background:#d8f5df;border-color:#4caf6e;color:#1d5b31}.wans i.no{background:#fde2e6;border-color:#e85a7f;animation:shk .35s}
+.wtiles{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:0 8px}
+.wtiles button{width:38px;height:42px;border:0;border-radius:10px;background:var(--btn);color:var(--btn-ink);font:800 18px Figtree,sans-serif;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .1s,opacity .2s}
+.wtiles button:active{transform:translateY(2px)}.wtiles button:disabled{opacity:.2}
+.wbtns{display:flex;justify-content:center;gap:18px;padding:8px}
+.wh{color:var(--ink)}
+.rbadge{display:inline-block;margin-left:6px;background:#d8f5df;color:#1d5b31;border-radius:99px;padding:2px 8px;font:800 11.5px Figtree,sans-serif;vertical-align:middle}
+</style>
 <script>document.documentElement.classList.add('dzchk');fetch('../api/design.php?a=access',{cache:'no-store',credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){if(j&&j.open)document.documentElement.classList.remove('dzchk');else location.replace('../')}).catch(function(){location.replace('../')});</script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -559,7 +579,7 @@ $('qBuy').onclick=function(){var b=this;b.disabled=true;evt('quota_buy');api('bu
     handler:function(res){api('bought',res).then(function(v){b.disabled=false;if(!v||!v.ok){toast((v&&v.error)||'Could not confirm the payment');return}closeQ();setTries(v.tries);confetti();toast('✨ 3 more tries added!');var go=PENDING;PENDING=null;if(go)go()})},
     modal:{ondismiss:function(){b.disabled=false}}});rz.open()})}).catch(function(){b.disabled=false;toast('Payment could not start. Please try again.')})};
 var S={id:null,prompt:'',v:0,versions:[],chat:[],category:'Something else',notice:'',left:10},poll=0,toastT=0;
-function save(){try{localStorage.setItem(KEY,JSON.stringify({id:S.id,prompt:S.prompt,v:S.v,chat:S.chat,motion:S.motion||'',at:Date.now()}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({id:S.id,prompt:S.prompt,v:S.v,chat:S.chat,motion:S.motion||'',reward:S.reward||0,at:Date.now()}))}catch(e){}}
 function toast(t){var el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('on')},2400)}
 function api(a,body){return fetch(API+'?a='+a,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json()})}
 function status(){return fetch(API+'?a=status&id='+S.id+'&t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()})}
@@ -652,39 +672,64 @@ function pickMotion(e){var b=e.target.closest('.mopt'),pm=e.target.closest('#mPi
   MPICK=b.dataset.m;document.querySelectorAll('.mopt').forEach(function(x){x.classList.toggle('on',x===b)});mood('dzHello','cheer',1500);
   $('helloTxt').innerHTML='<b>'+esc(MPICK)+'</b>! Ooh, they\'re going to love that 😍'+(QS.length?' Now the quick questions:':' Tap <b>Design it</b> when you\'re ready.');return true}
 function needMotion(){if(MPICK)return true;var c=$('mcard');if(c){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');c.scrollIntoView({behavior:'smooth',block:'center'})}mood('dzHello','think',1500);$('helloTxt').innerHTML='Pick one <b>motion magic</b> first. It\'s our signature ✨';return false}
-/* ---------- while Dearie codes: a quick game (catch the love in the gift box) ---------- */
-var MPREP=null,GAME=null;
+/* ---------- while Dearie codes: three quick games. Win any one → 10% off this page (checked on the server) ---------- */
+var MPREP=null,GAME=null,GTAB='catch',REVEAL=null;
 function prepMotion(m){if(!window.DearestMotion||!DearestMotion.supported()||!DearestMotion.needsTracker(m)){MPREP=Promise.resolve();return MPREP}
   if(MPREP&&MPREP.kind===m)return MPREP;MPREP=DearestMotion.prepare(m,function(p){var y=$('msPrep');if(y)y.textContent=p<1?'Saving it on this phone: '+Math.round(p*100)+'% (only once)':'✓ Saved on this phone, works offline'}).catch(function(){MPREP=null});if(MPREP)MPREP.kind=m;return MPREP}
+var GAMES={catch:['💗 Catch','Catch 25 💗 before you lose 3 lives'],match:['🧠 Match','Match all 6 pairs in 60 seconds'],words:['🔤 Unscramble','Unscramble 3 words']};
 function playStart(){var el=$('play');el.hidden=false;if(S.motion||MPICK)setTimeout(function(){prepMotion(S.motion||MPICK)},4000);
-  var best=0;try{best=+localStorage.getItem('dz-best')||0}catch(e){}
-  el.innerHTML='<div class="gh"><b>While I code: catch the love 💗</b><span id="gScore">Best: '+best+'</span></div><div class="gwrap"><canvas id="gcv"></canvas><div class="gov" id="gov"><button type="button" class="go" id="gGo">▶ Play</button><small>Move the gift box to catch 💗 and ✨. Dodge 💔</small></div></div>';
-  if(GAME)GAME.stop();GAME=heartGame($('gcv'),best)}
-function heartGame(cv,best){var g=cv.getContext('2d'),W=0,H=170,dpr=Math.min(2,devicePixelRatio||1),box=new Image(),x=0.5,items=[],score=0,lives=3,run=false,raf=0,last=0,spawn=0,t=0,pops=[];
+  el.innerHTML='<div class="gtop"><b id="gHead">'+(S.reward?'🎁 10% off unlocked!':'Win any game → <em>10% off</em> this page 🎁')+'</b></div><div class="gtabs">'+Object.keys(GAMES).map(function(k){return '<button type="button" data-g="'+k+'"'+(k===GTAB?' class="on"':'')+'>'+GAMES[k][0]+'</button>'}).join('')+'</div><div class="ggoal" id="gGoal"></div><div class="gwrap" id="gArea"></div>';
+  el.querySelectorAll('.gtabs button').forEach(function(b){b.onclick=function(){GTAB=b.dataset.g;el.querySelectorAll('.gtabs button').forEach(function(x){x.classList.toggle('on',x===b)});openGame()}});openGame()}
+function openGame(){if(GAME&&GAME.stop)GAME.stop();$('gGoal').textContent=GAMES[GTAB][1];var a=$('gArea');a.className='gwrap g-'+GTAB;
+  GAME=GTAB==='catch'?catchGame(a):GTAB==='match'?matchGame(a):wordsGame(a)}
+function gameWon(g){if(S.reward){toast('You already have 10% off 🎁');return}
+  api('reward',{id:S.id,game:g}).then(function(j){if(!j||!j.ok){toast((j&&j.error)||'Could not save your prize');return}
+    S.reward=j.reward;save();confetti();mood('dzPaint','cheer',1600);$('gHead').innerHTML='🎁 10% off unlocked! It comes off when you order this page';toast('🎁 10% off unlocked!');paintPrice()}).catch(function(){})}
+function gOver(area,html,again){if(REVEAL){var r=REVEAL;REVEAL=null;setTimeout(r,2200)}var o=document.createElement('div');o.className='gov';o.innerHTML=html+'<button type="button" class="go">'+(again||'↺ Play again')+'</button>';area.appendChild(o);o.querySelector('button').onclick=openGame}
+/* 1 · catch the love */
+function catchGame(area){area.innerHTML='<canvas id="gcv"></canvas>';var cv=$('gcv'),g=cv.getContext('2d'),W=0,H=170,dpr=Math.min(2,devicePixelRatio||1),box=new Image(),x=.5,items=[],score=0,lives=3,run=false,raf=0,last=0,spawn=0,t=0,pops=[],GOAL=25;
   box.src='../assets/gift.webp';
   function size(){W=cv.clientWidth||300;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);draw()}
-  function draw(){g.clearRect(0,0,W,H);var bx=x*W;
-    g.globalAlpha=.25;g.fillStyle='#e85a7f';g.fillRect(0,H-6,W,6);g.globalAlpha=1;
-    g.font='24px system-ui,"Apple Color Emoji","Segoe UI Emoji"';g.textAlign='center';g.textBaseline='middle';
+  function draw(){g.clearRect(0,0,W,H);var bx=x*W;g.font='24px system-ui,"Apple Color Emoji","Segoe UI Emoji"';g.textAlign='center';g.textBaseline='middle';
     items.forEach(function(it){g.save();g.translate(it.x*W,it.y);g.rotate(Math.sin(t*3+it.x*9)*.25);g.fillText(it.k,0,0);g.restore()});
     pops.forEach(function(p){g.globalAlpha=Math.max(0,p.l);g.font='800 15px Figtree,sans-serif';g.fillStyle=p.c;g.fillText(p.s,p.x,p.y);g.globalAlpha=1});
     if(box.complete&&box.naturalWidth)g.drawImage(box,bx-24,H-58,48,48);else{g.font='36px system-ui';g.fillText('🎁',bx,H-32)}
-    g.font='700 13px Figtree,sans-serif';g.textAlign='left';g.fillStyle=getComputedStyle(cv).color;g.fillText('💗 '+score,8,14);g.textAlign='right';g.fillText('❤️'.repeat(lives)+'🤍'.repeat(3-lives),W-8,14)}
-  function step(now){if(!run)return;var dt=Math.min(.05,(now-last)/1000||0);last=now;t+=dt;spawn-=dt;var sp=110+Math.min(220,t*9);
-    if(spawn<=0){spawn=Math.max(.28,.85-t*.012);var r=Math.random();items.push({x:.06+Math.random()*.88,y:-14,k:r<.68?'💗':r<.8?'✨':'💔',v:sp*(.85+Math.random()*.4)})}
+    g.font='700 13px Figtree,sans-serif';g.fillStyle=getComputedStyle(cv).color;g.textAlign='left';g.fillText('💗 '+score+' / '+GOAL,8,14);g.textAlign='right';g.fillText('❤️'.repeat(lives)+'🤍'.repeat(3-lives),W-8,14)}
+  function step(now){if(!run)return;var dt=Math.min(.05,(now-last)/1000||0);last=now;t+=dt;spawn-=dt;var sp=120+Math.min(230,t*10);
+    if(spawn<=0){spawn=Math.max(.3,.8-t*.013);var r=Math.random();items.push({x:.06+Math.random()*.88,y:-14,k:r<.62?'💗':r<.74?'✨':'💔',v:sp*(.85+Math.random()*.4)})}
     var bx=x*W;items=items.filter(function(it){it.y+=it.v*dt;if(it.y>H-46&&it.y<H-14&&Math.abs(it.x*W-bx)<30){
-        if(it.k==='💔'){lives--;pops.push({x:it.x*W,y:it.y,s:'ouch',c:'#b3123f',l:1});if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}}else{var p=it.k==='✨'?3:1;score+=p;pops.push({x:it.x*W,y:it.y-10,s:'+'+p,c:'#c8365f',l:1});if(score%10===0)mood('dzPaint','cheer',900)}return false}
-      return it.y<H+20});
-    pops.forEach(function(p){p.y-=30*dt;p.l-=dt*1.6});pops=pops.filter(function(p){return p.l>0});
-    draw();if(lives<=0){over();return}raf=requestAnimationFrame(step)}
-  function over(){run=false;if(score>best){best=score;try{localStorage.setItem('dz-best',best)}catch(e){}}var o=document.getElementById('gov');if(!o)return;
-    o.innerHTML='<b>'+score+' 💗</b><small>'+(score>=best&&score>0?'New best! ':'Best: '+best+' · ')+'Dearie is still coding…</small><button type="button" class="go" id="gGo">↺ Play again</button>';o.hidden=false;document.getElementById('gGo').onclick=start;var sc=document.getElementById('gScore');if(sc)sc.textContent='Best: '+best}
-  function start(){items=[];pops=[];score=0;lives=3;t=0;spawn=0;run=true;last=performance.now();document.getElementById('gov').hidden=true;raf=requestAnimationFrame(step)}
+        if(it.k==='💔'){lives--;pops.push({x:it.x*W,y:it.y,s:'ouch',c:'#b3123f',l:1});try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}else{var p=it.k==='✨'?3:1;score+=p;pops.push({x:it.x*W,y:it.y-10,s:'+'+p,c:'#c8365f',l:1})}return false}return it.y<H+20});
+    pops.forEach(function(p){p.y-=30*dt;p.l-=dt*1.6});pops=pops.filter(function(p){return p.l>0});draw();
+    if(score>=GOAL){run=false;gOver(area,'<b>You won! 🎉</b><small>'+score+' 💗 caught</small>','↺ Play for fun');gameWon('catch');return}
+    if(lives<=0){run=false;gOver(area,'<b>'+score+' / '+GOAL+' 💗</b><small>So close! Dodge the 💔</small>');return}raf=requestAnimationFrame(step)}
+  function start(){items=[];pops=[];score=0;lives=3;t=0;spawn=0;run=true;last=performance.now();var o=area.querySelector('.gov');if(o)o.remove();raf=requestAnimationFrame(step)}
   var mv=function(e){var r=cv.getBoundingClientRect();x=Math.max(.05,Math.min(.95,(e.clientX-r.left)/r.width));if(!run)draw()};
-  cv.addEventListener('pointermove',mv);cv.addEventListener('pointerdown',function(e){mv(e);try{cv.setPointerCapture(e.pointerId)}catch(x){}});
-  addEventListener('keydown',function k(e){if(!run)return;if(e.key==='ArrowLeft')x=Math.max(.05,x-.06);if(e.key==='ArrowRight')x=Math.min(.95,x+.06)});
-  document.getElementById('gGo').onclick=start;size();addEventListener('resize',size);box.onload=draw;
-  return {stop:function(){run=false;cancelAnimationFrame(raf)}}}
+  cv.addEventListener('pointermove',mv);cv.addEventListener('pointerdown',function(e){mv(e);try{cv.setPointerCapture(e.pointerId)}catch(z){}});
+  var o=document.createElement('div');o.className='gov';o.innerHTML='<button type="button" class="go">▶ Play</button><small>Slide the gift box. Catch 💗 (+1) and ✨ (+3), dodge 💔</small>';area.appendChild(o);o.querySelector('button').onclick=start;
+  box.onload=draw;requestAnimationFrame(size);return {stop:function(){run=false;cancelAnimationFrame(raf)}}}
+/* 2 · memory match */
+function matchGame(area){var P=['cake','gift','balloon','ring','chai','polaroid'],cards=P.concat(P).sort(function(){return Math.random()-.5}),open=[],found=0,moves=0,t0=0,tm=0,left=60,lock=false;
+  area.innerHTML='<div class="mtop"><span id="mT">⏱ 60s</span><span id="mM">0 moves</span></div><div class="mgrid2">'+cards.map(function(c,i){return '<button type="button" class="mc" data-i="'+i+'"><span class="bk">💗</span><img src="../assets/'+c+'.webp" alt=""></button>'}).join('')+'</div>';
+  function tick(){left=60-Math.floor((Date.now()-t0)/1000);$('mT').textContent='⏱ '+Math.max(0,left)+'s';if(left<=0){clearInterval(tm);lock=true;gOver(area,'<b>Time\'s up! ⏱</b><small>'+found+' of 6 pairs</small>')}}
+  area.querySelectorAll('.mc').forEach(function(b){b.onclick=function(){if(lock||b.classList.contains('up'))return;if(!t0){t0=Date.now();tm=setInterval(tick,250)}
+    b.classList.add('up');open.push(b);if(open.length<2)return;moves++;$('mM').textContent=moves+' moves';var a=open[0],c=open[1];open=[];
+    if(cards[a.dataset.i]===cards[c.dataset.i]){a.classList.add('ok');c.classList.add('ok');if(++found===6){clearInterval(tm);lock=true;setTimeout(function(){gOver(area,'<b>All matched! 🎉</b><small>'+moves+' moves · '+(60-left)+'s</small>','↺ Play for fun');gameWon('match')},400)}}
+    else{lock=true;setTimeout(function(){a.classList.remove('up');c.classList.remove('up');lock=false},700)}}});
+  return {stop:function(){clearInterval(tm)}}}
+/* 3 · unscramble */
+function wordsGame(area){var POOL=[['CANDLE','🕯️'],['BALLOON','🎈'],['SURPRISE','🎁'],['FOREVER','♾️'],['MEMORIES','📸'],['SUNSHINE','☀️'],['BESTIE','🫶'],['CHOCOLATE','🍫'],['DANCE','💃'],['SMILE','😁'],['PARTY','🥳'],['CAKE','🎂'],['HUGS','🤗'],['DREAM','💭'],['STARS','✨'],['LOVE','💗'],['CHAI','☕'],['GIFT','🎁']];
+  var list=POOL.sort(function(){return Math.random()-.5}).slice(0,3),k=0,pick=[];
+  function mix(w){var a=w.split(''),s;do{s=a.sort(function(){return Math.random()-.5}).join('')}while(s===w&&w.length>1);return s.split('')}
+  function show(){var w=list[k][0],tiles=mix(w);pick=[];
+    area.innerHTML='<div class="wtop"><span>Word '+(k+1)+' of 3</span><span class="wh">Hint: '+list[k][1]+'</span></div><div class="wans" id="wAns">'+w.split('').map(function(){return '<i></i>'}).join('')+'</div><div class="wtiles">'+tiles.map(function(c,i){return '<button type="button" data-i="'+i+'">'+c+'</button>'}).join('')+'</div><div class="wbtns"><button type="button" class="lnk" id="wUndo">↶ Undo</button><button type="button" class="lnk" id="wMix">🔀 Shuffle</button></div>';
+    var slots=area.querySelectorAll('#wAns i'),btns=area.querySelectorAll('.wtiles button');
+    function paint(){slots.forEach(function(s,i){s.textContent=pick[i]?pick[i].textContent:'';s.className=''})}
+    btns.forEach(function(b){b.onclick=function(){if(b.disabled)return;b.disabled=true;pick.push(b);paint();
+      if(pick.length===w.length){var got=pick.map(function(x){return x.textContent}).join('');
+        if(got===w){slots.forEach(function(s){s.className='ok'});setTimeout(function(){if(++k===3){gOver(area,'<b>Wordsmith! 🎉</b><small>All 3 words solved</small>','↺ Play for fun');gameWon('words')}else show()},650)}
+        else{slots.forEach(function(s){s.className='no'});setTimeout(function(){pick.forEach(function(x){x.disabled=false});pick=[];paint()},650)}}}});
+    $('wUndo').onclick=function(){var b=pick.pop();if(b){b.disabled=false;paint()}};$('wMix').onclick=show}
+  show();return {stop:function(){}}}
 /* the "Try it for real" sheet: save trackers → go offline → allow camera → move → the page reacts live */
 var MS={stop:null,state:''};
 function toPage(msg){try{$('pv').contentWindow.postMessage(msg,'*')}catch(e){}}
@@ -791,11 +836,15 @@ function studio(on){if(!on&&GAME){GAME.stop();GAME=null}$('stStudio').hidden=!on
   clearInterval(poll);poll=setInterval(function(){status().then(onStatus).catch(function(){})},1500)}
 function setPct(p){$('stBar').style.width=p+'%';var cur=0;STEPS.forEach(function(s,i){if(p>=s[1])cur=i});[].forEach.call($('steps').children,function(li,i){li.className=i<cur?'ok':i===cur?'on':'';li.querySelector('b').textContent=i<cur?'✓':''});if(cur!==curStep){curStep=cur;$('stWhat').textContent=STEPS[cur][2];if(cur===1){mood('dzPaint','wow');setTimeout(function(){if($('dzPaint').dataset.mood==='wow')mood('dzPaint','code')},1200)}else mood('dzPaint','code')}}
 function onStatus(j){if(!j||!j.ok){clearInterval(poll);studio(false);busy(false);if(j&&j.error){toast(j.error);try{localStorage.removeItem(KEY)}catch(e){}showPrompt()}return}
-  var job=j.job;if(j.tries)TRIES=j.tries;S.photos=j.photos||0;S.versions=j.versions;S.category=j.category;S.notice=j.notice;S.left=j.edits_left;
+  var job=j.job;if(j.tries)TRIES=j.tries;if(j.reward)S.reward=j.reward;S.photos=j.photos||0;S.versions=j.versions;S.category=j.category;S.notice=j.notice;S.left=j.edits_left;
   if(job.status==='running'){if(job.kind==='new'){var byChars=Math.min(94,8+job.chars/300),byTime=Math.min(60,(Date.now()-stepAt)/1000*1.1);setPct(Math.max(byChars,byTime));if(job.chars>0&&Date.now()-codeAt>1400){codeAt=Date.now();codeFetch()}if(job.chars>3000&&Date.now()-peekAt>3500){peekAt=Date.now();peek()}}return}
   clearInterval(poll);
   if(job.status==='done'){var wasNew=!S.v;S.v=j.versions.length;var last=j.versions[S.v-1]||{};
-    if(wasNew){setPct(100);$('stWhat').textContent='Ta-da! It\'s ready 🎉';mood('dzPaint','cheer');setTimeout(function(){studio(false);S.chat.push({r:'a',t:last.reply||'Here\'s your page! Tap the screen to open it ✨'});save();openDesign();confetti();mood('dzHead','cheer',2400)},900)}
+    if(wasNew){setPct(100);S.chat.push({r:'a',t:last.reply||'Here\'s your page! Tap the screen to open it ✨'});save();mood('dzPaint','cheer');
+      var reveal=function(){REVEAL=null;if($('stStudio').hidden)return;studio(false);openDesign();confetti();mood('dzHead','cheer',2400)};
+      var playing=!S.reward&&document.querySelector('#gArea')&&!document.querySelector('#gArea .gov');
+      if(playing){REVEAL=reveal;$('stWhat').innerHTML='Ta-da! Your page is ready 🎉 <button type="button" class="go" id="seeNow" style="margin-top:8px;padding:10px 18px;font-size:14px">See my page →</button><br><small>Or finish your game first for 10% off</small>';$('seeNow').onclick=reveal}
+      else{$('stWhat').textContent='Ta-da! It\'s ready 🎉';setTimeout(reveal,900)}}
     else{busy(false);S.chat.push({r:'a',t:last.reply||'Done! ✨'});save();paintChat();loadPage();paintVers();mood('dzHead','cheer',2000);toast('✨ Updated')}
     return}
   var msg=job.status==='refused'?job.refused:job.error||'Something went wrong.';
@@ -854,15 +903,15 @@ var pio=new IntersectionObserver(function(es){$('peek').hidden=es[0].isIntersect
 $('peek').onclick=function(){$('pvw').scrollIntoView({behavior:'smooth'})};
 $('fresh').onclick=function(){if(!confirm('Start a brand new page with Dearie? You will leave this design.'))return;try{localStorage.removeItem(KEY)}catch(e){}clearInterval(poll);S={id:null,prompt:S.prompt,v:0,versions:[],chat:[],left:10};showPrompt();window.scrollTo(0,0);$('prompt').focus()};
 function priceOf(){var m=PR.active!==false?PR.launch:PR.regular,c=S.category||'Something else',now=m[c]||m['Something else']||299,was=PR.regular[c]||now;return {now:now,was:was}}
-function paintPrice(){var p=priceOf();$('price').textContent='₹'+p.now;$('was').textContent=p.was>p.now?'₹'+p.was:'';$('prNote').textContent=(PR.active!==false&&p.was>p.now?'launch price · ':'')+'we polish, add your photos & deliver'}
+function paintPrice(){var p=priceOf(),off=S.reward?Math.round(p.now*S.reward/100):0;$('price').textContent='₹'+(p.now-off);$('was').textContent=off?'₹'+p.now:(p.was>p.now?'₹'+p.was:'');$('prNote').innerHTML=off?'🎁 '+S.reward+'% game prize applied':(PR.active!==false&&p.was>p.now?'launch price · ':'')+'we polish, add your photos &amp; deliver'}
 $('unlock').onclick=function(){evt('unlock');
   var asks=S.chat.filter(function(m,i){return m.r==='u'&&i>0}).map(function(m){return '- '+m.t}).join('\n');
   var story='✨ I designed this page with Dearie on the Create page. Please build from my design (version '+S.v+', attached).\n\nWhat I told Dearie: '+S.prompt+(asks?'\n\nChanges I asked for:\n'+asks:'');
-  try{localStorage.setItem('dearest-ai-draft',JSON.stringify({pending:true,at:Date.now(),design:{id:S.id,v:S.v},prompt:S.prompt,occ:S.category,other:S.category==='Something else'?'Custom page designed with Dearie':'',to:'',secs:(S.motion?[S.motion]:[]).concat(['Something else']),secOther:'My page designed with Dearie (attached, version '+S.v+')',story:story.slice(0,5900),theme:'As in my design',photos:S.photos||0}))}catch(e){}
+  try{localStorage.setItem('dearest-ai-draft',JSON.stringify({pending:true,at:Date.now(),design:{id:S.id,v:S.v},prompt:S.prompt,occ:S.category,other:S.category==='Something else'?'Custom page designed with Dearie':'',to:'',secs:(S.motion?[S.motion]:[]).concat(['Something else']),secOther:'My page designed with Dearie (attached, version '+S.v+')',story:story.slice(0,5900),theme:'As in my design',photos:S.photos||0,reward:S.reward||0}))}catch(e){}
   location.href='../?draft=1#brief'};
 
 /* ---------- back where they left off ---------- */
-try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.id&&Date.now()-sv.at<14*864e5){S.id=sv.id;S.prompt=sv.prompt||'';S.v=sv.v||0;S.chat=sv.chat||[];S.motion=sv.motion||'';
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.id&&Date.now()-sv.at<14*864e5){S.id=sv.id;S.prompt=sv.prompt||'';S.v=sv.v||0;S.chat=sv.chat||[];S.motion=sv.motion||'';S.reward=sv.reward||0;
   status().then(function(j){if(!j||!j.ok){try{localStorage.removeItem(KEY)}catch(e){}return}S.photos=j.photos||0;S.versions=j.versions;S.category=j.category;S.notice=j.notice;S.left=j.edits_left;
     if(j.job.status==='running'){if(!S.v&&!j.versions.length)studio(true);else{openDesign();busy(true);clearInterval(poll);poll=setInterval(function(){status().then(onStatus).catch(function(){})},1500)}}
     else if(j.versions.length){S.v=Math.min(S.v||j.versions.length,j.versions.length);openDesign()}}).catch(function(){})}}catch(e){}

@@ -43,7 +43,7 @@ if (isset($_GET['design_diag'])) {   // owner check: is the AI designer (/create
   $ef = priv_dir() . '/designs/last_error.txt';
   json_out(['ok' => true, 'key_set' => (string)cfg('anthropic_key', '') !== '', 'model' => (string)cfg('design_model', 'claude-sonnet-5-5'), 'daily_cap' => (int)cfg('design_daily_cap', 150), 'finish_request' => function_exists('litespeed_finish_request') || function_exists('fastcgi_finish_request'), 'max_execution_time' => ini_get('max_execution_time'), 'days' => array_slice($st, -7, null, true), 'last_error' => is_file($ef) ? substr((string)file_get_contents($ef), 0, 300) : null,
     'month_spend_usd_estimate' => (json_decode((string)@file_get_contents(priv_dir() . '/designs/spend.json'), true) ?: [])[date('Y-m')] ?? null, 'month_budget_usd' => (float)cfg('design_month_budget', 90),
-    'funnel_7d' => (function () use ($st) { $t = []; foreach (array_slice($st, -7, null, true) as $d) foreach ($d as $k => $v) $t[$k] = ($t[$k] ?? 0) + $v; return array_intersect_key($t, array_flip(['visits', 'asked', 'designs', 'edits', 'text_edits', 'f_unlock', 'ordered', 'paid', 'out_of_tries', 'packs', 'unsafe', 'refused', 'budget_fallback'])); })(),
+    'funnel_7d' => (function () use ($st) { $t = []; foreach (array_slice($st, -7, null, true) as $d) foreach ($d as $k => $v) $t[$k] = ($t[$k] ?? 0) + $v; return array_intersect_key($t, array_flip(['visits', 'asked', 'designs', 'edits', 'text_edits', 'f_unlock', 'ordered', 'paid', 'out_of_tries', 'packs', 'rewards', 'unsafe', 'refused', 'budget_fallback'])); })(),
     'free_tries' => (int)cfg('design_free_uses', 6)]);
 }
 if (isset($_GET['draft_diag'])) {   // owner check: is the AI draft maker (/create/) ready?

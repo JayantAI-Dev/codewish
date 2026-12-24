@@ -156,11 +156,14 @@ if (is_array($adz) && preg_match('/^[a-f0-9]{24}$/', (string)($adz['id'] ?? ''))
     $dm['ordered'] = $ref; file_put_contents("$ddir/meta.json", json_encode($dm, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
   }
 }
-if ($aiDesign) { if (!defined('DZ_LIB_ONLY')) define('DZ_LIB_ONLY', true); require_once __DIR__ . '/design.php'; design_stats('ordered'); }
+$gameOff = 0;
+if ($aiDesign) { if (!defined('DZ_LIB_ONLY')) define('DZ_LIB_ONLY', true); require_once __DIR__ . '/design.php'; design_stats('ordered');
+  /* 🎁 a game won in Dearie Studio while this design was made: 10% off */
+  if (!empty($dm['reward']['pct'])) { $gameOff = (int)round($amount * min(10, (int)$dm['reward']['pct']) / 100); $amount -= $gameOff; $aiDesign['game_discount'] = $gameOff; } }
 $order = ['ref'=>$ref,'token'=>bin2hex(random_bytes(16)),'created'=>time(),'status'=>'created',
   'name'=>$name,'email'=>$email,'phone'=>$phone,'wa_optin'=>!empty($_POST['wa_optin']),'occasion'=>$occasion,'occasion_other'=>$occOther,'recipient'=>$recipient,
   'needed_by'=>$needed,'vibe'=>$vibe,'manual'=>$occasion === WEDDING,'sections'=>$sections,'section_notes'=>$secOther !== '' ? "Their own section idea (\"Something else\"): $secOther" : '','story'=>$story,'slug'=>$slug,'files'=>$saved,'music'=>$music,'wedding'=>$wedding,'music_plan'=>['when'=>$mWhen,'after'=>$mAfter,'note'=>$mNote],'inspiration'=>['links'=>$inspo,'note'=>$inspoNote,'screenshot'=>$inspoFile,'references'=>$refs],
-  'amount'=>$amount,'media_later'=>$p('media_later', 2) === '1','launch'=>$launch,'list_price'=>$listPrice,'revisions'=>[],'emails'=>[],
+  'amount'=>$amount,'game_discount'=>$gameOff,'media_later'=>$p('media_later', 2) === '1','launch'=>$launch,'list_price'=>$listPrice,'revisions'=>[],'emails'=>[],
   'ref_source'=>$refSource,'ref_detail'=>$refDetail,'cupid'=>$cupid,'landing'=>$landing,'ip_hash'=>substr(hash('sha256', client_ip()), 0, 12),'ai_draft'=>$aiDraft,'ai_design'=>$aiDesign];
 try {
   $rz = rzp('POST', 'orders', ['amount'=>$amount * 100,'currency'=>'INR','receipt'=>$ref,'notes'=>['ref'=>$ref,'page'=>$slug]]);
@@ -168,5 +171,5 @@ try {
 $order['rzp_order_id'] = $rz['id'];
 save_order($order);
 
-json_out(['ok'=>true,'ref'=>$ref,'slug'=>$slug,'url'=>SITE . "/$slug/",'amount'=>$amount,
+json_out(['ok'=>true,'ref'=>$ref,'slug'=>$slug,'url'=>SITE . "/$slug/",'amount'=>$amount,'game_discount'=>$gameOff,
   'key'=>cfg('rzp_key_id'),'rzp_order_id'=>$rz['id'],'prefill'=>['name'=>$name,'email'=>$email,'contact'=>$phone]]);

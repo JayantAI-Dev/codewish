@@ -193,7 +193,7 @@ if ($a === 'status') {
   json_out(['ok' => true, 'job' => ['status' => $j['status'] ?? 'idle', 'kind' => $j['kind'] ?? '', 'chars' => (int)($j['chars'] ?? 0), 'error' => $j['error'] ?? null, 'refused' => $j['refused'] ?? null],
     'stage' => $j['stage'] ?? '', 'versions' => array_map(fn($x) => ['v' => $x['v'], 'reply' => $x['reply'] ?? '', 'ask' => $x['ask'] ?? ''], $m['versions'] ?? []),
     'category' => $m['category'] ?? 'Something else', 'occasion' => $m['occasion'] ?? '', 'notice' => $m['notice'] ?? '', 'title' => $m['title'] ?? '',
-    'edits_left' => max(0, DESIGN_MAX_EDITS - (int)($m['edits'] ?? 0)), 'tries' => dz_status(), 'photos' => count(design_photos(design_path($id))), 'refs' => count(design_refs(design_path($id)))]);
+    'edits_left' => max(0, DESIGN_MAX_EDITS - (int)($m['edits'] ?? 0)), 'tries' => dz_status(), 'photos' => count(design_photos(design_path($id))), 'refs' => count(design_refs(design_path($id))), 'reward' => (int)($m['reward']['pct'] ?? 0)]);
 }
 
 if ($a === 'tries') { if (!empty($_GET['visit'])) design_stats('visits'); json_out(['ok' => true, 'tries' => dz_status(), 'resting' => dz_over_budget() || (string)cfg('anthropic_key', '') === '']); }
@@ -219,6 +219,18 @@ if ($a === 'bought') {
   json_out(['ok' => true, 'tries' => dz_status()]);
 }
 $key = (string)cfg('anthropic_key', '');
+
+/* ---------- 🎁 won a game while Dearie was coding: 10% off this design's page (once per design) ---------- */
+if ($a === 'reward') {
+  $id = (string)($in['id'] ?? ''); $m = design_meta($id); if (!$m) fail('This design has expired.', 404);
+  $game = (string)($in['game'] ?? ''); if (!in_array($game, ['catch', 'match', 'words'], true)) fail('Unknown game');
+  if (!empty($m['reward'])) json_out(['ok' => true, 'reward' => (int)$m['reward']['pct'], 'already' => true]);
+  if (time() - (int)($m['created'] ?? 0) < 15) fail('Play a little first 😉');
+  if (($m['ip'] ?? '') !== substr(hash('sha256', client_ip()), 0, 12) && ($m['dev'] ?? '') !== dz_device()) fail('Play on the device you designed on.');
+  rate_limit('design_reward', 6, 86400, 'That\'s a lot of wins today! 🎉');
+  $m['reward'] = ['pct' => 10, 'game' => $game, 'at' => time()]; design_save($m); design_stats('rewards');
+  json_out(['ok' => true, 'reward' => 10]);
+}
 
 /* ---------- small funnel counters (numbers only) ---------- */
 if ($a === 'evt') { $e = (string)($in['e'] ?? ''); if (in_array($e, ['unlock', 'edit_text_open', 'quota_wait', 'quota_order', 'quota_buy'], true)) design_stats('f_' . $e); json_out(['ok' => true]); }
@@ -328,7 +340,7 @@ if ($a === 'start') {
   if (preg_match('/^[a-f0-9]{16}$/', $tok)) { foreach (['photos', 'refs'] as $sub) if (is_dir(designs_dir() . "/tmp/$tok/$sub")) @rename(designs_dir() . "/tmp/$tok/$sub", designs_dir() . "/$id/$sub"); @rmdir(designs_dir() . "/tmp/$tok"); }
   $links = array_map('design_link_hint', array_slice(array_values(array_filter(array_map(fn($x) => is_string($x) ? trim($x) : '', is_array($in['links'] ?? null) ? $in['links'] : []), fn($x) => preg_match('~^https?://~i', $x))), 0, 5));
   $motion = (string)($in['motion'] ?? ''); if (!isset(DESIGN_MOTION[$motion])) $motion = '';
-  design_save(['id' => $id, 'created' => time(), 'prompt' => $prompt, 'motion' => $motion, 'links' => $links, 'versions' => [], 'edits' => 0, 'ip' => substr(hash('sha256', client_ip()), 0, 12)]);
+  design_save(['id' => $id, 'created' => time(), 'dev' => dz_device(), 'prompt' => $prompt, 'motion' => $motion, 'links' => $links, 'versions' => [], 'edits' => 0, 'ip' => substr(hash('sha256', client_ip()), 0, 12)]);
   design_job($id, ['status' => 'running', 'kind' => 'new', 'started' => time(), 'touched' => time(), 'chars' => 0]);
   json_out_then(['ok' => true, 'id' => $id], fn() => design_run($id, 'new', $prompt, null));
 }

@@ -1303,7 +1303,8 @@ function paint(){
   $('est').innerHTML=`${inr(total(n))}${tag}`;
   $('estNote').textContent = !occ?`Pick an occasion: from ${inr(Math.min(...Object.values(PR.active?PR.launch:PR.regular)))} for 3 sections`:capped?`${n} sections · capped at ${inr(PR.cap)}`:isWed()?(extra>0?`Wedding invite + ${n} sections (${extra} extra × ₹${CONFIG.extraPrice})`:`Wedding invite essentials + ${n} of 3 included sections`):n===0?'Pick your sections below':extra>0?`${n} sections: 3 included + ${extra} extra × ₹${CONFIG.extraPrice}`:`${n} of 3 included sections chosen`;
   $('secCount').textContent = n<=3?`${n} of 3 included`:`${n} chosen · +₹${extra*CONFIG.extraPrice}`;
-  $('payBtn').innerHTML=`Pay ₹${total(n)} &amp; place order`;
+  const gOff=window.__gameOff?Math.round(total(n)*window.__gameOff/100):0;
+  $('payBtn').innerHTML=gOff?`Pay ₹${total(n)-gOff} &amp; place order <small style="opacity:.85;font-weight:600">(🎁 ${window.__gameOff}% game prize)</small>`:`Pay ₹${total(n)} &amp; place order`;
   const se=$('stEst'), amt=inr(total(n)); if(se.textContent!==amt){se.textContent=amt; se.classList.remove('bump'); void se.offsetWidth; se.classList.add('bump');}
   $('stNote').textContent=isWed()?(extra>0?`Wedding invite + ${extra} extra section${extra>1?'s':''}`:'Wedding invite + 3 sections included'):n===0?'Pick your sections below':extra>0?`${n} sections · ${extra} extra × ₹${CONFIG.extraPrice}`:`${n} of 3 included sections`;
   $('agreeTxt').textContent=isWed()?`I understand ${inr(base)} covers the wedding invite essentials and 3 sections (an MP4 video invite is an optional ₹199 add-on), each extra section is ₹${CONFIG.extraPrice}, and my page includes 3 free rounds of changes (₹49 for each extra round) that I can request within 2 hours of first opening my delivered page. After those 2 hours no refund can be claimed.`:`I understand ${inr(base)} covers 3 sections${occ?' for this occasion':''}, each extra section is ₹${CONFIG.extraPrice}, and my page includes 3 free rounds of changes (₹49 for each extra round) that I can request within 2 hours of first opening my delivered page. After those 2 hours no refund can be claimed.`;
@@ -1778,10 +1779,11 @@ window.__dearest={get PR(){return PR}, read:()=>read(), get step(){return STEPS[
     a.pending=false; try{ localStorage.setItem('dearest-ai-draft',JSON.stringify(a)); }catch(e){}
     setTimeout(()=>{ const g=STEPS.findIndex(s=>s!=='agree'&&problems(s).length); A.go(g<0?STEPS.indexOf('agree'):g); document.getElementById('brief')?.scrollIntoView({behavior:'smooth'}); },120);
   }
+  if(a.design&&+a.reward>0){ window.__gameOff=+a.reward; try{paint()}catch(e){} }
   const n=document.createElement('div'); n.id='aiDraftNote';
-  n.style.cssText='display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff5f8;border:1.5px solid #f3c6d4;border-radius:16px;padding:10px 14px;margin:0 0 14px;font-size:14.5px';
-  n.innerHTML='<span>✨ <b>Your '+(a.design?'design':'draft')+(a.to?' for '+String(a.to).replace(/[<>&"]/g,''):'')+' is attached.</b> We build from it. Photos are optional (send them later).</span><span style="display:flex;gap:12px"><a href="create/" style="font-weight:800;color:#c8365f">Edit</a><button type="button" style="border:0;background:none;color:#7a5562;font-weight:700;cursor:pointer;padding:0">Remove</button></span>';
-  n.querySelector('button').onclick=()=>{ a.removed=true; try{localStorage.setItem('dearest-ai-draft',JSON.stringify(a))}catch(e){} n.remove(); };
+  n.style.cssText='display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff5f8;color:#2a0d18;color-scheme:light;border:1.5px solid #f3c6d4;border-radius:16px;padding:10px 14px;margin:0 0 14px;font-size:14.5px';
+  n.innerHTML='<span>✨ <b>Your '+(a.design?'design':'draft')+(a.to?' for '+String(a.to).replace(/[<>&"]/g,''):'')+' is attached.</b> We build from it. Photos are optional (send them later).'+(a.design&&+a.reward>0?' 🎁 <b>Your '+(+a.reward)+'% game prize comes off at payment.</b>':'')+'</span><span style="display:flex;gap:12px"><a href="create/" style="font-weight:800;color:#c8365f">Edit</a><button type="button" style="border:0;background:none;color:#7a5562;font-weight:700;cursor:pointer;padding:0">Remove</button></span>';
+  n.querySelector('button').onclick=()=>{ window.__gameOff=0; try{paint()}catch(e){} a.removed=true; try{localStorage.setItem('dearest-ai-draft',JSON.stringify(a))}catch(e){} n.remove(); };
   const fs=document.getElementById('fsteps'); fs&&fs.parentNode.insertBefore(n,fs);
   /* the photos step says what is already with the design and what to do now */
   if(a.design){ const ms=document.querySelector('.fstep[data-s="media"] .fsub'); if(ms){ const k=+a.photos||0, p=document.createElement('p'); p.className='fsub'; p.style.cssText='background:#fff5f8;border:1.5px solid #f3c6d4;border-radius:14px;padding:10px 12px;color:#5b1230';
