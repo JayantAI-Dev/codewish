@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Describe it. We design it. · Dearest</title>
-<meta name="description" content="Describe any moment: a birthday surprise, a party invite, a proposal, a thank-you. Dearest's AI designer creates an original, animated page for it in about a minute. Change anything just by chatting.">
-<meta property="og:title" content="Describe it. Watch your page get designed ✨">
-<meta property="og:description" content="An original, animated page for someone special, designed in about a minute. Change anything just by chatting.">
+<title>Dearie Studio · tell Dearie, get a page · Dearest</title>
+<meta name="description" content="Tell Dearie about the moment: a birthday surprise, a party invite, a proposal, a thank-you. Dearie designs an original, animated page for it in about a minute, and changes anything you ask.">
+<meta property="og:title" content="Tell Dearie. Get a page made just for them 💗">
+<meta property="og:description" content="An original, animated page for someone special, designed by Dearie in about a minute. Change anything just by asking.">
 <meta property="og:image" content="https://fromdearest.tech/assets/og-gift.jpg">
-<meta name="theme-color" content="#1a0510">
+<meta name="theme-color" content="#fff7f2">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#2a0716;--rose:#c8365f;--blush:#f9c6d3;--cream:#fff7f2;--muted:#7a5562;--line:#efd9df;--night:#1a0510}
+:root{--ink:#2a0d18;--rose:#c8365f;--rose2:#e85a7f;--blush:#fbc4d2;--cream:#fff7f2;--muted:#7a5562;--line:#f1d3db;--wine:#5b1230}
 *{box-sizing:border-box}html,body{margin:0}body{font:16px/1.5 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--cream);-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;margin:0}
 button,input,textarea{font:inherit;color:inherit}
@@ -23,87 +23,124 @@ button,input,textarea{font:inherit;color:inherit}
 .top a.logo{display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;font:400 22px "Young Serif",serif}
 .top a.logo img{width:30px;height:30px}
 .lnk{font-weight:700;font-size:14px;color:var(--rose);background:none;border:0;cursor:pointer;text-decoration:none}
-body.dark{background:var(--night);color:#fff6f0}body.dark .lnk{color:var(--blush)}
-/* 1 · describe */
-.hero{position:relative;overflow:hidden;min-height:calc(100svh - 62px);display:flex;align-items:center;padding:20px 18px 60px;color:#fff6f0}
-.aurora{position:absolute;inset:-20%;background:radial-gradient(40% 35% at 25% 30%,rgba(200,54,95,.55),transparent 70%),radial-gradient(35% 30% at 75% 25%,rgba(120,60,220,.45),transparent 70%),radial-gradient(45% 40% at 60% 80%,rgba(255,140,90,.35),transparent 70%);animation:drift 18s ease-in-out infinite alternate}
-@keyframes drift{to{transform:translate(4%,-3%) rotate(6deg) scale(1.08)}}
-.hero .in{position:relative;z-index:1;max-width:720px;margin:0 auto;width:100%;text-align:center}
-.badge{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:6px 14px;font:700 13px Figtree,sans-serif;margin-bottom:18px}
-.hero h1{font-size:clamp(36px,8.6vw,64px);line-height:1.04;margin-bottom:12px}
-.hero h1 em{font-style:normal;background:linear-gradient(90deg,#ffd0de,#ffb38a,#c9b3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p.l{color:#f0d0dc;font-size:17px;margin:0 auto 24px;max-width:540px}
-.box{background:#fff;border-radius:24px;padding:10px;box-shadow:0 30px 70px -20px rgba(0,0,0,.7);text-align:left;color:var(--ink)}
-.box textarea{width:100%;border:0;outline:0;resize:none;min-height:122px;padding:12px 12px 6px;font-size:17px;background:transparent;line-height:1.45}
+.bgdots{position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 50% at 15% 10%,#ffe3ec,transparent 70%),radial-gradient(50% 40% at 90% 20%,#ffeadd,transparent 70%),radial-gradient(50% 50% at 70% 95%,#ffe6f0,transparent 70%),var(--cream)}
+/* ---------- Dearie ---------- */
+.dz{display:inline-block;color:var(--ink)}
+.dz-svg{width:100%;height:100%;overflow:visible;display:block}
+.dz-heart{fill:#e85a7f}.dz-shine{fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;opacity:.65}
+.dz-arm{fill:none;stroke:#a3174a;stroke-width:4;stroke-linecap:round}
+.dz-open circle{fill:#2a0d18}.dz-open .dz-glint{fill:#fff}.dz-joy path,.dz-shut path{fill:none;stroke:#2a0d18;stroke-width:3;stroke-linecap:round}
+.dz-blush{fill:#fbc4d2}.dz-smile{fill:none;stroke:#2a0d18;stroke-width:2.6;stroke-linecap:round}.dz-o{fill:#7a1030}
+.dz-joy,.dz-o,.dz-shut,.dz-zz,.dz-star{display:none}
+.dz[data-mood=happy] .dz-open,.dz[data-mood=cheer] .dz-open{display:none}.dz[data-mood=happy] .dz-joy,.dz[data-mood=cheer] .dz-joy{display:inline}
+.dz[data-mood=wow] .dz-smile{display:none}.dz[data-mood=wow] .dz-o{display:inline}
+.dz-body{transform-origin:60px 110px;animation:dzBob 3.2s ease-in-out infinite}
+.dz-open{transform-origin:60px 59px;animation:dzBlink 5.5s infinite}
+.dz-look{transition:transform .3s ease-out}
+.dz[data-mood=think] .dz-look{transform:translate(3px,-3px)}
+.dz[data-mood=think] .dz-body{animation:dzTilt 1.6s ease-in-out infinite alternate}
+.dz[data-mood=wave] .dz-ar{transform-origin:99px 64px;animation:dzWave .5s ease-in-out infinite alternate}
+.dz[data-mood=cheer] .dz-body{animation:dzJump .55s cubic-bezier(.3,1.6,.5,1) 4}.dz[data-mood=cheer] .dz-arm{transform-origin:60px 64px;animation:dzArms .28s ease-in-out 8 alternate}
+.dz[data-mood=paint] .dz-body{animation:dzBob 1.4s ease-in-out infinite}.dz[data-mood=paint] .dz-ar{transform-origin:99px 64px;animation:dzWave .35s ease-in-out infinite alternate}.dz[data-mood=paint] .dz-look{transform:translate(4px,2px)}
+@keyframes dzBob{50%{transform:translateY(-4px) scaleY(1.02)}}
+@keyframes dzBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes dzWave{from{transform:rotate(0)}to{transform:rotate(-28deg)}}
+@keyframes dzJump{50%{transform:translateY(-16px) scale(1.05,.97)}}
+@keyframes dzArms{to{transform:translateY(-6px)}}
+@keyframes dzTilt{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){.dz *{animation:none!important}}
+.bubble{position:relative;background:#fff;border:1px solid var(--line);border-radius:22px;padding:14px 18px;box-shadow:0 14px 34px -18px rgba(90,15,40,.35);text-align:left;font-size:16.5px;line-height:1.45}
+.bubble b{color:var(--rose)}
+/* ---------- 1 · tell Dearie ---------- */
+.hero{min-height:calc(100svh - 62px);display:flex;align-items:center;padding:6px 18px 50px}
+.hero .in{max-width:720px;margin:0 auto;width:100%;text-align:center}
+.meet{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin-bottom:16px}
+.meet .dz{width:104px;height:100px;flex:none;filter:drop-shadow(0 10px 16px rgba(120,20,50,.25))}
+.meet .bubble{max-width:400px;border-bottom-left-radius:6px;margin-bottom:26px}
+.badge{display:inline-flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font:700 13px Figtree,sans-serif;color:var(--wine);margin-bottom:12px}
+.hero h1{font-size:clamp(34px,8vw,58px);line-height:1.06;margin-bottom:10px}
+.hero h1 em{font-style:normal;color:var(--rose)}
+.hero p.l{color:var(--muted);font-size:17px;margin:0 auto 22px;max-width:540px}
+.box{background:#fff;border:1.5px solid var(--line);border-radius:26px;padding:10px;box-shadow:0 30px 60px -30px rgba(90,15,40,.45);text-align:left}
+.box:focus-within{border-color:#eaa3b8}
+.box textarea{width:100%;border:0;outline:0;resize:none;min-height:120px;padding:12px 12px 6px;font-size:17px;background:transparent;line-height:1.45;color:var(--ink)}
 .box .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 4px 2px 10px}
-.cnt{font-size:12.5px;color:#a98995}
+.cnt{font-size:12.5px;color:#b495a0}
 .go{background:linear-gradient(135deg,#e0446f,#b82a55);color:#fff;border:0;border-radius:999px;padding:14px 22px;font:800 16px Figtree,sans-serif;cursor:pointer;box-shadow:0 10px 24px -10px rgba(200,54,95,.9);white-space:nowrap}
 .go:disabled{opacity:.55;cursor:default}
-.err{color:#ffd0dc;font-weight:700;margin:12px 0 0;min-height:1.4em}
-.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
-.chips button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:999px;padding:8px 13px;font:600 13.5px Figtree,sans-serif;cursor:pointer}
-.chips button:hover{background:rgba(255,255,255,.16)}
-.how{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px;font-size:13.5px;color:#f0d0dc}.how span{background:rgba(255,255,255,.06);border-radius:12px;padding:8px 12px}
-.fine{margin-top:18px;font-size:13px;color:#e8bfcd}
-/* 2 · designing */
-.studio{position:fixed;inset:0;z-index:60;background:var(--night);color:#fff;display:grid;place-items:center;padding:24px;overflow:hidden}
-.studio .aurora{opacity:.8}
-.studio .in{position:relative;z-index:1;width:100%;max-width:440px;text-align:center}
-.orb{width:120px;height:120px;margin:0 auto 26px;border-radius:50%;background:conic-gradient(from 0deg,#ff6f91,#ffb38a,#c9b3ff,#7ad7ff,#ff6f91);animation:spin 3s linear infinite;position:relative;filter:blur(.3px)}
-.orb:after{content:"✨";position:absolute;inset:8px;border-radius:50%;background:var(--night);display:grid;place-items:center;font-size:40px;animation:spin 3s linear infinite reverse}
-@keyframes spin{to{transform:rotate(360deg)}}
-.studio h2{font-size:28px;margin-bottom:6px}
-.studio .what{color:#f0d0dc;min-height:1.5em;margin:0 0 22px}
-.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}.bar i{display:block;height:100%;width:3%;border-radius:99px;background:linear-gradient(90deg,#ff6f91,#ffb38a,#c9b3ff);transition:width .8s ease}
-.steps{list-style:none;padding:0;margin:22px 0 0;text-align:left;display:grid;gap:9px;font-size:15px}
-.steps li{display:flex;gap:10px;align-items:center;color:rgba(255,255,255,.45);transition:color .4s}
-.steps li b{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.25);display:grid;place-items:center;font-size:12px;flex:none}
-.steps li.on{color:#fff}.steps li.on b{border-color:#ffb38a;animation:pulse 1s ease-in-out infinite}
-.steps li.ok{color:#ffd9e4}.steps li.ok b{background:#ff6f91;border-color:#ff6f91}
+.err{color:#b3123f;font-weight:700;margin:12px 0 0;min-height:1.4em}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.chips button{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 13px;font:600 13.5px Figtree,sans-serif;cursor:pointer;color:var(--wine)}
+.chips button:hover{border-color:#eaa3b8;background:#fff5f8}
+.how{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px;font-size:13.5px;color:var(--muted)}.how span{background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.fine{margin-top:16px;font-size:13px;color:var(--muted)}
+/* ---------- 2 · Dearie designing ---------- */
+.studio{position:fixed;inset:0;z-index:60;background:var(--cream);display:grid;place-items:center;padding:24px;overflow:hidden}
+.studio .in{position:relative;width:100%;max-width:460px;text-align:center}
+.easel{position:relative;width:200px;height:190px;margin:0 auto 8px}
+.easel .dz{position:absolute;left:4px;bottom:0;width:120px;height:116px;filter:drop-shadow(0 10px 16px rgba(120,20,50,.25))}
+.canvasCard{position:absolute;right:0;top:6px;width:92px;height:128px;border-radius:12px;background:#fff;border:2px solid var(--line);box-shadow:0 14px 26px -14px rgba(90,15,40,.5);overflow:hidden;transform:rotate(6deg)}
+.canvasCard i{position:absolute;left:10px;right:10px;border-radius:6px;background:linear-gradient(90deg,#ffd0de,#ffb38a,#c9b3ff);background-size:200% 100%;animation:sh 1.6s linear infinite;opacity:.9}
+@keyframes sh{to{background-position:-200% 0}}
+.spark{position:absolute;font-size:18px;animation:pop 1.8s ease-in-out infinite;opacity:0}
+@keyframes pop{0%{opacity:0;transform:scale(.3) translateY(10px)}40%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.8) translateY(-24px)}}
+.studio .bubble{margin:0 auto 18px;max-width:380px;text-align:center;border-top-left-radius:6px;min-height:52px}
+.bar{height:10px;border-radius:99px;background:#f6e1e8;overflow:hidden}.bar i{display:block;height:100%;width:3%;border-radius:99px;background:linear-gradient(90deg,#e85a7f,#ffb38a,#c9b3ff);transition:width .8s ease}
+.steps{list-style:none;padding:0;margin:18px auto 0;text-align:left;display:grid;gap:8px;font-size:15px;max-width:320px}
+.steps li{display:flex;gap:10px;align-items:center;color:#c2a3ae;transition:color .4s}
+.steps li b{width:22px;height:22px;border-radius:50%;border:2px solid #f1c0cd;display:grid;place-items:center;font-size:12px;flex:none;color:#fff}
+.steps li.on{color:var(--ink);font-weight:700}.steps li.on b{border-color:var(--rose);animation:pulse 1s ease-in-out infinite}
+.steps li.ok{color:var(--wine)}.steps li.ok b{background:var(--rose2);border-color:var(--rose2)}
 @keyframes pulse{50%{transform:scale(1.15)}}
-.studio .tip{margin-top:24px;font-size:13.5px;color:#e8bfcd}
-/* 3 · designer */
+.studio .tip{margin-top:20px;font-size:13.5px;color:var(--muted)}
+/* ---------- 3 · designing together ---------- */
 .ds{max-width:1240px;margin:0 auto;padding:0 18px 110px;display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:34px;align-items:start}
 .pvw{position:sticky;top:12px;order:2}
-.frame{width:390px;height:min(800px,calc(100svh - 150px));min-height:560px;margin:0 auto;border-radius:46px;background:#0c0c0e;padding:11px;box-shadow:0 40px 90px -30px rgba(0,0,0,.8),inset 0 0 0 2px #2a2a30;position:relative}
-.frame iframe{width:100%;height:100%;border:0;border-radius:36px;background:#111;display:block}
-.frame .busy{position:absolute;inset:11px;border-radius:36px;background:rgba(10,4,8,.72);display:grid;place-items:center;color:#fff;text-align:center;font-weight:700;padding:20px}
-.frame .busy .orb{width:70px;height:70px;margin-bottom:14px}.frame .busy .orb:after{font-size:24px;inset:6px}
+.frame{width:390px;height:min(800px,calc(100svh - 150px));min-height:560px;margin:0 auto;border-radius:46px;background:#1a0b11;padding:11px;box-shadow:0 40px 80px -36px rgba(90,15,40,.7),inset 0 0 0 2px #3a1d28;position:relative}
+.frame iframe{width:100%;height:100%;border:0;border-radius:36px;background:#fff;display:block}
+.frame .busy{position:absolute;inset:11px;border-radius:36px;background:rgba(255,247,242,.86);display:grid;place-items:center;color:var(--ink);text-align:center;font-weight:700;padding:20px}
+.frame .busy .dz{width:90px;height:86px;margin-bottom:10px}
 .pvtools{display:flex;justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap}
-.pvtools button{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13.5px;cursor:pointer}
+.pvtools button{background:#fff;color:var(--wine);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13.5px;cursor:pointer}
 .vers{display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap}
-.vers button{min-width:40px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#f0d0dc;border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:800;cursor:pointer}
-.vers button.on{background:#fff;color:var(--ink)}
+.vers button{min-width:40px;border:1px solid var(--line);background:#fff;color:var(--wine);border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:800;cursor:pointer}
+.vers button.on{background:var(--wine);color:#fff;border-color:var(--wine)}
 .chat{order:1;min-width:0;display:flex;flex-direction:column;min-height:calc(100svh - 150px)}
-.chat h1{font-size:30px;line-height:1.15;margin:8px 0 4px}
-.chat .sub{color:#e8bfcd;margin:0 0 14px}
-.notice{background:rgba(255,211,110,.12);border:1px solid rgba(255,211,110,.35);color:#ffe7a8;border-radius:16px;padding:11px 14px;font-size:14.5px;margin-bottom:12px}
+.chead{display:flex;align-items:center;gap:12px;margin:6px 0 12px}
+.chead .dz{width:58px;height:56px;flex:none}
+.chead h1{font-size:26px;line-height:1.15}.chead small{display:block;color:var(--muted);font-size:13.5px}
+.notice{background:#fff8e6;border:1px solid #f3dc9a;color:#5a4410;border-radius:16px;padding:11px 14px;font-size:14.5px;margin-bottom:12px}
 .msgs{flex:1;display:flex;flex-direction:column;gap:10px;padding:4px 0 14px}
-.m{max-width:88%;padding:11px 14px;border-radius:18px;font-size:15px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}
-.m.u{align-self:flex-end;background:linear-gradient(135deg,#e0446f,#b82a55);color:#fff;border-bottom-right-radius:6px}
-.m.a{align-self:flex-start;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);color:#fff6f0;border-bottom-left-radius:6px}
-.m.a small{display:block;margin-top:6px;color:#e8bfcd;font-size:12px}
-.m.typing{display:flex;gap:5px;align-items:center}.m.typing i{width:7px;height:7px;border-radius:50%;background:#f0d0dc;animation:bob 1s ease-in-out infinite}.m.typing i:nth-child(2){animation-delay:.15s}.m.typing i:nth-child(3){animation-delay:.3s}
+.mrow{display:flex;gap:8px;align-items:flex-end}
+.mrow .av{width:34px;height:33px;flex:none}
+.m{max-width:86%;padding:11px 14px;border-radius:18px;font-size:15px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}
+.m.u{align-self:flex-end;margin-left:auto;background:linear-gradient(135deg,#e0446f,#b82a55);color:#fff;border-bottom-right-radius:6px}
+.m.a{background:#fff;border:1px solid var(--line);color:var(--ink);border-bottom-left-radius:6px;box-shadow:0 8px 20px -16px rgba(90,15,40,.5)}
+.m small{display:block;opacity:.8;font-size:12px;margin-top:4px}
+.m.typing{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:14px}.m.typing i{width:7px;height:7px;border-radius:50%;background:#e85a7f;animation:bob 1s ease-in-out infinite}.m.typing i:nth-child(2){animation-delay:.15s}.m.typing i:nth-child(3){animation-delay:.3s}
 @keyframes bob{50%{transform:translateY(-5px);opacity:.5}}
 .sugg{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.sugg::-webkit-scrollbar{display:none}
-.sugg button{flex:none;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:8px 12px;font-size:13.5px;font-weight:600;cursor:pointer}
-.ask{display:flex;gap:8px;align-items:flex-end;background:#fff;border-radius:22px;padding:8px;box-shadow:0 20px 40px -20px rgba(0,0,0,.6);position:sticky;bottom:96px}
-.ask textarea{flex:1;border:0;outline:0;resize:none;min-height:44px;max-height:140px;padding:10px 10px;font-size:16px;color:var(--ink);background:transparent;line-height:1.4}
+.sugg button{flex:none;background:#fff;border:1px solid var(--line);color:var(--wine);border-radius:999px;padding:8px 12px;font-size:13.5px;font-weight:600;cursor:pointer}
+.ask{display:flex;gap:8px;align-items:flex-end;background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:8px;box-shadow:0 20px 40px -26px rgba(90,15,40,.6);position:sticky;bottom:96px}
+.ask:focus-within{border-color:#eaa3b8}
+.ask textarea{flex:1;border:0;outline:0;resize:none;min-height:44px;max-height:140px;padding:10px;font-size:16px;color:var(--ink);background:transparent;line-height:1.4}
 .ask .go{padding:12px 16px;font-size:15px}
-.left{font-size:12.5px;color:#cfa9b6;margin-top:8px;text-align:right}
-.buy{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom));color:var(--ink)}
+.left{font-size:12.5px;color:var(--muted);margin-top:8px;text-align:right}
+.buy{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom))}
 .buy .in{max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px}
 .buy .pr b{font:400 26px "Young Serif",serif}.buy .pr s{color:#a98995;margin-left:6px}.buy .pr small{display:block;font-size:12.5px;color:var(--muted)}
-.peek{position:fixed;right:14px;bottom:96px;z-index:41;background:#fff;color:var(--ink);border:0;border-radius:999px;padding:12px 16px;font-weight:800;font-size:14px;box-shadow:0 14px 30px -10px rgba(0,0,0,.7);cursor:pointer}
-.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#fff;color:var(--ink);padding:10px 16px;border-radius:999px;font-weight:700;font-size:14px;z-index:90;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
+.peek{position:fixed;right:14px;bottom:96px;z-index:41;background:var(--wine);color:#fff;border:0;border-radius:999px;padding:12px 16px;font-weight:800;font-size:14px;box-shadow:0 14px 30px -10px rgba(90,15,40,.7);cursor:pointer}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--wine);color:#fff;padding:10px 16px;border-radius:999px;font-weight:700;font-size:14px;z-index:90;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:95}
 @media (max-width:960px){
   .ds{grid-template-columns:1fr;gap:12px;padding:0 14px 110px}
   .pvw{position:relative;top:0;order:0}
   .frame{width:100%;height:min(70svh,680px);min-height:0;border-radius:34px;padding:8px}
   .frame iframe,.frame .busy{border-radius:27px}.frame .busy{inset:8px}
-  .chat{min-height:0}.chat h1{font-size:24px}
+  .chat{min-height:0}.chead h1{font-size:22px}
   .ask{bottom:90px}
+  .meet .dz{width:84px;height:81px}.meet .bubble{font-size:15px;padding:12px 14px}
   .pvw.full{position:fixed;inset:0;z-index:80;background:#000;padding:0}
   .pvw.full .frame{height:calc(100svh - 56px);border-radius:0;padding:0;box-shadow:none}
   .pvw.full .frame iframe{border-radius:0}.pvw.full .vers{display:none}
@@ -111,34 +148,55 @@ body.dark{background:var(--night);color:#fff6f0}body.dark .lnk{color:var(--blush
 }
 </style>
 </head>
-<body class="dark">
-<header class="top"><a class="logo" href="../" aria-label="Dearest home"><img src="../assets/logo-heart.webp" alt="">Dearest</a><button class="lnk" id="fresh" type="button" hidden>✨ New design</button></header>
+<body>
+<div class="bgdots" aria-hidden="true"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<header class="top"><a class="logo" href="../" aria-label="Dearest home"><img src="../assets/logo-heart.webp" alt="">Dearest</a><button class="lnk" id="fresh" type="button" hidden>✨ Start a new page</button></header>
 
 <section class="hero" id="stPrompt">
-  <div class="aurora" aria-hidden="true"></div>
   <div class="in">
-    <span class="badge">✨ New · AI designer</span>
-    <h1>Describe it.<br><em>We'll design it.</em></h1>
-    <p class="l">A birthday surprise, a party invite, a proposal, a thank-you, anything. Tell us the moment, the names and the vibe. In about a minute you'll have an original, animated page. Then change anything just by chatting.</p>
+    <div class="meet"><span class="dz" id="dzHello" data-mood="wave"><svg viewBox="0 0 120 116" aria-hidden="true" class="dz-svg">
+    <g class="dz-body"><path class="dz-arm dz-al" d="M21 66 C9 62 5 50 11 45" /><path class="dz-arm dz-ar" d="M99 64 C111 58 113 42 105 37" />
+    <path class="dz-heart" d="M60 40 C43 8 1 24 17 64 C27 88 50 100 60 110 C70 100 93 88 103 64 C119 24 77 8 60 40Z"/>
+    <path class="dz-shine" d="M45 30 C35 26 25 34 27 44"/>
+    <g class="dz-eyes"><g class="dz-open"><g class="dz-look"><circle class="dz-pupil" cx="48" cy="59" r="4.2"/><circle class="dz-pupil" cx="72" cy="59" r="4.2"/><circle class="dz-glint" cx="49.3" cy="57.6" r="1.4"/><circle class="dz-glint" cx="73.3" cy="57.6" r="1.4"/></g></g>
+    <g class="dz-star"><g transform="translate(48 58)"><path class="dz-se" d="M0 -9.5 C1.4 -2.2 2.2 -1.4 9.5 0 C2.2 1.4 1.4 2.2 0 9.5 C-1.4 2.2 -2.2 1.4 -9.5 0 C-2.2 -1.4 -1.4 -2.2 0 -9.5Z"/><circle class="dz-sg" cx="-2" cy="-2.5" r="1.5"/></g><g transform="translate(72 58)"><path class="dz-se dz-se2" d="M0 -9.5 C1.4 -2.2 2.2 -1.4 9.5 0 C2.2 1.4 1.4 2.2 0 9.5 C-1.4 2.2 -2.2 1.4 -9.5 0 C-2.2 -1.4 -1.4 -2.2 0 -9.5Z"/><circle class="dz-sg" cx="-2" cy="-2.5" r="1.5"/></g><g transform="translate(30 38)"><path class="dz-tw" style="animation-delay:0s;--s:1" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(60 30)"><path class="dz-tw" style="animation-delay:0.2s;--s:0.8" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(92 36)"><path class="dz-tw" style="animation-delay:0.1s;--s:1.1" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(22 62)"><path class="dz-tw" style="animation-delay:0.35s;--s:0.7" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(100 60)"><path class="dz-tw" style="animation-delay:0.28s;--s:0.9" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(42 46)"><path class="dz-tw" style="animation-delay:0.45s;--s:0.6" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(80 45)"><path class="dz-tw" style="animation-delay:0.55s;--s:0.65" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g></g>
+    <g class="dz-shut"><path d="M43 58 Q48 63 53 58"/><path d="M67 58 Q72 63 77 58"/></g>
+    <g class="dz-joy"><path d="M43 60 Q48 53 53 60"/><path d="M67 60 Q72 53 77 60"/></g></g>
+    <ellipse class="dz-blush" cx="38" cy="68" rx="5.5" ry="3.2"/><ellipse class="dz-blush" cx="82" cy="68" rx="5.5" ry="3.2"/>
+    <path class="dz-mouth dz-smile" d="M53 68 Q60 76 67 68"/><ellipse class="dz-mouth dz-o" cx="60" cy="71" rx="3.6" ry="4.4"/></g>
+    <g class="dz-zz"><text x="92" y="30">z</text><text x="100" y="18">z</text><text x="108" y="6">Z</text></g></svg></span><div class="bubble" id="helloTxt">Hi, I'm <b>Dearie</b>! 💗 Tell me about the moment and I'll design a page just for them.</div></div>
+    <span class="badge">✨ New · Dearie Studio</span>
+    <h1>Tell Dearie.<br><em>Get a page made for them.</em></h1>
+    <p class="l">A birthday surprise, a party invite, a proposal, a thank-you, anything. Share the names, the date and the vibe. In about a minute Dearie designs an original, animated page, and changes anything you ask.</p>
     <div class="box">
-      <label for="prompt" style="position:absolute;left:-9999px">Describe your page</label>
-      <textarea id="prompt" maxlength="1500" placeholder="e.g. A superhero-style invite for my son Aarav's 6th birthday on 31 December at 5pm at our home in MVP Colony. Games for kids AND parents. Guests should RSVP on my WhatsApp 98xxxxxx10"></textarea>
+      <label for="prompt" style="position:absolute;left:-9999px">Tell Dearie about your page</label>
+      <textarea id="prompt" maxlength="1500" placeholder="e.g. A superhero-style invite for my son Aarav's 6th birthday on 31 December at 5pm at our home in MVP Colony. Games for kids AND parents. Guests should RSVP on my WhatsApp"></textarea>
       <input id="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
-      <div class="row"><span class="cnt" id="cnt">0 / 1500</span><button class="go" id="goBtn" type="button">✨ Design my page</button></div>
+      <div class="row"><span class="cnt" id="cnt">0 / 1500</span><button class="go" id="goBtn" type="button">💗 Ask Dearie to design it</button></div>
     </div>
     <p class="err" id="err" role="alert"></p>
     <div class="chips" id="chips"></div>
-    <div class="how"><span>✍️ Describe anything</span><span>🎨 Original design in ~1 min</span><span>💬 Change it by chatting</span><span>💌 We polish &amp; deliver</span></div>
+    <div class="how"><span>💬 Tell Dearie anything</span><span>🎨 Original design in ~1 min</span><span>✍️ Ask for changes</span><span>💌 We polish &amp; deliver</span></div>
     <p class="fine">Free to try · no sign-up · you only pay if you love it</p>
   </div>
 </section>
 
 <div class="studio" id="stStudio" hidden>
-  <div class="aurora" aria-hidden="true"></div>
   <div class="in">
-    <div class="orb" aria-hidden="true"></div>
-    <h2 id="stTitle">Designing your page</h2>
-    <p class="what" id="stWhat">Reading your story…</p>
+    <div class="easel"><span class="dz" id="dzPaint" data-mood="paint"><svg viewBox="0 0 120 116" aria-hidden="true" class="dz-svg">
+    <g class="dz-body"><path class="dz-arm dz-al" d="M21 66 C9 62 5 50 11 45" /><path class="dz-arm dz-ar" d="M99 64 C111 58 113 42 105 37" />
+    <path class="dz-heart" d="M60 40 C43 8 1 24 17 64 C27 88 50 100 60 110 C70 100 93 88 103 64 C119 24 77 8 60 40Z"/>
+    <path class="dz-shine" d="M45 30 C35 26 25 34 27 44"/>
+    <g class="dz-eyes"><g class="dz-open"><g class="dz-look"><circle class="dz-pupil" cx="48" cy="59" r="4.2"/><circle class="dz-pupil" cx="72" cy="59" r="4.2"/><circle class="dz-glint" cx="49.3" cy="57.6" r="1.4"/><circle class="dz-glint" cx="73.3" cy="57.6" r="1.4"/></g></g>
+    <g class="dz-star"><g transform="translate(48 58)"><path class="dz-se" d="M0 -9.5 C1.4 -2.2 2.2 -1.4 9.5 0 C2.2 1.4 1.4 2.2 0 9.5 C-1.4 2.2 -2.2 1.4 -9.5 0 C-2.2 -1.4 -1.4 -2.2 0 -9.5Z"/><circle class="dz-sg" cx="-2" cy="-2.5" r="1.5"/></g><g transform="translate(72 58)"><path class="dz-se dz-se2" d="M0 -9.5 C1.4 -2.2 2.2 -1.4 9.5 0 C2.2 1.4 1.4 2.2 0 9.5 C-1.4 2.2 -2.2 1.4 -9.5 0 C-2.2 -1.4 -1.4 -2.2 0 -9.5Z"/><circle class="dz-sg" cx="-2" cy="-2.5" r="1.5"/></g><g transform="translate(30 38)"><path class="dz-tw" style="animation-delay:0s;--s:1" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(60 30)"><path class="dz-tw" style="animation-delay:0.2s;--s:0.8" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(92 36)"><path class="dz-tw" style="animation-delay:0.1s;--s:1.1" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(22 62)"><path class="dz-tw" style="animation-delay:0.35s;--s:0.7" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(100 60)"><path class="dz-tw" style="animation-delay:0.28s;--s:0.9" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(42 46)"><path class="dz-tw" style="animation-delay:0.45s;--s:0.6" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(80 45)"><path class="dz-tw" style="animation-delay:0.55s;--s:0.65" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g></g>
+    <g class="dz-shut"><path d="M43 58 Q48 63 53 58"/><path d="M67 58 Q72 63 77 58"/></g>
+    <g class="dz-joy"><path d="M43 60 Q48 53 53 60"/><path d="M67 60 Q72 53 77 60"/></g></g>
+    <ellipse class="dz-blush" cx="38" cy="68" rx="5.5" ry="3.2"/><ellipse class="dz-blush" cx="82" cy="68" rx="5.5" ry="3.2"/>
+    <path class="dz-mouth dz-smile" d="M53 68 Q60 76 67 68"/><ellipse class="dz-mouth dz-o" cx="60" cy="71" rx="3.6" ry="4.4"/></g>
+    <g class="dz-zz"><text x="92" y="30">z</text><text x="100" y="18">z</text><text x="108" y="6">Z</text></g></svg></span><div class="canvasCard"><i style="top:12px;height:10px;width:55%"></i><i style="top:30px;height:34px"></i><i style="top:72px;height:8px"></i><i style="top:86px;height:8px;width:65%"></i><i style="top:102px;height:14px;width:45%;left:24px"></i></div>
+      <span class="spark" style="left:150px;top:-4px">✨</span><span class="spark" style="left:120px;top:20px;animation-delay:.6s">🎨</span><span class="spark" style="left:186px;top:40px;animation-delay:1.2s">💗</span></div>
+    <div class="bubble" id="stWhat">Ooh, I love this idea! Let me read your story… 📖</div>
     <div class="bar"><i id="stBar"></i></div>
     <ul class="steps" id="steps"></ul>
     <p class="tip" id="stTip">Every page is designed from scratch, just for your moment.</p>
@@ -147,33 +205,56 @@ body.dark{background:var(--night);color:#fff6f0}body.dark .lnk{color:var(--blush
 
 <main class="ds" id="stDesign" hidden>
   <div class="pvw" id="pvw">
-    <div class="frame"><iframe id="pv" title="Your page" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" allow="autoplay"></iframe><div class="busy" id="busy" hidden><div><div class="orb" aria-hidden="true"></div><span id="busyTxt">Making your change…</span></div></div></div>
+    <div class="frame"><iframe id="pv" title="Your page" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" allow="autoplay"></iframe><div class="busy" id="busy" hidden><div><span class="dz" data-mood="paint"><svg viewBox="0 0 120 116" aria-hidden="true" class="dz-svg">
+    <g class="dz-body"><path class="dz-arm dz-al" d="M21 66 C9 62 5 50 11 45" /><path class="dz-arm dz-ar" d="M99 64 C111 58 113 42 105 37" />
+    <path class="dz-heart" d="M60 40 C43 8 1 24 17 64 C27 88 50 100 60 110 C70 100 93 88 103 64 C119 24 77 8 60 40Z"/>
+    <path class="dz-shine" d="M45 30 C35 26 25 34 27 44"/>
+    <g class="dz-eyes"><g class="dz-open"><g class="dz-look"><circle class="dz-pupil" cx="48" cy="59" r="4.2"/><circle class="dz-pupil" cx="72" cy="59" r="4.2"/><circle class="dz-glint" cx="49.3" cy="57.6" r="1.4"/><circle class="dz-glint" cx="73.3" cy="57.6" r="1.4"/></g></g>
+    <g class="dz-star"><g transform="translate(48 58)"><path class="dz-se" d="M0 -9.5 C1.4 -2.2 2.2 -1.4 9.5 0 C2.2 1.4 1.4 2.2 0 9.5 C-1.4 2.2 -2.2 1.4 -9.5 0 C-2.2 -1.4 -1.4 -2.2 0 -9.5Z"/><circle class="dz-sg" cx="-2" cy="-2.5" r="1.5"/></g><g transform="translate(72 58)"><path class="dz-se dz-se2" d="M0 -9.5 C1.4 -2.2 2.2 -1.4 9.5 0 C2.2 1.4 1.4 2.2 0 9.5 C-1.4 2.2 -2.2 1.4 -9.5 0 C-2.2 -1.4 -1.4 -2.2 0 -9.5Z"/><circle class="dz-sg" cx="-2" cy="-2.5" r="1.5"/></g><g transform="translate(30 38)"><path class="dz-tw" style="animation-delay:0s;--s:1" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(60 30)"><path class="dz-tw" style="animation-delay:0.2s;--s:0.8" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(92 36)"><path class="dz-tw" style="animation-delay:0.1s;--s:1.1" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(22 62)"><path class="dz-tw" style="animation-delay:0.35s;--s:0.7" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(100 60)"><path class="dz-tw" style="animation-delay:0.28s;--s:0.9" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(42 46)"><path class="dz-tw" style="animation-delay:0.45s;--s:0.6" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(80 45)"><path class="dz-tw" style="animation-delay:0.55s;--s:0.65" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g></g>
+    <g class="dz-shut"><path d="M43 58 Q48 63 53 58"/><path d="M67 58 Q72 63 77 58"/></g>
+    <g class="dz-joy"><path d="M43 60 Q48 53 53 60"/><path d="M67 60 Q72 53 77 60"/></g></g>
+    <ellipse class="dz-blush" cx="38" cy="68" rx="5.5" ry="3.2"/><ellipse class="dz-blush" cx="82" cy="68" rx="5.5" ry="3.2"/>
+    <path class="dz-mouth dz-smile" d="M53 68 Q60 76 67 68"/><ellipse class="dz-mouth dz-o" cx="60" cy="71" rx="3.6" ry="4.4"/></g>
+    <g class="dz-zz"><text x="92" y="30">z</text><text x="100" y="18">z</text><text x="108" y="6">Z</text></g></svg></span><br><span id="busyTxt">Dearie is on it…</span></div></div></div>
     <div class="pvtools"><button type="button" id="replay">↺ Replay</button><button type="button" id="fullBtn">⤢ Full screen</button></div>
     <div class="vers" id="vers"></div>
   </div>
   <div class="chat">
-    <h1 id="dTitle">Here's your page ✨</h1>
-    <p class="sub">Tap through it. Want anything different? Just tell me below.</p>
+    <div class="chead"><span class="dz" id="dzHead" data-mood="happy"><svg viewBox="0 0 120 116" aria-hidden="true" class="dz-svg">
+    <g class="dz-body"><path class="dz-arm dz-al" d="M21 66 C9 62 5 50 11 45" /><path class="dz-arm dz-ar" d="M99 64 C111 58 113 42 105 37" />
+    <path class="dz-heart" d="M60 40 C43 8 1 24 17 64 C27 88 50 100 60 110 C70 100 93 88 103 64 C119 24 77 8 60 40Z"/>
+    <path class="dz-shine" d="M45 30 C35 26 25 34 27 44"/>
+    <g class="dz-eyes"><g class="dz-open"><g class="dz-look"><circle class="dz-pupil" cx="48" cy="59" r="4.2"/><circle class="dz-pupil" cx="72" cy="59" r="4.2"/><circle class="dz-glint" cx="49.3" cy="57.6" r="1.4"/><circle class="dz-glint" cx="73.3" cy="57.6" r="1.4"/></g></g>
+    <g class="dz-star"><g transform="translate(48 58)"><path class="dz-se" d="M0 -9.5 C1.4 -2.2 2.2 -1.4 9.5 0 C2.2 1.4 1.4 2.2 0 9.5 C-1.4 2.2 -2.2 1.4 -9.5 0 C-2.2 -1.4 -1.4 -2.2 0 -9.5Z"/><circle class="dz-sg" cx="-2" cy="-2.5" r="1.5"/></g><g transform="translate(72 58)"><path class="dz-se dz-se2" d="M0 -9.5 C1.4 -2.2 2.2 -1.4 9.5 0 C2.2 1.4 1.4 2.2 0 9.5 C-1.4 2.2 -2.2 1.4 -9.5 0 C-2.2 -1.4 -1.4 -2.2 0 -9.5Z"/><circle class="dz-sg" cx="-2" cy="-2.5" r="1.5"/></g><g transform="translate(30 38)"><path class="dz-tw" style="animation-delay:0s;--s:1" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(60 30)"><path class="dz-tw" style="animation-delay:0.2s;--s:0.8" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(92 36)"><path class="dz-tw" style="animation-delay:0.1s;--s:1.1" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(22 62)"><path class="dz-tw" style="animation-delay:0.35s;--s:0.7" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(100 60)"><path class="dz-tw" style="animation-delay:0.28s;--s:0.9" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(42 46)"><path class="dz-tw" style="animation-delay:0.45s;--s:0.6" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(80 45)"><path class="dz-tw" style="animation-delay:0.55s;--s:0.65" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g></g>
+    <g class="dz-shut"><path d="M43 58 Q48 63 53 58"/><path d="M67 58 Q72 63 77 58"/></g>
+    <g class="dz-joy"><path d="M43 60 Q48 53 53 60"/><path d="M67 60 Q72 53 77 60"/></g></g>
+    <ellipse class="dz-blush" cx="38" cy="68" rx="5.5" ry="3.2"/><ellipse class="dz-blush" cx="82" cy="68" rx="5.5" ry="3.2"/>
+    <path class="dz-mouth dz-smile" d="M53 68 Q60 76 67 68"/><ellipse class="dz-mouth dz-o" cx="60" cy="71" rx="3.6" ry="4.4"/></g>
+    <g class="dz-zz"><text x="92" y="30">z</text><text x="100" y="18">z</text><text x="108" y="6">Z</text></g></svg></span><div><h1 id="dTitle">Here's your page! ✨</h1><small>Dearie · Dearest's designer. Tap through it, then tell me what to change.</small></div></div>
     <div class="notice" id="notice" hidden></div>
     <div class="msgs" id="msgs" aria-live="polite"></div>
     <div class="sugg" id="sugg"></div>
-    <div class="ask"><label for="msg" style="position:absolute;left:-9999px">Ask for a change</label><textarea id="msg" rows="1" maxlength="600" placeholder="e.g. Make it pastel, add a quiz about us, change the date…"></textarea><button class="go" id="send" type="button">Send</button></div>
+    <div class="ask"><label for="msg" style="position:absolute;left:-9999px">Ask Dearie for a change</label><textarea id="msg" rows="1" maxlength="600" placeholder="Tell Dearie: make it pastel, add a quiz, change the time…"></textarea><button class="go" id="send" type="button">Send</button></div>
     <div class="left" id="left"></div>
   </div>
 </main>
 
-<div class="buy" id="buy" hidden><div class="in"><div class="pr"><b id="price">₹299</b><s id="was"></s><small id="prNote">launch price · we polish, add your photos &amp; deliver</small></div><button class="go" id="unlock" type="button">Unlock &amp; order →</button></div></div>
+<div class="buy" id="buy" hidden><div class="in"><div class="pr"><b id="price">₹299</b><s id="was"></s><small id="prNote">launch price · we polish, add your photos &amp; deliver</small></div><button class="go" id="unlock" type="button">Love it? Unlock &amp; order →</button></div></div>
 <button class="peek" id="peek" type="button" hidden>👀 See page</button>
 <div class="toast" id="toast"></div>
 
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)},T0=Date.now(),API='../api/design.php',KEY='dearest-design';
+var FACE=document.querySelector('#dzHello').innerHTML,MINI='<span class="dz av" data-mood="happy">'+FACE+'</span>';
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function mood(el,m,ms){el=typeof el==='string'?$(el):el;if(!el)return;el.dataset.mood=m;if(ms)setTimeout(function(){el.dataset.mood='happy'},ms)}
+/* Dearie's eyes follow the pointer a little */
+addEventListener('pointermove',function(e){document.querySelectorAll('.dz .dz-look').forEach(function(g){var r=g.closest('.dz').getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.hypot(dx,dy)||1;g.style.transform='translate('+(dx/d*3).toFixed(1)+'px,'+(dy/d*2.5).toFixed(1)+'px)'})},{passive:true});
 var EXAMPLES=[['🦸 Superhero invite','A superhero-style invite for my son Aarav\'s 6th birthday on 31 December at 5pm at our home. Games for kids AND parents. Guests should RSVP on WhatsApp'],['🎂 Sister\'s birthday','Birthday surprise for my sister Meera, turning 24. She loves cats, chai and K-dramas, we fight daily but she\'s my best friend. From Arjun'],['💍 Proposal','A proposal page for Ananya. We met in the college library in 2022, she loves sunsets, Arijit songs and rainy evenings. End with will you marry me'],['🏡 Housewarming','Housewarming invite for our new flat in Vizag on 18 January, 7pm, dinner and music. Warm, festive, with diyas'],['🍼 Baby shower','Baby shower for my sister Kavya on 10 February at 11am, pastel and dreamy, games and lunch'],['🙏 Thank you','A thank-you page for Mrs. Rao, our class teacher, retiring after 30 years. From the class of 2026'],['🙈 Sorry','Sorry page for my best friend Rohan, I forgot his birthday. He loves cricket and biryani. Make him laugh'],['🪔 Diwali wishes','Diwali wishes from the Sharma family to all our friends, with diyas you can light and rangoli']];
 var SUGG=['Make the opening more dramatic ✨','Change the colours to pastel','Add a quiz about us','Add a countdown','Make it funnier 😂','Add a mini game','Make the music softer','Make the text bigger'];
-var STEPS=[['Understanding your story',4],['Dreaming up a concept',12],['Painting the scenes',35],['Writing every word',55],['Animating everything',75],['Adding the magic interactions',90],['Final polish',97]];
-var TIPS=['Every page is designed from scratch, just for your moment.','After you order, add your photos and a song. They slot right in.','You can change anything by chatting, like "make it pink" or "add a quiz".','Your page will open with a tap-to-reveal moment. 💌','Takes about a minute. Good things take a little time ✨'];
+var STEPS=[['Reading your story',4,'Ooh, I love this idea! Let me read your story… 📖'],['Dreaming up a concept',12,'I\'ve got an idea… this is going to be special 💡'],['Painting the scenes',35,'Painting the scenes and picking colours 🎨'],['Writing every word',55,'Writing every word, just for them ✍️'],['Making everything move',75,'Making everything twinkle and move ✨'],['Hiding little surprises',90,'Hiding a few little surprises inside 🎁'],['Final touches',97,'Final touches… almost there! 💅']];
+var TIPS=['Every page is designed from scratch, just for your moment.','After you order, add your photos and a song. They slot right in.','You can ask me for any change, like "make it pink" or "add a quiz".','Your page opens with a tap-to-reveal moment 💌','Good things take a minute ✨'];
 var PR={launch:{'Birthday surprise':149,'Best friend':149,'Apology':149,'Farewell & thank you':149,'Congratulations':149,'Anniversary':249,'Proposal':249,'Wedding invite':999,'Something else':299},regular:{'Birthday surprise':199,'Best friend':199,'Apology':199,'Farewell & thank you':199,'Congratulations':199,'Anniversary':499,'Proposal':499,'Wedding invite':1499,'Something else':299},active:true};
 fetch('../api/pricing.php',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){if(d&&d.regular){PR=d;paintPrice()}}).catch(function(){});
 var S={id:null,prompt:'',v:0,versions:[],chat:[],category:'Something else',notice:'',left:10},poll=0,toastT=0;
@@ -181,49 +262,51 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify({id:S.id,prompt:S.pr
 function toast(t){var el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('on')},2400)}
 function api(a,body){return fetch(API+'?a='+a,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json()})}
 function status(){return fetch(API+'?a=status&id='+S.id+'&t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()})}
+/* a little confetti for the big reveal */
+var cv=$('confetti'),cx=cv.getContext('2d'),P=[];function sz(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}sz();addEventListener('resize',sz);
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var C=['#e85a7f','#ffd36e','#c9b3ff','#8fe3b0','#ffb38a'];for(var i=0;i<140;i++){var a=Math.random()*Math.PI*2,s=4+Math.random()*9;P.push({x:innerWidth/2,y:innerHeight*.35,vx:Math.cos(a)*s,vy:Math.sin(a)*s-5,r:Math.random()*6,c:C[i%5],l:1})}if(P.length<=140)(function f(){cx.clearRect(0,0,innerWidth,innerHeight);P=P.filter(function(p){p.vy+=.25;p.x+=p.vx;p.y+=p.vy;p.vx*=.98;p.l-=.008;cx.globalAlpha=Math.max(0,p.l);cx.fillStyle=p.c;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r+=.1);cx.fillRect(-4,-2,8,4);cx.restore();return p.l>0});if(P.length)requestAnimationFrame(f);else cx.clearRect(0,0,innerWidth,innerHeight)})()}
 
-/* ---------- 1 · describe ---------- */
+/* ---------- 1 · tell Dearie ---------- */
 $('chips').innerHTML=EXAMPLES.map(function(e,i){return '<button type="button" data-i="'+i+'">'+esc(e[0])+'</button>'}).join('');
-$('chips').onclick=function(e){var b=e.target.closest('button');if(!b)return;$('prompt').value=EXAMPLES[+b.dataset.i][1];cnt();$('prompt').focus()};
+$('chips').onclick=function(e){var b=e.target.closest('button');if(!b)return;$('prompt').value=EXAMPLES[+b.dataset.i][1];cnt();$('prompt').focus();mood('dzHello','wow',900);$('helloTxt').innerHTML='Ooh, nice one! 😍 Change anything you like, then tap <b>Ask Dearie</b>.'}
 function cnt(){$('cnt').textContent=$('prompt').value.length+' / 1500'}
-$('prompt').addEventListener('input',cnt);
+var typedOnce=false;$('prompt').addEventListener('input',function(){cnt();if(!typedOnce&&this.value.length>15){typedOnce=true;mood('dzHello','happy');$('helloTxt').innerHTML='Keep going! Names, dates, the vibe, inside jokes… the more you tell me, the better it gets 💗'}});
 $('prompt').addEventListener('keydown',function(e){if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))start()});
 $('goBtn').onclick=start;
 function start(){var p=$('prompt').value.trim();$('err').textContent='';
-  if(p.length<12){$('err').textContent='Tell us a little more: what it\'s for, who it\'s for, names, date, the vibe…';return}
+  if(p.length<12){$('err').textContent='Tell Dearie a little more: what it\'s for, who it\'s for, names, date, the vibe…';mood('dzHello','think',1500);return}
   $('goBtn').disabled=true;S={id:null,prompt:p,v:0,versions:[],chat:[],category:'Something else',notice:'',left:10};
   api('start',{prompt:p,website:$('website').value,elapsed:Date.now()-T0}).then(function(j){$('goBtn').disabled=false;
     if(j&&j.fallback){location.href='quick.html?go=1&p='+encodeURIComponent(p);return}
     if(!j||!j.ok){$('err').textContent=(j&&j.error)||'Something went wrong. Please try again.';return}
     S.id=j.id;S.chat=[{r:'u',t:p}];save();studio(true)}).catch(function(){$('goBtn').disabled=false;location.href='quick.html?go=1&p='+encodeURIComponent(p)})}
 
-/* ---------- 2 · designing ---------- */
-var tipI=0,tipT=0,stepAt=0;
+/* ---------- 2 · Dearie designing ---------- */
+var tipI=0,tipT=0,stepAt=0,curStep=-1;
 function studio(on){$('stStudio').hidden=!on;document.body.style.overflow=on?'hidden':'';if(!on){clearInterval(tipT);return}
-  $('steps').innerHTML=STEPS.map(function(s){return '<li><b></b>'+s[0]+'</li>'}).join('');stepAt=Date.now();setPct(3);
+  $('steps').innerHTML=STEPS.map(function(s){return '<li><b></b>'+s[0]+'</li>'}).join('');stepAt=Date.now();curStep=-1;setPct(3);mood('dzPaint','paint');
   clearInterval(tipT);tipT=setInterval(function(){tipI=(tipI+1)%TIPS.length;$('stTip').textContent=TIPS[tipI]},4500);
   clearInterval(poll);poll=setInterval(function(){status().then(onStatus).catch(function(){})},1500)}
-function setPct(p){$('stBar').style.width=p+'%';var cur=0;STEPS.forEach(function(s,i){if(p>=s[1])cur=i});[].forEach.call($('steps').children,function(li,i){li.className=i<cur?'ok':i===cur?'on':'';li.querySelector('b').textContent=i<cur?'✓':''});$('stWhat').textContent=STEPS[cur][0]+'…'}
+function setPct(p){$('stBar').style.width=p+'%';var cur=0;STEPS.forEach(function(s,i){if(p>=s[1])cur=i});[].forEach.call($('steps').children,function(li,i){li.className=i<cur?'ok':i===cur?'on':'';li.querySelector('b').textContent=i<cur?'✓':''});if(cur!==curStep){curStep=cur;$('stWhat').textContent=STEPS[cur][2];if(cur===1)mood('dzPaint','wow');else mood('dzPaint','paint')}}
 function onStatus(j){if(!j||!j.ok){clearInterval(poll);studio(false);busy(false);if(j&&j.error){toast(j.error);try{localStorage.removeItem(KEY)}catch(e){}showPrompt()}return}
   var job=j.job;S.versions=j.versions;S.category=j.category;S.notice=j.notice;S.left=j.edits_left;
-  if(job.status==='running'){if(job.kind==='new'){var byChars=Math.min(94,8+job.chars/420),byTime=Math.min(60,(Date.now()-stepAt)/1000*1.1);setPct(Math.max(byChars,byTime))}return}
+  if(job.status==='running'){if(job.kind==='new'){var byChars=Math.min(94,8+job.chars/300),byTime=Math.min(60,(Date.now()-stepAt)/1000*1.1);setPct(Math.max(byChars,byTime))}return}
   clearInterval(poll);
   if(job.status==='done'){var wasNew=!S.v;S.v=j.versions.length;var last=j.versions[S.v-1]||{};
-    if(wasNew){setPct(100);setTimeout(function(){studio(false);S.chat.push({r:'a',t:last.reply||'Here\'s your page! Tap the screen to open it ✨'});save();openDesign()},500)}
-    else{busy(false);S.chat.push({r:'a',t:last.reply||'Done! ✨'});save();paintChat();loadPage();paintVers();toast('✨ Updated')}
+    if(wasNew){setPct(100);$('stWhat').textContent='Ta-da! It\'s ready 🎉';mood('dzPaint','cheer');setTimeout(function(){studio(false);S.chat.push({r:'a',t:last.reply||'Here\'s your page! Tap the screen to open it ✨'});save();openDesign();confetti();mood('dzHead','cheer',2400)},900)}
+    else{busy(false);S.chat.push({r:'a',t:last.reply||'Done! ✨'});save();paintChat();loadPage();paintVers();mood('dzHead','cheer',2000);toast('✨ Updated')}
     return}
-  /* error or refused */
   var msg=job.status==='refused'?job.refused:job.error||'Something went wrong.';
-  if(!S.v){studio(false);try{localStorage.removeItem(KEY)}catch(e){}showPrompt();$('err').textContent=msg;if(job.status==='error'){$('err').innerHTML=esc(msg)+' <a class="lnk" style="color:#fff;text-decoration:underline" href="quick.html?go=1&p='+encodeURIComponent(S.prompt)+'">Or get an instant quick draft →</a>'}}
-  else{busy(false);S.chat.push({r:'a',t:msg});save();paintChat()}}
+  if(!S.v){studio(false);try{localStorage.removeItem(KEY)}catch(e){}showPrompt();mood('dzHello','think');$('err').textContent=msg;if(job.status==='error'){$('err').innerHTML=esc(msg)+' <a class="lnk" style="text-decoration:underline" href="quick.html?go=1&p='+encodeURIComponent(S.prompt)+'">Or get an instant quick draft →</a>'}}
+  else{busy(false);S.chat.push({r:'a',t:msg});save();paintChat();mood('dzHead','think',2500)}}
 function showPrompt(){$('stPrompt').hidden=false;$('stDesign').hidden=true;$('buy').hidden=true;$('fresh').hidden=true;$('peek').hidden=true;$('prompt').value=S.prompt||'';cnt()}
 
-/* ---------- 3 · designer ---------- */
+/* ---------- 3 · designing together ---------- */
 function openDesign(){$('stPrompt').hidden=true;$('stDesign').hidden=false;$('buy').hidden=false;$('fresh').hidden=false;
   $('sugg').innerHTML=SUGG.map(function(s){return '<button type="button">'+esc(s)+'</button>'}).join('');
   paintChat();paintVers();loadPage();paintPrice();window.scrollTo(0,0)}
-function loadPage(){$('pv').src=API+'?a=view&id='+S.id+'&v='+S.v+'&t='+Date.now();if(S.notice){$('notice').textContent='💡 '+S.notice;$('notice').hidden=false}else $('notice').hidden=true;var t=(S.versions[S.v-1]||{});}
-function paintChat(){$('msgs').innerHTML=S.chat.map(function(m,i){return '<div class="m '+(m.r==='u'?'u':'a')+'">'+esc(m.t)+(i===0&&m.r==='u'?'<small style="display:block;opacity:.8;font-size:12px;margin-top:4px">Your description</small>':'')+'</div>'}).join('');
+function loadPage(){$('pv').src=API+'?a=view&id='+S.id+'&v='+S.v+'&t='+Date.now();if(S.notice){$('notice').textContent='💡 '+S.notice;$('notice').hidden=false}else $('notice').hidden=true}
+function paintChat(){$('msgs').innerHTML=S.chat.map(function(m,i){return m.r==='u'?'<div class="m u">'+esc(m.t)+(i===0?'<small>What you told Dearie</small>':'')+'</div>':'<div class="mrow">'+MINI+'<div class="m a">'+esc(m.t)+'</div></div>'}).join('');
   $('left').textContent=S.left>0?S.left+' change'+(S.left===1?'':'s')+' left on this draft':'No changes left: unlock and our team will make final tweaks for you'}
 function paintVers(){var n=S.versions.length;$('vers').innerHTML=n>1?S.versions.map(function(x){return '<button type="button" class="'+(x.v===S.v?'on':'')+'" data-v="'+x.v+'">v'+x.v+'</button>'}).join(''):''}
 $('vers').onclick=function(e){var b=e.target.closest('[data-v]');if(!b)return;S.v=+b.dataset.v;save();paintVers();loadPage();toast('Showing version '+S.v+(S.v<S.versions.length?' · changes now start from here':''))};
@@ -231,24 +314,26 @@ $('sugg').onclick=function(e){var b=e.target.closest('button');if(!b)return;$('m
 $('msg').addEventListener('input',function(){this.style.height='auto';this.style.height=Math.min(140,this.scrollHeight)+'px'});
 $('msg').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&innerWidth>960){e.preventDefault();sendMsg()}});
 $('send').onclick=sendMsg;
-function busy(on,t){$('busy').hidden=!on;$('send').disabled=on;$('busyTxt').textContent=t||'Making your change…';var ty=document.querySelector('.m.typing');if(on&&!ty){$('msgs').insertAdjacentHTML('beforeend','<div class="m a typing"><i></i><i></i><i></i></div>')}if(!on&&ty)ty.remove()}
+var BUSY=['Dearie is on it…','Repainting a few things 🎨','Moving things around ✨','Almost done 💗'],busyT=0;
+function busy(on){$('busy').hidden=!on;$('send').disabled=on;clearInterval(busyT);var ty=document.querySelector('.typing-row');
+  if(on){var k=0;$('busyTxt').textContent=BUSY[0];busyT=setInterval(function(){k=Math.min(BUSY.length-1,k+1);$('busyTxt').textContent=BUSY[k]},9000);mood('dzHead','paint');if(!ty)$('msgs').insertAdjacentHTML('beforeend','<div class="mrow typing-row">'+MINI+'<div class="m a typing"><i></i><i></i><i></i> Dearie is designing…</div></div>')}
+  else{if(ty)ty.remove();if($('dzHead').dataset.mood==='paint')mood('dzHead','happy')}}
 function sendMsg(){var t=$('msg').value.trim();if(!t||$('send').disabled)return;if(S.left<=0){toast('No changes left on this draft');return}
   S.chat.push({r:'u',t:t});$('msg').value='';$('msg').style.height='auto';paintChat();busy(true);save();
   if(innerWidth<=960)$('pvw').scrollIntoView({behavior:'smooth'});
-  api('edit',{id:S.id,v:S.v,msg:t}).then(function(j){if(!j||!j.ok){busy(false);S.chat.push({r:'a',t:(j&&j.error)||'Something went wrong. Please try again.'});paintChat();save();return}
+  api('edit',{id:S.id,v:S.v,msg:t}).then(function(j){if(!j||!j.ok){busy(false);S.chat.push({r:'a',t:(j&&j.error)||'Oops, something went wrong. Please try again.'});paintChat();save();return}
     clearInterval(poll);poll=setInterval(function(){status().then(onStatus).catch(function(){})},1500)}).catch(function(){busy(false);toast('No connection. Please try again.')})}
 $('replay').onclick=loadPage;
 $('fullBtn').onclick=function(){var f=$('pvw').classList.toggle('full');this.textContent=f?'✕ Back':'⤢ Full screen';document.body.style.overflow=f?'hidden':'';$('peek').hidden=true};
 var pio=new IntersectionObserver(function(es){$('peek').hidden=es[0].isIntersecting||$('stDesign').hidden||innerWidth>960||$('pvw').classList.contains('full')},{threshold:.15});pio.observe($('pvw'));
 $('peek').onclick=function(){$('pvw').scrollIntoView({behavior:'smooth'})};
-$('fresh').onclick=function(){if(!confirm('Start a brand new design? This one stays saved on this phone for a while, but you will leave it.'))return;try{localStorage.removeItem(KEY)}catch(e){}clearInterval(poll);S={id:null,prompt:S.prompt,v:0,versions:[],chat:[],left:10};showPrompt();window.scrollTo(0,0);$('prompt').focus()};
+$('fresh').onclick=function(){if(!confirm('Start a brand new page with Dearie? You will leave this design.'))return;try{localStorage.removeItem(KEY)}catch(e){}clearInterval(poll);S={id:null,prompt:S.prompt,v:0,versions:[],chat:[],left:10};showPrompt();window.scrollTo(0,0);$('prompt').focus()};
 function priceOf(){var m=PR.active!==false?PR.launch:PR.regular,c=S.category||'Something else',now=m[c]||m['Something else']||299,was=PR.regular[c]||now;return {now:now,was:was}}
 function paintPrice(){var p=priceOf();$('price').textContent='₹'+p.now;$('was').textContent=p.was>p.now?'₹'+p.was:'';$('prNote').textContent=(PR.active!==false&&p.was>p.now?'launch price · ':'')+'we polish, add your photos & deliver'}
 $('unlock').onclick=function(){
   var asks=S.chat.filter(function(m,i){return m.r==='u'&&i>0}).map(function(m){return '- '+m.t}).join('\n');
-  var story='✨ I designed this page with the AI designer on the Create page. Please build from my design (version '+S.v+', attached).\n\nWhat I described: '+S.prompt+(asks?'\n\nChanges I asked for:\n'+asks:'');
-  var title=(S.versions.length&&document.title)||'';
-  try{localStorage.setItem('dearest-ai-draft',JSON.stringify({pending:true,at:Date.now(),design:{id:S.id,v:S.v},prompt:S.prompt,occ:S.category,other:S.category==='Something else'?'Custom page designed on the Create page':'',to:'',secs:['Something else'],secOther:'My AI-designed page (attached, version '+S.v+')',story:story.slice(0,5900),theme:'As in my design'}))}catch(e){}
+  var story='✨ I designed this page with Dearie on the Create page. Please build from my design (version '+S.v+', attached).\n\nWhat I told Dearie: '+S.prompt+(asks?'\n\nChanges I asked for:\n'+asks:'');
+  try{localStorage.setItem('dearest-ai-draft',JSON.stringify({pending:true,at:Date.now(),design:{id:S.id,v:S.v},prompt:S.prompt,occ:S.category,other:S.category==='Something else'?'Custom page designed with Dearie':'',to:'',secs:['Something else'],secOther:'My page designed with Dearie (attached, version '+S.v+')',story:story.slice(0,5900),theme:'As in my design'}))}catch(e){}
   location.href='../?draft=1#brief'};
 
 /* ---------- back where they left off ---------- */
@@ -257,6 +342,7 @@ try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.id&&Date.now(
     if(j.job.status==='running'){if(!S.v&&!j.versions.length)studio(true);else{openDesign();busy(true);clearInterval(poll);poll=setInterval(function(){status().then(onStatus).catch(function(){})},1500)}}
     else if(j.versions.length){S.v=Math.min(S.v||j.versions.length,j.versions.length);openDesign()}}).catch(function(){})}}catch(e){}
 var q=new URLSearchParams(location.search).get('p');if(q&&!S.id){$('prompt').value=q.slice(0,1500);cnt()}
+setTimeout(function(){mood('dzHello','happy')},2600);
 })();
 </script>
 </body>
