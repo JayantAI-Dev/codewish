@@ -31,6 +31,33 @@ function design_stats(string $k, int $add = 1): int {
   return (int)($s[$d][$k] ?? 0);
 }
 
+/* ---------- monthly AI budget: keeps Dearie inside the free monthly API credit.
+   Cost is estimated from the token counts the API reports (prices in USD per million tokens, settable in secrets).
+   At 80% the owner gets an email; at 100% new designs fall back to the instant quick creator until next month. ---------- */
+function dz_month(): string { return date('Y-m'); }
+function dz_spend_file(): string { return designs_dir() . '/spend.json'; }
+function dz_spend(): array { $f = dz_spend_file(); $s = is_file($f) ? (json_decode((string)file_get_contents($f), true) ?: []) : []; return $s[dz_month()] ?? ['usd' => 0.0]; }
+function dz_budget(): float { return (float)cfg('design_month_budget', 90); }
+function dz_over_budget(): bool { return dz_budget() > 0 && (float)(dz_spend()['usd'] ?? 0) >= dz_budget(); }
+function dz_add_spend(string $model, array $u): void {
+  $haiku = stripos($model, 'haiku') !== false;
+  $pin = (float)cfg($haiku ? 'price_haiku_in' : 'price_design_in', $haiku ? 1 : 3); $pout = (float)cfg($haiku ? 'price_haiku_out' : 'price_design_out', $haiku ? 5 : 15);
+  $usd = ((int)($u['input_tokens'] ?? 0) * $pin + (int)($u['cache_creation_input_tokens'] ?? 0) * $pin * 1.25 + (int)($u['cache_read_input_tokens'] ?? 0) * $pin * 0.1 + (int)($u['output_tokens'] ?? 0) * $pout) / 1e6;
+  if ($usd <= 0) return;
+  $f = dz_spend_file(); $h = fopen($f, 'c+'); if (!$h) return; flock($h, LOCK_EX);
+  $all = json_decode((string)stream_get_contents($h), true) ?: []; $mo = dz_month(); $m = $all[$mo] ?? ['usd' => 0.0];
+  $m['usd'] = round((float)$m['usd'] + $usd, 4); $m['calls'] = (int)($m['calls'] ?? 0) + 1;
+  $b = dz_budget(); $alert = null;
+  if ($b > 0 && $m['usd'] >= $b && empty($m['alert100'])) { $m['alert100'] = time(); $alert = 100; }
+  elseif ($b > 0 && $m['usd'] >= 0.8 * $b && empty($m['alert80'])) { $m['alert80'] = time(); $alert = 80; }
+  $all[$mo] = $m; $all = array_slice($all, -6, null, true);
+  ftruncate($h, 0); rewind($h); fwrite($h, json_encode($all)); flock($h, LOCK_UN); fclose($h);
+  if ($alert) {
+    $msg = $alert === 100 ? 'Dearie Studio has used this month\'s AI budget. New designs now open the instant quick creator instead, until next month (or raise design_month_budget in secrets.php).' : 'Dearie Studio has used 80% of this month\'s AI budget.';
+    try { notify_owner("Dearie Studio: {$alert}% of the monthly AI budget used", mail_layout('Dearie budget', '<p>' . h($msg) . '</p><p>Spent so far (estimate): <b>$' . number_format($m['usd'], 2) . '</b> of $' . number_format($b, 2) . ' for ' . h($mo) . '.</p>')); } catch (Throwable $e) { error_log('dz alert: ' . $e->getMessage()); }
+  }
+}
+
 /* ---------- photos and links the customer adds ---------- */
 const DESIGN_MAX_PHOTOS = 6;
 /* Wedding invites are not made in Dearie Studio yet (coming in an update). Anniversaries and other pages that only mention a wedding are fine. */
@@ -99,7 +126,8 @@ function dz_status(?string $k = null): array {
   $k = $k ?? dz_device(); $q = dz_load($k); $ip = dz_load(dz_ipkey());
   $free = max(0, min(dz_free() - count($q['uses']), dz_free() * 2 - count($ip['uses'])));   // one shared wifi may hold a couple of devices
   $all = array_merge($q['uses'], count($ip['uses']) >= dz_free() * 2 ? $ip['uses'] : []); sort($all);
-  return ['free_left' => $free, 'credits' => $q['credits'], 'free_total' => dz_free(), 'next_free_at' => $free > 0 ? null : (($all[0] ?? time()) + dz_window()), 'pack_price' => DZ_PACK_PRICE, 'pack_tries' => DZ_PACK_TRIES, 'can_buy' => (string)cfg('rzp_key_id', '') !== ''];
+  $cr = 0; foreach ($q['paid'] ?? [] as $p) if (empty($p['redeemed']) && time() - (int)($p['at'] ?? 0) < 30 * 86400) $cr += DZ_PACK_PRICE;
+  return ['order_credit' => $cr, 'free_left' => $free, 'credits' => $q['credits'], 'free_total' => dz_free(), 'next_free_at' => $free > 0 ? null : (($all[0] ?? time()) + dz_window()), 'pack_price' => DZ_PACK_PRICE, 'pack_tries' => DZ_PACK_TRIES, 'can_buy' => (string)cfg('rzp_key_id', '') !== ''];
 }
 /* Take one try, or answer with the three choices. */
 function dz_take(): void {
@@ -110,7 +138,19 @@ function dz_take(): void {
   json_out(['ok' => false, 'quota' => true, 'error' => 'You\'ve used your free tries for now 💗', 'tries' => $st]);
 }
 
-if (defined('DZ_LIB_ONLY')) return;   // the webhook only needs the functions
+/* ₹29 packs bought for tries come off the page price when they order a Dearie design (up to half the price). */
+function dz_order_credit(string $k): array {
+  $q = dz_load($k); $packs = [];
+  foreach ($q['paid'] ?? [] as $p) if (empty($p['redeemed']) && time() - (int)($p['at'] ?? 0) < 30 * 86400) $packs[] = $p['oid'];
+  return ['amount' => count($packs) * DZ_PACK_PRICE, 'packs' => $packs, 'dev' => $k];
+}
+function dz_redeem(string $k, array $oids, string $ref): void {
+  $q = dz_load($k);
+  foreach ($q['paid'] ?? [] as $i => $p) if (in_array($p['oid'], $oids, true)) $q['paid'][$i]['redeemed'] = $ref;
+  dz_save($k, $q);
+}
+
+if (defined('DZ_LIB_ONLY')) return;   // the webhook and orders only need the functions
 $a = (string)($_GET['a'] ?? '');
 
 /* ---------- the page, locked down: no network, no access to fromdearest.tech, opaque origin ---------- */
@@ -124,9 +164,22 @@ if ($a === 'view') {
   header('Content-Type: text/html; charset=utf-8');
   header("Content-Security-Policy: sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src data: blob: " . SITE . "/assets/; media-src data: blob:; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'");
   header('X-Robots-Tag: noindex');
-  $wm = '<style>#dearest-wm{position:fixed;inset:-60%;z-index:2147483646;pointer-events:none;display:flex;flex-wrap:wrap;align-content:flex-start;gap:80px 60px;transform:rotate(-24deg);opacity:.09;overflow:hidden;mix-blend-mode:difference}#dearest-wm span{font:800 22px system-ui,sans-serif;letter-spacing:.12em;color:#fff;white-space:nowrap}#dearest-tag{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483647;background:rgba(0,0,0,.6);color:#fff;font:700 11.5px system-ui,sans-serif;padding:6px 12px;border-radius:999px;pointer-events:none;white-space:nowrap}</style>'
-    . '<div id="dearest-wm" aria-hidden="true">' . str_repeat('<span>DRAFT PREVIEW · DEAREST</span>', 90) . '</div><div id="dearest-tag">Draft preview · unlock to share</div>';
+  $wm = '<style>#dearest-wm{position:fixed;inset:-60%;z-index:2147483646;pointer-events:none;display:flex;flex-wrap:wrap;align-content:flex-start;gap:150px 110px;transform:rotate(-24deg);opacity:.16;overflow:hidden}#dearest-wm span{font:800 20px system-ui,sans-serif;letter-spacing:.14em;color:transparent;-webkit-text-stroke:.8px rgba(128,128,128,.9);white-space:nowrap}#dearest-tag{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483647;background:rgba(0,0,0,.6);color:#fff;font:700 11.5px system-ui,sans-serif;padding:6px 12px;border-radius:999px;pointer-events:none;white-space:nowrap}</style>'
+    . '<div id="dearest-wm" aria-hidden="true">' . str_repeat('<span>DRAFT PREVIEW · DEAREST</span>', 40) . '</div><div id="dearest-tag">Draft preview · unlock to share</div>';
+  $wm .= design_editor_js();
   $html = preg_match('~</body>~i', $html) ? preg_replace('~</body>~i', $wm . '</body>', $html, 1) : $html . $wm;
+  echo $html; exit;
+}
+
+/* ---------- the page while Dearie is still writing it: a still picture (no scripts), refreshed every few seconds ---------- */
+if ($a === 'peek') {
+  $id = (string)($_GET['id'] ?? ''); $dir = design_path($id);
+  $html = (string)@file_get_contents("$dir/partial.html");
+  header('Content-Type: text/html; charset=utf-8'); header('X-Robots-Tag: noindex');
+  if (($b = stripos($html, '<body')) === false || strlen($html) - $b < 400) { http_response_code(204); exit; }
+  $html = preg_replace('~<script\b.*?(?:</script>|$)~is', '', $html);
+  $ph = design_photos($dir);
+  $html = preg_replace_callback('~dearest-photo:(\d+)~', function ($x) use ($ph) { $p = $ph[(int)$x[1] - 1] ?? null; return $p ? 'data:image/jpeg;base64,' . base64_encode((string)file_get_contents($p)) : 'data:image/gif;base64,R0lGODlhAQABAAAAACw='; }, $html);
   echo $html; exit;
 }
 
@@ -141,7 +194,7 @@ if ($a === 'status') {
     'edits_left' => max(0, DESIGN_MAX_EDITS - (int)($m['edits'] ?? 0)), 'tries' => dz_status(), 'photos' => count(design_photos(design_path($id))), 'refs' => count(design_refs(design_path($id)))]);
 }
 
-if ($a === 'tries') json_out(['ok' => true, 'tries' => dz_status()]);
+if ($a === 'tries') { if (!empty($_GET['visit'])) design_stats('visits'); json_out(['ok' => true, 'tries' => dz_status(), 'resting' => dz_over_budget() || (string)cfg('anthropic_key', '') === '']); }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail('Use POST', 405);
 $in = json_decode((string)file_get_contents('php://input'), true) ?: [];
@@ -164,6 +217,32 @@ if ($a === 'bought') {
   json_out(['ok' => true, 'tries' => dz_status()]);
 }
 $key = (string)cfg('anthropic_key', '');
+
+/* ---------- small funnel counters (numbers only) ---------- */
+if ($a === 'evt') { $e = (string)($in['e'] ?? ''); if (in_array($e, ['unlock', 'edit_text_open', 'quota_wait', 'quota_order', 'quota_buy'], true)) design_stats('f_' . $e); json_out(['ok' => true]); }
+
+/* ---------- words fixed by hand on the preview: a new version, free, no AI ---------- */
+if ($a === 'textedit') {
+  $id = (string)($in['id'] ?? ''); $m = design_meta($id); if (!$m) fail('This design has expired. Start a new one.', 404);
+  rate_limit('design_text', 60, 3600, 'That\'s a lot of saves! Please try again in a little while.');
+  $j = design_job($id); if (($j['status'] ?? '') === 'running' && time() - (int)($j['touched'] ?? 0) < 150) fail('Dearie is still working on your last change. Save your words in a moment.');
+  $base = max(1, min(count($m['versions']), (int)($in['v'] ?? count($m['versions']))));
+  $html = (string)@file_get_contents(design_path($id) . "/v$base.html"); if ($html === '') fail('Not ready yet');
+  $done = 0; $miss = 0;
+  foreach (array_slice(is_array($in['edits'] ?? null) ? $in['edits'] : [], 0, 40) as $e) {
+    $from = (string)($e['from'] ?? ''); $to = (string)($e['to'] ?? '');
+    $from = mb_substr(str_replace("\r", '', $from), 0, 800); $to = mb_substr(str_replace("\r", '', $to), 0, 800);
+    if (trim($from) === '' || $from === $to) continue;
+    if (design_is_wedding($to) && !design_is_wedding($from)) { $miss++; continue; }
+    $n = 0; $html = design_replace_text($html, $from, $to, $n);
+    if ($n) $done++; else $miss++;
+  }
+  if (!$done) json_out(['ok' => false, 'error' => $miss ? 'Those words are drawn by the page\'s animation, so they can\'t be changed by hand. Ask Dearie in the chat instead 💬' : 'No changes to save.', 'missed' => $miss]);
+  $m = design_meta($id); $v = count($m['versions']) + 1; file_put_contents(design_path($id) . "/v$v.html", $html);
+  $m['versions'][] = ['v' => $v, 'at' => time(), 'ask' => '', 'kind' => 'text', 'reply' => 'Saved your words ✏️', 'bytes' => strlen($html)];
+  design_save($m); design_stats('text_edits');
+  json_out(['ok' => true, 'v' => $v, 'changed' => $done, 'missed' => $miss, 'versions' => array_map(fn($x) => ['v' => $x['v'], 'reply' => $x['reply'] ?? '', 'ask' => $x['ask'] ?? ''], $m['versions'])]);
+}
 
 /* ---------- a photo: before a design (tok) or into an existing one (id) ---------- */
 if ($a === 'upload') {
@@ -198,11 +277,13 @@ if ($a === 'understand') {
   $botty = trim((string)($in['website'] ?? '')) !== '' || (int)($in['elapsed'] ?? 0) < 800;
   if (mb_strlen(trim($prompt)) < 4) fail('Tell Dearie a little about the page you want.');
   if (design_is_wedding($prompt)) json_out(['ok' => true, 'wedding' => true, 'message' => DESIGN_WEDDING_MSG]);
-  if ($key === '' || $botty) json_out(['ok' => true, 'ready' => true]);
+  if ($key === '' || $botty || dz_over_budget()) json_out(['ok' => true, 'ready' => true]);
   rate_limit('design_ask', 40, 6 * 3600, 'Let\'s take a little break! Please try again in a while.');
   $links = array_slice(array_values(array_filter(array_map(fn($x) => is_string($x) ? trim($x) : '', is_array($in['links'] ?? null) ? $in['links'] : []))), 0, 5);
   $extra = ($links ? "\nThey also shared these links as inspiration: " . implode(', ', $links) : '') . (($n = (int)($in['photos'] ?? 0)) > 0 ? "\nThey uploaded $n photo(s) to use in the page." : '') . (($r = (int)($in['refs'] ?? 0)) > 0 ? "\nThey added $r reference image(s) showing a style they like." : '');
-  json_out(['ok' => true] + design_understand($prompt . $extra));
+  $u = design_understand($prompt . $extra);
+  if (!empty($u['unsafe'])) { design_stats('unsafe'); json_out(['ok' => false, 'unsafe' => true, 'error' => $u['reason'] ?: 'Dearie can\'t make that page. Dearest pages are made to make someone smile 💗']); }
+  json_out(['ok' => true] + $u);
 }
 
 /* ---------- a new design ---------- */
@@ -213,6 +294,7 @@ if ($a === 'start') {
   if (design_is_wedding($prompt)) json_out(['ok' => false, 'wedding' => true, 'error' => DESIGN_WEDDING_MSG]);
   if ($key === '' || $botty) { design_stats('fallback'); json_out(['ok' => false, 'fallback' => true]); }
   if (design_stats('runs', 0) >= (int)cfg('design_daily_cap', 150)) { design_stats('capped'); json_out(['ok' => false, 'fallback' => true]); }
+  if (dz_over_budget()) { design_stats('budget_fallback'); json_out(['ok' => false, 'fallback' => true]); }
   rate_limit('design', 30, 3600, 'Too many designs at once. Please try again in a while.');
   dz_take();
   if (mt_rand(1, 20) === 1) design_cleanup();
@@ -231,7 +313,7 @@ if ($a === 'edit') {
   $msg = clean((string)($in['msg'] ?? ''), 600);
   if (mb_strlen(trim($msg)) < 3) fail('Tell us what to change.');
   if (design_is_wedding($msg)) fail(DESIGN_WEDDING_MSG);
-  if ($key === '') fail('Editing by chat is not available right now.', 503);
+  if ($key === '' || dz_over_budget()) json_out(['ok' => false, 'resting' => true, 'error' => 'Dearie is resting for now 😴 You can still fix any words yourself with ✏️ Fix words (free), or unlock the page and our team will make the rest of your changes.']);
   if (($m['edits'] ?? 0) >= DESIGN_MAX_EDITS) fail('That\'s all the changes for this draft. Unlock it and our team will make any final tweaks for you.');
   $j = design_job($id); if (($j['status'] ?? '') === 'running' && time() - (int)($j['touched'] ?? 0) < 150) fail('Still working on the last change…');
   if (design_stats('runs', 0) >= (int)cfg('design_daily_cap', 150) + 100) fail('We are very busy right now. Please try again in a little while.', 503);
@@ -250,14 +332,15 @@ function design_understand(string $prompt): array {
 You are Dearie, the friendly designer at Dearest, which makes personal interactive web pages (birthday surprises, invitations, proposals, anniversaries, apologies, thank-yous, wedding invites, anything personal). Today is $today. A customer has just told you what they want. Before designing, decide whether you know enough to make something great and accurate.
 
 Reply with ONLY a JSON object, no other text:
-{"ready": true|false, "summary": "...", "questions": [{"id": "...", "q": "...", "options": ["...", "..."], "multi": false, "placeholder": "..."}]}
+{"ready": true|false, "unsafe": false, "reason": "", "summary": "...", "questions": [{"id": "...", "q": "...", "options": ["...", "..."], "multi": false, "placeholder": "..."}]}
 
 - "summary": one short, warm sentence in their language that shows you understood (e.g. "A wedding invite, how lovely! 💍"). Max 90 characters.
 - Ask only about details that are missing AND matter for this kind of page, most important first, at most 4 questions. Typical essentials: for an invitation: whose event / names, date, time, venue or city, any RSVP contact; for a wedding invite also the events (e.g. Haldi, Mehendi, Sangeet, Wedding, Reception) and family names; for a page for a loved one: their name, your name or how to sign, the relationship, a few things they love or memories; for any page: the look or vibe if they gave no hint.
 - Don't ask about things they already told you. Don't ask for photos (they add those later). Never ask for payment or private data like addresses beyond a venue name or city.
 - Each question: short and friendly. Give 2 to 5 tap-able "options" when natural choices exist (styles, events, tones, yes/no); use "multi": true when several can apply (like wedding events). Give a "placeholder" example for typed answers. Leave "options" empty for things only they can type (names, dates).
 - If the request is already rich enough, or is just a quick casual page where guessing is fine, set "ready": true and "questions": [].
-- If the request is not a personal page at all, or is harmful, set "ready": true and "questions": [] (it is handled later).
+- If the request is not a personal page at all, set "ready": true and "questions": [] (it is handled later).
+- Set "unsafe": true, with a kind one-sentence "reason" in their language, only when the page is clearly meant to hurt or deceive: sexual content, hate, harassment or threats, mocking or humiliating a real person, a page for someone who doesn't want contact, romance toward someone who seems under 18, impersonating a real person or business, or a fake login, payment or official page. Friendly teasing and roasts between friends, apologies, goodbyes and gentle breakup notes are fine (unsafe false).
 TXT;
   $body = ['model' => (string)cfg('understand_model', 'claude-haiku-5-5'), 'max_tokens' => 900, 'system' => $sys,
     'thinking' => ['type' => 'disabled'], 'output_config' => ['effort' => 'low'],
@@ -267,6 +350,7 @@ TXT;
     CURLOPT_HTTPHEADER => ['content-type: application/json', 'x-api-key: ' . cfg('anthropic_key'), 'anthropic-version: 2023-06-01'], CURLOPT_POSTFIELDS => json_encode($body)]);
   $res = curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
   $j = is_string($res) ? json_decode($res, true) : null; $txt = '';
+  if (!empty($j['usage'])) dz_add_spend($body['model'], $j['usage']);
   foreach (($j['content'] ?? []) as $c) if (($c['type'] ?? '') === 'text') $txt .= $c['text'];
   if ($code !== 200) { @file_put_contents(designs_dir() . '/last_error.txt', date('c') . " understand HTTP $code " . substr((string)$res, 0, 300)); design_stats('ask_error'); return ['ready' => true]; }
   $a = strpos($txt, '{'); $b = strrpos($txt, '}'); $d = ($a !== false && $b > $a) ? json_decode(substr($txt, $a, $b - $a + 1), true) : null;
@@ -277,6 +361,7 @@ TXT;
     $qs[] = ['id' => 'q' . $i, 'q' => clean((string)$q['q'], 140), 'multi' => !empty($q['multi']), 'placeholder' => clean((string)($q['placeholder'] ?? ''), 80),
       'options' => array_slice(array_values(array_filter(array_map(fn($o) => is_string($o) ? clean($o, 40) : '', is_array($q['options'] ?? null) ? $q['options'] : []))), 0, 5)];
   }
+  if (!empty($d['unsafe'])) return ['unsafe' => true, 'reason' => clean((string)($d['reason'] ?? ''), 200)];
   design_stats('asked');
   return ['ready' => !$qs || !empty($d['ready']) && !$qs, 'summary' => clean((string)($d['summary'] ?? ''), 120), 'questions' => $qs];
 }
@@ -371,12 +456,12 @@ function design_run(string $id, string $kind, string $text, ?int $base): void {
     'thinking' => ['type' => (string)cfg('design_thinking', 'between_tools')], 'output_config' => ['effort' => (string)cfg('design_effort', 'medium')],
     'system' => [['type' => 'text', 'text' => design_system(), 'cache_control' => ['type' => 'ephemeral']]],
     'messages' => [['role' => 'user', 'content' => array_merge(array_map(fn($p) => ['type' => 'image', 'source' => ['type' => 'base64', 'media_type' => 'image/jpeg', 'data' => base64_encode((string)file_get_contents($p))]], array_merge($photos, $refs)), [['type' => 'text', 'text' => $user]])]]];
-  $out = ''; $buf = ''; $last = 0; $err = null; $stop = '';
+  $out = ''; $buf = ''; $last = 0; $err = null; $stop = ''; $usage = []; @unlink("$dir/partial.html");
   $ch = curl_init(rtrim((string)cfg('anthropic_base', 'https://api.anthropic.com'), '/') . '/v1/messages');
   curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_TIMEOUT => 280, CURLOPT_CONNECTTIMEOUT => 10,
     CURLOPT_HTTPHEADER => ['content-type: application/json', 'x-api-key: ' . cfg('anthropic_key'), 'anthropic-version: 2023-06-01'],
     CURLOPT_POSTFIELDS => json_encode($body),
-    CURLOPT_WRITEFUNCTION => function ($ch, $chunk) use (&$out, &$buf, &$last, &$err, &$stop, $id) {
+    CURLOPT_WRITEFUNCTION => function ($ch, $chunk) use (&$out, &$buf, &$last, &$err, &$stop, &$usage, $id, $dir, $kind) {
       $buf .= $chunk; $GLOBALS['dz_bytes'] = ($GLOBALS['dz_bytes'] ?? 0) + strlen($chunk);
       while (($p = strpos($buf, "\n")) !== false) {
         $line = trim(substr($buf, 0, $p)); $buf = substr($buf, $p + 1);
@@ -384,14 +469,18 @@ function design_run(string $id, string $kind, string $text, ?int $base): void {
         $ev = json_decode(trim(substr($line, 5)), true); if (!$ev) continue;
         $tk = ($ev['type'] ?? '?') . (isset($ev['delta']['type']) ? ':' . $ev['delta']['type'] : ''); $GLOBALS['dz_types'][$tk] = ($GLOBALS['dz_types'][$tk] ?? 0) + 1;
         if (($ev['type'] ?? '') === 'content_block_delta' && ($ev['delta']['type'] ?? '') === 'text_delta') $out .= $ev['delta']['text'];
-        elseif (($ev['type'] ?? '') === 'message_delta') $stop = (string)($ev['delta']['stop_reason'] ?? $stop);
+        elseif (($ev['type'] ?? '') === 'message_start') $usage = array_merge($usage, (array)($ev['message']['usage'] ?? []));
+        elseif (($ev['type'] ?? '') === 'message_delta') { $stop = (string)($ev['delta']['stop_reason'] ?? $stop); if (!empty($ev['usage'])) $usage = array_merge($usage, (array)$ev['usage']); }
         elseif (($ev['type'] ?? '') === 'error') $err = (string)($ev['error']['message'] ?? 'error');
       }
       if (time() - ($GLOBALS['dz_w'] ?? 0) >= 3) { $GLOBALS['dz_w'] = time(); $j = design_job($id); $j['stage'] = 'receiving ' . $GLOBALS['dz_bytes'] . 'B ' . json_encode($GLOBALS['dz_types'] ?? []); $j['touched'] = time(); design_job($id, $j); }
-      if (strlen($out) - $last > 1500) { $last = strlen($out); $j = design_job($id); $j['chars'] = $last; $j['touched'] = time(); design_job($id, $j); }
+      if (strlen($out) - $last > 1500) { $last = strlen($out); $j = design_job($id); $j['chars'] = $last; $j['touched'] = time(); design_job($id, $j);
+        if ($kind === 'new' && ($s0 = stripos($out, '<!DOCTYPE')) !== false) @file_put_contents("$dir/partial.html.tmp", substr($out, $s0)) && @rename("$dir/partial.html.tmp", "$dir/partial.html"); }
       return strlen($chunk);
     }]);
   curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); $cerr = curl_error($ch); curl_close($ch);
+  @unlink("$dir/partial.html");
+  if ($usage) dz_add_spend($body['model'], $usage);
   $j = design_job($id);
   $finish = function (array $set) use ($id, $j) { design_job($id, array_merge($j, $set, ['touched' => time()])); };
   if ($code !== 200 || $err) { design_stats('error'); @file_put_contents(designs_dir() . '/last_error.txt', date('c') . " HTTP $code $cerr $err " . substr($out, 0, 200)); $finish(['status' => 'error', 'error' => 'Our designer had a hiccup. Please try again.']); return; }
@@ -422,4 +511,49 @@ function design_cleanup(): void {
     $m = json_decode((string)file_get_contents($f), true) ?: [];
     if (empty($m['ordered']) && time() - (int)($m['created'] ?? 0) > DESIGN_TTL) { $d = dirname($f); array_map('unlink', glob("$d/*") ?: []); @rmdir($d); }
   }
+}
+
+/* Change one piece of text the customer edited on the preview. Matches the whole text of an element (so a name
+   inside a longer sentence is only changed where they edited it), tolerant of HTML entities, spacing and <br>. */
+function design_replace_text(string $html, string $from, string $to, int &$n): string {
+  $part = function (string $t): string {
+    $t = trim(preg_replace('/[ \t\x{00A0}]+/u', ' ', $t)); $o = '';
+    foreach (preg_split('//u', $t, -1, PREG_SPLIT_NO_EMPTY) as $c) {
+      if ($c === ' ') { $o .= '(?:\s|&nbsp;|&#160;|&#xa0;)+'; continue; }
+      $alts = [preg_quote($c, '~')];
+      $cp = mb_ord($c); $alts[] = '&#0*' . $cp . ';'; $alts[] = '&#x0*' . dechex($cp) . ';';
+      $named = ['&' => 'amp', '<' => 'lt', '>' => 'gt', '"' => 'quot', "'" => 'apos', '’' => 'rsquo', '‘' => 'lsquo', '“' => 'ldquo', '”' => 'rdquo', '—' => 'mdash', '–' => 'ndash', '…' => 'hellip', '♥' => 'hearts', '·' => 'middot', '₹' => '#8377'];
+      if (isset($named[$c])) $alts[] = '&' . $named[$c] . ';';
+      $o .= '(?:' . implode('|', $alts) . ')';
+    }
+    return $o;
+  };
+  $lines = array_values(array_filter(array_map('trim', explode("\n", $from)), fn($x) => $x !== ''));
+  if (!$lines) return $html;
+  $pat = implode('\s*<br\s*/?>\s*', array_map($part, $lines));
+  $newHtml = implode('<br>', array_map(fn($l) => htmlspecialchars(trim($l), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), explode("\n", trim($to))));
+  /* only between tags (the element's whole text), never inside <style> */
+  $chunks = preg_split('~(<style\b.*?</style>)~is', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
+  foreach ($chunks as $i => $c) {
+    if ($i % 2) continue;
+    $c = preg_replace_callback('~(>)(\s*)' . $pat . '(\s*)(<)~u', function ($x) use ($newHtml) { return $x[1] . $x[2] . $newHtml . $x[3] . $x[4]; }, $c, -1, $k);
+    if ($k) { $chunks[$i] = $c; $n += $k; }
+  }
+  return implode('', $chunks);
+}
+
+/* Added to the preview: lets the customer tap text and type, when the studio turns it on. Talks only to the studio window. */
+function design_editor_js(): string {
+  return <<<'JS'
+<style>.dz-ed{outline:2px dashed rgba(232,90,127,.85)!important;outline-offset:3px;cursor:text!important;-webkit-user-select:text!important;user-select:text!important;pointer-events:auto!important}.dz-ed:focus{outline:2.5px solid #e85a7f!important;background:rgba(255,255,255,.12)}</style>
+<script>(function(){var on=false,SEL='h1,h2,h3,h4,h5,h6,p,li,span,a,button,b,strong,em,i,small,td,th,label,figcaption,blockquote,div,time,mark,u,q,cite';
+function txt(el){var o='';el.childNodes.forEach(function(c){o+=c.nodeType===3?c.nodeValue:(c.nodeName==='BR'?'\n':'')});return o.replace(/[ 	 ]+/g,' ').replace(/ *\n */g,'\n').trim()}
+function leaf(el){if(el.closest('#dearest-wm,#dearest-tag,script,style,svg,canvas,noscript'))return false;for(var i=0;i<el.children.length;i++)if(el.children[i].nodeName!=='BR')return false;return txt(el).length>0}
+function set(v){on=v;document.querySelectorAll(SEL).forEach(function(el){if(!leaf(el))return;if(on){if(el.dataset.dzo==null)el.dataset.dzo=txt(el);el.setAttribute('contenteditable','plaintext-only');if(el.contentEditable!=='plaintext-only')el.setAttribute('contenteditable','true');el.setAttribute('spellcheck','false');el.classList.add('dz-ed')}else{el.removeAttribute('contenteditable');el.classList.remove('dz-ed')}})}
+addEventListener('message',function(e){if(e.source!==parent)return;var d=e.data||{};if(d.dz==='edit')set(!!d.on)});
+['pointerdown','mousedown','touchstart','click'].forEach(function(t){document.addEventListener(t,function(e){if(!on)return;var x=e.target.closest&&e.target.closest('.dz-ed');if(!x)return;e.stopPropagation();if(t==='click'){e.preventDefault();x.focus()}},true)});
+document.addEventListener('keydown',function(e){if(on&&e.key==='Enter'&&!e.shiftKey&&e.target.classList&&e.target.classList.contains('dz-ed')){e.preventDefault();e.target.blur()}if(on&&e.target.classList&&e.target.classList.contains('dz-ed'))e.stopPropagation()},true);
+document.addEventListener('focusout',function(e){var t=e.target;if(!t.dataset||t.dataset.dzo==null)return;var v=txt(t);if(v!==(t.dataset.dzl==null?t.dataset.dzo:t.dataset.dzl)){t.dataset.dzl=v;parent.postMessage({dz:'text',from:t.dataset.dzo,to:v},'*')}},true);
+})();</script>
+JS;
 }

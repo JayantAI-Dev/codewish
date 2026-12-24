@@ -131,8 +131,21 @@ button,input,textarea{font:inherit;color:inherit}
 .pvw{position:sticky;top:12px;order:2}
 .frame{width:390px;height:min(800px,calc(100svh - 150px));min-height:560px;margin:0 auto;border-radius:46px;background:#1a0b11;padding:11px;box-shadow:0 40px 80px -36px rgba(90,15,40,.7),inset 0 0 0 2px #3a1d28;position:relative}
 .frame iframe{width:100%;height:100%;border:0;border-radius:36px;background:#fff;display:block}
-.frame .busy{position:absolute;inset:11px;border-radius:36px;background:rgba(255,247,242,.86);display:grid;place-items:center;color:var(--ink);text-align:center;font-weight:700;padding:20px}
-.frame .busy .dz{width:90px;height:86px;margin-bottom:10px}
+.frame .busy{position:absolute;left:11px;right:11px;bottom:64px;display:flex;justify-content:center;pointer-events:none;z-index:3}
+.frame .busy>div{display:flex;align-items:center;gap:10px;background:rgba(255,247,242,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(241,211,219,.9);border-radius:999px;padding:6px 16px 6px 8px;font-weight:700;font-size:14px;color:var(--ink);box-shadow:0 10px 24px -12px rgba(90,15,40,.55);max-width:100%}
+.frame .busy .dz{width:40px;height:38px;flex:none}.frame .busy br{display:none}
+.frame.editing{box-shadow:0 0 0 4px #e85a7f,0 40px 80px -36px rgba(90,15,40,.7)}
+.edhint{position:sticky;top:6px;z-index:6;display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fff5f8;border:1.5px solid #f3c6d4;border-radius:16px;padding:8px 8px 8px 12px;margin:0 auto 10px;max-width:390px;font-size:13px;line-height:1.35;color:var(--wine);box-shadow:0 10px 24px -16px rgba(90,15,40,.5)}
+.edhint button{flex:none;border:0;background:var(--rose);color:#fff;border-radius:999px;padding:10px 14px;font-weight:800;font-size:14px;cursor:pointer}
+.edhint b{color:var(--ink)}
+.pvtools button.ed{background:var(--rose);color:#fff;border-color:var(--rose)}
+.live{position:absolute;right:-4px;top:0;width:132px;height:250px;border-radius:20px;background:#1a0b11;padding:5px;box-shadow:0 18px 30px -14px rgba(90,15,40,.6);transform:rotate(5deg);overflow:hidden;animation:qin .5s both}
+.live iframe{position:absolute;left:5px;top:5px;width:390px;height:760px;border:0;border-radius:44px;background:#fff;transform:scale(.3154);transform-origin:0 0;pointer-events:none}
+.live iframe.off{visibility:hidden}
+.easel.big{width:230px;height:250px}.easel.big .canvasCard{display:none}
+.pick{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 6px 8px;padding:10px 12px;background:#fff7f9;border:1.5px dashed #eaa3b8;border-radius:16px;font-size:14px;font-weight:700;color:var(--wine)}
+.pick button{border:1.5px solid var(--line);background:#fff;color:var(--wine);border-radius:999px;padding:7px 12px;font-weight:700;font-size:13.5px;cursor:pointer}
+.pick button.main{background:var(--rose);border-color:var(--rose);color:#fff}
 .pvtools{display:flex;justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap}
 .pvtools button{background:#fff;color:var(--wine);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13.5px;cursor:pointer}
 .vers{display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap}
@@ -181,7 +194,7 @@ button,input,textarea{font:inherit;color:inherit}
   .ds{grid-template-columns:1fr;gap:12px;padding:0 14px 110px}
   .pvw{position:relative;top:0;order:0}
   .frame{width:100%;height:min(70svh,680px);min-height:0;border-radius:34px;padding:8px}
-  .frame iframe,.frame .busy{border-radius:27px}.frame .busy{inset:8px}
+  .frame iframe{border-radius:27px}.frame .busy{left:8px;right:8px;bottom:56px}
   .chat{min-height:0}.chead h1{font-size:22px}
   .ask{bottom:90px}
   .meet .dz{width:84px;height:81px}.meet .bubble{font-size:15px;padding:12px 14px}
@@ -221,8 +234,8 @@ button,input,textarea{font:inherit;color:inherit}
       <div class="lks" id="lks" hidden></div>
       <div class="linkrow" id="linkRow" hidden><input id="linkIn" type="url" inputmode="url" placeholder="Paste a link: Pinterest, Instagram, a site you love…"><button type="button" id="linkAdd">Add</button></div>
       <div class="thumbs" id="refThumbs" hidden></div>
-      <div class="tools"><label class="tool">📷 Photos for the page<input type="file" id="phIn" accept="image/*" multiple hidden></label><label class="tool">🖼️ Style reference<input type="file" id="refIn" accept="image/*" multiple hidden></label><button class="tool" type="button" id="linkBtn">🔗 Link</button></div>
-      <p class="kinds">📷 <b>Photos</b> go into your page &nbsp;·&nbsp; 🖼️ <b>References</b> just show Dearie a style you like &nbsp;·&nbsp; Write in any language: हिंदी · తెలుగు · தமிழ் · বাংলা…</p>
+      <div class="pick" id="pick" hidden><span id="pickTxt">How should Dearie use these?</span><button type="button" class="main" id="pickPage">📷 Put them in the page</button><button type="button" id="pickRef">🖼️ Just a style idea</button></div>
+      <div class="tools"><label class="tool">📷 Add photos<input type="file" id="addIn" accept="image/*" multiple hidden></label><button class="tool" type="button" id="linkBtn">🔗 Add a link</button><span class="lang">हिंदी · తెలుగు · தமிழ் · বাংলা · any language</span></div>
       <div class="row"><span class="cnt" id="cnt">0 / 1500</span><button class="go" id="goBtn" type="button">💗 Ask Dearie to design it</button></div>
     </div>
     <p class="err" id="err" role="alert"></p>
@@ -249,7 +262,7 @@ button,input,textarea{font:inherit;color:inherit}
     <ellipse class="dz-blush" cx="38" cy="68" rx="5.5" ry="3.2"/><ellipse class="dz-blush" cx="82" cy="68" rx="5.5" ry="3.2"/>
     <path class="dz-mouth dz-smile" d="M53 68 Q60 76 67 68"/><ellipse class="dz-mouth dz-o" cx="60" cy="71" rx="3.6" ry="4.4"/></g>
     <g class="dz-zz"><text x="92" y="30">z</text><text x="100" y="18">z</text><text x="108" y="6">Z</text></g></svg></span><div class="canvasCard"><i style="top:12px;height:10px;width:55%"></i><i style="top:30px;height:34px"></i><i style="top:72px;height:8px"></i><i style="top:86px;height:8px;width:65%"></i><i style="top:102px;height:14px;width:45%;left:24px"></i></div>
-      <span class="spark" style="left:150px;top:-4px">✨</span><span class="spark" style="left:120px;top:20px;animation-delay:.6s">🎨</span><span class="spark" style="left:186px;top:40px;animation-delay:1.2s">💗</span></div>
+      <div class="live" id="live" hidden><iframe sandbox="" title="Your page so far" tabindex="-1"></iframe><iframe sandbox="" class="off" title="" tabindex="-1"></iframe></div><span class="spark" style="left:150px;top:-4px">✨</span><span class="spark" style="left:120px;top:20px;animation-delay:.6s">🎨</span><span class="spark" style="left:186px;top:40px;animation-delay:1.2s">💗</span></div>
     <div class="bubble" id="stWhat">Ooh, I love this idea! Let me read your story… 📖</div>
     <div class="bar"><i id="stBar"></i></div>
     <ul class="steps" id="steps"></ul>
@@ -259,6 +272,7 @@ button,input,textarea{font:inherit;color:inherit}
 
 <main class="ds" id="stDesign" hidden>
   <div class="pvw" id="pvw">
+    <div class="edhint" id="edHint" hidden><span>✏️ <b>Tap any words</b> and type. Words hidden behind the opening screen? Save, tap to open, then fix again.</span><button type="button" id="edSave">✓ Save</button></div>
     <div class="frame"><iframe id="pv" title="Your page" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" allow="autoplay"></iframe><div class="busy" id="busy" hidden><div><span class="dz" data-mood="paint"><svg viewBox="0 0 120 116" aria-hidden="true" class="dz-svg">
     <g class="dz-body"><path class="dz-arm dz-al" d="M21 66 C9 62 5 50 11 45" /><path class="dz-arm dz-ar" d="M99 64 C111 58 113 42 105 37" />
     <path class="dz-heart" d="M60 40 C43 8 1 24 17 64 C27 88 50 100 60 110 C70 100 93 88 103 64 C119 24 77 8 60 40Z"/>
@@ -270,7 +284,7 @@ button,input,textarea{font:inherit;color:inherit}
     <ellipse class="dz-blush" cx="38" cy="68" rx="5.5" ry="3.2"/><ellipse class="dz-blush" cx="82" cy="68" rx="5.5" ry="3.2"/>
     <path class="dz-mouth dz-smile" d="M53 68 Q60 76 67 68"/><ellipse class="dz-mouth dz-o" cx="60" cy="71" rx="3.6" ry="4.4"/></g>
     <g class="dz-zz"><text x="92" y="30">z</text><text x="100" y="18">z</text><text x="108" y="6">Z</text></g></svg></span><br><span id="busyTxt">Dearie is on it…</span></div></div></div>
-    <div class="pvtools"><button type="button" id="replay">↺ Replay</button><button type="button" id="fullBtn">⤢ Full screen</button></div>
+    <div class="pvtools"><button type="button" id="edBtn">✏️ Fix words · free</button><button type="button" id="replay">↺ Replay</button><button type="button" id="fullBtn">⤢ Full screen</button></div>
     <div class="vers" id="vers"></div>
   </div>
   <div class="chat">
@@ -287,7 +301,7 @@ button,input,textarea{font:inherit;color:inherit}
     <g class="dz-zz"><text x="92" y="30">z</text><text x="100" y="18">z</text><text x="108" y="6">Z</text></g></svg></span><div><h1 id="dTitle">Here's your page! ✨</h1><small>Dearie · Dearest's designer. Tap through it, then tell me what to change.</small></div></div>
     <div class="notice" id="notice" hidden></div>
     <div class="journey"><b class="t">How it works from here</b><ol>
-      <li class="now"><i>1</i><span>Design it with Dearie and ask for any changes. <span style="font-weight:500">Free.</span></span></li>
+      <li class="now"><i>1</i><span>Ask Dearie for changes in the chat, or fix names, dates and words yourself with <b>✏️ Fix words</b> (always free).</span></li>
       <li><i>2</i><span><b>Unlock &amp; pay</b> when you love it.</span></li>
       <li><i>3</i><span><b>Add your final photos &amp; a song</b> on the order form, or send them later on WhatsApp. Photos you gave Dearie are already included.</span></li>
       <li><i>4</i><span>Our team polishes it and you get <b>your page link by email</b> (and WhatsApp), usually within 4 hours.</span></li></ol>
@@ -316,7 +330,8 @@ button,input,textarea{font:inherit;color:inherit}
     <g class="dz-zz"><text x="92" y="30">z</text><text x="100" y="18">z</text><text x="108" y="6">Z</text></g></svg></span><div><h3 id="qT">You've used your free tries for now 💗</h3><p>Every new design or change is one try. You get 3 free every 12 hours.</p></div></div>
   <button class="qopt main" id="qBuy" type="button"><em>✨</em><span><b>Get 3 more tries</b><small>Keep designing right now</small></span><span class="pr">₹29</span></button>
   <div class="qopt wait"><em>⏳</em><span><b>Wait for free tries</b><small id="qWait">Free again in a few hours</small></span></div>
-  <button class="qopt" id="qOrder" type="button"><em>💌</em><span><b>Unlock &amp; order this design</b><small>Get your link by email, then ask our team for any changes</small></span></button>
+  <button class="qopt" id="qOrder" type="button"><em>💌</em><span><b>Unlock &amp; order this design</b><small id="qOrdTxt">Get your link by email, then ask our team for any changes</small></span></button>
+  <p style="text-align:center;font-size:13.5px;color:var(--muted);margin:2px 0 4px">✏️ Fixing names, dates and words yourself is always free.</p>
   <button class="qclose" id="qClose" type="button">Close</button>
 </div></div>
 
@@ -338,15 +353,19 @@ var TRIES=null,PENDING=null,qT=0;
 function fmtLeft(ts){var s=Math.max(0,ts-Date.now()/1000),h=Math.floor(s/3600),m=Math.ceil((s%3600)/60);if(m===60){h++;m=0}return h?h+'h '+m+'m':m+' min'}
 function triesText(){if(!TRIES)return '';var t=TRIES,f=t.free_left,c=t.credits;if(f+c>0)return (f?f+' free tr'+(f===1?'y':'ies'):'')+(f&&c?' + ':'')+(c?c+' extra tr'+(c===1?'y':'ies'):'')+' left';return 'No tries left · free again in '+fmtLeft(t.next_free_at)}
 function setTries(t){if(t)TRIES=t;var el=$('triesTxt');if(el)el.textContent=TRIES?'💗 '+triesText()+' (3 free every 12 hours)':'';if(!$('stDesign').hidden)paintChat()}
-fetch(API+'?a=tries',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok)setTries(j.tries)}).catch(function(){});
+var RESTING=false;
+fetch(API+'?a=tries&visit=1',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok){setTries(j.tries);RESTING=!!j.resting}}).catch(function(){});
+function evt(e){try{fetch(API+'?a=evt',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({e:e}),keepalive:true})}catch(x){}}
 function outOfTries(t,retry){setTries(t);PENDING=retry;studio(false);busy(false);$('qBuy').hidden=!(t&&t.can_buy);$('qOrder').hidden=!S.v;
   var tick=function(){$('qWait').textContent=t&&t.next_free_at?'Free again in '+fmtLeft(t.next_free_at)+' · no payment needed':'Free again soon'};tick();clearInterval(qT);qT=setInterval(tick,30000);
+  $('qOrdTxt').textContent=(t&&t.order_credit)||0?'Your ₹'+t.order_credit+' for tries comes off the price. Get your link by email, then ask our team for changes':'Get your link by email, then ask our team for any changes';
+  $('qBuy').querySelector('small').textContent='Keep designing now · the ₹29 comes off your page price if you order';
   $('qov').hidden=false;mood('dzQ','think',1800)}
 function closeQ(){$('qov').hidden=true;clearInterval(qT)}
 $('qClose').onclick=closeQ;$('qov').addEventListener('click',function(e){if(e.target===this)closeQ()});
-$('qOrder').onclick=function(){closeQ();$('unlock').click()};
+$('qOrder').onclick=function(){evt('quota_order');closeQ();$('unlock').click()};
 function loadRzp(){return new Promise(function(ok,no){if(window.Razorpay)return ok();var sc=document.createElement('script');sc.src='https://checkout.razorpay.com/v1/checkout.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
-$('qBuy').onclick=function(){var b=this;b.disabled=true;api('buy',{}).then(function(j){if(!j||!j.ok){b.disabled=false;toast((j&&j.error)||'Payment could not start');return}
+$('qBuy').onclick=function(){var b=this;b.disabled=true;evt('quota_buy');api('buy',{}).then(function(j){if(!j||!j.ok){b.disabled=false;toast((j&&j.error)||'Payment could not start');return}
   return loadRzp().then(function(){var rz=new Razorpay({key:j.key,order_id:j.rzp_order_id,amount:j.amount,currency:'INR',name:'Dearest',description:'Dearie Studio · 3 more tries',theme:{color:'#c8365f'},
     handler:function(res){api('bought',res).then(function(v){b.disabled=false;if(!v||!v.ok){toast((v&&v.error)||'Could not confirm the payment');return}closeQ();setTries(v.tries);confetti();toast('✨ 3 more tries added!');var go=PENDING;PENDING=null;if(go)go()})},
     modal:{ondismiss:function(){b.disabled=false}}});rz.open()})}).catch(function(){b.disabled=false;toast('Payment could not start. Please try again.')})};
@@ -375,22 +394,29 @@ function rnd(){var a=new Uint8Array(8);crypto.getRandomValues(a);return [].map.c
 /* shrink a photo in the browser before sending (fast on phones, also turns iPhone HEIC into JPEG) */
 function shrink(file){return new Promise(function(ok,no){var url=URL.createObjectURL(file),img=new Image();img.onload=function(){var k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(function(b){URL.revokeObjectURL(url);b?ok(b):no()},'image/jpeg',.85)};img.onerror=function(){URL.revokeObjectURL(url);ok(file)};img.src=url})}
 function upload(file,extra){return shrink(file).then(function(b){var fd=new FormData();fd.append('photo',b,'photo.jpg');Object.keys(extra).forEach(function(k){fd.append(k,extra[k])});return fetch(API+'?a=upload',{method:'POST',body:fd}).then(function(r){return r.json()})})}
-$('phIn').onchange=function(){var fs=[].slice.call(this.files||[]).slice(0,6-NPH);this.value='';if(!fs.length){toast('Up to 6 photos here, send more after ordering');return}
+var PICK=[];
+$('addIn').onchange=function(){PICK=[].slice.call(this.files||[]);this.value='';if(!PICK.length)return;
+  var one=PICK.length===1;$('pickPage').textContent='📷 Put '+(one?'it':'them')+' in the page';
+  $('pickTxt').textContent=PICK.length+' photo'+(PICK.length>1?'s':'')+' · how should Dearie use '+(PICK.length>1?'them':'it')+'?';$('pick').hidden=false;mood('dzHello','wow',900);
+  $('helloTxt').innerHTML=one?'Ooh, a photo! 😍 Should I <b>put it in the page</b>, or is it just <b>a style you like</b>?':'Ooh, photos! 😍 Should I <b>put them in the page</b>, or are they just <b>a style you like</b>?'};
+$('pickPage').onclick=function(){$('pick').hidden=true;addPhotos(PICK);PICK=[]};
+$('pickRef').onclick=function(){$('pick').hidden=true;addRefs(PICK);PICK=[]};
+function addPhotos(all){var fs=all.slice(0,6-NPH);if(!fs.length){toast('Up to 6 photos here, send more after ordering');return}
   $('thumbs').hidden=false;var chain=Promise.resolve();fs.forEach(function(f){var u=URL.createObjectURL(f),el=document.createElement('span');el.className='up';el.textContent='…';$('thumbs').insertBefore(el,$('thumbs').querySelector('button'));UPLOADING++;
     chain=chain.then(function(){return upload(f,{tok:TOK}).then(function(j){UPLOADING--;if(!j||!j.ok){el.remove();toast((j&&j.error)||'That photo could not be added');return}NPH=j.n;var im=new Image();im.src=u;im.alt='';el.replaceWith(im);paintThumbs()}).catch(function(){UPLOADING--;el.remove();toast('Upload failed, try again')})})});
-  paintThumbs();mood('dzHello','wow',900);$('helloTxt').innerHTML='Ooh, photos! 😍 I\'ll put them right into the design.'};
+  paintThumbs();mood('dzHello','happy');$('helloTxt').innerHTML='Lovely! 😍 I\'ll put '+(fs.length>1?'them':'it')+' right into the design.'}
 function paintThumbs(){var t=$('thumbs');if(!t.querySelector('button')){var b=document.createElement('button');b.type='button';b.textContent='✕ Remove photos';b.onclick=function(){api('unphoto',{tok:TOK});NPH=0;t.innerHTML='';t.hidden=true};t.appendChild(b)}}
 var NREF=0;
-$('refIn').onchange=function(){var fs=[].slice.call(this.files||[]).slice(0,3-NREF);this.value='';if(!fs.length){toast('Up to 3 reference images');return}
+function addRefs(all){var fs=all.slice(0,3-NREF);if(!fs.length){toast('Up to 3 style images');return}
   var t=$('refThumbs');t.hidden=false;var chain=Promise.resolve();fs.forEach(function(f){var u=URL.createObjectURL(f),el=document.createElement('span');el.className='up';el.textContent='…';t.appendChild(el);UPLOADING++;
     chain=chain.then(function(){return upload(f,{tok:TOK,kind:'ref'}).then(function(j){UPLOADING--;if(!j||!j.ok){el.remove();toast((j&&j.error)||'That image could not be added');return}NREF=j.n;var im=new Image();im.src=u;im.alt='';el.replaceWith(im);if(!t.querySelector('.reftag')){var g=document.createElement('span');g.className='reftag';g.textContent='STYLE REFERENCE';t.insertBefore(g,t.firstChild);var b=document.createElement('button');b.type='button';b.textContent='✕ Remove';b.onclick=function(){api('unphoto',{tok:TOK,kind:'ref'});NREF=0;t.innerHTML='';t.hidden=true};t.appendChild(b)}}).catch(function(){UPLOADING--;el.remove()})})});
-  mood('dzHello','wow',900);$('helloTxt').innerHTML='Got it! I\'ll use that as a style idea 🖼️ (I won\'t copy it).'};
+  mood('dzHello','happy');$('helloTxt').innerHTML='Got it! I\'ll use that as a style idea 🖼️ (I won\'t copy it, and it won\'t appear in the page).'}
 $('linkBtn').onclick=function(){$('linkRow').hidden=false;$('linkIn').focus()};
 function addLink(){var v=$('linkIn').value.trim();if(!v)return;if(!/^https?:\/\//i.test(v))v='https://'+v;if(LINKS.length>=5){toast('Up to 5 links');return}LINKS.push(v.slice(0,300));$('linkIn').value='';paintLinks()}
 $('linkAdd').onclick=addLink;$('linkIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addLink()}});
 function paintLinks(){$('lks').hidden=!LINKS.length;$('lks').innerHTML=LINKS.map(function(l,i){return '<span>🔗 '+esc(l.replace(/^https?:\/\/(www\.)?/,''))+'<b data-i="'+i+'">✕</b></span>'}).join('')}
 $('lks').onclick=function(e){var b=e.target.closest('b');if(!b)return;LINKS.splice(+b.dataset.i,1);paintLinks()};
-function start(){var p=$('prompt').value.trim();$('err').textContent='';
+function start(){var p=$('prompt').value.trim();$('err').textContent='';if(!$('pick').hidden){toast('Tell Dearie how to use your photos first 📷');return}
   if(p.length<4){$('err').textContent='Tell Dearie a little about the page you want 💗';mood('dzHello','think',1500);return}
   if(UPLOADING){toast('One sec, your photos are still uploading…');return}
   if(isWedding(p)){weddingSoon();return}
@@ -422,14 +448,19 @@ function design(p){$('err').textContent='';
 
 /* ---------- 2 · Dearie designing ---------- */
 var tipI=0,tipT=0,stepAt=0,curStep=-1;
-function studio(on){$('stStudio').hidden=!on;document.body.style.overflow=on?'hidden':'';if(!on){clearInterval(tipT);return}
+var peekAt=0,peekBusy=false,peekN=0;
+function peek(){if(peekBusy||!S.id)return;peekBusy=true;fetch(API+'?a=peek&id='+S.id+'&t='+Date.now(),{cache:'no-store'}).then(function(r){return r.status===200?r.text():''}).then(function(h){peekBusy=false;if(!h||$('stStudio').hidden)return;
+  var fr=$('live').querySelectorAll('iframe'),show=fr[peekN%2],hide=fr[(peekN+1)%2];peekN++;
+  show.onload=function(){show.classList.remove('off');hide.classList.add('off');if($('live').hidden){$('live').hidden=false;document.querySelector('.easel').classList.add('big');$('stWhat').textContent='Look, it\'s taking shape! 👀';mood('dzPaint','wow',1200)}};
+  show.srcdoc=h}).catch(function(){peekBusy=false})}
+function studio(on){$('stStudio').hidden=!on;document.body.style.overflow=on?'hidden':'';$('live').hidden=true;document.querySelector('.easel').classList.remove('big');$('live').querySelectorAll('iframe').forEach(function(f){f.removeAttribute('srcdoc');f.classList.add('off')});if(!on){clearInterval(tipT);return}
   $('steps').innerHTML=STEPS.map(function(s){return '<li><b></b>'+s[0]+'</li>'}).join('');stepAt=Date.now();curStep=-1;setPct(3);mood('dzPaint','paint');
   clearInterval(tipT);tipT=setInterval(function(){tipI=(tipI+1)%TIPS.length;$('stTip').textContent=TIPS[tipI]},4500);
   clearInterval(poll);poll=setInterval(function(){status().then(onStatus).catch(function(){})},1500)}
 function setPct(p){$('stBar').style.width=p+'%';var cur=0;STEPS.forEach(function(s,i){if(p>=s[1])cur=i});[].forEach.call($('steps').children,function(li,i){li.className=i<cur?'ok':i===cur?'on':'';li.querySelector('b').textContent=i<cur?'✓':''});if(cur!==curStep){curStep=cur;$('stWhat').textContent=STEPS[cur][2];if(cur===1)mood('dzPaint','wow');else mood('dzPaint','paint')}}
 function onStatus(j){if(!j||!j.ok){clearInterval(poll);studio(false);busy(false);if(j&&j.error){toast(j.error);try{localStorage.removeItem(KEY)}catch(e){}showPrompt()}return}
   var job=j.job;if(j.tries)TRIES=j.tries;S.photos=j.photos||0;S.versions=j.versions;S.category=j.category;S.notice=j.notice;S.left=j.edits_left;
-  if(job.status==='running'){if(job.kind==='new'){var byChars=Math.min(94,8+job.chars/300),byTime=Math.min(60,(Date.now()-stepAt)/1000*1.1);setPct(Math.max(byChars,byTime))}return}
+  if(job.status==='running'){if(job.kind==='new'){var byChars=Math.min(94,8+job.chars/300),byTime=Math.min(60,(Date.now()-stepAt)/1000*1.1);setPct(Math.max(byChars,byTime));if(job.chars>3000&&Date.now()-peekAt>3500){peekAt=Date.now();peek()}}return}
   clearInterval(poll);
   if(job.status==='done'){var wasNew=!S.v;S.v=j.versions.length;var last=j.versions[S.v-1]||{};
     if(wasNew){setPct(100);$('stWhat').textContent='Ta-da! It\'s ready 🎉';mood('dzPaint','cheer');setTimeout(function(){studio(false);S.chat.push({r:'a',t:last.reply||'Here\'s your page! Tap the screen to open it ✨'});save();openDesign();confetti();mood('dzHead','cheer',2400)},900)}
@@ -464,9 +495,27 @@ function sendMsg(){var t=$('msg').value.trim();if(!t||$('send').disabled)return;
   if(isWedding(t)){S.chat.push({r:'u',t:t});S.chat.push({r:'a',t:WED_MSG});$('msg').value='';paintChat();save();mood('dzHead','think',2500);return}
   S.chat.push({r:'u',t:t});$('msg').value='';$('msg').style.height='auto';paintChat();busy(true);save();
   if(innerWidth<=960)$('pvw').scrollIntoView({behavior:'smooth'});
-  api('edit',{id:S.id,v:S.v,msg:t}).then(function(j){if(j&&j.quota){busy(false);outOfTries(j.tries,function(){busy(true);api('edit',{id:S.id,v:S.v,msg:t}).then(function(k){if(!k||!k.ok){busy(false);S.chat.push({r:'a',t:(k&&k.error)||'Something went wrong.'});paintChat();return}clearInterval(poll);poll=setInterval(function(){status().then(onStatus).catch(function(){})},1500)})});return}
+  api('edit',{id:S.id,v:S.v,msg:t}).then(function(j){if(j&&j.resting){busy(false);S.chat.push({r:'a',t:j.error});paintChat();save();mood('dzHead','think',2500);return}
+    if(j&&j.quota){busy(false);outOfTries(j.tries,function(){busy(true);api('edit',{id:S.id,v:S.v,msg:t}).then(function(k){if(!k||!k.ok){busy(false);S.chat.push({r:'a',t:(k&&k.error)||'Something went wrong.'});paintChat();return}clearInterval(poll);poll=setInterval(function(){status().then(onStatus).catch(function(){})},1500)})});return}
     if(!j||!j.ok){busy(false);S.chat.push({r:'a',t:(j&&j.error)||'Oops, something went wrong. Please try again.'});paintChat();save();return}
     clearInterval(poll);poll=setInterval(function(){status().then(onStatus).catch(function(){})},1500)}).catch(function(){busy(false);toast('No connection. Please try again.')})}
+/* ---------- ✏️ fix words by hand: free, no AI, no try ---------- */
+var ED=false,EDITS={};
+function edMode(on){ED=on;$('edBtn').textContent=on?'✓ Save my words':'✏️ Fix words · free';$('edBtn').classList.toggle('ed',on);$('edHint').hidden=!on;document.querySelector('.frame').classList.toggle('editing',on);
+  try{$('pv').contentWindow.postMessage({dz:'edit',on:on},'*')}catch(e){}}
+addEventListener('message',function(e){if(e.source!==$('pv').contentWindow)return;var d=e.data||{};if(d.dz==='text'&&typeof d.from==='string'&&typeof d.to==='string'){EDITS[d.from]=d.to;$('edBtn').textContent='✓ Save my words ('+Object.keys(EDITS).filter(function(k){return EDITS[k]!==k}).length+')'}});
+$('pv').addEventListener('load',function(){if(ED){EDITS={};edMode(false)}});
+$('edSave').onclick=function(){$('edBtn').click()};
+$('edBtn').onclick=function(){if(!S.v||$('send').disabled&&!ED){toast('One moment, Dearie is still working');return}
+  if(!ED){EDITS={};edMode(true);evt('edit_text_open');toast('Tap any words on the page to change them');return}
+  try{document.activeElement&&document.activeElement.blur()}catch(e){}
+  var b=this;setTimeout(function(){var list=Object.keys(EDITS).filter(function(k){return EDITS[k]!==k}).map(function(k){return {from:k,to:EDITS[k]}});
+    if(!list.length){edMode(false);return}
+    b.disabled=true;b.textContent='Saving…';
+    api('textedit',{id:S.id,v:S.v,edits:list}).then(function(j){b.disabled=false;EDITS={};edMode(false);
+      if(!j||!j.ok){toast((j&&j.error)||'Could not save. Please try again.');if(j&&j.error){S.chat.push({r:'a',t:j.error});paintChat();save()}return}
+      S.versions=j.versions;S.v=j.v;S.chat.push({r:'u',t:'✏️ I fixed '+j.changed+' bit'+(j.changed>1?'s':'')+' of text myself'});S.chat.push({r:'a',t:'Saved your words ✏️'+(j.missed?' (Some text is drawn by the page\'s animation and couldn\'t be changed by hand. Tell me in the chat and I\'ll change it.)':'')});
+      save();paintChat();paintVers();loadPage();mood('dzHead','happy');toast('✏️ Saved, free')}).catch(function(){b.disabled=false;toast('No connection. Please try again.')})},120)};
 $('replay').onclick=loadPage;
 $('fullBtn').onclick=function(){var f=$('pvw').classList.toggle('full');this.textContent=f?'✕ Back':'⤢ Full screen';document.body.style.overflow=f?'hidden':'';$('peek').hidden=true};
 var pio=new IntersectionObserver(function(es){$('peek').hidden=es[0].isIntersecting||$('stDesign').hidden||innerWidth>960||$('pvw').classList.contains('full')},{threshold:.15});pio.observe($('pvw'));
@@ -474,10 +523,10 @@ $('peek').onclick=function(){$('pvw').scrollIntoView({behavior:'smooth'})};
 $('fresh').onclick=function(){if(!confirm('Start a brand new page with Dearie? You will leave this design.'))return;try{localStorage.removeItem(KEY)}catch(e){}clearInterval(poll);S={id:null,prompt:S.prompt,v:0,versions:[],chat:[],left:10};showPrompt();window.scrollTo(0,0);$('prompt').focus()};
 function priceOf(){var m=PR.active!==false?PR.launch:PR.regular,c=S.category||'Something else',now=m[c]||m['Something else']||299,was=PR.regular[c]||now;return {now:now,was:was}}
 function paintPrice(){var p=priceOf();$('price').textContent='₹'+p.now;$('was').textContent=p.was>p.now?'₹'+p.was:'';$('prNote').textContent=(PR.active!==false&&p.was>p.now?'launch price · ':'')+'we polish, add your photos & deliver'}
-$('unlock').onclick=function(){
+$('unlock').onclick=function(){evt('unlock');
   var asks=S.chat.filter(function(m,i){return m.r==='u'&&i>0}).map(function(m){return '- '+m.t}).join('\n');
   var story='✨ I designed this page with Dearie on the Create page. Please build from my design (version '+S.v+', attached).\n\nWhat I told Dearie: '+S.prompt+(asks?'\n\nChanges I asked for:\n'+asks:'');
-  try{localStorage.setItem('dearest-ai-draft',JSON.stringify({pending:true,at:Date.now(),design:{id:S.id,v:S.v},prompt:S.prompt,occ:S.category,other:S.category==='Something else'?'Custom page designed with Dearie':'',to:'',secs:['Something else'],secOther:'My page designed with Dearie (attached, version '+S.v+')',story:story.slice(0,5900),theme:'As in my design',photos:S.photos||0}))}catch(e){}
+  try{localStorage.setItem('dearest-ai-draft',JSON.stringify({pending:true,at:Date.now(),design:{id:S.id,v:S.v},prompt:S.prompt,occ:S.category,other:S.category==='Something else'?'Custom page designed with Dearie':'',to:'',secs:['Something else'],secOther:'My page designed with Dearie (attached, version '+S.v+')',story:story.slice(0,5900),theme:'As in my design',photos:S.photos||0,credit:(TRIES&&TRIES.order_credit)||0}))}catch(e){}
   location.href='../?draft=1#brief'};
 
 /* ---------- back where they left off ---------- */
