@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Create your page in seconds · Dearest</title>
-<meta name="description" content="Describe the moment in one line. Dearest drafts a personal, interactive page for someone you love in seconds. Change the words, pick a theme, then we finish it for you.">
+<title>Create any page in seconds · Dearest</title>
+<meta name="description" content="Describe anything: a birthday surprise, a party invite, a proposal, a thank-you. Dearest drafts an interactive page in seconds. Change the words, colours and blocks, then we finish it for you.">
 <meta property="og:title" content="Describe it. We'll draft it in seconds ✨">
-<meta property="og:description" content="A personal, interactive page for someone you love. Type one line and watch it appear.">
+<meta property="og:description" content="Birthday surprises, invites, proposals, thank-yous: type one line and watch your page appear.">
 <meta property="og:image" content="https://fromdearest.tech/assets/og-gift.jpg">
 <meta name="theme-color" content="#2a0716">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -120,33 +120,53 @@ summary::after{content:"＋";color:var(--rose)}details[open] summary::after{cont
   .pvw.full .frame iframe{border-radius:0}
   .pvw.full .pvtools{margin:0;padding:10px;background:#111}
 }
+.themes{grid-template-columns:repeat(5,1fr)!important}
+.th i{height:48px!important}.th span{font-size:12px!important;padding:6px 8px!important}
+.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cols label{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 4px;font-size:12px;font-weight:700;cursor:pointer}
+.cols input{width:38px;height:38px;border:0;padding:0;background:none;cursor:pointer}
+.ticks{display:flex;gap:18px;margin-top:12px;font-weight:700;font-size:14px}.ticks input{accent-color:#c8365f;width:18px;height:18px;vertical-align:-3px;margin-right:6px}
+summary span i{font-style:normal;color:var(--muted);font-weight:600}
+.bt{display:flex;gap:4px}.bt button{border:1px solid var(--line);background:#fff;border-radius:8px;width:30px;height:28px;cursor:pointer;font-size:12px}
+details.blk summary::after{content:none}
+.addblk{width:100%;margin-top:12px;border:2px dashed #e7b9c7;background:#fff5f8;color:var(--rose);border-radius:18px;padding:14px;font-weight:800;font-size:15.5px;cursor:pointer}
+.qh{display:flex;justify-content:space-between;align-items:center;margin-top:8px}.x.sm{height:30px;width:32px}
+.hintx{font-size:13px;color:var(--muted);margin:8px 0 0}
+.sheet{position:fixed;inset:0;z-index:90;background:rgba(20,4,12,.5);display:flex;align-items:flex-end;justify-content:center}
+.sh{background:#fff;width:100%;max-width:620px;max-height:82vh;overflow:auto;border-radius:26px 26px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.shh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:18px}.shh button{border:0;background:#f4e6eb;border-radius:50%;width:34px;height:34px;cursor:pointer}
+.types{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.types button{display:flex;gap:10px;align-items:flex-start;text-align:left;background:#fff7f9;border:1px solid var(--line);border-radius:16px;padding:12px;cursor:pointer;font-size:13px;color:var(--muted)}
+.types b{font-size:24px;line-height:1}.types strong{display:block;color:var(--ink);font-size:14.5px}
+@media (max-width:900px){.types{grid-template-columns:1fr}}
+.peek{position:fixed;right:14px;bottom:94px;z-index:41;background:var(--ink);color:#fff;border:0;border-radius:999px;padding:12px 16px;font-weight:800;font-size:14px;box-shadow:0 14px 30px -10px rgba(42,7,22,.7);cursor:pointer}
+.peek.bump{animation:bump .5s}@keyframes bump{40%{transform:scale(1.12)}}
 </style>
+
 </head>
 <body>
 <header class="top"><a class="logo" href="../" aria-label="Dearest home"><img src="../assets/logo-heart.webp" alt="">Dearest</a><button class="lnk" id="fresh" type="button" hidden>Start over</button></header>
 
-<!-- 1: describe -->
 <section class="hero" id="stPrompt">
   <div class="in">
     <span class="badge">✨ New · free draft in seconds</span>
-    <h1>Describe the page.<br><em>Watch it appear.</em></h1>
-    <p class="l">Who's it for, what's the moment, and a few things only you know. We'll draft a page they can tap, swipe and scratch.</p>
+    <h1>Describe any page.<br><em>Watch it appear.</em></h1>
+    <p class="l">A birthday surprise, a party invite, a proposal, a thank-you, a farewell… Tell us the moment and the details. We'll draft a page they can tap, swipe and scratch.</p>
     <div class="box">
       <label for="prompt" style="position:absolute;left:-9999px">Describe your page</label>
-      <textarea id="prompt" maxlength="600" placeholder="e.g. Birthday surprise for my sister Meera, turning 24. She loves cats, chai and K-dramas. We fight daily but she's my best friend. From Arjun"></textarea>
+      <textarea id="prompt" maxlength="900" placeholder="e.g. Superhero theme invite for my son Aarav's 6th birthday on 31 December at 5pm. Games for kids and parents. Guests should confirm if they're coming"></textarea>
       <input id="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
-      <div class="row"><span class="cnt" id="cnt">0 / 600</span><button class="go" id="goBtn" type="button">✨ Create my page</button></div>
+      <div class="row"><span class="cnt" id="cnt">0 / 900</span><button class="go" id="goBtn" type="button">✨ Create my page</button></div>
     </div>
     <p class="err" id="err" role="alert"></p>
     <div class="chips" id="chips"></div>
-    <div class="how"><span>✍️ Type one line</span><span>🎨 Edit words &amp; theme</span><span>💌 We finish it in 4 hours</span></div>
+    <div class="how"><span>✍️ Describe anything</span><span>🎨 Edit words, colours &amp; blocks</span><span>💌 We finish it in 4 hours</span></div>
     <p class="fine">Free to try · no sign-up · you only pay if you love it</p>
   </div>
 </section>
 
-<div class="load" id="stLoad" hidden><div><div class="ph"><i style="top:40px;width:60%"></i><i style="top:66px"></i><i style="top:110px;height:70px;border-radius:14px"></i><i style="top:196px"></i><i style="top:218px;width:70%"></i></div><h2 id="loadMsg">Reading your story…</h2><p>This takes a few seconds</p></div></div>
+<div class="load" id="stLoad" hidden><div><div class="ph"><i style="top:40px;width:60%"></i><i style="top:66px"></i><i style="top:110px;height:70px;border-radius:14px"></i><i style="top:196px"></i><i style="top:218px;width:70%"></i></div><h2 id="loadMsg">Reading your idea…</h2><p>This takes a few seconds</p></div></div>
 
-<!-- 2: edit -->
 <main class="ed" id="stEdit" hidden>
   <div class="pvw" id="pvw">
     <div class="frame"><iframe id="pv" title="Your page preview" src="page.html?preview=1"></iframe></div>
@@ -155,23 +175,26 @@ summary::after{content:"＋";color:var(--rose)}details[open] summary::after{cont
   <div class="ctl">
     <h1 id="edTitle">Here's your page ✨</h1>
     <p class="sub">Tap around the preview. Change anything below and it updates instantly.</p>
-    <div class="tabs" role="tablist"><button type="button" class="on" data-tab="look">🎨 Look</button><button type="button" data-tab="words">✍️ Words</button><button type="button" data-tab="secs">🧩 Sections</button></div>
+    <div class="note" id="notice" hidden style="margin:0 0 14px;background:#fff8e6;border-color:#f3dc9a;color:#5a4410"></div>
+    <div class="tabs" role="tablist"><button type="button" class="on" data-tab="look">🎨 Look</button><button type="button" data-tab="content">✍️ Content &amp; blocks</button></div>
     <div class="pane" id="p-look">
-      <span class="lbl">Theme</span><div class="themes" id="themes"></div>
-      <label class="lbl" for="occ">Occasion</label><select class="in2" id="occ"></select>
-      <div class="g2"><div><label class="lbl" for="f-to">Their name</label><input class="in2" id="f-to" data-k="to" maxlength="24"></div><div><label class="lbl" for="f-from">Your name</label><input class="in2" id="f-from" data-k="from" maxlength="24"></div></div>
-      <div class="again"><button type="button" id="rewrite">✨ Rewrite the words</button><button type="button" id="newPrompt">✍️ New description</button></div>
-      <div class="note">📸 <b>Your photos come next.</b> After you order, you can add photos and a song, and they replace the emoji polaroids. Or send them later on WhatsApp.</div>
+      <span class="lbl">Style</span><div class="themes" id="themes"></div>
+      <span class="lbl">Your own colours</span>
+      <div class="cols"><label><input type="color" data-c="bg2"><span>Background</span></label><label><input type="color" data-c="bg1"><span>Glow</span></label><label><input type="color" data-c="acc"><span>Highlight</span></label><label><input type="color" data-c="btn"><span>Buttons</span></label></div>
+      <div class="g2"><div><label class="lbl" for="font">Headline font</label><select class="in2" id="font"></select></div><div><label class="lbl" for="mkind">Floating on top</label><select class="in2" id="mkind"><option value="balloons">🎈 Balloons</option><option value="emoji">😀 Emojis</option><option value="bursts">💥 Comic bursts</option><option value="none">Nothing</option></select></div></div>
+      <div id="emojiRow"><label class="lbl" for="memo">Floating emojis <small>(up to 6)</small></label><input class="in2" id="memo" maxlength="40" placeholder="❤️ 🌸 ✨"></div>
+      <div class="ticks"><label><input type="checkbox" id="mdots"> Halftone dots</label><label><input type="checkbox" id="msky"> City skyline</label></div>
+      <label class="lbl" for="cat">What kind of page is it? <small>(sets the price)</small></label><select class="in2" id="cat"></select>
+      <div id="catOtherRow"><label class="lbl" for="catOther">Describe it in a few words</label><input class="in2" id="catOther" maxlength="80" placeholder="e.g. Party invitation, housewarming, baby shower"></div>
+      <div class="again"><button type="button" id="rewrite">✨ Write it again</button><button type="button" id="newPrompt">✍️ Change my description</button></div>
+      <div class="note">📸 <b>Your photos come next.</b> After you order you can add photos and a song; they replace the emoji pictures. Or send them later on WhatsApp.</div>
     </div>
-    <div class="pane" id="p-words" hidden></div>
-    <div class="pane" id="p-secs" hidden>
-      <div class="secs" id="secList"></div>
-      <div class="note" id="secNote"></div>
-    </div>
+    <div class="pane" id="p-content" hidden></div>
   </div>
 </main>
 
-<div class="buy" id="buy" hidden><div class="in"><div class="pr"><b id="price">₹149</b><s id="was"></s><small id="prNote">launch price · 3 sections included</small></div><button class="go" id="unlock" type="button">Unlock &amp; order →</button></div></div>
+<div class="sheet" id="sheet" hidden><div class="sh"><div class="shh"><b>Add a block</b><button type="button" id="shClose" aria-label="Close">✕</button></div><div class="types" id="types"></div></div></div>
+<div class="buy" id="buy" hidden><div class="in"><div class="pr"><b id="price">₹149</b><s id="was"></s><small id="prNote">launch price</small></div><button class="go" id="unlock" type="button">Unlock &amp; order →</button></div></div>
 <div class="toast" id="toast"></div>
 <button class="peek" id="peek" type="button" hidden>👀 See preview</button>
 
@@ -180,120 +203,143 @@ summary::after{content:"＋";color:var(--rose)}details[open] summary::after{cont
 (function(){
 var $=function(i){return document.getElementById(i)},T0=Date.now();
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-var OCCS=['Birthday surprise','Anniversary','Proposal','Best friend','Apology','Farewell & thank you','Congratulations'];
-var THEMES=[['rose','Rose','linear-gradient(135deg,#7a1c45,#2a0716)'],['midnight','Midnight','linear-gradient(135deg,#2b3a8f,#0b1030)'],['sunshine','Sunshine','linear-gradient(135deg,#ffd27a,#fff1d6)'],['ocean','Ocean','linear-gradient(135deg,#0f7185,#05303d)'],['forest','Forest','linear-gradient(135deg,#2f6b3e,#0e2617)'],['cream','Cream','linear-gradient(135deg,#f1e2d0,#fffdf9)']];
-var SECS=[['count','⏳','Day counter','Days since you met, or a live countdown'],['cake','🎂','Blow the candles','Tap each candle, then fireworks'],['reasons','💗','Swipe-through reasons','A deck of cards they swipe'],['memories','📸','Flip-photo memories','Polaroids that flip to show a note'],['quiz','❓','A little quiz','How well do they know you?'],['scratch','🎁','Scratch card','Scratch to reveal a gift or a promise']];
-var EXAMPLES=['Birthday surprise for my sister Meera, turning 24. She loves cats, chai and K-dramas. We fight daily but she\'s my best friend. From Arjun','5th anniversary for my wife Priya. We met at a friend\'s wedding in Jaipur in 2021. She still laughs at my terrible jokes','Sorry page for my best friend Rohan, I forgot his birthday 🙈 He loves cricket and biryani','Proposal for Ananya. We met in the college library in 2022. She loves sunsets and Arijit songs','Thank you page for Mrs. Rao, our class teacher, retiring after 30 years','Congratulations to my brother Kabir for clearing CA finals!'];
-var PR={launch:{'Birthday surprise':149,'Best friend':149,'Apology':149,'Farewell & thank you':149,'Congratulations':149,'Anniversary':249,'Proposal':249},regular:{'Birthday surprise':199,'Best friend':199,'Apology':199,'Farewell & thank you':199,'Congratulations':199,'Anniversary':499,'Proposal':499},active:true,extra:50,sections:3};
+var CATS=['Birthday surprise','Anniversary','Proposal','Best friend','Apology','Farewell & thank you','Congratulations','Something else'];
+var THEMES=[['rose','Rose','linear-gradient(135deg,#7a1c45,#2a0716)'],['midnight','Midnight','linear-gradient(135deg,#2b3a8f,#0b1030)'],['sunshine','Sunshine','linear-gradient(135deg,#ffd27a,#fff1d6)'],['ocean','Ocean','linear-gradient(135deg,#0f7185,#05303d)'],['forest','Forest','linear-gradient(135deg,#2f6b3e,#0e2617)'],['cream','Cream','linear-gradient(135deg,#f1e2d0,#fffdf9)'],['hero','Superhero','radial-gradient(rgba(255,255,255,.3) 1.5px,transparent 1.7px) 0 0/9px 9px,linear-gradient(135deg,#2148d6,#0b1b66)'],['candy','Candy','linear-gradient(135deg,#ffb8de,#fff0f8)'],['royal','Royal','linear-gradient(135deg,#7a1f1f,#2a0808)'],['festive','Festive','linear-gradient(135deg,#ff7a00,#5a1200)']];
+var PRE={rose:['#7a1c45','#2a0716','#f9c6d3','#c8365f','Young Serif'],midnight:['#2b3a8f','#0b1030','#b9c8ff','#4f62d9','Young Serif'],sunshine:['#ffd27a','#fff1d6','#e2620e','#e2620e','Fredoka'],ocean:['#0f7185','#05303d','#9fe8f0','#0f8fa3','Young Serif'],forest:['#2f6b3e','#0e2617','#c6efb0','#3d8a50','Young Serif'],cream:['#f1e2d0','#fbf6ef','#b5523b','#b5523b','Playfair Display'],hero:['#2148d6','#0b1b66','#ffd93b','#e8202a','Bangers'],candy:['#ffb8de','#fff0f8','#d63384','#d63384','Fredoka'],royal:['#7a1f1f','#2a0808','#f3c969','#b8860b','Cinzel'],festive:['#ff7a00','#5a1200','#ffd36e','#e03a00','Kalam']};
+var FONTS=['Young Serif','Playfair Display','Bangers','Baloo 2','Cinzel','Pacifico','Poppins','Fredoka','Abril Fatface','Kalam'];
+/* every block type: label, what it is, whether it counts as a section, its fields, and what a new one starts with */
+var T={
+ text:['📝','Text','A heading and a paragraph',0,[['kicker','Small line',40],['title','Title',70],['body','Text',900,'area']],{kicker:'',title:'A few words',body:'Write anything here.'}],
+ cards:['🃏','Cards','A grid of cards: plans, highlights, rules',0,[['kicker','Small line',40],['title','Title',60],['sub','Line under it',100]],{title:'Highlights',items:[{emoji:'✨',title:'Something fun',text:''},{emoji:'🎉',title:'Something else',text:''}]},{items:[['emoji','',4],['title','Title',50],['text','Details',120]],max:8,blank:{emoji:'✨',title:'',text:''}}],
+ timeline:['🕰️','Timeline','Steps in time: a schedule or your story',0,[['kicker','Small line',40],['title','Title',60]],{title:'Our story',items:[{emoji:'💫',when:'2021',title:'We met',text:''},{emoji:'💖',when:'Today',title:'Still us',text:''}]},{items:[['emoji','',4],['when','When',30],['title','Title',60],['text','Details',160]],max:10,blank:{emoji:'•',when:'',title:'',text:''}}],
+ faq:['💬','Questions & answers','Parking, dress code, anything guests ask',0,[['title','Title',60]],{title:'Good to know',items:[{q:'Is there parking?',a:'Yes, right next to the venue.'}]},{items:[['q','Question',100],['a','Answer',240]],max:8,blank:{q:'',a:''}}],
+ quote:['❝','Quote','One big line, with who said it',0,[['text','Quote',200,'area'],['by','Said by',40]],{text:'Some people make the world brighter just by being in it.',by:''}],
+ letter:['💌','Letter','A handwritten-style letter that types itself',0,[['kicker','Small line',40],['title','Title',50],['body','Letter',1200,'area'],['sign','Signed',30]],{kicker:'One last thing',title:'A little letter',body:'Dear …',sign:''}],
+ event:['📅','Date, time & place','Event card with countdown, calendar and directions',1,[['kicker','Small line',40],['title','Title',50],['name','Event name (for calendars)',60],['date','Date',10,'date'],['time','Time',20,'','e.g. 5:00 PM'],['venue','Venue (name and area)',140,'','e.g. Fun Zone, MVP Colony, Vizag'],['note','Extra note',140,'','e.g. Dress code: superheroes!']],{kicker:'Save the date',title:'When & where',date:'',time:'',venue:'',note:''}],
+ rsvp:['✅','RSVP','Guests reply, it reaches you on WhatsApp',1,[['kicker','Small line',40],['title','Title',50],['sub','Line under it',100],['phone','Your WhatsApp number (RSVPs come here)',15,'tel','10-digit mobile'],['button','Button text',30]],{kicker:'RSVP',title:'Will you be there?',sub:'Let us know so we can plan',phone:'',button:'✅ Send my RSVP'}],
+ countdown:['⏳','Countdown or day counter','Live countdown to a date, or days since one',1,[['kicker','Small line',40],['title','Line above the number',80],['date','Date',10,'date'],['time','Time (optional)',20],['mode','Count',0,'mode'],['after','Line below',50]],{kicker:'Counting down',title:'Until the big day',date:'',mode:'until',after:''}],
+ cake:['🎂','Blow the candles','Tap each candle, then fireworks',1,[['title','Title',50],['candles','Candles (1-9)',1,'number'],['wish','After the last one',40]],{title:'Make a wish…',candles:5,wish:'✨ Wish granted! ✨'}],
+ reasons:['💗','Swipe-through cards','A deck of reasons, promises or wishes',1,[['title','Title',60]],{title:'Reasons you\'re amazing',items:[{emoji:'😂',text:''},{emoji:'🫶',text:''},{emoji:'🌟',text:''}]},{items:[['emoji','',4],['text','Text',90]],max:8,blank:{emoji:'💗',text:''}}],
+ memories:['📸','Flip-photo memories','Polaroids that flip to show a note',1,[['title','Title',50]],{title:'Remember these?',items:[{emoji:'📸',caption:'',note:''},{emoji:'🌅',caption:'',note:''},{emoji:'🫶',caption:'',note:''}]},{items:[['emoji','',4],['caption','Caption',28],['note','Note on the back',120]],max:6,blank:{emoji:'📸',caption:'',note:''}}],
+ quiz:['❓','Quiz','Fun questions with a score',1,[['title','Title',60]],{title:'How well do you know me?',items:[{q:'',options:['','',''],answer:0}]},{quiz:1,max:5}],
+ scratch:['🎁','Scratch card','Scratch to reveal a gift or a secret',1,[['title','Title',50],['emoji','Emoji',4],['prize','What it reveals',30],['detail','Small line under it',70]],{title:'Scratch to see your surprise',emoji:'🎁',prize:'',detail:''}],
+ ask:['💍','Yes / No question','The "No" button runs away 😄',1,[['question','Question',70],['yes','Yes button',24],['no','No button',18],['after','After they say yes',100]],{question:'Will you…?',yes:'Yes! 💗',no:'No',after:'Best answer ever 💞'}]
+};
+var MAP={countdown:'Countdown',event:'Countdown',reasons:'Reasons I love you',memories:'Memory timeline',quiz:'Quiz about you two',cake:'Mini game',scratch:'Mini game'};
+var EXAMPLES=['Superhero theme invite for my son Aarav\'s 6th birthday on 31 December at 5pm. Games for kids and parents. Guests should confirm if they\'re coming','Birthday surprise for my sister Meera, turning 24. She loves cats, chai and K-dramas. From Arjun','5th anniversary for my wife Priya. We met at a friend\'s wedding in Jaipur in 2021','Proposal for Ananya. We met in the college library in 2022. She loves sunsets and Arijit songs','Housewarming party at our new flat in Vizag on 18 January, 7pm, dinner and music','Thank you page for Mrs. Rao, our class teacher, retiring after 30 years','Sorry page for my best friend Rohan, I forgot his birthday 🙈','Baby shower for my sister Kavya on 10 Feb at 11am, pastel theme, games and lunch'];
+var PR={launch:{'Birthday surprise':149,'Best friend':149,'Apology':149,'Farewell & thank you':149,'Congratulations':149,'Anniversary':249,'Proposal':249,'Something else':299},regular:{'Birthday surprise':199,'Best friend':199,'Apology':199,'Farewell & thank you':199,'Congratulations':199,'Anniversary':499,'Proposal':499,'Something else':299},active:true,extra:50,sections:3,cap:1999};
 fetch('../api/pricing.php',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){if(d&&d.regular){PR=d;paintPrice()}}).catch(function(){});
 var D=null,PROMPT='',ready=false,toastT=0;
 function toast(t){var el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('on')},2200)}
 function store(){try{localStorage.setItem('dearest-create',JSON.stringify({prompt:PROMPT,draft:D,at:Date.now()}))}catch(e){}}
-/* ---------- stage 1 ---------- */
-$('chips').innerHTML=EXAMPLES.map(function(e,i){return '<button type="button" data-i="'+i+'">'+esc(e.length>46?e.slice(0,44)+'…':e)+'</button>'}).join('');
+/* ---------- describe ---------- */
+$('chips').innerHTML=EXAMPLES.map(function(e,i){return '<button type="button" data-i="'+i+'">'+esc(e.length>44?e.slice(0,42)+'…':e)+'</button>'}).join('');
 $('chips').onclick=function(e){var b=e.target.closest('button');if(!b)return;$('prompt').value=EXAMPLES[+b.dataset.i];cnt();$('prompt').focus()};
-function cnt(){$('cnt').textContent=$('prompt').value.length+' / 600'}
+function cnt(){$('cnt').textContent=$('prompt').value.length+' / 900'}
 $('prompt').addEventListener('input',cnt);
 $('goBtn').onclick=function(){create($('prompt').value)};
 $('prompt').addEventListener('keydown',function(e){if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))create($('prompt').value)});
-var MSGS=['Reading your story…','Choosing colours that feel like them…','Writing things only you would know…','Hiding a surprise or two…','Adding a little sparkle…','Almost there…'];
+var MSGS=['Reading your idea…','Picking colours and a font…','Choosing the right blocks…','Writing every line…','Adding a little sparkle…','Almost there…'];
 function create(p,again){
   p=String(p||'').trim();$('err').textContent='';
-  if(p.length<12){$('err').textContent='Tell us a little more: who it\'s for, the occasion, and one or two things about them.';return}
-  PROMPT=p;$('stLoad').hidden=false;var mi=0;$('loadMsg').textContent=MSGS[0];var iv=setInterval(function(){mi=Math.min(MSGS.length-1,mi+1);$('loadMsg').textContent=MSGS[mi]},1700);
-  var t0=Date.now(),ctl=window.AbortController?new AbortController():null;var to=setTimeout(function(){ctl&&ctl.abort()},45000);
+  if(p.length<12){$('err').textContent='Tell us a little more: what it\'s for, who it\'s for, and any details (date, names, theme).';return}
+  PROMPT=p;$('stLoad').hidden=false;var mi=0;$('loadMsg').textContent=MSGS[0];var iv=setInterval(function(){mi=Math.min(MSGS.length-1,mi+1);$('loadMsg').textContent=MSGS[mi]},1800);
+  var t0=Date.now(),ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){ctl&&ctl.abort()},55000);
   fetch('../api/draft.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:p,website:$('website').value,elapsed:Date.now()-T0}),signal:ctl?ctl.signal:undefined})
    .then(function(r){return r.json()}).catch(function(){return {ok:false,fallback:true}})
-   .then(function(j){clearTimeout(to);
-     if(j&&j.ok&&j.draft)return j.draft;
-     if(j&&j.fallback)return localDraft(p);
-     throw new Error(j&&j.error||'Something went wrong. Please try again.')})
-   .then(function(d){var wait=Math.max(0,2400-(Date.now()-t0));setTimeout(function(){clearInterval(iv);if(!d.gateLine)d.gateLine='For '+(d.to||'you');D=d;store();openEditor(true);$('stLoad').hidden=true;if(again)toast('✨ Fresh words written')},wait)})
+   .then(function(j){clearTimeout(to);if(j&&j.ok&&j.draft)return j.draft;if(j&&j.fallback)return localDraft(p);throw new Error(j&&j.error||'Something went wrong. Please try again.')})
+   .then(function(d){setTimeout(function(){clearInterval(iv);D=d;store();openEditor(true);$('stLoad').hidden=true;if(again)toast('✨ Written again')},Math.max(0,2400-(Date.now()-t0)))})
    .catch(function(e){clearInterval(iv);$('stLoad').hidden=true;showPrompt();$('err').textContent=e.message})}
-function showPrompt(){$('stPrompt').hidden=false;$('stEdit').hidden=true;$('buy').hidden=true;$('fresh').hidden=true;$('prompt').value=PROMPT;cnt()}
+function showPrompt(){$('stPrompt').hidden=false;$('stEdit').hidden=true;$('buy').hidden=true;$('fresh').hidden=true;$('peek').hidden=true;$('prompt').value=PROMPT;cnt()}
 /* ---------- preview ---------- */
 var pv=$('pv'),pvTimer=0;
 function send(keep){if(!ready||!D)return;pv.contentWindow.postMessage({type:'draft',draft:D,keep:keep},location.origin)}
 addEventListener('message',function(e){if(e.origin!==location.origin)return;if(e.data&&e.data.type==='page-ready'){ready=true;send(false)}});
 function changed(){store();paintPrice();clearTimeout(pvTimer);pvTimer=setTimeout(function(){send(true)},220);var pk=$('peek');if(!pk.hidden){pk.classList.remove('bump');void pk.offsetWidth;pk.classList.add('bump')}}
-/* phones: when the preview has scrolled away, a button brings it back full screen */
-var pio=new IntersectionObserver(function(es){var vis=es[0].isIntersecting;$('peek').hidden=vis||$('stEdit').hidden||innerWidth>900||$('pvw').classList.contains('full')},{threshold:.15});pio.observe($('pvw'));
-$('peek').onclick=function(){$('fullBtn').click()};
 $('replay').onclick=function(){ready=false;pv.src='page.html?preview=1&r='+Date.now()};
 $('fullBtn').onclick=function(){var f=$('pvw').classList.toggle('full');this.textContent=f?'✕ Back to editing':'⤢ Full screen';document.body.style.overflow=f?'hidden':'';$('peek').hidden=true};
+var pio=new IntersectionObserver(function(es){$('peek').hidden=es[0].isIntersecting||$('stEdit').hidden||innerWidth>900||$('pvw').classList.contains('full')},{threshold:.15});pio.observe($('pvw'));
+$('peek').onclick=function(){$('fullBtn').click()};
 /* ---------- editor ---------- */
-function openEditor(fresh){
+function norm(){D.palette=D.palette||{};D.motif=D.motif||{kind:'balloons'};D.gate=D.gate||{};D.hero=D.hero||{};D.closing=D.closing||{};D.blocks=(D.blocks||[]).filter(function(b){return b&&T[b.type]});if(CATS.indexOf(D.category)<0)D.category='Something else'}
+function openEditor(fresh){norm();
   $('stPrompt').hidden=true;$('stEdit').hidden=false;$('buy').hidden=false;$('fresh').hidden=false;
-  $('edTitle').textContent='Here\'s '+(D.to&&D.to!=='You'?D.to+'\'s':'your')+' page ✨';
-  paintLook();paintWords();paintSecs();paintPrice();
+  if(D.notice){$('notice').textContent='💡 '+D.notice;$('notice').hidden=false}else $('notice').hidden=true;
+  $('edTitle').textContent='Here\'s your page ✨';
+  paintLook();paintContent();paintPrice();
   if(fresh){ready=false;pv.src='page.html?preview=1&r='+Date.now()}else send(false);
   window.scrollTo(0,0)}
-document.querySelector('.tabs').onclick=function(e){var b=e.target.closest('button');if(!b)return;document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b)});['look','words','secs'].forEach(function(k){$('p-'+k).hidden=k!==b.dataset.tab});if(b.dataset.tab==='words')paintWords()};
-function paintLook(){
-  $('themes').innerHTML=THEMES.map(function(t){return '<button type="button" class="th'+(D.theme===t[0]?' on':'')+'" data-t="'+t[0]+'"><i style="background:'+t[2]+'"></i><span>'+t[1]+'</span></button>'}).join('');
-  $('occ').innerHTML=OCCS.map(function(o){return '<option'+(o===D.occasion?' selected':'')+'>'+esc(o)+'</option>'}).join('');
-  $('f-to').value=D.to||'';$('f-from').value=D.from||''}
-$('themes').onclick=function(e){var b=e.target.closest('.th');if(!b)return;D.theme=b.dataset.t;document.querySelectorAll('.th').forEach(function(x){x.classList.toggle('on',x===b)});changed()};
-$('occ').onchange=function(){D.occasion=this.value;if(D.occasion!=='Birthday surprise')D.sections=D.sections.filter(function(s){return s!=='cake'});if(!D.sections.length)D.sections=['reasons'];paintSecs();changed()};
-['f-to','f-from'].forEach(function(id){$(id).addEventListener('input',function(){var k=this.dataset.k;D[k]=this.value;if(k==='from')D.sign=this.value;if(k==='to')D.gateLine='For '+(this.value||'you');changed()})});
+document.querySelector('.tabs').onclick=function(e){var b=e.target.closest('button');if(!b)return;document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b)});$('p-look').hidden=b.dataset.tab!=='look';$('p-content').hidden=b.dataset.tab!=='content'};
+function look(){var p=PRE[D.theme]||PRE.rose;return {bg1:D.palette.bg1||p[0],bg2:D.palette.bg2||p[1],acc:D.palette.acc||p[2],btn:D.palette.btn||p[3],font:D.font||p[4]}}
+function paintLook(){var L=look(),m=D.motif;
+  $('themes').innerHTML=THEMES.map(function(t){return '<button type="button" class="th'+(D.theme===t[0]&&!Object.keys(D.palette).length?' on':'')+'" data-t="'+t[0]+'"><i style="background:'+t[2]+'"></i><span>'+t[1]+'</span></button>'}).join('');
+  document.querySelectorAll('[data-c]').forEach(function(el){el.value=L[el.dataset.c]});
+  $('font').innerHTML=FONTS.map(function(f){return '<option'+(f===L.font?' selected':'')+'>'+f+'</option>'}).join('');
+  $('mkind').value=m.kind||'balloons';$('memo').value=(m.emojis||[]).join(' ');$('emojiRow').hidden=m.kind!=='emoji';$('mdots').checked=!!m.dots;$('msky').checked=!!m.skyline;
+  $('cat').innerHTML=CATS.map(function(c){return '<option'+(c===D.category?' selected':'')+'>'+esc(c)+'</option>'}).join('');$('catOther').value=D.category_other||'';$('catOtherRow').hidden=D.category!=='Something else'}
+$('themes').onclick=function(e){var b=e.target.closest('.th');if(!b)return;D.theme=b.dataset.t;D.palette={};D.font='';var t=b.dataset.t;if(t==='hero'){D.motif.dots=true;D.motif.skyline=true;if(D.motif.kind==='balloons')D.motif.kind='bursts'}paintLook();changed()};
+document.querySelectorAll('[data-c]').forEach(function(el){el.addEventListener('input',function(){D.palette[el.dataset.c]=el.value;var L=look();['bg1','bg2','acc','btn'].forEach(function(k){D.palette[k]=D.palette[k]||L[k]});document.querySelectorAll('.th').forEach(function(x){x.classList.remove('on')});changed()})});
+$('font').onchange=function(){D.font=this.value;changed()};
+$('mkind').onchange=function(){D.motif.kind=this.value;$('emojiRow').hidden=this.value!=='emoji';if(this.value==='emoji'&&!(D.motif.emojis||[]).length){D.motif.emojis=['✨','💖','🎉'];$('memo').value='✨ 💖 🎉'}changed()};
+$('memo').addEventListener('input',function(){D.motif.emojis=Array.from(this.value.matchAll(/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*/gu)).map(function(m){return m[0]}).slice(0,6);changed()});
+$('mdots').onchange=function(){D.motif.dots=this.checked;changed()};$('msky').onchange=function(){D.motif.skyline=this.checked;changed()};
+$('cat').onchange=function(){D.category=this.value;$('catOtherRow').hidden=this.value!=='Something else';changed()};
+$('catOther').addEventListener('input',function(){D.category_other=this.value;store()});
 $('rewrite').onclick=function(){create(PROMPT,true)};
 $('newPrompt').onclick=function(){showPrompt();window.scrollTo(0,0);$('prompt').focus()};
-$('fresh').onclick=function(){if(!confirmFresh())return;try{localStorage.removeItem('dearest-create')}catch(e){}D=null;PROMPT='';showPrompt();$('prompt').value='';cnt()};
-function confirmFresh(){return !D||window.confirm('Start over with a new description? Your edits to this draft will be cleared.')}
-/* words: one field per piece of text, bound by a path like "reasons.items.2.text" */
+$('fresh').onclick=function(){if(D&&!confirm('Start over with a new description? This draft will be cleared.'))return;try{localStorage.removeItem('dearest-create')}catch(e){}D=null;PROMPT='';showPrompt();$('prompt').value='';cnt()};
+/* content: bound by paths like "blocks.2.items.1.text" */
 function get(path){return path.split('.').reduce(function(o,k){return o==null?o:o[k]},D)}
 function set(path,v){var ks=path.split('.'),o=D;for(var i=0;i<ks.length-1;i++){if(o[ks[i]]==null)o[ks[i]]=/^\d+$/.test(ks[i+1])?[]:{};o=o[ks[i]]}o[ks[ks.length-1]]=v}
-function fld(label,path,max,kind,ph){var v=get(path);v=v==null?'':v;var id='w-'+path.replace(/\./g,'-');
-  if(kind==='area')return '<label class="lbl" for="'+id+'">'+label+'</label><textarea class="in2" id="'+id+'" data-p="'+path+'" maxlength="'+max+'" rows="6">'+esc(v)+'</textarea>';
-  return '<label class="lbl" for="'+id+'">'+label+'</label><input class="in2" id="'+id+'" data-p="'+path+'" maxlength="'+max+'" value="'+esc(v)+'"'+(kind?' type="'+kind+'"':'')+(ph?' placeholder="'+esc(ph)+'"':'')+'>'}
-function paintWords(){
-  var h='';var on=function(k){return D.sections.indexOf(k)>=0};
-  h+='<details open><summary>Top of the page</summary>'+fld('Small line on top','kicker',50)+fld('Big headline <small>(their name follows it)</small>','heading',32)+fld('A line under it','subheading',90)+fld('Words on the opening envelope','gateLine',40)+'</details>';
-  if(on('count'))h+='<details><summary>⏳ Day counter</summary>'+fld('Line above the number','count.label',70)+'<div class="g2"><div>'+fld('Date','count.date',10,'date')+'</div><div><label class="lbl" for="w-mode">Count</label><select class="in2" id="w-mode" data-p="count.mode"><option value="since"'+(D.count.mode!=='until'?' selected':'')+'>Days since</option><option value="until"'+(D.count.mode==='until'?' selected':'')+'>Countdown to</option></select></div></div>'+fld('Line below','count.after',40)+'</details>';
-  if(on('cake'))h+='<details><summary>🎂 Candles</summary><div class="g2"><div>'+fld('Candles (1-9)','cake.candles',1,'number')+'</div><div>'+fld('After the last one','cake.wish',40)+'</div></div></details>';
-  if(on('reasons')){h+='<details><summary>💗 Reasons</summary>'+fld('Title','reasons.title',45);(D.reasons.items||[]).forEach(function(x,i){h+='<div class="item"><input class="in2 emo" data-p="reasons.items.'+i+'.emoji" value="'+esc(x.emoji)+'" maxlength="4" aria-label="Emoji"><input class="in2" data-p="reasons.items.'+i+'.text" value="'+esc(x.text)+'" maxlength="80" aria-label="Reason '+(i+1)+'"><button class="x" type="button" data-del="reasons.items.'+i+'" aria-label="Remove">✕</button></div>'});
-    if((D.reasons.items||[]).length<6)h+='<button class="add" type="button" data-add="reasons">＋ Add a reason</button>';h+='</details>'}
-  if(on('memories')){h+='<details><summary>📸 Memories</summary>'+fld('Title','memories.title',40);(D.memories.items||[]).forEach(function(x,i){h+='<div class="item"><input class="in2 emo" data-p="memories.items.'+i+'.emoji" value="'+esc(x.emoji)+'" maxlength="4" aria-label="Emoji"><div><input class="in2" data-p="memories.items.'+i+'.caption" value="'+esc(x.caption)+'" maxlength="28" placeholder="Caption" aria-label="Caption"><textarea class="in2" style="min-height:64px;margin-top:6px" data-p="memories.items.'+i+'.note" maxlength="110" placeholder="Note on the back" aria-label="Note">'+esc(x.note)+'</textarea></div><button class="x" type="button" data-del="memories.items.'+i+'" aria-label="Remove">✕</button></div>'});
-    if((D.memories.items||[]).length<5)h+='<button class="add" type="button" data-add="memories">＋ Add a memory</button>';h+='</details>'}
-  if(on('quiz')){h+='<details><summary>❓ Quiz</summary>'+fld('Title','quiz.title',45);(D.quiz.items||[]).forEach(function(x,i){h+='<div class="qz">'+fld('Question '+(i+1),'quiz.items.'+i+'.q',80);(x.options||[]).forEach(function(o,k){h+='<div class="opt"><input type="radio" name="ans'+i+'" data-ans="'+i+'" value="'+k+'"'+(+x.answer===k?' checked':'')+' aria-label="Correct answer"><input class="in2" data-p="quiz.items.'+i+'.options.'+k+'" value="'+esc(o)+'" maxlength="36" aria-label="Option '+(k+1)+'"></div>'});h+='</div>'});h+='<p class="note" style="margin-top:10px">Tick the circle next to the right answer.</p></details>'}
-  if(on('scratch'))h+='<details><summary>🎁 Scratch card</summary>'+fld('Title','scratch.title',40)+'<div class="item" style="grid-template-columns:54px 1fr"><input class="in2 emo" data-p="scratch.emoji" value="'+esc(D.scratch.emoji)+'" maxlength="4" aria-label="Emoji">'+'<input class="in2" data-p="scratch.prize" value="'+esc(D.scratch.prize)+'" maxlength="28" aria-label="The gift"></div>'+fld('Small line under it','scratch.detail',60)+'</details>';
-  h+='<details open><summary>💌 The letter</summary>'+fld('Letter','letter',800,'area')+fld('Signed','sign',24)+'</details>';
-  var a=D.ask&&D.ask.question!==undefined;
-  h+='<details'+(a?' open':'')+'><summary>💍 Yes / No question at the end</summary><label class="lbl" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="askOn"'+(a?' checked':'')+' style="width:20px;height:20px;accent-color:#c8365f"> End the page with a question (the "No" button runs away 😄)</label>'+(a?fld('Question','ask.question',60)+'<div class="g2"><div>'+fld('Yes button','ask.yes',22)+'</div><div>'+fld('No button','ask.no',16)+'</div></div>'+fld('After they say yes','ask.after',90):fld('Ending line','closing',60))+'</details>';
-  var open=[].map.call($('p-words').querySelectorAll('details'),function(d){return d.open});
-  $('p-words').innerHTML=h;
-  if(open.length===$('p-words').querySelectorAll('details').length)[].forEach.call($('p-words').querySelectorAll('details'),function(d,i){d.open=open[i]})}
-$('p-words').addEventListener('input',function(e){var el=e.target,p=el.dataset.p;if(!p)return;var v=el.value;if(p==='cake.candles')v=Math.max(1,Math.min(9,+v||1));set(p,v);if(p==='sign'&&!D.from)D.from=v;changed()});
-$('p-words').addEventListener('change',function(e){var el=e.target;if(el.dataset.p==='count.mode'){D.count.mode=el.value;changed()}if(el.dataset.ans!=null){D.quiz.items[+el.dataset.ans].answer=+el.value;changed()}
-  if(el.id==='askOn'){D.ask=el.checked?{question:'Will you, '+(D.to||'you')+'?',yes:'Yes! 💗',no:'No',after:'Best answer ever 💞'}:null;paintWords();changed()}});
-$('p-words').addEventListener('click',function(e){var b=e.target.closest('[data-del],[data-add]');if(!b)return;
-  if(b.dataset.del){var ks=b.dataset.del.split('.'),i=+ks.pop(),arr=get(ks.join('.'));if(arr.length<=2){toast('Keep at least 2');return}arr.splice(i,1)}
-  else{var k=b.dataset.add;D[k].items.push(k==='reasons'?{emoji:'💗',text:''}:{emoji:'📸',caption:'',note:''})}
-  paintWords();changed()});
-/* sections */
-function paintSecs(){
-  var order=D.sections.concat(SECS.map(function(s){return s[0]}).filter(function(k){return D.sections.indexOf(k)<0}));
-  $('secList').innerHTML=order.map(function(k){var s=SECS.filter(function(x){return x[0]===k})[0],on=D.sections.indexOf(k)>=0,dis=k==='cake'&&D.occasion!=='Birthday surprise';
-    return '<label class="sec'+(on?' on':'')+'"'+(dis?' style="opacity:.5"':'')+'><input type="checkbox" data-sec="'+k+'"'+(on?' checked':'')+(dis?' disabled':'')+'><div><b>'+s[1]+' '+s[2]+'</b><span>'+(dis?'Only for birthdays':s[3])+'</span></div>'+(on?'<div class="mv"><button type="button" data-up="'+k+'" aria-label="Move up">▲</button><button type="button" data-dn="'+k+'" aria-label="Move down">▼</button></div>':'<div></div>')+'</label>'}).join('');
-  var ex=Math.max(0,D.sections.length-PR.sections);
-  $('secNote').innerHTML='<b>'+PR.sections+' sections are included.</b> '+(ex?'You have '+D.sections.length+', so that\'s +₹'+(ex*PR.extra)+'. ':'Each extra one is +₹'+PR.extra+'. ')+'The opening, the letter and the ending are always there, free.'}
-$('secList').addEventListener('change',function(e){var k=e.target.dataset.sec;if(!k)return;if(e.target.checked)D.sections.push(k);else{if(D.sections.length<=1){e.target.checked=true;toast('Keep at least one section');return}D.sections=D.sections.filter(function(x){return x!==k})}paintSecs();changed()});
-$('secList').addEventListener('click',function(e){var b=e.target.closest('[data-up],[data-dn]');if(!b)return;e.preventDefault();var k=b.dataset.up||b.dataset.dn,i=D.sections.indexOf(k),j=i+(b.dataset.up?-1:1);if(j<0||j>=D.sections.length)return;D.sections.splice(i,1);D.sections.splice(j,0,k);paintSecs();changed()});
-/* price */
-function priceOf(){var m=PR.active!==false?PR.launch:PR.regular,base=m[D.occasion]||m['Something else']||299,ex=Math.max(0,D.sections.length-PR.sections)*PR.extra;return {now:base+ex,was:(PR.regular[D.occasion]||base)+ex}}
+function fld(base,f){var k=f[0],path=base+k,v=get(path),id='w-'+path.replace(/\./g,'-');v=v==null?'':v;
+  if(f[3]==='mode')return '<label class="lbl" for="'+id+'">'+f[1]+'</label><select class="in2" id="'+id+'" data-p="'+path+'"><option value="until"'+(v!=='since'?' selected':'')+'>Countdown to the date</option><option value="since"'+(v==='since'?' selected':'')+'>Days since the date</option></select>';
+  if(f[3]==='area')return '<label class="lbl" for="'+id+'">'+f[1]+'</label><textarea class="in2" id="'+id+'" data-p="'+path+'" maxlength="'+f[2]+'" rows="5">'+esc(v)+'</textarea>';
+  return '<label class="lbl" for="'+id+'">'+f[1]+'</label><input class="in2" id="'+id+'" data-p="'+path+'" maxlength="'+f[2]+'" value="'+esc(v)+'"'+(f[3]?' type="'+f[3]+'"':'')+(f[4]?' placeholder="'+esc(f[4])+'"':'')+'>'}
+function itemsEd(bp,b,spec){var h='',it=b.items||[];
+  if(spec.quiz){it.forEach(function(x,i){var p=bp+'items.'+i+'.';h+='<div class="qz"><div class="qh"><b>Question '+(i+1)+'</b><button class="x sm" type="button" data-del="'+bp+'items.'+i+'">✕</button></div>'+fld(p,['q','Question',90]);(x.options||['','','']).forEach(function(o,k){h+='<div class="opt"><input type="radio" name="'+p+'ans" data-ans="'+p+'answer" value="'+k+'"'+(+x.answer===k?' checked':'')+' aria-label="Right answer"><input class="in2" data-p="'+p+'options.'+k+'" value="'+esc(o)+'" maxlength="40" placeholder="Option '+(k+1)+'"></div>'});h+='</div>'});
+    if(it.length<spec.max)h+='<button class="add" type="button" data-add="'+bp+'items" data-blank="quiz">＋ Add a question</button>';return h+'<p class="hintx">Tick the circle next to the right answer.</p>'}
+  it.forEach(function(x,i){var p=bp+'items.'+i+'.';h+='<div class="item">';spec.items.forEach(function(f){var v=x[f[0]]==null?'':x[f[0]];h+=f[0]==='emoji'?'<input class="in2 emo" data-p="'+p+'emoji" value="'+esc(v)+'" maxlength="4" aria-label="Emoji">':'<input class="in2" data-p="'+p+f[0]+'" value="'+esc(v)+'" maxlength="'+f[2]+'" placeholder="'+esc(f[1])+'" aria-label="'+esc(f[1])+'">'});h+='<button class="x" type="button" data-del="'+bp+'items.'+i+'" aria-label="Remove">✕</button></div>'});
+  if(it.length<spec.max)h+='<button class="add" type="button" data-add="'+bp+'items">＋ Add one</button>';return h}
+function paintContent(){
+  var open={};$('p-content').querySelectorAll('details').forEach(function(d){open[d.dataset.k]=d.open});
+  var h='<details data-k="gate"'+(open.gate?' open':'')+'><summary><span>🎁 Opening envelope</span></summary><div class="g2"><div>'+fld('gate.',['emoji','Big emoji',4])+'</div><div>'+fld('gate.',['button','Button',30])+'</div></div>'+fld('gate.',['sub','Small line',70])+fld('gate.',['line','Main line',60])+'</details>';
+  h+='<details data-k="hero"'+(open.hero!==false?' open':'')+'><summary><span>✨ Top of the page</span></summary>'+fld('hero.',['kicker','Small line on top',50])+fld('hero.',['heading','Big headline',50])+fld('hero.',['name','Name / highlighted line',40])+fld('hero.',['sub','Line under it',140])+fld('motif.',['hint','Little hint',50])+'</details>';
+  D.blocks.forEach(function(b,i){var t=T[b.type],bp='blocks.'+i+'.',k='b'+i+b.type;
+    h+='<details data-k="'+k+'"'+(open[k]?' open':'')+' class="blk"><summary><span>'+t[0]+' '+t[1]+(b.title?' · <i>'+esc(String(b.title).slice(0,26))+'</i>':'')+'</span><span class="bt"><button type="button" data-up="'+i+'" aria-label="Move up">▲</button><button type="button" data-dn="'+i+'" aria-label="Move down">▼</button><button type="button" data-rm="'+i+'" aria-label="Remove block">✕</button></span></summary>';
+    t[4].forEach(function(f){h+=fld(bp,f)});if(t[6])h+=itemsEd(bp,b,t[6]);h+='</details>'});
+  h+='<button class="addblk" type="button" id="addBlk">＋ Add a block</button>';
+  h+='<details data-k="end"'+(open.end?' open':'')+'><summary><span>🎀 Ending</span></summary>'+fld('closing.',['title','Last big line',70])+fld('closing.',['sub','Under it',80])+'</details>';
+  var n=secsOf().secs.length;h+='<div class="note"><b>'+PR.sections+' interactive blocks are included</b> (📅 ✅ ⏳ 🎂 💗 📸 ❓ 🎁 💍). You have '+n+(n>PR.sections?', so that\'s +₹'+(n-PR.sections)*PR.extra:'')+'. Text, cards, timeline, Q&amp;A, quote and letter are always free.</div>';
+  $('p-content').innerHTML=h;$('addBlk').onclick=openSheet}
+var pc=$('p-content');
+pc.addEventListener('input',function(e){var el=e.target,p=el.dataset.p;if(!p)return;var v=el.value;if(/\.candles$/.test(p))v=Math.max(1,Math.min(9,+v||1));set(p,v);changed()});
+pc.addEventListener('change',function(e){var el=e.target;if(el.dataset.ans){set(el.dataset.ans,+el.value);changed()}else if(el.tagName==='SELECT'&&el.dataset.p){set(el.dataset.p,el.value);changed()}});
+pc.addEventListener('click',function(e){var b=e.target.closest('[data-up],[data-dn],[data-rm],[data-del],[data-add]');if(!b)return;e.preventDefault();
+  if(b.dataset.up||b.dataset.dn){var i=+(b.dataset.up||b.dataset.dn),j=i+(b.dataset.up?-1:1);if(j<0||j>=D.blocks.length)return;var x=D.blocks.splice(i,1)[0];D.blocks.splice(j,0,x)}
+  else if(b.dataset.rm){if(D.blocks.length<=1){toast('Keep at least one block');return}D.blocks.splice(+b.dataset.rm,1)}
+  else if(b.dataset.del){var ks=b.dataset.del.split('.'),i2=+ks.pop(),arr=get(ks.join('.'));if(arr.length<=1){toast('Keep at least one');return}arr.splice(i2,1)}
+  else{var arr2=get(b.dataset.add)||[],bi=+b.dataset.add.split('.')[1],sp=T[D.blocks[bi].type][6];arr2.push(b.dataset.blank==='quiz'?{q:'',options:['','',''],answer:0}:JSON.parse(JSON.stringify(sp.blank)));set(b.dataset.add,arr2)}
+  paintContent();changed()});
+/* add-a-block sheet */
+$('types').innerHTML=Object.keys(T).map(function(k){var t=T[k];return '<button type="button" data-type="'+k+'"><b>'+t[0]+'</b><span><strong>'+t[1]+'</strong>'+t[2]+(t[3]?'':' · free')+'</span></button>'}).join('');
+function openSheet(){$('sheet').hidden=false}
+$('shClose').onclick=function(){$('sheet').hidden=true};$('sheet').onclick=function(e){if(e.target===this)this.hidden=true};
+$('types').onclick=function(e){var b=e.target.closest('[data-type]');if(!b)return;var k=b.dataset.type,nb=JSON.parse(JSON.stringify(T[k][5]));nb.type=k;var at=D.blocks.length;for(var i=D.blocks.length-1;i>=0;i--){if(D.blocks[i].type==='letter'||D.blocks[i].type==='ask')at=i;else break}D.blocks.splice(at,0,nb);$('sheet').hidden=true;paintContent();changed();
+  var d=$('p-content').querySelector('details[data-k="b'+at+k+'"]');if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'})}toast(T[k][0]+' '+T[k][1]+' added')};
+/* price, the same way the order form counts it */
+function secsOf(){var secs=[],ex=[];D.blocks.forEach(function(b){var t=T[b.type];if(!t||!t[3])return;var s=MAP[b.type];if(s&&secs.indexOf(s)<0)secs.push(s);else ex.push(t[1])});if(ex.length)secs.push('Something else');return {secs:secs,other:ex.length?ex.join(', ')+' (in my draft)':''}}
+function priceOf(){var m=PR.active!==false?PR.launch:PR.regular,base=m[D.category]||m['Something else']||299,n=Math.max(1,secsOf().secs.length),ex=Math.max(0,n-PR.sections)*PR.extra,cap=PR.cap||1999;return {now:Math.min(cap,base+ex),was:Math.min(cap,(PR.regular[D.category]||base)+ex)}}
 function paintPrice(){if(!D)return;var p=priceOf();$('price').textContent='₹'+p.now;$('was').textContent=p.was>p.now?'₹'+p.was:'';$('prNote').textContent=(PR.active!==false?'launch price · ':'')+'we finish & deliver in 4 hours'}
-/* unlock: hand the draft to the order form on the homepage */
-var MAP={count:'Countdown',reasons:'Reasons I love you',memories:'Memory timeline',quiz:'Quiz about you two',cake:'Mini game',scratch:'Mini game'},NAME={count:'Day counter',cake:'Tap-to-blow birthday cake',reasons:'Swipe-through reasons',memories:'Flip-photo memories',quiz:'Quiz',scratch:'Scratch card gift'};
-$('unlock').onclick=function(){
-  var secs=[],other='';D.sections.forEach(function(k){var s=MAP[k];if(secs.indexOf(s)<0)secs.push(s);else if(!other){secs.push('Something else');other=NAME[k]+' (it is in my draft)'}});
-  var th=THEMES.filter(function(t){return t[0]===D.theme})[0];
-  var story='✨ I made a draft on the Create page. Please build from my draft (it is attached).\n\nWhat I wrote: '+PROMPT+'\n\nFor: '+(D.to||'')+' · From: '+(D.from||'')+'\nSections: '+D.sections.map(function(k){return NAME[k]}).join(', ')+'\nTheme: '+(th?th[1]:D.theme);
-  try{localStorage.setItem('dearest-ai-draft',JSON.stringify({pending:true,at:Date.now(),draft:D,prompt:PROMPT,secs:secs,secOther:other,story:story,theme:th?th[1]:D.theme}))}catch(e){}
+/* unlock: hand the draft to the order form */
+$('unlock').onclick=function(){var ri=D.blocks.findIndex(function(b){return b.type==='rsvp'&&String(b.phone||'').replace(/\D/g,'').length<10});
+  if(ri>=0){document.querySelector('.tabs [data-tab=content]').click();var dd=$('p-content').querySelector('details[data-k="b'+ri+'rsvp"]');if(dd){dd.open=true;dd.scrollIntoView({behavior:'smooth',block:'center'});var inp=dd.querySelector('[data-p$=".phone"]');if(inp)setTimeout(function(){inp.focus()},400)}toast('Add your WhatsApp number so RSVPs reach you');return}
+  var so=secsOf();if(!so.secs.length){so.secs=['Something else'];so.other='A simple page made of my text blocks (in my draft)'}
+  var story='✨ I made this on the Create page. Please build from my draft (it is attached).\n\nWhat I wrote: '+PROMPT+'\n\nBlocks: '+D.blocks.map(function(b){return T[b.type][1]}).join(', ');
+  var to=(D.hero.name||'').trim()||(D.gate.line||'').replace(/^for\s+/i,'').trim()||'Someone special';
+  try{localStorage.setItem('dearest-ai-draft',JSON.stringify({pending:true,at:Date.now(),draft:D,prompt:PROMPT,occ:D.category,other:D.category==='Something else'?(D.category_other||'Custom page'):'',to:to.slice(0,80),secs:so.secs,secOther:so.other,story:story,theme:THEMES.filter(function(t){return t[0]===D.theme}).map(function(t){return t[1]})[0]||'Custom colours'}))}catch(e){}
   location.href='../?draft=1#brief'};
-/* back where they left off */
-try{var sv=JSON.parse(localStorage.getItem('dearest-create')||'null');if(sv&&sv.draft&&Date.now()-sv.at<14*864e5){D=sv.draft;PROMPT=sv.prompt||'';openEditor(true)}}catch(e){}
-var q=new URLSearchParams(location.search).get('p');if(q&&!D){$('prompt').value=q.slice(0,600);cnt()}
-/* twinkles */
+try{var sv=JSON.parse(localStorage.getItem('dearest-create')||'null');if(sv&&sv.draft&&sv.draft.v===2&&Date.now()-sv.at<14*864e5){D=sv.draft;PROMPT=sv.prompt||'';openEditor(true)}}catch(e){}
+var q=new URLSearchParams(location.search).get('p');if(q&&!D){$('prompt').value=q.slice(0,900);cnt()}
 for(var i=0;i<26;i++){var s=document.createElement('i');s.className='spark';var z=Math.random()*3+1;s.style.cssText='width:'+z+'px;height:'+z+'px;left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;animation-delay:'+Math.random()*3+'s';$('stPrompt').appendChild(s)}
 })();
 </script>

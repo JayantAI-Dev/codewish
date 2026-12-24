@@ -1770,8 +1770,8 @@ window.__dearest={get PR(){return PR}, read:()=>read(), get step(){return STEPS[
   if(Date.now()-(a.at||0)>14*864e5){ try{localStorage.removeItem('dearest-ai-draft')}catch(e){} return; }
   const D=a.draft, A=window.__dearest;
   if(a.pending){
-    const o=document.querySelector(`input[name=occ][value="${D.occasion}"]`); if(o){ o.checked=true; try{otherToggle()}catch(e){} }
-    A.setField('#for',(D.to||'').slice(0,80)||'Someone special'); if(D.vibe) A.setField('#vibe',D.vibe);
+    const o=document.querySelector(`input[name=occ][value="${a.occ||D.occasion}"]`); if(o){ o.checked=true; try{otherToggle()}catch(e){} } if(a.other) A.setField('#other',a.other.slice(0,120));
+    A.setField('#for',(a.to||D.to||'').slice(0,80)||'Someone special'); if(D.vibe) A.setField('#vibe',D.vibe);
     A.pickSections(a.secs||[]); if(a.secOther) A.setField('#secOther',a.secOther);
     A.setField('#msg',a.story||''); A.setField('#inspoNote',('Theme from my draft: '+(a.theme||'')).slice(0,1500));
     const ml=$('mlater'); if(ml&&!ml.checked){ ml.checked=true; ml.dispatchEvent(new Event('change',{bubbles:true})); }
@@ -1780,7 +1780,7 @@ window.__dearest={get PR(){return PR}, read:()=>read(), get step(){return STEPS[
   }
   const n=document.createElement('div'); n.id='aiDraftNote';
   n.style.cssText='display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff5f8;border:1.5px solid #f3c6d4;border-radius:16px;padding:10px 14px;margin:0 0 14px;font-size:14.5px';
-  n.innerHTML='<span>✨ <b>Your draft for '+String(D.to||'them').replace(/[<>&"]/g,'')+' is attached.</b> We build from it. Photos are optional (send them later).</span><span style="display:flex;gap:12px"><a href="create/" style="font-weight:800;color:#c8365f">Edit draft</a><button type="button" style="border:0;background:none;color:#7a5562;font-weight:700;cursor:pointer;padding:0">Remove</button></span>';
+  n.innerHTML='<span>✨ <b>Your draft'+(a.to?' for '+String(a.to).replace(/[<>&"]/g,''):'')+' is attached.</b> We build from it. Photos are optional (send them later).</span><span style="display:flex;gap:12px"><a href="create/" style="font-weight:800;color:#c8365f">Edit draft</a><button type="button" style="border:0;background:none;color:#7a5562;font-weight:700;cursor:pointer;padding:0">Remove</button></span>';
   n.querySelector('button').onclick=()=>{ a.removed=true; try{localStorage.setItem('dearest-ai-draft',JSON.stringify(a))}catch(e){} n.remove(); };
   const fs=document.getElementById('fsteps'); fs&&fs.parentNode.insertBefore(n,fs);
 })();
