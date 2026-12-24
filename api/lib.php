@@ -429,7 +429,7 @@ function mark_paid(string $ref, string $rzpOrderId, string $paymentId): array {
     $o = load_order($ref); if (!$o) throw new RuntimeException('Order not found');
     if (($o['rzp_order_id'] ?? '') === $rzpOrderId) {
       if ($o['status'] === 'created') {
-        if (!empty($o['ai_design']) || !empty($o['dz_credit'])) { try { if (!defined('DZ_LIB_ONLY')) define('DZ_LIB_ONLY', true); require_once __DIR__ . '/design.php'; if (!empty($o['ai_design'])) design_stats('paid'); if (!empty($o['dz_credit']['packs'])) dz_redeem((string)$o['dz_credit']['dev'], (array)$o['dz_credit']['packs'], $ref); } catch (Throwable $e) { error_log('dz paid: ' . $e->getMessage()); } }
+        if (!empty($o['ai_design'])) { try { if (!defined('DZ_LIB_ONLY')) define('DZ_LIB_ONLY', true); require_once __DIR__ . '/design.php'; design_stats('paid'); } catch (Throwable $e) { error_log('dz paid: ' . $e->getMessage()); } }
         $o['status'] = 'paid'; $o['paid_at'] = time(); $o['payment_id'] = $paymentId; $o['mail_pending'] = array_merge(['received', 'owner_new'], !empty($o['cupid']) && empty($o['cupid']['self']) ? ['cupid_used'] : []); save_order($o);
         after_response(fn() => send_pending_mails($ref));   // emails go out after the customer's browser has its answer
       }

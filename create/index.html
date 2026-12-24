@@ -358,8 +358,6 @@ fetch(API+'?a=tries&visit=1',{cache:'no-store'}).then(function(r){return r.json(
 function evt(e){try{fetch(API+'?a=evt',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({e:e}),keepalive:true})}catch(x){}}
 function outOfTries(t,retry){setTries(t);PENDING=retry;studio(false);busy(false);$('qBuy').hidden=!(t&&t.can_buy);$('qOrder').hidden=!S.v;
   var tick=function(){$('qWait').textContent=t&&t.next_free_at?'Free again in '+fmtLeft(t.next_free_at)+' · no payment needed':'Free again soon'};tick();clearInterval(qT);qT=setInterval(tick,30000);
-  $('qOrdTxt').textContent=(t&&t.order_credit)||0?'Your ₹'+t.order_credit+' for tries comes off the price. Get your link by email, then ask our team for changes':'Get your link by email, then ask our team for any changes';
-  $('qBuy').querySelector('small').textContent='Keep designing now · the ₹29 comes off your page price if you order';
   $('qov').hidden=false;mood('dzQ','think',1800)}
 function closeQ(){$('qov').hidden=true;clearInterval(qT)}
 $('qClose').onclick=closeQ;$('qov').addEventListener('click',function(e){if(e.target===this)closeQ()});
@@ -526,7 +524,7 @@ function paintPrice(){var p=priceOf();$('price').textContent='₹'+p.now;$('was'
 $('unlock').onclick=function(){evt('unlock');
   var asks=S.chat.filter(function(m,i){return m.r==='u'&&i>0}).map(function(m){return '- '+m.t}).join('\n');
   var story='✨ I designed this page with Dearie on the Create page. Please build from my design (version '+S.v+', attached).\n\nWhat I told Dearie: '+S.prompt+(asks?'\n\nChanges I asked for:\n'+asks:'');
-  try{localStorage.setItem('dearest-ai-draft',JSON.stringify({pending:true,at:Date.now(),design:{id:S.id,v:S.v},prompt:S.prompt,occ:S.category,other:S.category==='Something else'?'Custom page designed with Dearie':'',to:'',secs:['Something else'],secOther:'My page designed with Dearie (attached, version '+S.v+')',story:story.slice(0,5900),theme:'As in my design',photos:S.photos||0,credit:(TRIES&&TRIES.order_credit)||0}))}catch(e){}
+  try{localStorage.setItem('dearest-ai-draft',JSON.stringify({pending:true,at:Date.now(),design:{id:S.id,v:S.v},prompt:S.prompt,occ:S.category,other:S.category==='Something else'?'Custom page designed with Dearie':'',to:'',secs:['Something else'],secOther:'My page designed with Dearie (attached, version '+S.v+')',story:story.slice(0,5900),theme:'As in my design',photos:S.photos||0}))}catch(e){}
   location.href='../?draft=1#brief'};
 
 /* ---------- back where they left off ---------- */

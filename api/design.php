@@ -126,8 +126,7 @@ function dz_status(?string $k = null): array {
   $k = $k ?? dz_device(); $q = dz_load($k); $ip = dz_load(dz_ipkey());
   $free = max(0, min(dz_free() - count($q['uses']), dz_free() * 2 - count($ip['uses'])));   // one shared wifi may hold a couple of devices
   $all = array_merge($q['uses'], count($ip['uses']) >= dz_free() * 2 ? $ip['uses'] : []); sort($all);
-  $cr = 0; foreach ($q['paid'] ?? [] as $p) if (empty($p['redeemed']) && time() - (int)($p['at'] ?? 0) < 30 * 86400) $cr += DZ_PACK_PRICE;
-  return ['order_credit' => $cr, 'free_left' => $free, 'credits' => $q['credits'], 'free_total' => dz_free(), 'next_free_at' => $free > 0 ? null : (($all[0] ?? time()) + dz_window()), 'pack_price' => DZ_PACK_PRICE, 'pack_tries' => DZ_PACK_TRIES, 'can_buy' => (string)cfg('rzp_key_id', '') !== ''];
+  return ['free_left' => $free, 'credits' => $q['credits'], 'free_total' => dz_free(), 'next_free_at' => $free > 0 ? null : (($all[0] ?? time()) + dz_window()), 'pack_price' => DZ_PACK_PRICE, 'pack_tries' => DZ_PACK_TRIES, 'can_buy' => (string)cfg('rzp_key_id', '') !== ''];
 }
 /* Take one try, or answer with the three choices. */
 function dz_take(): void {
@@ -136,18 +135,6 @@ function dz_take(): void {
   if ($q['credits'] > 0) { $q['credits']--; dz_save($k, $q); return; }
   design_stats('out_of_tries');
   json_out(['ok' => false, 'quota' => true, 'error' => 'You\'ve used your free tries for now 💗', 'tries' => $st]);
-}
-
-/* ₹29 packs bought for tries come off the page price when they order a Dearie design (up to half the price). */
-function dz_order_credit(string $k): array {
-  $q = dz_load($k); $packs = [];
-  foreach ($q['paid'] ?? [] as $p) if (empty($p['redeemed']) && time() - (int)($p['at'] ?? 0) < 30 * 86400) $packs[] = $p['oid'];
-  return ['amount' => count($packs) * DZ_PACK_PRICE, 'packs' => $packs, 'dev' => $k];
-}
-function dz_redeem(string $k, array $oids, string $ref): void {
-  $q = dz_load($k);
-  foreach ($q['paid'] ?? [] as $i => $p) if (in_array($p['oid'], $oids, true)) $q['paid'][$i]['redeemed'] = $ref;
-  dz_save($k, $q);
 }
 
 if (defined('DZ_LIB_ONLY')) return;   // the webhook and orders only need the functions

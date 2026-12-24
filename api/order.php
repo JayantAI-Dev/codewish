@@ -156,25 +156,17 @@ if (is_array($adz) && preg_match('/^[a-f0-9]{24}$/', (string)($adz['id'] ?? ''))
     $dm['ordered'] = $ref; file_put_contents("$ddir/meta.json", json_encode($dm, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
   }
 }
-/* ₹29 Dearie try packs come off the price of a Dearie design (up to half the price) */
-$dzCredit = null;
-if ($aiDesign) {
-  if (!defined('DZ_LIB_ONLY')) define('DZ_LIB_ONLY', true);
-  require_once __DIR__ . '/design.php';
-  design_stats('ordered');
-  $oc = dz_order_credit(dz_device());
-  if ($oc['amount'] > 0) { $off = min($oc['amount'], intdiv($amount, 2)); if ($off > 0) { $amount -= $off; $dzCredit = ['amount' => $off, 'packs' => $oc['packs'], 'dev' => $oc['dev']]; } }
-}
+if ($aiDesign) { if (!defined('DZ_LIB_ONLY')) define('DZ_LIB_ONLY', true); require_once __DIR__ . '/design.php'; design_stats('ordered'); }
 $order = ['ref'=>$ref,'token'=>bin2hex(random_bytes(16)),'created'=>time(),'status'=>'created',
   'name'=>$name,'email'=>$email,'phone'=>$phone,'wa_optin'=>!empty($_POST['wa_optin']),'occasion'=>$occasion,'occasion_other'=>$occOther,'recipient'=>$recipient,
   'needed_by'=>$needed,'vibe'=>$vibe,'manual'=>$occasion === WEDDING,'sections'=>$sections,'section_notes'=>$secOther !== '' ? "Their own section idea (\"Something else\"): $secOther" : '','story'=>$story,'slug'=>$slug,'files'=>$saved,'music'=>$music,'wedding'=>$wedding,'music_plan'=>['when'=>$mWhen,'after'=>$mAfter,'note'=>$mNote],'inspiration'=>['links'=>$inspo,'note'=>$inspoNote,'screenshot'=>$inspoFile,'references'=>$refs],
   'amount'=>$amount,'media_later'=>$p('media_later', 2) === '1','launch'=>$launch,'list_price'=>$listPrice,'revisions'=>[],'emails'=>[],
-  'ref_source'=>$refSource,'ref_detail'=>$refDetail,'cupid'=>$cupid,'landing'=>$landing,'ip_hash'=>substr(hash('sha256', client_ip()), 0, 12),'ai_draft'=>$aiDraft,'ai_design'=>$aiDesign,'dz_credit'=>$dzCredit];
+  'ref_source'=>$refSource,'ref_detail'=>$refDetail,'cupid'=>$cupid,'landing'=>$landing,'ip_hash'=>substr(hash('sha256', client_ip()), 0, 12),'ai_draft'=>$aiDraft,'ai_design'=>$aiDesign];
 try {
   $rz = rzp('POST', 'orders', ['amount'=>$amount * 100,'currency'=>'INR','receipt'=>$ref,'notes'=>['ref'=>$ref,'page'=>$slug]]);
 } catch (RuntimeException $e) { fail('We could not start the payment. Please try again in a minute.', 502); }
 $order['rzp_order_id'] = $rz['id'];
 save_order($order);
 
-json_out(['ok'=>true,'ref'=>$ref,'slug'=>$slug,'url'=>SITE . "/$slug/",'amount'=>$amount,'dz_credit'=>$dzCredit['amount'] ?? 0,
+json_out(['ok'=>true,'ref'=>$ref,'slug'=>$slug,'url'=>SITE . "/$slug/",'amount'=>$amount,
   'key'=>cfg('rzp_key_id'),'rzp_order_id'=>$rz['id'],'prefill'=>['name'=>$name,'email'=>$email,'contact'=>$phone]]);
