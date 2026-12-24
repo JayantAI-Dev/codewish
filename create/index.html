@@ -416,7 +416,7 @@ button,input,textarea{font:inherit;color:inherit}
         </div>
         <p class="later">🎵 <b>Your song and more photos</b> can be sent by email or WhatsApp after your page is delivered. No need to add them now.</p>
       </div>
-      <div class="row"><span class="voice"><button type="button" class="mic" id="micBtn" aria-label="Speak instead of typing">🎤 <span id="micTxt">Speak</span></button><select class="micl" id="micLang" aria-label="Language you will speak"><option value="en-IN">English / Hinglish</option><option value="hi-IN">हिंदी</option><option value="te-IN">తెలుగు</option><option value="ta-IN">தமிழ்</option><option value="bn-IN">বাংলা</option><option value="mr-IN">मराठी</option><option value="gu-IN">ગુજરાતી</option><option value="kn-IN">ಕನ್ನಡ</option><option value="ml-IN">മലയാളം</option><option value="pa-IN">ਪੰਜਾਬੀ</option><option value="ur-IN">اردو</option></select></span><span class="cnt"><span id="cnt">0 / 1500</span><span class="lang2"> · any language: हिंदी · తెలుగు · தமிழ் · বাংলা</span></span><button class="go" id="goBtn" type="button">💗 Ask Dearie to design it</button></div>
+      <div class="row"><span class="voice"><button type="button" class="mic" id="micBtn" aria-label="Speak instead of typing">🎤 <span id="micTxt">Speak</span></button><select class="micl" id="micLang" aria-label="Language you will speak"><option value="hi-IN">Hindi + English</option><option value="en-IN">English only</option><option value="te-IN">తెలుగు</option><option value="ta-IN">தமிழ்</option><option value="bn-IN">বাংলা</option><option value="mr-IN">मराठी</option><option value="gu-IN">ગુજરાતી</option><option value="kn-IN">ಕನ್ನಡ</option><option value="ml-IN">മലയാളം</option><option value="pa-IN">ਪੰਜਾਬੀ</option><option value="ur-IN">اردو</option></select></span><span class="cnt"><span id="cnt">0 / 1500</span><span class="lang2"> · any language: हिंदी · తెలుగు · தமிழ் · বাংলা</span></span><button class="go" id="goBtn" type="button">💗 Ask Dearie to design it</button></div>
     </div>
     <p class="err" id="err" role="alert"></p>
     <div class="askp" id="askWrap" hidden>
@@ -603,19 +603,32 @@ $('prompt').addEventListener('input',function(){cnt();var v=this.value,n=v.lengt
     else if(n>90&&!SAID.l2){SAID.l2=1;say('Ooh, I can already picture it ✨ Names, dates, the vibe, inside jokes all help.','happy')}
     else if(n>15&&!SAID.l1){SAID.l1=1;say('Keep going! The more you tell me, the better it gets 💗','happy')}},450)});
 $('prompt').addEventListener('blur',function(){if($('dzHello').dataset.mood==='type')mood('dzHello','happy')});
-/* ---------- 🎤 speak instead of typing (the browser turns speech into text) ---------- */
-var SR=window.SpeechRecognition||window.webkitSpeechRecognition,REC=null;
-try{var sl=localStorage.getItem('dz-lang');if(sl)$('micLang').value=sl}catch(e){}
-$('micLang').onchange=function(){try{localStorage.setItem('dz-lang',this.value)}catch(e){}};
-function dictate(ta,btn,label,onText){if(REC){REC.stop();return}
+/* ---------- 🎤 speak instead of typing: the browser turns speech into text, then Dearie tidies it
+   (Hinglish becomes normal typed Roman Hinglish; repeats and mistakes are cleaned) ---------- */
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition,MIC=null;
+try{var sl=localStorage.getItem('dz-lang2');if(sl)$('micLang').value=sl}catch(e){}
+$('micLang').onchange=function(){try{localStorage.setItem('dz-lang2',this.value)}catch(e){}};
+function dictate(ta,btn,label,after){
+  if(MIC){MIC.stop();return}
   if(!SR){toast('Your browser can\'t listen here. Tap 🎤 on your keyboard instead');return}
-  var base=ta.value?ta.value.replace(/\s*$/,' '):'',fin='',r=new SR();REC=r;r.lang=$('micLang').value;r.continuous=true;r.interimResults=true;
-  btn.classList.add('on');if(label)label.textContent='Listening… tap to stop';
-  r.onresult=function(e){var tmp='';for(var i=e.resultIndex;i<e.results.length;i++){var t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t+' ';else tmp+=t}ta.value=(base+fin+tmp).slice(0,+ta.maxLength||1500);ta.dispatchEvent(new Event('input'))};
-  r.onerror=function(e){if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('Allow the microphone to speak to Dearie');else if(e.error==='no-speech')toast('I didn\'t hear anything. Try again?')};
-  r.onend=function(){REC=null;btn.classList.remove('on');if(label)label.textContent='Speak';if(onText&&fin.trim())onText()};
-  try{r.start()}catch(x){REC=null;btn.classList.remove('on');if(label)label.textContent='Speak'}}
-$('micBtn').onclick=function(){if(!REC){say('I\'m listening 👂 Speak in any language. Tell me who it\'s for, the moment, names and dates.','type')}dictate($('prompt'),this,$('micTxt'),function(){say('Got it! ✨ Check the words, then tap <b>Ask Dearie</b>.','cheer')})};
+  var base=ta.value?ta.value.replace(/\s*$/,' '):'',said='',cur='',quiet=0,on=true,rec=null,max=+ta.maxLength||1500;
+  var show=function(){ta.value=(base+said+cur).slice(0,max);ta.dispatchEvent(new Event('input'))};
+  var setLbl=function(t){if(label)label.textContent=t};
+  function round(){ /* one short listening round at a time: avoids the repeated phrases some phones produce */
+    rec=new SR();rec.lang=$('micLang').value;rec.continuous=false;rec.interimResults=true;cur='';
+    rec.onresult=function(e){var t='';for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;cur=t;show()};
+    rec.onerror=function(e){if(e.error==='not-allowed'||e.error==='service-not-allowed'){on=false;toast('Allow the microphone to speak to Dearie')}};
+    rec.onend=function(){if(cur.trim()){said+=cur.trim()+' ';quiet=0}else quiet++;cur='';show();if(on&&quiet<2){try{round()}catch(x){finish()}}else finish()};
+    try{rec.start()}catch(x){finish()}}
+  function finish(){if(!MIC)return;MIC=null;on=false;btn.classList.remove('on');setLbl('Speak');
+    var spoken=said.trim();if(!spoken){if(after)after('');return}
+    setLbl('✨ Tidying…');btn.disabled=true;
+    api('tidy',{text:spoken,lang:$('micLang').value}).then(function(j){var t=(j&&j.text)||spoken;ta.value=(base+t).slice(0,max);ta.dispatchEvent(new Event('input'))}).catch(function(){})
+      .then(function(){btn.disabled=false;setLbl('Speak');if(after)after(spoken)})}
+  MIC={stop:function(){on=false;try{rec&&rec.stop()}catch(x){}setTimeout(finish,700)}};
+  btn.classList.add('on');setLbl('Listening… tap to stop');round()}
+$('micBtn').onclick=function(){if(!MIC)say('I\'m listening 👂 Speak in Hindi, English, Hinglish or any language. Tell me who it\'s for, the moment, names and dates.','type');
+  dictate($('prompt'),this,$('micTxt'),function(t){clearTimeout(sayT);if(t)say('Got it! ✨ I tidied up what you said. Check it, then tap <b>Ask Dearie</b>.','cheer')})};
 $('micChat').onclick=function(){dictate($('msg'),this,null)};
 /* in the chat too: Dearie watches you write a change */
 $('msg').addEventListener('input',function(){var d=$('dzHead');if(!this.value){if(d.dataset.mood==='type')mood(d,'happy');return}if(d.dataset.mood!=='paint'){d.dataset.mood='type';d.classList.remove('listen');void d.offsetWidth;d.classList.add('listen')}});
