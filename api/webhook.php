@@ -12,5 +12,9 @@ if (!$pay || !in_array($e['event'] ?? '', ['payment.captured', 'order.paid'], tr
 $o = find_by_rzp((string)($pay['order_id'] ?? ''));
 if (!$o) { require_once __DIR__ . '/wishlib.php'; $wi = wish_find_by_rzp((string)($pay['order_id'] ?? ''));
   if ($wi) { try { wish_mark_paid($wi['ref'], (string)$pay['order_id'], (string)$pay['id']); } catch (RuntimeException $x) { fail('retry', 500); } json_out(['ok' => true]); } }
+if (!$o && ($pay['notes']['kind'] ?? '') === 'dearie_pack') {   // ₹29 for 3 more Dearie Studio tries
+  define('DZ_LIB_ONLY', true); require_once __DIR__ . '/design.php';
+  dz_pack_paid((string)($pay['order_id'] ?? ''), (string)($pay['id'] ?? '')); json_out(['ok' => true]);
+}
 if ($o) { try { mark_paid($o['ref'], (string)$pay['order_id'], (string)$pay['id']); } catch (RuntimeException $x) { fail('retry', 500); } }
 json_out(['ok' => true]);

@@ -166,6 +166,17 @@ button,input,textarea{font:inherit;color:inherit}
 .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--wine);color:#fff;padding:10px 16px;border-radius:999px;font-weight:700;font-size:14px;z-index:90;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:95}
+.qov{position:fixed;inset:0;z-index:92;background:rgba(42,13,24,.45);display:flex;align-items:flex-end;justify-content:center;padding:0}
+.qbox{background:var(--cream);width:100%;max-width:520px;border-radius:28px 28px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -20px 50px -20px rgba(42,13,24,.6);animation:qup .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes qup{from{transform:translateY(40px);opacity:0}}
+.qbox .qtop{display:flex;gap:12px;align-items:center;margin-bottom:14px}.qbox .qtop .dz{width:64px;height:62px;flex:none}
+.qbox h3{font-size:22px;line-height:1.2}.qbox .qtop p{margin:4px 0 0;color:var(--muted);font-size:14.5px}
+.qopt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;cursor:pointer;font:inherit;color:var(--ink)}
+.qopt b{display:block;font-size:16px}.qopt small{color:var(--muted);font-size:13.5px}.qopt em{font-style:normal;font-size:26px;flex:none}
+.qopt.main{border-color:var(--rose);background:#fff5f8}.qopt.wait{cursor:default}
+.qopt .pr{margin-left:auto;background:var(--rose);color:#fff;font-weight:800;border-radius:999px;padding:7px 12px;font-size:14px;flex:none}
+.qclose{display:block;margin:6px auto 0;background:none;border:0;color:var(--muted);font-weight:700;cursor:pointer}
+@media (min-width:700px){.qov{align-items:center}.qbox{border-radius:28px}}
 @media (max-width:960px){
   .ds{grid-template-columns:1fr;gap:12px;padding:0 14px 110px}
   .pvw{position:relative;top:0;order:0}
@@ -221,7 +232,7 @@ button,input,textarea{font:inherit;color:inherit}
     </div>
     <div class="chips" id="chips"></div>
     <div class="how"><span>💬 Tell Dearie anything</span><span>🎨 Original design in ~1 min</span><span>✍️ Ask for changes</span><span>💌 We polish &amp; deliver</span></div>
-    <p class="fine">Free to try · no sign-up · you only pay if you love it<br>💍 Wedding invites are coming soon to Dearie Studio</p>
+    <p class="fine"><span id="triesTxt">💗 3 free tries every 12 hours</span><br>No sign-up · you only pay if you love it<br>💍 Wedding invites are coming soon to Dearie Studio</p>
   </div>
 </section>
 
@@ -291,6 +302,23 @@ button,input,textarea{font:inherit;color:inherit}
 <div class="buy" id="buy" hidden><div class="in"><div class="pr"><b id="price">₹299</b><s id="was"></s><small id="prNote">launch price · we polish, add your photos &amp; deliver</small></div><button class="go" id="unlock" type="button">Love it? Unlock &amp; order →</button></div></div>
 <button class="peek" id="peek" type="button" hidden>👀 See page</button>
 <div class="toast" id="toast"></div>
+<div class="qov" id="qov" hidden><div class="qbox" role="dialog" aria-modal="true" aria-labelledby="qT">
+  <div class="qtop"><span class="dz" data-mood="happy" id="dzQ"><svg viewBox="0 0 120 116" aria-hidden="true" class="dz-svg">
+    <g class="dz-body"><path class="dz-arm dz-al" d="M21 66 C9 62 5 50 11 45" /><path class="dz-arm dz-ar" d="M99 64 C111 58 113 42 105 37" />
+    <path class="dz-heart" d="M60 40 C43 8 1 24 17 64 C27 88 50 100 60 110 C70 100 93 88 103 64 C119 24 77 8 60 40Z"/>
+    <path class="dz-shine" d="M45 30 C35 26 25 34 27 44"/>
+    <g class="dz-eyes"><g class="dz-open"><g class="dz-look"><circle class="dz-pupil" cx="48" cy="59" r="4.2"/><circle class="dz-pupil" cx="72" cy="59" r="4.2"/><circle class="dz-glint" cx="49.3" cy="57.6" r="1.4"/><circle class="dz-glint" cx="73.3" cy="57.6" r="1.4"/></g></g>
+    <g class="dz-star"><g transform="translate(48 58)"><path class="dz-se" d="M0 -9.5 C1.4 -2.2 2.2 -1.4 9.5 0 C2.2 1.4 1.4 2.2 0 9.5 C-1.4 2.2 -2.2 1.4 -9.5 0 C-2.2 -1.4 -1.4 -2.2 0 -9.5Z"/><circle class="dz-sg" cx="-2" cy="-2.5" r="1.5"/></g><g transform="translate(72 58)"><path class="dz-se dz-se2" d="M0 -9.5 C1.4 -2.2 2.2 -1.4 9.5 0 C2.2 1.4 1.4 2.2 0 9.5 C-1.4 2.2 -2.2 1.4 -9.5 0 C-2.2 -1.4 -1.4 -2.2 0 -9.5Z"/><circle class="dz-sg" cx="-2" cy="-2.5" r="1.5"/></g><g transform="translate(30 38)"><path class="dz-tw" style="animation-delay:0s;--s:1" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(60 30)"><path class="dz-tw" style="animation-delay:0.2s;--s:0.8" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(92 36)"><path class="dz-tw" style="animation-delay:0.1s;--s:1.1" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(22 62)"><path class="dz-tw" style="animation-delay:0.35s;--s:0.7" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(100 60)"><path class="dz-tw" style="animation-delay:0.28s;--s:0.9" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(42 46)"><path class="dz-tw" style="animation-delay:0.45s;--s:0.6" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g><g transform="translate(80 45)"><path class="dz-tw" style="animation-delay:0.55s;--s:0.65" d="M0 -7 C1 -1.5 1.5 -1 7 0 C1.5 1 1 1.5 0 7 C-1 1.5 -1.5 1 -7 0 C-1.5 -1 -1 -1.5 0 -7Z"/></g></g>
+    <g class="dz-shut"><path d="M43 58 Q48 63 53 58"/><path d="M67 58 Q72 63 77 58"/></g>
+    <g class="dz-joy"><path d="M43 60 Q48 53 53 60"/><path d="M67 60 Q72 53 77 60"/></g></g>
+    <ellipse class="dz-blush" cx="38" cy="68" rx="5.5" ry="3.2"/><ellipse class="dz-blush" cx="82" cy="68" rx="5.5" ry="3.2"/>
+    <path class="dz-mouth dz-smile" d="M53 68 Q60 76 67 68"/><ellipse class="dz-mouth dz-o" cx="60" cy="71" rx="3.6" ry="4.4"/></g>
+    <g class="dz-zz"><text x="92" y="30">z</text><text x="100" y="18">z</text><text x="108" y="6">Z</text></g></svg></span><div><h3 id="qT">You've used your free tries for now 💗</h3><p>Every new design or change is one try. You get 3 free every 12 hours.</p></div></div>
+  <button class="qopt main" id="qBuy" type="button"><em>✨</em><span><b>Get 3 more tries</b><small>Keep designing right now</small></span><span class="pr">₹29</span></button>
+  <div class="qopt wait"><em>⏳</em><span><b>Wait for free tries</b><small id="qWait">Free again in a few hours</small></span></div>
+  <button class="qopt" id="qOrder" type="button"><em>💌</em><span><b>Unlock &amp; order this design</b><small>Get your link by email, then ask our team for any changes</small></span></button>
+  <button class="qclose" id="qClose" type="button">Close</button>
+</div></div>
 
 <script>
 (function(){
@@ -306,6 +334,22 @@ var STEPS=[['Reading your story',4,'Ooh, I love this idea! Let me read your stor
 var TIPS=['Every page is designed from scratch, just for your moment.','After you order, add your photos and a song. They slot right in.','You can ask me for any change, like "make it pink" or "add a quiz".','Your page opens with a tap-to-reveal moment 💌','Good things take a minute ✨'];
 var PR={launch:{'Birthday surprise':149,'Best friend':149,'Apology':149,'Farewell & thank you':149,'Congratulations':149,'Anniversary':249,'Proposal':249,'Wedding invite':999,'Something else':299},regular:{'Birthday surprise':199,'Best friend':199,'Apology':199,'Farewell & thank you':199,'Congratulations':199,'Anniversary':499,'Proposal':499,'Wedding invite':1499,'Something else':299},active:true};
 fetch('../api/pricing.php',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){if(d&&d.regular){PR=d;paintPrice()}}).catch(function(){});
+var TRIES=null,PENDING=null,qT=0;
+function fmtLeft(ts){var s=Math.max(0,ts-Date.now()/1000),h=Math.floor(s/3600),m=Math.ceil((s%3600)/60);if(m===60){h++;m=0}return h?h+'h '+m+'m':m+' min'}
+function triesText(){if(!TRIES)return '';var t=TRIES,f=t.free_left,c=t.credits;if(f+c>0)return (f?f+' free tr'+(f===1?'y':'ies'):'')+(f&&c?' + ':'')+(c?c+' extra tr'+(c===1?'y':'ies'):'')+' left';return 'No tries left · free again in '+fmtLeft(t.next_free_at)}
+function setTries(t){if(t)TRIES=t;var el=$('triesTxt');if(el)el.textContent=TRIES?'💗 '+triesText()+' (3 free every 12 hours)':'';if(!$('stDesign').hidden)paintChat()}
+fetch(API+'?a=tries',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok)setTries(j.tries)}).catch(function(){});
+function outOfTries(t,retry){setTries(t);PENDING=retry;studio(false);busy(false);$('qBuy').hidden=!(t&&t.can_buy);$('qOrder').hidden=!S.v;
+  var tick=function(){$('qWait').textContent=t&&t.next_free_at?'Free again in '+fmtLeft(t.next_free_at)+' · no payment needed':'Free again soon'};tick();clearInterval(qT);qT=setInterval(tick,30000);
+  $('qov').hidden=false;mood('dzQ','think',1800)}
+function closeQ(){$('qov').hidden=true;clearInterval(qT)}
+$('qClose').onclick=closeQ;$('qov').addEventListener('click',function(e){if(e.target===this)closeQ()});
+$('qOrder').onclick=function(){closeQ();$('unlock').click()};
+function loadRzp(){return new Promise(function(ok,no){if(window.Razorpay)return ok();var sc=document.createElement('script');sc.src='https://checkout.razorpay.com/v1/checkout.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+$('qBuy').onclick=function(){var b=this;b.disabled=true;api('buy',{}).then(function(j){if(!j||!j.ok){b.disabled=false;toast((j&&j.error)||'Payment could not start');return}
+  return loadRzp().then(function(){var rz=new Razorpay({key:j.key,order_id:j.rzp_order_id,amount:j.amount,currency:'INR',name:'Dearest',description:'Dearie Studio · 3 more tries',theme:{color:'#c8365f'},
+    handler:function(res){api('bought',res).then(function(v){b.disabled=false;if(!v||!v.ok){toast((v&&v.error)||'Could not confirm the payment');return}closeQ();setTries(v.tries);confetti();toast('✨ 3 more tries added!');var go=PENDING;PENDING=null;if(go)go()})},
+    modal:{ondismiss:function(){b.disabled=false}}});rz.open()})}).catch(function(){b.disabled=false;toast('Payment could not start. Please try again.')})};
 var S={id:null,prompt:'',v:0,versions:[],chat:[],category:'Something else',notice:'',left:10},poll=0,toastT=0;
 function save(){try{localStorage.setItem(KEY,JSON.stringify({id:S.id,prompt:S.prompt,v:S.v,chat:S.chat,at:Date.now()}))}catch(e){}}
 function toast(t){var el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('on')},2400)}
@@ -372,6 +416,7 @@ function design(p){$('err').textContent='';
   api('start',{prompt:p,tok:TOK,links:LINKS,website:$('website').value,elapsed:Date.now()-T0}).then(function(j){$('goBtn').disabled=false;
     if(j&&j.fallback){location.href='quick.html?go=1&p='+encodeURIComponent(p);return}
     if(j&&j.wedding){weddingSoon();return}
+    if(j&&j.quota){outOfTries(j.tries,function(){design(p)});return}
     if(!j||!j.ok){$('err').textContent=(j&&j.error)||'Something went wrong. Please try again.';return}
     S.id=j.id;S.chat=[{r:'u',t:p+(NPH?'\n📷 '+NPH+' photo'+(NPH>1?'s':''):'')+(NREF?'\n🖼️ '+NREF+' style reference'+(NREF>1?'s':''):'')+(LINKS.length?'\n🔗 '+LINKS.length+' link'+(LINKS.length>1?'s':''):'')}];TOK=rnd();NPH=0;NREF=0;save();studio(true)}).catch(function(){$('goBtn').disabled=false;location.href='quick.html?go=1&p='+encodeURIComponent(p)})}
 
@@ -383,7 +428,7 @@ function studio(on){$('stStudio').hidden=!on;document.body.style.overflow=on?'hi
   clearInterval(poll);poll=setInterval(function(){status().then(onStatus).catch(function(){})},1500)}
 function setPct(p){$('stBar').style.width=p+'%';var cur=0;STEPS.forEach(function(s,i){if(p>=s[1])cur=i});[].forEach.call($('steps').children,function(li,i){li.className=i<cur?'ok':i===cur?'on':'';li.querySelector('b').textContent=i<cur?'✓':''});if(cur!==curStep){curStep=cur;$('stWhat').textContent=STEPS[cur][2];if(cur===1)mood('dzPaint','wow');else mood('dzPaint','paint')}}
 function onStatus(j){if(!j||!j.ok){clearInterval(poll);studio(false);busy(false);if(j&&j.error){toast(j.error);try{localStorage.removeItem(KEY)}catch(e){}showPrompt()}return}
-  var job=j.job;S.photos=j.photos||0;S.versions=j.versions;S.category=j.category;S.notice=j.notice;S.left=j.edits_left;
+  var job=j.job;if(j.tries)TRIES=j.tries;S.photos=j.photos||0;S.versions=j.versions;S.category=j.category;S.notice=j.notice;S.left=j.edits_left;
   if(job.status==='running'){if(job.kind==='new'){var byChars=Math.min(94,8+job.chars/300),byTime=Math.min(60,(Date.now()-stepAt)/1000*1.1);setPct(Math.max(byChars,byTime))}return}
   clearInterval(poll);
   if(job.status==='done'){var wasNew=!S.v;S.v=j.versions.length;var last=j.versions[S.v-1]||{};
@@ -402,7 +447,7 @@ function openDesign(){$('stPrompt').hidden=true;$('stDesign').hidden=false;$('bu
 function loadPage(){$('pv').src=API+'?a=view&id='+S.id+'&v='+S.v+'&t='+Date.now();if(S.notice){$('notice').textContent='💡 '+S.notice;$('notice').hidden=false}else $('notice').hidden=true}
 function paintChat(){$('msgs').innerHTML=S.chat.map(function(m,i){return m.r==='u'?'<div class="m u">'+esc(m.t)+(i===0?'<small>What you told Dearie</small>':'')+'</div>':'<div class="mrow">'+MINI+'<div class="m a">'+esc(m.t)+'</div></div>'}).join('');
   var np=S.photos||0;$('phc').textContent=np?'📷 '+np+' photo'+(np>1?'s':'')+' in your design · add more with 📷 below':'📷 No photos yet. Tap 📷 below to add some, or add them after ordering';
-  $('left').textContent=S.left>0?S.left+' change'+(S.left===1?'':'s')+' left on this draft':'No changes left: unlock and our team will make final tweaks for you'}
+  $('left').textContent=TRIES?'💗 '+triesText():''}
 function paintVers(){var n=S.versions.length;$('vers').innerHTML=n>1?S.versions.map(function(x){return '<button type="button" class="'+(x.v===S.v?'on':'')+'" data-v="'+x.v+'">v'+x.v+'</button>'}).join(''):''}
 $('vers').onclick=function(e){var b=e.target.closest('[data-v]');if(!b)return;S.v=+b.dataset.v;save();paintVers();loadPage();toast('Showing version '+S.v+(S.v<S.versions.length?' · changes now start from here':''))};
 $('sugg').onclick=function(e){var b=e.target.closest('button');if(!b)return;$('msg').value=b.textContent;$('msg').focus()};
@@ -416,10 +461,11 @@ function busy(on){$('busy').hidden=!on;$('send').disabled=on;clearInterval(busyT
   if(on){var k=0;$('busyTxt').textContent=BUSY[0];busyT=setInterval(function(){k=Math.min(BUSY.length-1,k+1);$('busyTxt').textContent=BUSY[k]},9000);mood('dzHead','paint');if(!ty)$('msgs').insertAdjacentHTML('beforeend','<div class="mrow typing-row">'+MINI+'<div class="m a typing"><i></i><i></i><i></i> Dearie is designing…</div></div>')}
   else{if(ty)ty.remove();if($('dzHead').dataset.mood==='paint')mood('dzHead','happy')}}
 function sendMsg(){var t=$('msg').value.trim();if(!t||$('send').disabled)return;
-  if(isWedding(t)){S.chat.push({r:'u',t:t});S.chat.push({r:'a',t:WED_MSG});$('msg').value='';paintChat();save();mood('dzHead','think',2500);return}if(S.left<=0){toast('No changes left on this draft');return}
+  if(isWedding(t)){S.chat.push({r:'u',t:t});S.chat.push({r:'a',t:WED_MSG});$('msg').value='';paintChat();save();mood('dzHead','think',2500);return}
   S.chat.push({r:'u',t:t});$('msg').value='';$('msg').style.height='auto';paintChat();busy(true);save();
   if(innerWidth<=960)$('pvw').scrollIntoView({behavior:'smooth'});
-  api('edit',{id:S.id,v:S.v,msg:t}).then(function(j){if(!j||!j.ok){busy(false);S.chat.push({r:'a',t:(j&&j.error)||'Oops, something went wrong. Please try again.'});paintChat();save();return}
+  api('edit',{id:S.id,v:S.v,msg:t}).then(function(j){if(j&&j.quota){busy(false);outOfTries(j.tries,function(){busy(true);api('edit',{id:S.id,v:S.v,msg:t}).then(function(k){if(!k||!k.ok){busy(false);S.chat.push({r:'a',t:(k&&k.error)||'Something went wrong.'});paintChat();return}clearInterval(poll);poll=setInterval(function(){status().then(onStatus).catch(function(){})},1500)})});return}
+    if(!j||!j.ok){busy(false);S.chat.push({r:'a',t:(j&&j.error)||'Oops, something went wrong. Please try again.'});paintChat();save();return}
     clearInterval(poll);poll=setInterval(function(){status().then(onStatus).catch(function(){})},1500)}).catch(function(){busy(false);toast('No connection. Please try again.')})}
 $('replay').onclick=loadPage;
 $('fullBtn').onclick=function(){var f=$('pvw').classList.toggle('full');this.textContent=f?'✕ Back':'⤢ Full screen';document.body.style.overflow=f?'hidden':'';$('peek').hidden=true};

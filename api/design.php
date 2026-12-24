@@ -9,11 +9,11 @@
              GET  ?a=status&id=          → job state and the versions
              GET  ?a=view&id=&v=         → the page, locked in a sandbox with a draft watermark */
 declare(strict_types=1);
-require __DIR__ . '/lib.php';
-header('Cache-Control: no-store');
+require_once __DIR__ . '/lib.php';
+if (!defined('DZ_LIB_ONLY')) header('Cache-Control: no-store');
 
 const DESIGN_CATS = ['Birthday surprise','Anniversary','Proposal','Best friend','Apology','Farewell & thank you','Congratulations','Wedding invite','Something else'];
-const DESIGN_MAX_EDITS = 10;      // chat changes per design
+const DESIGN_MAX_EDITS = 30;      // chat changes per design (tries are limited per device, below)
 const DESIGN_TTL = 21 * 86400;    // unordered designs are deleted after this
 
 function designs_dir(): string { $d = priv_dir() . '/designs'; if (!is_dir($d)) @mkdir($d, 0700, true); return $d; }
@@ -81,6 +81,36 @@ function design_context(array $m): string {
   return $t;
 }
 
+/* ---------- tries: every new design or chat change is one try. 3 free per device every 12 hours;
+   then ₹29 buys 3 more, or wait, or order the design and our team makes the changes ---------- */
+const DZ_PACK_PRICE = 29, DZ_PACK_TRIES = 3;
+function dz_free(): int { return (int)cfg('design_free_uses', 3); }
+function dz_window(): int { return (int)cfg('design_free_hours', 12) * 3600; }
+function dz_device(): string {
+  $d = (string)($_COOKIE['dz_dev'] ?? '');
+  if (!preg_match('/^[a-f0-9]{32}$/', $d)) { $d = bin2hex(random_bytes(16)); setcookie('dz_dev', $d, ['expires' => time() + 400 * 86400, 'path' => '/', 'secure' => !empty($_SERVER['HTTPS']), 'httponly' => true, 'samesite' => 'Lax']); $_COOKIE['dz_dev'] = $d; }
+  return substr(hash('sha256', 'dz|' . $d), 0, 24);
+}
+function dz_file(string $k): string { $d = designs_dir() . '/devices'; if (!is_dir($d)) @mkdir($d, 0700, true); return "$d/$k.json"; }
+function dz_load(string $k): array { $f = dz_file($k); $q = is_file($f) ? (json_decode((string)file_get_contents($f), true) ?: []) : []; $q['uses'] = array_values(array_filter($q['uses'] ?? [], fn($t) => $t > time() - dz_window())); $q['credits'] = (int)($q['credits'] ?? 0); return $q; }
+function dz_save(string $k, array $q): void { file_put_contents(dz_file($k), json_encode($q), LOCK_EX); }
+function dz_ipkey(): string { return 'ip-' . substr(hash('sha256', 'dzip|' . client_ip()), 0, 20); }
+function dz_status(?string $k = null): array {
+  $k = $k ?? dz_device(); $q = dz_load($k); $ip = dz_load(dz_ipkey());
+  $free = max(0, min(dz_free() - count($q['uses']), dz_free() * 2 - count($ip['uses'])));   // one shared wifi may hold a couple of devices
+  $all = array_merge($q['uses'], count($ip['uses']) >= dz_free() * 2 ? $ip['uses'] : []); sort($all);
+  return ['free_left' => $free, 'credits' => $q['credits'], 'free_total' => dz_free(), 'next_free_at' => $free > 0 ? null : (($all[0] ?? time()) + dz_window()), 'pack_price' => DZ_PACK_PRICE, 'pack_tries' => DZ_PACK_TRIES, 'can_buy' => (string)cfg('rzp_key_id', '') !== ''];
+}
+/* Take one try, or answer with the three choices. */
+function dz_take(): void {
+  $k = dz_device(); $st = dz_status($k); $q = dz_load($k);
+  if ($st['free_left'] > 0) { $q['uses'][] = time(); dz_save($k, $q); $ip = dz_load(dz_ipkey()); $ip['uses'][] = time(); dz_save(dz_ipkey(), $ip); return; }
+  if ($q['credits'] > 0) { $q['credits']--; dz_save($k, $q); return; }
+  design_stats('out_of_tries');
+  json_out(['ok' => false, 'quota' => true, 'error' => 'You\'ve used your free tries for now 💗', 'tries' => $st]);
+}
+
+if (defined('DZ_LIB_ONLY')) return;   // the webhook only needs the functions
 $a = (string)($_GET['a'] ?? '');
 
 /* ---------- the page, locked down: no network, no access to fromdearest.tech, opaque origin ---------- */
@@ -108,11 +138,31 @@ if ($a === 'status') {
   json_out(['ok' => true, 'job' => ['status' => $j['status'] ?? 'idle', 'kind' => $j['kind'] ?? '', 'chars' => (int)($j['chars'] ?? 0), 'error' => $j['error'] ?? null, 'refused' => $j['refused'] ?? null],
     'stage' => $j['stage'] ?? '', 'versions' => array_map(fn($x) => ['v' => $x['v'], 'reply' => $x['reply'] ?? '', 'ask' => $x['ask'] ?? ''], $m['versions'] ?? []),
     'category' => $m['category'] ?? 'Something else', 'occasion' => $m['occasion'] ?? '', 'notice' => $m['notice'] ?? '', 'title' => $m['title'] ?? '',
-    'edits_left' => max(0, DESIGN_MAX_EDITS - (int)($m['edits'] ?? 0)), 'photos' => count(design_photos(design_path($id))), 'refs' => count(design_refs(design_path($id)))]);
+    'edits_left' => max(0, DESIGN_MAX_EDITS - (int)($m['edits'] ?? 0)), 'tries' => dz_status(), 'photos' => count(design_photos(design_path($id))), 'refs' => count(design_refs(design_path($id)))]);
 }
+
+if ($a === 'tries') json_out(['ok' => true, 'tries' => dz_status()]);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail('Use POST', 405);
 $in = json_decode((string)file_get_contents('php://input'), true) ?: [];
+
+/* ---------- ₹29 for 3 more tries ---------- */
+if ($a === 'buy') {
+  if (!cfg('rzp_key_id')) fail('Payments are not available here. Please try again on fromdearest.tech.', 503);
+  rate_limit('dz_buy', 10, 3600);
+  $k = dz_device(); $pk = designs_dir() . '/packs'; if (!is_dir($pk)) @mkdir($pk, 0700, true);
+  try { $rz = rzp('POST', 'orders', ['amount' => DZ_PACK_PRICE * 100, 'currency' => 'INR', 'receipt' => 'dz-' . substr($k, 0, 12) . '-' . time(), 'notes' => ['kind' => 'dearie_pack', 'tries' => (string)DZ_PACK_TRIES]]); }
+  catch (RuntimeException $e) { fail('We could not start the payment. Please try again in a minute.', 502); }
+  if (!preg_match('/^order_[A-Za-z0-9]+$/', (string)($rz['id'] ?? ''))) fail('We could not start the payment. Please try again.', 502);
+  file_put_contents("$pk/{$rz['id']}.json", json_encode(['dev' => $k, 'created' => time(), 'status' => 'created', 'amount' => DZ_PACK_PRICE]));
+  json_out(['ok' => true, 'key' => cfg('rzp_key_id'), 'rzp_order_id' => $rz['id'], 'amount' => DZ_PACK_PRICE * 100]);
+}
+if ($a === 'bought') {
+  $oid = (string)($in['razorpay_order_id'] ?? ''); $pid = (string)($in['razorpay_payment_id'] ?? ''); $sig = (string)($in['razorpay_signature'] ?? '');
+  if (!preg_match('/^order_[A-Za-z0-9]+$/', $oid) || !rzp_signature_ok($oid, $pid, $sig)) fail('We could not verify this payment. If money was deducted, email hello@fromdearest.tech and we will sort it out.', 400);
+  if (!dz_pack_paid($oid, $pid)) fail('We could not find this payment. Please email hello@fromdearest.tech.', 400);
+  json_out(['ok' => true, 'tries' => dz_status()]);
+}
 $key = (string)cfg('anthropic_key', '');
 
 /* ---------- a photo: before a design (tok) or into an existing one (id) ---------- */
@@ -163,7 +213,8 @@ if ($a === 'start') {
   if (design_is_wedding($prompt)) json_out(['ok' => false, 'wedding' => true, 'error' => DESIGN_WEDDING_MSG]);
   if ($key === '' || $botty) { design_stats('fallback'); json_out(['ok' => false, 'fallback' => true]); }
   if (design_stats('runs', 0) >= (int)cfg('design_daily_cap', 150)) { design_stats('capped'); json_out(['ok' => false, 'fallback' => true]); }
-  rate_limit(($_SERVER['HTTP_HOST'] ?? '') === 'fromdearest.tech' ? 'design' : 'design_stage', ($_SERVER['HTTP_HOST'] ?? '') === 'fromdearest.tech' ? 4 : 30, 6 * 3600, 'You have made several designs already! Keep editing this one by chat, or try again in a few hours.');
+  rate_limit('design', 30, 3600, 'Too many designs at once. Please try again in a while.');
+  dz_take();
   if (mt_rand(1, 20) === 1) design_cleanup();
   $id = bin2hex(random_bytes(12)); mkdir(designs_dir() . "/$id", 0700, true);
   $tok = (string)($in['tok'] ?? '');
@@ -184,7 +235,8 @@ if ($a === 'edit') {
   if (($m['edits'] ?? 0) >= DESIGN_MAX_EDITS) fail('That\'s all the changes for this draft. Unlock it and our team will make any final tweaks for you.');
   $j = design_job($id); if (($j['status'] ?? '') === 'running' && time() - (int)($j['touched'] ?? 0) < 150) fail('Still working on the last change…');
   if (design_stats('runs', 0) >= (int)cfg('design_daily_cap', 150) + 100) fail('We are very busy right now. Please try again in a little while.', 503);
-  rate_limit('design_edit', 15, 6 * 3600, 'That\'s a lot of changes! Please try again in a little while.');
+  rate_limit('design_edit', 40, 3600, 'That\'s a lot of changes at once! Please try again in a little while.');
+  dz_take();
   $base = max(1, min(count($m['versions']), (int)($in['v'] ?? count($m['versions']))));
   design_job($id, ['status' => 'running', 'kind' => 'edit', 'started' => time(), 'touched' => time(), 'chars' => 0]);
   json_out_then(['ok' => true], fn() => design_run($id, 'edit', $msg, $base));
@@ -227,6 +279,18 @@ TXT;
   }
   design_stats('asked');
   return ['ready' => !$qs || !empty($d['ready']) && !$qs, 'summary' => clean((string)($d['summary'] ?? ''), 120), 'questions' => $qs];
+}
+
+/* A ₹29 pack was paid (from the browser or the Razorpay webhook): add the tries once. */
+function dz_pack_paid(string $oid, string $pid): bool {
+  $f = designs_dir() . "/packs/$oid.json"; if (!preg_match('/^order_[A-Za-z0-9]+$/', $oid) || !is_file($f)) return false;
+  $h = fopen($f, 'c+'); flock($h, LOCK_EX); $p = json_decode((string)stream_get_contents($h), true) ?: [];
+  if (($p['status'] ?? '') !== 'paid') {
+    $q = dz_load($p['dev']); $q['credits'] = (int)$q['credits'] + DZ_PACK_TRIES; $q['paid'][] = ['oid' => $oid, 'at' => time()]; dz_save($p['dev'], $q);
+    $p['status'] = 'paid'; $p['paid_at'] = time(); $p['payment_id'] = clean($pid, 40);
+    ftruncate($h, 0); rewind($h); fwrite($h, json_encode($p)); design_stats('packs');
+  }
+  flock($h, LOCK_UN); fclose($h); return true;
 }
 
 /* Answer the browser now, keep working after. */
