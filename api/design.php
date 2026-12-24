@@ -33,6 +33,15 @@ function design_stats(string $k, int $add = 1): int {
 
 /* ---------- photos and links the customer adds ---------- */
 const DESIGN_MAX_PHOTOS = 6;
+/* Wedding invites are not made in Dearie Studio yet (coming in an update). Anniversaries and other pages that only mention a wedding are fine. */
+const DESIGN_WEDDING_MSG = 'Wedding invites can\'t be designed in Dearie Studio yet 💍 We\'re working on it, and an update is coming soon! Meanwhile I can design any other page for you.';
+function design_is_wedding(string $t): bool {
+  $t = mb_strtolower($t);
+  if (preg_match('/\b(haldi|mehendi|mehndi|sangeet|sangeeth|baraat|barat|nikah|walima|mangni|sagai|roka|tilak ceremony|pheras?)\b/u', $t)) return true;
+  if (preg_match('/(शादी|विवाह|बारात|हल्दी|मेहंदी|संगीत संध्या|పెళ్లి|వివాహ|கல்யாண|திருமண|বিয়ে|বিবাহ|लग्न|લગ્ન|ಮದುವೆ|ವಿವಾಹ|വിവാഹ|ਵਿਆਹ|نکاح|شادی)/u', $t)) return true;
+  if (preg_match('/\b(wedding|shaadi|shadi|vivah|vivaah|marriage|engagement)\b/u', $t) && !preg_match('/\banniversar/u', $t)) return true;
+  return false;
+}
 function design_tmp(string $tok): string { if (!preg_match('/^[a-f0-9]{16}$/', $tok)) fail('Please refresh and try again.'); $d = designs_dir() . "/tmp/$tok"; if (!is_dir($d)) @mkdir($d, 0700, true); return $d; }
 function design_photos(string $dir): array { $f = glob("$dir/photos/p*.jpg") ?: []; natsort($f); return array_values($f); }
 /* Re-encode as a clean JPEG (no EXIF/location), longest side $max px. */
@@ -129,6 +138,7 @@ if ($a === 'understand') {
   $prompt = clean((string)($in['prompt'] ?? ''), 1500);
   $botty = trim((string)($in['website'] ?? '')) !== '' || (int)($in['elapsed'] ?? 0) < 800;
   if (mb_strlen(trim($prompt)) < 4) fail('Tell Dearie a little about the page you want.');
+  if (design_is_wedding($prompt)) json_out(['ok' => true, 'wedding' => true, 'message' => DESIGN_WEDDING_MSG]);
   if ($key === '' || $botty) json_out(['ok' => true, 'ready' => true]);
   rate_limit('design_ask', 40, 6 * 3600, 'Let\'s take a little break! Please try again in a while.');
   $links = array_slice(array_values(array_filter(array_map(fn($x) => is_string($x) ? trim($x) : '', is_array($in['links'] ?? null) ? $in['links'] : []))), 0, 5);
@@ -141,6 +151,7 @@ if ($a === 'start') {
   $botty = trim((string)($in['website'] ?? '')) !== '' || (int)($in['elapsed'] ?? 0) < 800;
   $prompt = clean((string)($in['prompt'] ?? ''), 1500);
   if (mb_strlen(trim($prompt)) < 12) fail('Tell us a little more: what it is for, who it is for, and any details.');
+  if (design_is_wedding($prompt)) json_out(['ok' => false, 'wedding' => true, 'error' => DESIGN_WEDDING_MSG]);
   if ($key === '' || $botty) { design_stats('fallback'); json_out(['ok' => false, 'fallback' => true]); }
   if (design_stats('runs', 0) >= (int)cfg('design_daily_cap', 150)) { design_stats('capped'); json_out(['ok' => false, 'fallback' => true]); }
   rate_limit(($_SERVER['HTTP_HOST'] ?? '') === 'fromdearest.tech' ? 'design' : 'design_stage', ($_SERVER['HTTP_HOST'] ?? '') === 'fromdearest.tech' ? 4 : 30, 6 * 3600, 'You have made several designs already! Keep editing this one by chat, or try again in a few hours.');
@@ -159,6 +170,7 @@ if ($a === 'edit') {
   $id = (string)($in['id'] ?? ''); $m = design_meta($id); if (!$m) fail('This design has expired. Start a new one.', 404);
   $msg = clean((string)($in['msg'] ?? ''), 600);
   if (mb_strlen(trim($msg)) < 3) fail('Tell us what to change.');
+  if (design_is_wedding($msg)) fail(DESIGN_WEDDING_MSG);
   if ($key === '') fail('Editing by chat is not available right now.', 503);
   if (($m['edits'] ?? 0) >= DESIGN_MAX_EDITS) fail('That\'s all the changes for this draft. Unlock it and our team will make any final tweaks for you.');
   $j = design_job($id); if (($j['status'] ?? '') === 'running' && time() - (int)($j['touched'] ?? 0) < 150) fail('Still working on the last change…');
@@ -257,7 +269,7 @@ CHARACTERS AND BRANDS
 - Never name, draw, describe or imitate copyrighted characters, franchises, brands, logos or their signature looks (for example Spider-Man, Marvel, Avengers, Batman, Disney, Frozen, Pokémon, Barbie, Peppa Pig, Harry Potter, IPL teams, film or song titles). Do not make look-alikes (no web patterns with a masked red-and-blue hero, no ice-princess gown, and so on).
 - Instead create an ORIGINAL theme that captures what the customer loves about it. Superhero: make the birthday child the hero, with their own hero name, an emblem built from their initial, comic panels, action bursts, a city skyline at night. Princess: an original castle and a crown with their name. Space, dinosaurs, cars, sports: original art in that spirit. Then add the dearest-notice meta, for example: "We can't use Spider-Man (the character belongs to its studio), so we made Aarav the superhero instead! 🦸"
 
-REFUSE (with <refuse>) if the request is sexual, hateful, harassing or threatening, mocks or humiliates someone, targets a person who does not want contact, is romantic toward someone who seems under 18, impersonates a real person, business or brand, is a phishing or payment or login page, or is not a personal occasion page. Friendly teasing between friends is fine.
+REFUSE (with <refuse>) if the request is sexual, hateful, harassing or threatening, mocks or humiliates someone, targets a person who does not want contact, is romantic toward someone who seems under 18, impersonates a real person, business or brand, is a phishing or payment or login page, is a wedding invitation or any wedding event invite (Haldi, Mehendi, Sangeet, engagement and so on: reply <refuse>Wedding invites can't be designed in Dearie Studio yet, an update is coming soon! 💍</refuse>; a page for an anniversary is fine), or is not a personal occasion page. Friendly teasing between friends is fine.
 
 When you are asked to CHANGE an existing page, apply the change thoughtfully and keep everything else (concept, words, structure, interactions) as it is unless asked. If the change would break the rules above, keep the page and explain kindly in dearest-notice. Always return the complete updated document.
 TXT;
@@ -318,6 +330,7 @@ function design_run(string $id, string $kind, string $text, ?int $base): void {
     if (preg_match('~<meta\s+name=["\']dearest-' . $n . '["\']\s+content=(["\'])(.*?)\1\s*/?>~is', $html, $x)) return clean(html_entity_decode($x[2], ENT_QUOTES), 220);
     if (preg_match('~<meta\s+content=(["\'])(.*?)\1\s+name=["\']dearest-' . $n . '["\']~is', $html, $x)) return clean(html_entity_decode($x[2], ENT_QUOTES), 220);
     return ''; };
+  if ($meta('category') === 'Wedding invite') { design_stats('refused'); $finish(['status' => 'refused', 'refused' => DESIGN_WEDDING_MSG]); return; }
   $m = design_meta($id); $v = count($m['versions']) + 1;
   file_put_contents("$dir/v$v.html", $html);
   $cat = $meta('category'); $m['category'] = in_array($cat, DESIGN_CATS, true) ? $cat : ($m['category'] ?? 'Something else');

@@ -210,7 +210,7 @@ button,input,textarea{font:inherit;color:inherit}
     </div>
     <div class="chips" id="chips"></div>
     <div class="how"><span>💬 Tell Dearie anything</span><span>🎨 Original design in ~1 min</span><span>✍️ Ask for changes</span><span>💌 We polish &amp; deliver</span></div>
-    <p class="fine">Free to try · no sign-up · you only pay if you love it</p>
+    <p class="fine">Free to try · no sign-up · you only pay if you love it<br>💍 Wedding invites are coming soon to Dearie Studio</p>
   </div>
 </section>
 
@@ -305,6 +305,10 @@ function cnt(){$('cnt').textContent=$('prompt').value.length+' / 1500'}
 var typedOnce=false;$('prompt').addEventListener('input',function(){cnt();if(!typedOnce&&this.value.length>15){typedOnce=true;mood('dzHello','happy');$('helloTxt').innerHTML='Keep going! Names, dates, the vibe, inside jokes… the more you tell me, the better it gets 💗'}});
 $('prompt').addEventListener('keydown',function(e){if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))start()});
 $('goBtn').onclick=start;
+var WED_RE=/\b(haldi|mehendi|mehndi|sangeet|baraat|nikah|walima|sagai|roka|wedding|shaadi|shadi|vivah|marriage|engagement)\b|शादी|विवाह|बारात|हल्दी|मेहंदी|పెళ్లి|వివాహ|கல்யாண|திருமண|বিয়ে|বিবাহ|लग्न|લગ્ન|ಮದುವೆ|വിവാഹ|ਵਿਆਹ|نکاح|شادی/i,
+  WED_MSG='Wedding invites can\'t be designed in Dearie Studio yet 💍 We\'re working on it, and an update is coming soon! Meanwhile I can design any other page for you.';
+function isWedding(t){return WED_RE.test(t)&&!/anniversar/i.test(t)}
+function weddingSoon(){mood('dzHello','think');$('helloTxt').innerHTML=esc(WED_MSG);$('err').textContent='💍 Wedding invites are coming soon to Dearie Studio.';window.scrollTo({top:0,behavior:'smooth'})}
 var QS=[],BASE='',TOK=rnd(),LINKS=[],NPH=0,UPLOADING=0;
 function rnd(){var a=new Uint8Array(8);crypto.getRandomValues(a);return [].map.call(a,function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
 /* shrink a photo in the browser before sending (fast on phones, also turns iPhone HEIC into JPEG) */
@@ -323,10 +327,12 @@ $('lks').onclick=function(e){var b=e.target.closest('b');if(!b)return;LINKS.spli
 function start(){var p=$('prompt').value.trim();$('err').textContent='';
   if(p.length<4){$('err').textContent='Tell Dearie a little about the page you want 💗';mood('dzHello','think',1500);return}
   if(UPLOADING){toast('One sec, your photos are still uploading…');return}
+  if(isWedding(p)){weddingSoon();return}
   $('goBtn').disabled=true;$('goBtn').textContent='Dearie is reading…';mood('dzHello','think');$('helloTxt').innerHTML='Hmm, let me read that… 🤔';
   api('understand',{prompt:p,links:LINKS,photos:NPH,website:$('website').value,elapsed:Date.now()-T0}).then(function(j){
     $('goBtn').disabled=false;$('goBtn').textContent='💗 Ask Dearie to design it';
     if(!j||!j.ok){$('err').textContent=(j&&j.error)||'Something went wrong. Please try again.';mood('dzHello','happy');return}
+    if(j.wedding){weddingSoon();return}
     if(j.ready||!j.questions||!j.questions.length){design(p);return}
     BASE=p;QS=j.questions;showAsk(j.summary)}).catch(function(){$('goBtn').disabled=false;$('goBtn').textContent='💗 Ask Dearie to design it';design(p)})}
 function showAsk(summary){['chips','err'].forEach(function(id){$(id).hidden=true});document.querySelector('.box').hidden=true;document.querySelector('.how').hidden=true;document.querySelector('.hero h1').hidden=true;document.querySelector('.hero p.l').hidden=true;document.querySelector('.badge').hidden=true;
@@ -343,6 +349,7 @@ function design(p){$('err').textContent='';
   $('goBtn').disabled=true;S={id:null,prompt:p,v:0,versions:[],chat:[],category:'Something else',notice:'',left:10};
   api('start',{prompt:p,tok:TOK,links:LINKS,website:$('website').value,elapsed:Date.now()-T0}).then(function(j){$('goBtn').disabled=false;
     if(j&&j.fallback){location.href='quick.html?go=1&p='+encodeURIComponent(p);return}
+    if(j&&j.wedding){weddingSoon();return}
     if(!j||!j.ok){$('err').textContent=(j&&j.error)||'Something went wrong. Please try again.';return}
     S.id=j.id;S.chat=[{r:'u',t:p+(NPH?'\n📷 '+NPH+' photo'+(NPH>1?'s':''):'')+(LINKS.length?'\n🔗 '+LINKS.length+' link'+(LINKS.length>1?'s':''):'')}];TOK=rnd();save();studio(true)}).catch(function(){$('goBtn').disabled=false;location.href='quick.html?go=1&p='+encodeURIComponent(p)})}
 
@@ -385,7 +392,8 @@ var BUSY=['Dearie is on it…','Repainting a few things 🎨','Moving things aro
 function busy(on){$('busy').hidden=!on;$('send').disabled=on;clearInterval(busyT);var ty=document.querySelector('.typing-row');
   if(on){var k=0;$('busyTxt').textContent=BUSY[0];busyT=setInterval(function(){k=Math.min(BUSY.length-1,k+1);$('busyTxt').textContent=BUSY[k]},9000);mood('dzHead','paint');if(!ty)$('msgs').insertAdjacentHTML('beforeend','<div class="mrow typing-row">'+MINI+'<div class="m a typing"><i></i><i></i><i></i> Dearie is designing…</div></div>')}
   else{if(ty)ty.remove();if($('dzHead').dataset.mood==='paint')mood('dzHead','happy')}}
-function sendMsg(){var t=$('msg').value.trim();if(!t||$('send').disabled)return;if(S.left<=0){toast('No changes left on this draft');return}
+function sendMsg(){var t=$('msg').value.trim();if(!t||$('send').disabled)return;
+  if(isWedding(t)){S.chat.push({r:'u',t:t});S.chat.push({r:'a',t:WED_MSG});$('msg').value='';paintChat();save();mood('dzHead','think',2500);return}if(S.left<=0){toast('No changes left on this draft');return}
   S.chat.push({r:'u',t:t});$('msg').value='';$('msg').style.height='auto';paintChat();busy(true);save();
   if(innerWidth<=960)$('pvw').scrollIntoView({behavior:'smooth'});
   api('edit',{id:S.id,v:S.v,msg:t}).then(function(j){if(!j||!j.ok){busy(false);S.chat.push({r:'a',t:(j&&j.error)||'Oops, something went wrong. Please try again.'});paintChat();save();return}
