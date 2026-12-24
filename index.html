@@ -43,7 +43,7 @@
    LAYOUT laptop: title band with envelope picture across the right; phone: title, picture, button */
 :root{color-scheme:light dark;--bg:light-dark(#fffaf6,#170a10);--paper:light-dark(#fff0e6,#241119);--ink:light-dark(#2a0d18,#fbeef2);--mute:light-dark(#6b4a55,#c9aab5);--line:light-dark(#f0d9cc,#43202f);--cobalt:#5b1230;--cobalt2:light-dark(#4a0e27,#6b1a3a);--coral:#f9c6d3;--coral-ink:light-dark(#a3174a,#f9c6d3);--on:#ffffff;--dark:#3a0a1d}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+[hidden][data-studio]{display:none!important}*{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:76px}
 html{overflow-x:hidden}body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
@@ -157,7 +157,7 @@ nav .btn{min-height:42px;padding:0 18px}
     <a class="launchbar" id="launchBar" href="#pricing"><span class="lb-tag">🎉 Launch offer</span><span class="lb-txt">Special prices for our <b>first 10 customers only</b>. <span id="lbLeft">Limited spots left</span></span><span class="lb-go">See prices →</span></a>
     <h1>Some feelings deserve more than a text.</h1>
     <p class="lead">So turn them into a little website, made for the one person who matters. Birthday surprises, proposals, anniversaries, apologies: tell us the moment and we'll design and code a page you share as a single link, delivered within 4 hours.</p>
-    <div class="cta"><a class="btn coral" href="#brief">Share your requirements</a><a class="btn ghost sample-btn" href="create/">💗 Let Dearie design yours</a></div>
+    <div class="cta"><a class="btn coral" href="#brief">Share your requirements</a><a class="btn ghost sample-btn" href="create/" data-studio hidden>💗 Let Dearie design yours</a></div>
     <div class="facts"><div><b id="factFrom">₹149</b><span id="factLbl">launch price</span></div><div><b>3 sections</b>included</div><div><b>4 hrs</b>delivery</div><div><b>1 link</b>to share anywhere</div></div>
   </div>
   <div class="stage" id="stage" aria-hidden="true">
@@ -2215,7 +2215,9 @@ function playLogo(svg,opt){const a=dearestLogo(svg,opt);if(RM){a.render(a.durati
  const ioF=new IntersectionObserver(es=>{if(es[0].isIntersecting){ioF.disconnect();fm.innerHTML='';playLogo(fm,{dark:true,id:'foot'})}},{threshold:.6});ioF.observe(fm)}
 }
 </script>
-<script src="/assets/dearie.js?v=20" defer></script>
+<script>/* Dearie Studio: only shown when it is open (to the admin while it is being tested) */
+fetch('/api/design.php?a=access',{cache:'no-store',credentials:'same-origin'}).then(r=>r.json()).then(j=>{if(j&&j.open){window.__studioOpen=true;document.querySelectorAll('[data-studio]').forEach(e=>e.hidden=false)}}).catch(()=>{});</script>
+<script src="/assets/dearie.js?v=21" defer></script>
 <script src="assets/festive/festive.js?v=6" defer></script>
 </body>
 </html>

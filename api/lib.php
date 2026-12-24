@@ -632,3 +632,21 @@ function wa_ready(array &$o, string $kind = 'ready'): void {
   $r = wa_template((string)$o['phone'], $tpl, [first_name((string)$o['name']), (string)$o['recipient'], open_url($o)], (string)($o['ref'] ?? ''));
   $o['wa'][] = ['at' => time(), 'kind' => $kind, 'ok' => $r['ok']] + ($r['ok'] ? [] : ['error' => mb_substr($r['error'], 0, 160)]);
 }
+
+/* Is this browser signed in to the admin dashboard? (reads the admin session without keeping it open) */
+function is_admin_browser(): bool {
+  if (empty($_COOKIE['dearest_admin']) || !preg_match('/^[a-zA-Z0-9,-]{20,128}$/', (string)$_COOKIE['dearest_admin'])) return false;
+  $f = priv_dir() . '/sessions/sess_' . $_COOKIE['dearest_admin']; if (!is_file($f)) return false;
+  $raw = (string)@file_get_contents($f); $auth = json_decode((string)@file_get_contents(priv_dir() . '/admin.json'), true) ?: [];
+  if ($raw === '' || empty($auth['hash'])) return false;
+  $ok = ['admin' => (bool)preg_match('/(^|;)admin\|b:1;/', $raw), 'seen' => preg_match('/(^|;)seen\|i:(\d+);/', $raw, $m1) ? (int)$m1[2] : 0,
+    'ttl' => preg_match('/(^|;)ttl\|i:(\d+);/', $raw, $m2) ? (int)$m2[2] : 8 * 3600, 'pw' => preg_match('/(^|;)pw\|s:\d+:"([^"]*)";/', $raw, $m3) ? $m3[2] : ''];
+  return !empty($ok['admin']) && ($ok['seen'] ?? 0) > time() - (int)($ok['ttl'] ?? 8 * 3600) && ($ok['pw'] ?? '') === substr($auth['hash'], -12);
+}
+/* Dearie Studio is open to everyone only when the owner switches it on ('studio_open' => true in secrets),
+   and always on the staging site; until then only the signed-in admin can see and use it. */
+function studio_open(): bool {
+  static $o = null; if ($o !== null) return $o;
+  $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
+  return $o = (bool)cfg('studio_open', false) || str_starts_with($host, 'staging.') || ((bool)cfg('mock') && !cfg('studio_test_closed')) || is_admin_browser();
+}

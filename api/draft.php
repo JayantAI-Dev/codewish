@@ -7,6 +7,7 @@
    Without a key (or when busy) it answers {fallback:true} and the browser writes a simpler draft itself. Prompts are not stored. */
 declare(strict_types=1);
 require __DIR__ . '/lib.php';
+if (!studio_open()) fail('Coming soon', 403);
 header('Cache-Control: no-store');
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail('Use POST', 405);
 

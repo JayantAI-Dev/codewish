@@ -144,6 +144,8 @@ function dz_take(): void {
 
 if (defined('DZ_LIB_ONLY')) return;   // the webhook and orders only need the functions
 $a = (string)($_GET['a'] ?? '');
+if ($a === 'access') json_out(['ok' => true, 'open' => studio_open(), 'admin' => is_admin_browser()]);
+if (!studio_open()) { header('X-Robots-Tag: noindex'); fail('Dearie Studio is coming soon 💗', 403); }
 
 /* ---------- the page, locked down: no network, no access to fromdearest.tech, opaque origin ---------- */
 if ($a === 'view') {

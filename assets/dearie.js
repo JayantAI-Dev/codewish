@@ -62,12 +62,14 @@
     { id: 'hi', q: '', k: ['hi', 'hello', 'hey', 'namaste', 'hii', 'heyy', 'yo', 'sup'], a: () => 'Hi there! 💗 I\'m Dearie, Dearest\'s little helper. Ask me anything about making a page, or tap a question below.' },
     { id: 'thanks', q: '', k: ['thanks', 'thank you', 'thankyou', 'thx', 'shukriya', 'dhanyavad', 'great', 'cool', 'nice', 'awesome', 'ok', 'okay'], a: () => 'Anytime! 💗 I\'m right here if you need me.' },
   ];
-  const SUGGEST = ['make', 'studio', 'price', 'time', 'contact', 'motion', 'storyhelp', 'theme', 'brief', 'pick', 'photos', 'wedding', 'examples'];
+  const SUGGEST_ALL = ['make', 'studio', 'price', 'time', 'contact', 'motion', 'storyhelp', 'theme', 'brief', 'pick', 'photos', 'wedding', 'examples'];
+  const SUGGEST = new Proxy([], { get: (t, k) => { const l = window.__studioOpen ? SUGGEST_ALL : SUGGEST_ALL.filter((x) => x !== 'studio'); const v = l[k]; return typeof v === 'function' ? v.bind(l) : v; } });
   const GENERIC = new Set(['what', 'how', 'see', 'show', 'code', 'money', 'date', '12', 'share', 'data', 'play', 'when', 'time', 'kya', 'about', 'help', 'order', 'stay', 'ok', 'okay', 'sections', 'nice', 'great', 'cool', 'idea', 'early']);
   const norm = (s) => ' ' + s.toLowerCase().replace(/[^a-z0-9₹\u0900-\u097f\s]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
   function answer(text) {
     const t = norm(text); let best = null, score = 0;
     for (const e of KB) {
+      if (e.id === 'studio' && !window.__studioOpen) continue;
       let s = 0; for (const k of e.k) if (t.includes(' ' + k + ' ') || (k.length > 4 && t.includes(k))) s += GENERIC.has(k) ? 0.5 : k.includes(' ') ? 2 : 1;
       if (e.id === 'how' && /\b(much|long)\b/.test(t)) s -= 2;                      // "how much" / "how long" mean price / time
       if (e.id === 'what' && s && t.includes('motion')) s -= 2;
@@ -381,6 +383,7 @@
   let wayText = '';
   function chooseWay(text) {
     text = (text || '').trim();
+    if (!window.__studioOpen) { startMaking(); return; }   // Dearie Studio is not open to everyone yet
     if (WED_RE.test(text) && !/anniversar/i.test(text)) { startMaking(); return; }   // wedding invites are made through the form for now
     wayText = text.length > 25 && !START_RE.test(text) ? text : (text.length > 40 ? text : '');
     addMsg('Yay, let\'s make it! 💗 Pick how you\'d like to do it:'
