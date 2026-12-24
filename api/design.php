@@ -70,7 +70,7 @@ if ($a === 'start') {
   if (mb_strlen(trim($prompt)) < 12) fail('Tell us a little more: what it is for, who it is for, and any details.');
   if ($key === '' || $botty) { design_stats('fallback'); json_out(['ok' => false, 'fallback' => true]); }
   if (design_stats('runs', 0) >= (int)cfg('design_daily_cap', 150)) { design_stats('capped'); json_out(['ok' => false, 'fallback' => true]); }
-  rate_limit('design', 4, 6 * 3600, 'You have made several designs already! Keep editing this one by chat, or try again in a few hours.');
+  rate_limit(($_SERVER['HTTP_HOST'] ?? '') === 'fromdearest.tech' ? 'design' : 'design_stage', ($_SERVER['HTTP_HOST'] ?? '') === 'fromdearest.tech' ? 4 : 30, 6 * 3600, 'You have made several designs already! Keep editing this one by chat, or try again in a few hours.');
   if (mt_rand(1, 20) === 1) design_cleanup();
   $id = bin2hex(random_bytes(12)); mkdir(designs_dir() . "/$id", 0700, true);
   design_save(['id' => $id, 'created' => time(), 'prompt' => $prompt, 'versions' => [], 'edits' => 0, 'ip' => substr(hash('sha256', client_ip()), 0, 12)]);
