@@ -342,6 +342,24 @@ button,input,textarea{font:inherit;color:inherit}
 .dz[data-mood=type] .dz-look{transform:translate(2px,3px)!important}
 .dz[data-mood=type] .dz-body{animation:dzBob 1.1s ease-in-out infinite}
 .dz .dz-hand{display:none}
+.mm{display:flex;gap:14px;align-items:center;text-align:left}
+.mmart{position:relative;width:78px;height:78px;flex:none}
+.mmart img{width:78px;height:78px;object-fit:contain;filter:drop-shadow(0 8px 12px rgba(0,0,0,.25))}
+.mmart span{position:absolute;font-size:28px;right:-8px;top:-6px}
+.mmart.wv span{animation:wv 1s ease-in-out infinite;transform-origin:70% 90%}@keyframes wv{50%{transform:rotate(-24deg) translateX(-6px)}}
+.mmart.cp span{animation:cpp .7s ease-in-out infinite}@keyframes cpp{50%{transform:scale(1.25)}}
+.mmart.sm span{animation:dzBob 1.4s ease-in-out infinite}
+.mmart.rn span{animation:rnn .4s ease-in-out infinite alternate}@keyframes rnn{to{transform:translateY(-6px) rotate(6deg)}}
+.mmtx b{display:block;font-size:14.5px;color:var(--ink);margin-bottom:3px}.mmtx span{display:block;font-size:13px;line-height:1.45;color:var(--muted)}.mmtx span b{display:inline;font-size:inherit}
+.mmtx small{display:block;margin-top:5px;font-size:12px;color:var(--wine-ink);font-weight:700}
+.msheet{position:fixed;inset:auto 0 0 0;z-index:93;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}.msheet .qbox{pointer-events:auto;padding-top:16px}
+.msheet .qbox{max-width:480px}
+.msteps{margin:0 0 10px;padding-left:20px;display:grid;gap:6px;font-size:14.5px;color:var(--ink)}.msteps b{color:var(--ink)}
+#msBody p{margin:0 0 10px;color:var(--ink)}#msBody small{display:block;color:var(--muted);font-size:12.5px;line-height:1.45}
+.mslive{display:flex;gap:12px;align-items:center}.mslive video{width:120px;height:90px;object-fit:cover;border-radius:14px;background:#000;transform:scaleX(-1);flex:none}
+.mslive b{display:block;font-size:15px;color:var(--ink);margin-bottom:8px}.mslive .meter{width:100%;margin:0}
+.msdone{font:400 20px "Young Serif",serif}
+@media(min-width:700px){.msheet{align-items:center}.msheet .qbox{border-radius:28px}}
 </style>
 </head>
 <body>
@@ -435,7 +453,7 @@ button,input,textarea{font:inherit;color:inherit}
     <ellipse class="dz-blush" cx="38" cy="68" rx="5.5" ry="3.2"/><ellipse class="dz-blush" cx="82" cy="68" rx="5.5" ry="3.2"/>
     <path class="dz-mouth dz-smile" d="M53 68 Q60 76 67 68"/><ellipse class="dz-mouth dz-o" cx="60" cy="71" rx="3.6" ry="4.4"/></g>
     <g class="dz-zz"><text x="92" y="30">z</text><text x="100" y="18">z</text><text x="108" y="6">Z</text></g></svg></span><br><span id="busyTxt">Dearie is coding your change</span><span class="kb"><i></i><i></i><i></i></span></div></div></div>
-    <div class="pvtools"><button type="button" id="edBtn">✏️ Fix words · free</button><button type="button" id="replay">↺ Replay</button><button type="button" id="fullBtn">⤢ Full screen</button></div>
+    <div class="pvtools"><button type="button" id="mmBtn">📳 Try it for real</button><button type="button" id="edBtn">✏️ Fix words · free</button><button type="button" id="replay">↺ Replay</button><button type="button" id="fullBtn">⤢ Full screen</button></div>
     <div class="vers" id="vers"></div>
   </div>
   <div class="chat">
@@ -467,6 +485,7 @@ button,input,textarea{font:inherit;color:inherit}
 <div class="buy" id="buy" hidden><div class="in"><div class="pr"><b id="price">₹299</b><s id="was"></s><small id="prNote">launch price · we polish, add your photos &amp; deliver</small></div><button class="go" id="unlock" type="button">Love it? Unlock &amp; order →</button></div></div>
 <button class="peek" id="peek" type="button" hidden>👀 See page</button>
 <div class="toast" id="toast"></div>
+<div class="msheet" id="msheet" hidden><div class="qbox" role="dialog" aria-modal="true" aria-labelledby="msTitle"><h3 id="msTitle" style="margin-bottom:10px">📳 Motion magic</h3><div id="msBody"></div><button class="qclose" id="msClose" type="button">Close</button></div></div>
 <div class="qov" id="qov" hidden><div class="qbox" role="dialog" aria-modal="true" aria-labelledby="qT">
   <div class="qtop"><span class="dz" data-mood="happy" id="dzQ"><svg viewBox="0 0 120 116" aria-hidden="true" class="dz-svg">
     <g class="dz-body"><path class="dz-arm dz-al" d="M21 66 C9 62 5 50 11 45" /><path class="dz-arm dz-ar" d="M99 64 C111 58 113 42 105 37" />
@@ -486,6 +505,7 @@ button,input,textarea{font:inherit;color:inherit}
   <button class="qclose" id="qClose" type="button">Close</button>
 </div></div>
 
+<script src="../assets/motionlab.js?v=1"></script>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)},T0=Date.now(),API='../api/design.php',KEY='dearest-design';
@@ -585,18 +605,40 @@ function pickMotion(e){var b=e.target.closest('.mopt'),pm=e.target.closest('#mPi
   MPICK=b.dataset.m;document.querySelectorAll('.mopt').forEach(function(x){x.classList.toggle('on',x===b)});mood('dzHello','cheer',1500);
   $('helloTxt').innerHTML='<b>'+esc(MPICK)+'</b>! Ooh, they\'re going to love that 😍'+(QS.length?' Now the quick questions:':' Tap <b>Design it</b> when you\'re ready.');return true}
 function needMotion(){if(MPICK)return true;var c=$('mcard');if(c){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');c.scrollIntoView({behavior:'smooth',block:'center'})}mood('dzHello','think',1500);$('helloTxt').innerHTML='Pick one <b>motion magic</b> first. It\'s our signature ✨';return false}
-/* ---------- while Dearie codes: try your motion magic (tap version of what the camera does in the real page) ---------- */
-function playStart(){var el=$('play'),m=S.motion||MPICK;if(!m||!MOTION[m]){el.hidden=true;return}el.hidden=false;
-  var head='<div class="ph">While I code: <b>try your '+esc(m)+'</b> 👇</div>',won='<div class="won" id="pWon"></div>',done=function(t){$('pWon').textContent=t;confetti();mood('dzPaint','cheer',1400);setTimeout(function(){if($('dzPaint').dataset.mood!=='cheer')return;mood('dzPaint','code')},1500)};
-  if(m==='Wave out the candles'){el.innerHTML=head+'<div class="stage"><div class="cake"><div class="tier"></div>'+[34,62,90,118,146].map(function(x){return '<span class="cd" style="left:'+x+'px"><i></i></span>'}).join('')+'</div></div>'+won;
-    var left=5;el.querySelectorAll('.cd').forEach(function(c){c.onclick=function(){if(c.classList.contains('out'))return;c.classList.add('out');if(!--left)done('🎉 All out! In your page, they just wave at the phone 👋')}})}
-  else if(m==='Clap to pop'){var msgs=['💗','You!','✨','Yay','🎉','😍'];el.innerHTML=head+'<div class="stage">'+msgs.map(function(x,i){return '<button type="button" data-i="'+i+'" style="animation:dzBob '+(1.4+i*.2)+'s ease-in-out infinite">🎈</button>'}).join('')+'</div>'+won;
-    var n=6;el.querySelectorAll('.stage button').forEach(function(b){b.onclick=function(){if(b.dataset.p)return;b.dataset.p=1;b.textContent=msgs[+b.dataset.i];b.style.fontSize='18px';b.style.fontWeight='800';if(!--n)done('🎉 Popped! In your page, every clap pops one 👏')}})}
-  else if(m==='Smile to reveal'){el.innerHTML=head+'<div class="stage"><div class="reveal" id="rv">For you 💗<div class="cover">😊</div></div></div><div class="ph" style="margin-top:4px">Press and hold</div>'+won;
-    var hold=0,rv=$('rv'),go=function(){hold=setTimeout(function(){rv.classList.add('done');done('😁 Revealed! In your page, a big smile does this')},900)},stop=function(){clearTimeout(hold)};
-    rv.onpointerdown=go;rv.onpointerup=stop;rv.onpointerleave=stop;rv.onclick=function(){if(!rv.classList.contains('done')){rv.classList.add('done');done('😁 Revealed! In your page, a big smile does this')}}}
-  else{el.innerHTML=head+'<div class="stage" style="flex-direction:column;align-items:center;height:auto"><div class="meter"><i id="mtr"></i></div><button type="button" class="jog" id="jog">🏃 Tap fast to jog!</button></div>'+won;
-    var k=0;$('jog').onclick=function(){if(k>=20)return;k++;$('mtr').style.width=(k*5)+'%';if(k===20){$('jog').textContent='💌 Letter unlocked!';done('🎉 Unlocked! In your page, they jog on the spot')}}}}
+/* ---------- while Dearie codes: motion magic, for real (no tap or hold fakes: it is the offline camera) ---------- */
+var MDO={'Wave out the candles':'wave at your phone to blow out the candles','Smile to reveal':'smile big at your phone to reveal the surprise','Clap to pop':'clap to pop every balloon','Run to unlock':'jog on the spot to unlock the letter'},
+    MANI={'Wave out the candles':['cake','👋','wv'],'Smile to reveal':['polaroid','😁','sm'],'Clap to pop':['balloon','👏','cp'],'Run to unlock':['step-link','🏃','rn']},MPREP=null;
+function playStart(){var el=$('play'),m=S.motion||MPICK;if(!m||!MOTION[m]){el.hidden=true;return}el.hidden=false;var a=MANI[m];
+  el.innerHTML='<div class="mm"><div class="mmart '+a[2]+'"><img src="../assets/'+a[0]+'.webp" alt=""><span>'+a[1]+'</span></div><div class="mmtx"><b>📳 Your motion magic: '+esc(m)+'</b><span>When your page is ready, tap <b>Try it for real</b>, switch off your internet and '+esc(MDO[m])+'. The camera only works offline. Nothing is recorded.</span><small id="mmPrep"></small></div></div>';
+  prepMotion(m)}
+function prepMotion(m){if(!window.DearestMotion||!DearestMotion.supported()||!DearestMotion.needsTracker(m)){MPREP=Promise.resolve();return MPREP}
+  if(MPREP&&MPREP.kind===m)return MPREP;var set=function(t){var x=$('mmPrep');if(x)x.textContent=t;var y=$('msPrep');if(y)y.textContent=t};
+  MPREP=DearestMotion.prepare(m,function(p){set(p<1?'Saving it on this phone: '+Math.round(p*100)+'% (only once)':'✓ Saved on this phone, works offline')}).catch(function(){set('');MPREP=null});if(MPREP)MPREP.kind=m;return MPREP}
+/* the "Try it for real" sheet: save trackers → go offline → allow camera → move → the page reacts live */
+var MS={stop:null,state:''};
+function toPage(msg){try{$('pv').contentWindow.postMessage(msg,'*')}catch(e){}}
+function msState(st,extra){MS.state=st;var m=S.motion||MPICK,b=$('msBody');
+  var H={prep:'<p>Getting your motion magic ready…</p><small id="msPrep">Saving it on this phone (only once)</small>',
+    online:'<ol class="msteps"><li><b>Switch off your internet</b>: Wi-Fi and mobile data (or turn on flight mode).</li><li>Allow the camera'+(m==='Clap to pop'?' and microphone':'')+' when asked.</li><li>Then '+esc(MDO[m])+'.</li></ol><small>📴 The camera only turns on while you\'re offline, so nothing can ever leave your phone.</small>',
+    allow:'<p>You\'re offline 👍</p><button type="button" class="go" id="msAllow">📷 Allow camera'+(m==='Clap to pop'?' & mic':'')+'</button>',
+    live:'<div class="mslive"><video id="msCam" playsinline muted></video><div><b id="msHint">Getting ready…</b><div class="meter"><i id="msLv"></i></div></div></div>',
+    done:'<p class="msdone">💗 That\'s your motion magic! Look at the page.</p><small>Turn your internet back on to keep designing. The camera switches off by itself.</small>',
+    back:'<p>Your internet is back, so the camera switched off.</p><button type="button" class="lnk" id="msAgain">Try again</button>',
+    denied:'<p>The camera wasn\'t allowed. You can allow it in your browser\'s site settings, then try again.</p><button type="button" class="lnk" id="msAgain">Try again</button>',
+    nope:'<p>This browser can\'t use the camera (this often happens inside Instagram or WhatsApp). Open fromdearest.tech in Safari or Chrome to try it.</p>'};
+  b.innerHTML=H[st]||'';var x;if(x=$('msAllow'))x.onclick=msAllow;if(x=$('msAgain'))x.onclick=function(){msOpen()}}
+function msOpen(){var m=S.motion||MPICK;if(!m){toast('Pick a motion magic first');return}$('msTitle').textContent='📳 '+m;$('msheet').hidden=false;
+  if(!window.DearestMotion||!DearestMotion.supported()){msState('nope');return}
+  msState('prep');(prepMotion(m)||Promise.reject()).then(function(){if($('msheet').hidden)return;msState(navigator.onLine?'online':'allow')}).catch(function(){msState(navigator.onLine?'online':'nope')})}
+function msAllow(){var m=S.motion||MPICK;msState('live');var v=$('msCam');try{$('pvw').scrollIntoView({behavior:'smooth'})}catch(e){}
+  DearestMotion.askCam(v).then(function(){toPage({dearestMotion:'start',motion:m});MS.stop=DearestMotion.start(m,v,{hint:function(t){var h=$('msHint');if(h)h.textContent=t},
+      progress:function(p){var l=$('msLv');if(l)l.style.width=(p*100)+'%';toPage({dearestMotion:'progress',value:p,motion:m})},
+      done:function(){toPage({dearestMotion:'done',motion:m});confetti();mood('dzHead','cheer',2000);setTimeout(function(){DearestMotion.stopCam(v);msState('done')},900)}})})
+   .catch(function(e){msState(e&&e.message==='online'?'online':'denied')})}
+function msClose(){if(MS.stop)MS.stop();MS.stop=null;try{DearestMotion.stopCam($('msCam'))}catch(e){}$('msheet').hidden=true}
+addEventListener('offline',function(){if(!$('msheet').hidden&&MS.state==='online')msState('allow')});
+addEventListener('online',function(){if(MS.state==='live'){if(MS.stop)MS.stop();try{DearestMotion.stopCam($('msCam'))}catch(e){}msState('back')}});
+addEventListener('message',function(e){if(e.source===$('pv').contentWindow&&e.data&&e.data.dearest==='motion-start')msOpen()});
 var QS=[],BASE='',TOK=rnd(),LINKS=[],NPH=0,UPLOADING=0;
 function rnd(){var a=new Uint8Array(8);crypto.getRandomValues(a);return [].map.call(a,function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
 /* shrink a photo in the browser before sending (fast on phones, also turns iPhone HEIC into JPEG) */
@@ -691,7 +733,7 @@ function onStatus(j){if(!j||!j.ok){clearInterval(poll);studio(false);busy(false)
 function showPrompt(){$('stPrompt').hidden=false;$('stDesign').hidden=true;$('buy').hidden=true;$('fresh').hidden=true;$('peek').hidden=true;$('prompt').value=S.prompt||'';cnt()}
 
 /* ---------- 3 · designing together ---------- */
-function openDesign(){$('stPrompt').hidden=true;$('stDesign').hidden=false;$('buy').hidden=false;$('fresh').hidden=false;
+function openDesign(){$('mmBtn').hidden=!(S.motion||MPICK);if(S.motion||MPICK)prepMotion(S.motion||MPICK);$('stPrompt').hidden=true;$('stDesign').hidden=false;$('buy').hidden=false;$('fresh').hidden=false;
   $('sugg').innerHTML=SUGG.map(function(s){return '<button type="button">'+esc(s)+'</button>'}).join('');
   paintChat();paintVers();loadPage();paintPrice();window.scrollTo(0,0)}
 function loadPage(){$('pv').src=API+'?a=view&id='+S.id+'&v='+S.v+'&t='+Date.now();if(S.notice){$('notice').textContent='💡 '+S.notice;$('notice').hidden=false}else $('notice').hidden=true}
@@ -735,7 +777,7 @@ $('edBtn').onclick=function(){if(!S.v||$('send').disabled&&!ED){toast('One momen
       if(!j||!j.ok){toast((j&&j.error)||'Could not save. Please try again.');if(j&&j.error){S.chat.push({r:'a',t:j.error});paintChat();save()}return}
       S.versions=j.versions;S.v=j.v;S.chat.push({r:'u',t:'✏️ I fixed '+j.changed+' bit'+(j.changed>1?'s':'')+' of text myself'});S.chat.push({r:'a',t:'Saved your words ✏️'+(j.missed?' (Some text is drawn by the page\'s animation and couldn\'t be changed by hand. Tell me in the chat and I\'ll change it.)':'')});
       save();paintChat();paintVers();loadPage();mood('dzHead','happy');toast('✏️ Saved, free')}).catch(function(){b.disabled=false;toast('No connection. Please try again.')})},120)};
-$('replay').onclick=loadPage;
+$('replay').onclick=loadPage;$('mmBtn').onclick=msOpen;$('msClose').onclick=msClose;
 $('fullBtn').onclick=function(){var f=$('pvw').classList.toggle('full');this.textContent=f?'✕ Back':'⤢ Full screen';document.body.style.overflow=f?'hidden':'';$('peek').hidden=true};
 var pio=new IntersectionObserver(function(es){$('peek').hidden=es[0].isIntersecting||$('stDesign').hidden||innerWidth>960||$('pvw').classList.contains('full')},{threshold:.15});pio.observe($('pvw'));
 $('peek').onclick=function(){$('pvw').scrollIntoView({behavior:'smooth'})};
