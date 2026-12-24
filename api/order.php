@@ -152,7 +152,7 @@ if (is_array($adz) && preg_match('/^[a-f0-9]{24}$/', (string)($adz['id'] ?? ''))
     $drefs = []; $rf = glob("$ddir/refs/r*.jpg") ?: []; natsort($rf);
     foreach (array_values($rf) as $k => $pp) { $nm = 'design-ref-' . ($k + 1) . '.jpg'; if (copy($pp, "$dir/files/$nm")) $drefs[] = $nm; }
     $aiDesign = ['refs' => $drefs, 'photos' => $dphotos, 'links' => array_map(fn($l) => $l['url'] ?? '', $dm['links'] ?? []), 'file' => 'design.html', 'id' => $adz['id'], 'version' => $dv, 'occasion' => $dm['occasion'] ?? '', 'prompt' => $dm['prompt'] ?? '',
-      'changes' => array_values(array_filter(array_map(fn($x) => $x['ask'] ?? '', array_slice($dm['versions'] ?? [], 0, $dv)))), 'notice' => $dm['notice'] ?? ''];
+      'changes' => array_values(array_filter(array_map(fn($x) => $x['ask'] ?? '', array_slice($dm['versions'] ?? [], 0, $dv)))), 'notice' => $dm['notice'] ?? '', 'motion' => $dm['motion'] ?? ''];
     $dm['ordered'] = $ref; file_put_contents("$ddir/meta.json", json_encode($dm, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
   }
 }

@@ -102,8 +102,13 @@ function design_link_hint(string $url): array {
   $out['desc'] = $m('~<meta[^>]+(?:property=["\']og:description["\']|name=["\']description["\'])[^>]+content=["\']([^"\']*)~i');
   return $out;
 }
+/* Motion magic: Dearest's signature. Every Dearie design has exactly one, picked by the customer. */
+const DESIGN_MOTION = ['Wave out the candles' => 'they wave a hand at the phone camera and the candles on a cake go out one by one',
+  'Smile to reveal' => 'a big smile at the phone camera reveals the final surprise', 'Clap to pop' => 'every clap (microphone) pops a balloon that hides a photo or a message',
+  'Run to unlock' => 'they jog on the spot (camera counts the steps) to unlock a hidden letter'];
 function design_context(array $m): string {
   $t = '';
+  if (!empty($m['motion']) && isset(DESIGN_MOTION[$m['motion']])) $t .= "\nMOTION MAGIC (required, Dearest's signature): \"{$m['motion']}\": " . DESIGN_MOTION[$m['motion']] . ". Give it its own showpiece section (see MOTION MAGIC in your rules).\n";
   if (!empty($m['links'])) { $t .= "\nLinks the customer shared as inspiration (use only as a hint for mood, colours or content they like; never copy artwork, layouts, logos or text from them):\n"; foreach ($m['links'] as $l) $t .= '- ' . $l['url'] . ($l['title'] ? " (\"{$l['title']}\"" . ($l['desc'] ? ": {$l['desc']}" : '') . ')' : '') . "\n"; }
   return $t;
 }
@@ -297,7 +302,8 @@ if ($a === 'start') {
   $tok = (string)($in['tok'] ?? '');
   if (preg_match('/^[a-f0-9]{16}$/', $tok)) { foreach (['photos', 'refs'] as $sub) if (is_dir(designs_dir() . "/tmp/$tok/$sub")) @rename(designs_dir() . "/tmp/$tok/$sub", designs_dir() . "/$id/$sub"); @rmdir(designs_dir() . "/tmp/$tok"); }
   $links = array_map('design_link_hint', array_slice(array_values(array_filter(array_map(fn($x) => is_string($x) ? trim($x) : '', is_array($in['links'] ?? null) ? $in['links'] : []), fn($x) => preg_match('~^https?://~i', $x))), 0, 5));
-  design_save(['id' => $id, 'created' => time(), 'prompt' => $prompt, 'links' => $links, 'versions' => [], 'edits' => 0, 'ip' => substr(hash('sha256', client_ip()), 0, 12)]);
+  $motion = (string)($in['motion'] ?? ''); if (!isset(DESIGN_MOTION[$motion])) $motion = '';
+  design_save(['id' => $id, 'created' => time(), 'prompt' => $prompt, 'motion' => $motion, 'links' => $links, 'versions' => [], 'edits' => 0, 'ip' => substr(hash('sha256', client_ip()), 0, 12)]);
   design_job($id, ['status' => 'running', 'kind' => 'new', 'started' => time(), 'touched' => time(), 'chars' => 0]);
   json_out_then(['ok' => true, 'id' => $id], fn() => design_run($id, 'new', $prompt, null));
 }
@@ -412,6 +418,10 @@ THE EXPERIENCE
 4. A memorable ending.
 - Sound: a gentle original soundtrack synthesized with the Web Audio API (a short melody loop suited to the mood, low volume) starting after the opening tap, a visible mute toggle, and soft sound effects on interactions. Never imitate a known song.
 - Do not add Dearest branding, watermarks, prices or "made with" credits (they are added automatically).
+
+MOTION MAGIC (Dearest's signature)
+- When the customer picked a motion magic, the page MUST have one showpiece section for it (never remove it when changing the page). In the final page our team wires it to the phone's camera or microphone; in this preview there is no camera or microphone, so build the full visual and let a tap or click play the same effect: Wave out the candles = a gorgeous cake whose candles go out with a swoosh of air, one per tap, then a celebration; Smile to reveal = a covered surprise that fades in with sparkle when tapped (and held); Clap to pop = balloons that pop with confetti when tapped, each revealing a short message; Run to unlock = a step counter that fills with taps until a hidden letter unlocks.
+- Above it, a short line in the page's language telling the receiver what to do in the real page (for example "Wave at your phone to blow out the candles 👋"), and a small caption: "Preview: tap to try". Wrap the section in an element with data-motion="<the motion name>".
 
 WORDS
 - Language: customers may write in any language (Hindi, Telugu, Tamil, Bengali, Marathi, Gujarati, Kannada, Malayalam, Punjabi, Urdu, English or a mix, in any script). Write the page in the language and script they used, or the one they ask for, and keep the dearest-reply in that language too. Pick Google Fonts that support that script.

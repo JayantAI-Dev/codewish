@@ -295,6 +295,47 @@ button,input,textarea{font:inherit;color:inherit}
 @media(max-width:480px){.desk{width:160px;height:172px}.desk .dz{left:24px;width:112px;height:108px}.laptop{left:6px;width:148px;height:80px}.phone{width:104px;height:200px}.phone .live iframe{transform:scale(.241)}
   #code{height:96px;font-size:11px}.steps{display:none}.studio .bubble{margin-bottom:12px}}
 @media(max-height:760px){.steps{display:none}}
+
+/* ---------- motion magic: compulsory pick, our signature ---------- */
+.mcard{background:linear-gradient(160deg,#5b1230,#3a0a1d);color:#fff;border-radius:22px;padding:16px 14px 14px;margin-bottom:12px;box-shadow:0 24px 44px -26px rgba(58,10,29,.9);animation:qin .4s both;position:relative}
+.mcard .mh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}.mcard .mh b{font:400 20px "Young Serif",serif}
+.mcard .sig{background:#f9c6d3;color:#3a0a1d;font:800 10.5px Figtree,sans-serif;letter-spacing:.07em;text-transform:uppercase;border-radius:99px;padding:3px 9px}
+.mcard .req{background:rgba(255,255,255,.14);font:700 11px Figtree,sans-serif;border-radius:99px;padding:3px 9px}
+.mcard p{margin:0 0 12px;font-size:13.5px;opacity:.85}
+.mopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mopt{display:flex;gap:10px;align-items:center;text-align:left;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.18);border-radius:16px;padding:9px;color:#fff;cursor:pointer;font:inherit;transition:transform .2s,background .2s,border-color .2s}
+.mopt:hover{transform:translateY(-2px);background:rgba(255,255,255,.13)}
+.mopt img{width:46px;height:46px;object-fit:contain;flex:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.mopt b{display:block;font-size:14.5px;line-height:1.2}.mopt small{display:block;font-size:12px;opacity:.8;line-height:1.3;margin-top:2px}
+.mopt.on{background:#fff;color:#2a0d18;border-color:#f9c6d3;box-shadow:0 0 0 3px rgba(249,198,211,.5)}
+.mopt.on::after{content:"✓";margin-left:auto;align-self:flex-start;background:#c8365f;color:#fff;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.mcard .pickme{margin-top:10px;background:none;border:0;color:#f9c6d3;font-weight:700;font-size:13.5px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.mcard.shake{animation:shk .45s}
+@keyframes shk{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@media(max-width:480px){.mopts{grid-template-columns:1fr}.mopt img{width:40px;height:40px}}
+/* ---------- while Dearie codes: try your motion magic ---------- */
+.play{max-width:460px;margin:0 auto 14px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:10px 12px 12px;text-align:center}
+.play .ph{font-size:13px;color:var(--muted);margin-bottom:6px}.play .ph b{color:var(--ink)}
+.stage{position:relative;height:92px;display:flex;align-items:flex-end;justify-content:center;gap:6px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.stage button{border:0;background:none;cursor:pointer;font-size:30px;line-height:1;padding:4px;transition:transform .15s}
+.stage button:active{transform:scale(.88)}
+.cake{position:relative;width:200px;height:86px}
+.cake .tier{position:absolute;left:20px;right:20px;bottom:0;height:40px;border-radius:12px 12px 8px 8px;background:linear-gradient(#ffb3c8,#e85a7f);box-shadow:inset 0 6px 0 #fff3f6}
+.cake .cd{position:absolute;bottom:40px;width:8px;height:26px;border-radius:3px;background:repeating-linear-gradient(45deg,#fff 0 4px,#f9c6d3 4px 8px);cursor:pointer}
+.cake .cd i{position:absolute;left:50%;top:-16px;width:12px;height:16px;margin-left:-6px;border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 50% 70%,#fff6b0,#ffb703 55%,#ff6b35);animation:flk .25s ease-in-out infinite alternate}
+.cake .cd.out i{animation:puff .5s forwards}
+@keyframes flk{to{transform:scaleY(1.12) rotate(4deg)}}@keyframes puff{to{opacity:0;transform:translateY(-14px) scale(.3)}}
+.meter{width:200px;height:12px;border-radius:99px;background:var(--soft2);overflow:hidden;margin:0 auto 8px}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e85a7f,#ffb38a);transition:width .15s}
+.jog{background:var(--btn)!important;color:var(--btn-ink)!important;font:800 15px Figtree,sans-serif!important;border-radius:99px!important;padding:12px 22px!important}
+.reveal{width:130px;height:84px;border-radius:12px;background:#fff;box-shadow:0 10px 20px -10px rgba(90,15,40,.5);display:grid;place-items:center;font:800 15px Figtree,sans-serif;color:#5b1230;position:relative;overflow:hidden;cursor:pointer}
+.reveal .cover{position:absolute;inset:0;background:repeating-linear-gradient(45deg,#f9c6d3 0 10px,#fbe3ea 10px 20px);display:grid;place-items:center;font-size:28px;transition:opacity .6s}
+.reveal.done .cover{opacity:0}
+.play .won{font-size:13px;color:var(--wine-ink);font-weight:700;margin-top:6px;min-height:1.3em}
+/* the change pill: readable on any page and in dark mode */
+.frame .busy{top:16px;bottom:auto}
+.frame .busy>div{background:rgba(26,8,17,.86);border-color:rgba(249,198,211,.35);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.frame .busy .kb{display:inline-flex;gap:3px;margin-left:2px}.frame .busy .kb i{width:5px;height:5px;border-radius:50%;background:#f9c6d3;animation:bob 1s ease-in-out infinite}.frame .busy .kb i:nth-child(2){animation-delay:.15s}.frame .busy .kb i:nth-child(3){animation-delay:.3s}
+#pvw{scroll-margin-top:74px}
 /* Dearie listens while you type */
 .dz.listen .dz-body{animation:dzNod .45s ease-in-out}
 @keyframes dzNod{30%{transform:translateY(-5px) rotate(-3deg)}70%{transform:translateY(1px) rotate(2deg)}}
@@ -372,6 +413,7 @@ button,input,textarea{font:inherit;color:inherit}
       <div class="phone" id="phone"><div class="skel"><i style="top:14%;height:6%;width:60%"></i><i style="top:24%;height:20%"></i><i style="top:50%;height:4%"></i><i style="top:57%;height:4%;width:70%"></i><i style="top:66%;height:9%;width:46%;left:27%"></i><i style="top:80%;height:12%"></i></div><div class="live" id="live" hidden><iframe sandbox="" title="Your page so far" tabindex="-1"></iframe><iframe sandbox="" class="off" title="" tabindex="-1"></iframe></div></div>
     </div>
     <div class="term" aria-hidden="true"><div class="tbar"><i></i><i></i><i></i><span id="tFile">dearie@studio ~ index.html</span></div><pre id="code"></pre></div>
+    <div class="play" id="play" hidden></div>
     <div class="bubble" id="stWhat">Ooh, I love this idea! Let me read your story… 📖</div>
     <div class="bar"><i id="stBar"></i></div>
     <ul class="steps" id="steps"></ul>
@@ -392,7 +434,7 @@ button,input,textarea{font:inherit;color:inherit}
     <g class="dz-joy"><path d="M43 60 Q48 53 53 60"/><path d="M67 60 Q72 53 77 60"/></g></g>
     <ellipse class="dz-blush" cx="38" cy="68" rx="5.5" ry="3.2"/><ellipse class="dz-blush" cx="82" cy="68" rx="5.5" ry="3.2"/>
     <path class="dz-mouth dz-smile" d="M53 68 Q60 76 67 68"/><ellipse class="dz-mouth dz-o" cx="60" cy="71" rx="3.6" ry="4.4"/></g>
-    <g class="dz-zz"><text x="92" y="30">z</text><text x="100" y="18">z</text><text x="108" y="6">Z</text></g></svg></span><br><span id="busyTxt">Dearie is on it…</span></div></div></div>
+    <g class="dz-zz"><text x="92" y="30">z</text><text x="100" y="18">z</text><text x="108" y="6">Z</text></g></svg></span><br><span id="busyTxt">Dearie is coding your change</span><span class="kb"><i></i><i></i><i></i></span></div></div></div>
     <div class="pvtools"><button type="button" id="edBtn">✏️ Fix words · free</button><button type="button" id="replay">↺ Replay</button><button type="button" id="fullBtn">⤢ Full screen</button></div>
     <div class="vers" id="vers"></div>
   </div>
@@ -477,7 +519,7 @@ $('qBuy').onclick=function(){var b=this;b.disabled=true;evt('quota_buy');api('bu
     handler:function(res){api('bought',res).then(function(v){b.disabled=false;if(!v||!v.ok){toast((v&&v.error)||'Could not confirm the payment');return}closeQ();setTries(v.tries);confetti();toast('✨ 3 more tries added!');var go=PENDING;PENDING=null;if(go)go()})},
     modal:{ondismiss:function(){b.disabled=false}}});rz.open()})}).catch(function(){b.disabled=false;toast('Payment could not start. Please try again.')})};
 var S={id:null,prompt:'',v:0,versions:[],chat:[],category:'Something else',notice:'',left:10},poll=0,toastT=0;
-function save(){try{localStorage.setItem(KEY,JSON.stringify({id:S.id,prompt:S.prompt,v:S.v,chat:S.chat,at:Date.now()}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({id:S.id,prompt:S.prompt,v:S.v,chat:S.chat,motion:S.motion||'',at:Date.now()}))}catch(e){}}
 function toast(t){var el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('on')},2400)}
 function api(a,body){return fetch(API+'?a='+a,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json()})}
 function status(){return fetch(API+'?a=status&id='+S.id+'&t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()})}
@@ -533,6 +575,28 @@ var WED_RE=/\b(haldi|mehendi|mehndi|sangeet|baraat|nikah|walima|sagai|roka|weddi
   WED_MSG='Wedding invites can\'t be designed in Dearie Studio yet 💍 We\'re working on it, and an update is coming soon! Meanwhile I can design any other page for you.';
 function isWedding(t){return WED_RE.test(t)&&!/anniversar/i.test(t)}
 function weddingSoon(){mood('dzHello','think');$('helloTxt').innerHTML=esc(WED_MSG);$('err').textContent='💍 Wedding invites are coming soon to Dearie Studio.';window.scrollTo({top:0,behavior:'smooth'})}
+/* ---------- motion magic: compulsory, Dearest's signature ---------- */
+var MOTION={'Wave out the candles':['cake','They wave at the phone to blow out the candles'],'Smile to reveal':['polaroid','A big smile reveals the final surprise'],'Clap to pop':['balloon','Every clap pops a balloon with a message'],'Run to unlock':['step-link','They jog on the spot to unlock a secret letter']},MPICK='';
+function motionCard(){return '<div class="mcard" id="mcard"><div class="mh"><b>✨ Pick your motion magic</b><span class="sig">Our signature</span><span class="req">Pick 1 · required</span></div><p>Every Dearest page comes alive with their own moves, using the phone\'s camera or mic (works offline, nothing is recorded).</p><div class="mopts">'
+  +Object.keys(MOTION).map(function(k){return '<button type="button" class="mopt'+(MPICK===k?' on':'')+'" data-m="'+esc(k)+'"><img src="../assets/'+MOTION[k][0]+'.webp" alt=""><span><b>'+esc(k)+'</b><small>'+esc(MOTION[k][1])+'</small></span></button>'}).join('')
+  +'</div><button type="button" class="pickme" id="mPickMe">Not sure? Let Dearie pick one for this moment</button></div>'}
+function pickMotion(e){var b=e.target.closest('.mopt'),pm=e.target.closest('#mPickMe');if(!b&&!pm)return false;
+  if(pm){var t=(BASE||'').toLowerCase(),k=/birthday|bday|turn|cake|janam/.test(t)?'Wave out the candles':/propos|love|anniversar|marry|sorry|apolog/.test(t)?'Smile to reveal':/party|invite|congrat|celebrat|diwali|new year/.test(t)?'Clap to pop':'Run to unlock';b=document.querySelector('.mopt[data-m="'+k+'"]')}
+  MPICK=b.dataset.m;document.querySelectorAll('.mopt').forEach(function(x){x.classList.toggle('on',x===b)});mood('dzHello','cheer',1500);
+  $('helloTxt').innerHTML='<b>'+esc(MPICK)+'</b>! Ooh, they\'re going to love that 😍'+(QS.length?' Now the quick questions:':' Tap <b>Design it</b> when you\'re ready.');return true}
+function needMotion(){if(MPICK)return true;var c=$('mcard');if(c){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');c.scrollIntoView({behavior:'smooth',block:'center'})}mood('dzHello','think',1500);$('helloTxt').innerHTML='Pick one <b>motion magic</b> first. It\'s our signature ✨';return false}
+/* ---------- while Dearie codes: try your motion magic (tap version of what the camera does in the real page) ---------- */
+function playStart(){var el=$('play'),m=S.motion||MPICK;if(!m||!MOTION[m]){el.hidden=true;return}el.hidden=false;
+  var head='<div class="ph">While I code: <b>try your '+esc(m)+'</b> 👇</div>',won='<div class="won" id="pWon"></div>',done=function(t){$('pWon').textContent=t;confetti();mood('dzPaint','cheer',1400);setTimeout(function(){if($('dzPaint').dataset.mood!=='cheer')return;mood('dzPaint','code')},1500)};
+  if(m==='Wave out the candles'){el.innerHTML=head+'<div class="stage"><div class="cake"><div class="tier"></div>'+[34,62,90,118,146].map(function(x){return '<span class="cd" style="left:'+x+'px"><i></i></span>'}).join('')+'</div></div>'+won;
+    var left=5;el.querySelectorAll('.cd').forEach(function(c){c.onclick=function(){if(c.classList.contains('out'))return;c.classList.add('out');if(!--left)done('🎉 All out! In your page, they just wave at the phone 👋')}})}
+  else if(m==='Clap to pop'){var msgs=['💗','You!','✨','Yay','🎉','😍'];el.innerHTML=head+'<div class="stage">'+msgs.map(function(x,i){return '<button type="button" data-i="'+i+'" style="animation:dzBob '+(1.4+i*.2)+'s ease-in-out infinite">🎈</button>'}).join('')+'</div>'+won;
+    var n=6;el.querySelectorAll('.stage button').forEach(function(b){b.onclick=function(){if(b.dataset.p)return;b.dataset.p=1;b.textContent=msgs[+b.dataset.i];b.style.fontSize='18px';b.style.fontWeight='800';if(!--n)done('🎉 Popped! In your page, every clap pops one 👏')}})}
+  else if(m==='Smile to reveal'){el.innerHTML=head+'<div class="stage"><div class="reveal" id="rv">For you 💗<div class="cover">😊</div></div></div><div class="ph" style="margin-top:4px">Press and hold</div>'+won;
+    var hold=0,rv=$('rv'),go=function(){hold=setTimeout(function(){rv.classList.add('done');done('😁 Revealed! In your page, a big smile does this')},900)},stop=function(){clearTimeout(hold)};
+    rv.onpointerdown=go;rv.onpointerup=stop;rv.onpointerleave=stop;rv.onclick=function(){if(!rv.classList.contains('done')){rv.classList.add('done');done('😁 Revealed! In your page, a big smile does this')}}}
+  else{el.innerHTML=head+'<div class="stage" style="flex-direction:column;align-items:center;height:auto"><div class="meter"><i id="mtr"></i></div><button type="button" class="jog" id="jog">🏃 Tap fast to jog!</button></div>'+won;
+    var k=0;$('jog').onclick=function(){if(k>=20)return;k++;$('mtr').style.width=(k*5)+'%';if(k===20){$('jog').textContent='💌 Letter unlocked!';done('🎉 Unlocked! In your page, they jog on the spot')}}}}
 var QS=[],BASE='',TOK=rnd(),LINKS=[],NPH=0,UPLOADING=0;
 function rnd(){var a=new Uint8Array(8);crypto.getRandomValues(a);return [].map.call(a,function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
 /* shrink a photo in the browser before sending (fast on phones, also turns iPhone HEIC into JPEG) */
@@ -564,26 +628,26 @@ function start(){clearTimeout(sayT);clearTimeout(idleT);var p=$('prompt').value.
     $('goBtn').disabled=false;$('goBtn').textContent='💗 Ask Dearie to design it';
     if(!j||!j.ok){$('err').textContent=(j&&j.error)||'Something went wrong. Please try again.';mood('dzHello','happy');return}
     if(j.wedding){weddingSoon();return}
-    if(j.ready||!j.questions||!j.questions.length){design(p);return}
-    BASE=p;QS=j.questions;showAsk(j.summary)}).catch(function(){$('goBtn').disabled=false;$('goBtn').textContent='💗 Ask Dearie to design it';design(p)})}
+    BASE=p;QS=(!j.ready&&j.questions)||[];showAsk(j.summary)}).catch(function(){$('goBtn').disabled=false;$('goBtn').textContent='💗 Ask Dearie to design it';BASE=p;QS=[];showAsk('')})}
 function showAsk(summary){$('stPrompt').classList.add('asking');['chips','err'].forEach(function(id){$(id).hidden=true});document.querySelector('.box').hidden=true;document.querySelector('.how').hidden=true;
-  mood('dzHello','happy');$('helloTxt').innerHTML=esc(summary||'Lovely idea! 💗')+'<br>A few quick questions so I get it just right:';
-  $('qs').innerHTML=QS.map(function(q,i){return '<div class="qcard" style="animation-delay:'+(i*.08)+'s" data-i="'+i+'"><div class="qh">'+MINI.replace('dz av','dz')+'<span>'+esc(q.q)+'</span></div>'+(q.options&&q.options.length?'<div class="ops">'+q.options.map(function(o){return '<button type="button">'+esc(o)+'</button>'}).join('')+'</div>':'')+'<input type="text" maxlength="200" placeholder="'+esc(q.placeholder||(q.options&&q.options.length?'Or type your own…':'Type here…'))+'"></div>'}).join('');
+  mood('dzHello','happy');$('helloTxt').innerHTML=esc(summary||'Lovely idea! 💗')+'<br>'+(QS.length?'Pick your motion magic, then a few quick questions:':'One last thing: pick your motion magic ✨');
+  $('askSkip').hidden=!QS.length;
+  $('qs').innerHTML=motionCard()+QS.map(function(q,i){return '<div class="qcard" style="animation-delay:'+(i*.08)+'s" data-i="'+i+'"><div class="qh">'+MINI.replace('dz av','dz')+'<span>'+esc(q.q)+'</span></div>'+(q.options&&q.options.length?'<div class="ops">'+q.options.map(function(o){return '<button type="button">'+esc(o)+'</button>'}).join('')+'</div>':'')+'<input type="text" maxlength="200" placeholder="'+esc(q.placeholder||(q.options&&q.options.length?'Or type your own…':'Type here…'))+'"></div>'}).join('');
   $('askWrap').hidden=false;window.scrollTo({top:0,behavior:'smooth'});var f=$('qs').querySelector('input');if(f&&innerWidth>960)f.focus()}
 function hideAsk(){$('stPrompt').classList.remove('asking');$('askWrap').hidden=true;['chips','err'].forEach(function(id){$(id).hidden=false});document.querySelector('.box').hidden=false;document.querySelector('.how').hidden=false;0}
-$('qs').addEventListener('click',function(e){var b=e.target.closest('.ops button');if(!b)return;var card=b.closest('.qcard'),q=QS[+card.dataset.i];if(!q.multi)card.querySelectorAll('.ops button').forEach(function(x){if(x!==b)x.classList.remove('on')});b.classList.toggle('on');mood('dzHello','happy')});
-function answers(){var out=[];[].forEach.call($('qs').children,function(card){var q=QS[+card.dataset.i],picked=[].map.call(card.querySelectorAll('.ops button.on'),function(b){return b.textContent}),typed=card.querySelector('input').value.trim();var a=picked.concat(typed?[typed]:[]).join(', ');if(a)out.push('- '+q.q+' '+a)});return out}
-$('askGo').onclick=function(){var a=answers();hideAsk();design(BASE+(a.length?'\n\nMore details I gave Dearie:\n'+a.join('\n'):''))};
-$('askSkip').onclick=function(){hideAsk();design(BASE+'\n\n(Fill any missing details with tasteful [placeholders] I can change later.)')};
+$('qs').addEventListener('click',function(e){if(pickMotion(e))return;var b=e.target.closest('.ops button');if(!b)return;var card=b.closest('.qcard'),q=QS[+card.dataset.i];if(!q.multi)card.querySelectorAll('.ops button').forEach(function(x){if(x!==b)x.classList.remove('on')});b.classList.toggle('on');mood('dzHello','happy')});
+function answers(){var out=[];[].forEach.call($('qs').querySelectorAll('.qcard'),function(card){var q=QS[+card.dataset.i],picked=[].map.call(card.querySelectorAll('.ops button.on'),function(b){return b.textContent}),typed=card.querySelector('input').value.trim();var a=picked.concat(typed?[typed]:[]).join(', ');if(a)out.push('- '+q.q+' '+a)});return out}
+$('askGo').onclick=function(){if(!needMotion())return;var a=answers();hideAsk();design(BASE+(a.length?'\n\nMore details I gave Dearie:\n'+a.join('\n'):''))};
+$('askSkip').onclick=function(){if(!needMotion())return;hideAsk();design(BASE+'\n\n(Fill any missing details with tasteful [placeholders] I can change later.)')};
 $('askBack').onclick=function(){hideAsk();$('prompt').value=BASE;cnt();$('prompt').focus();mood('dzHello','happy');$('helloTxt').innerHTML='Sure! Add anything you like, then tap <b>Ask Dearie</b> again 💗'};
 function design(p){$('err').textContent='';
-  $('goBtn').disabled=true;S={id:null,prompt:p,v:0,versions:[],chat:[],category:'Something else',notice:'',left:10};
-  api('start',{prompt:p,tok:TOK,links:LINKS,website:$('website').value,elapsed:Date.now()-T0}).then(function(j){$('goBtn').disabled=false;
+  $('goBtn').disabled=true;S={id:null,prompt:p,v:0,versions:[],chat:[],category:'Something else',notice:'',left:10,motion:MPICK};
+  api('start',{prompt:p,motion:MPICK,tok:TOK,links:LINKS,website:$('website').value,elapsed:Date.now()-T0}).then(function(j){$('goBtn').disabled=false;
     if(j&&j.fallback){location.href='quick.html?go=1&p='+encodeURIComponent(p);return}
     if(j&&j.wedding){weddingSoon();return}
     if(j&&j.quota){outOfTries(j.tries,function(){design(p)});return}
     if(!j||!j.ok){$('err').textContent=(j&&j.error)||'Something went wrong. Please try again.';return}
-    S.id=j.id;S.chat=[{r:'u',t:p+(NPH?'\n📷 '+NPH+' photo'+(NPH>1?'s':''):'')+(NREF?'\n🖼️ '+NREF+' style reference'+(NREF>1?'s':''):'')+(LINKS.length?'\n🔗 '+LINKS.length+' link'+(LINKS.length>1?'s':''):'')}];TOK=rnd();NPH=0;NREF=0;save();studio(true)}).catch(function(){$('goBtn').disabled=false;location.href='quick.html?go=1&p='+encodeURIComponent(p)})}
+    S.id=j.id;S.chat=[{r:'u',t:(MPICK?'✨ Motion magic: '+MPICK+'\n':'')+p+(NPH?'\n📷 '+NPH+' photo'+(NPH>1?'s':''):'')+(NREF?'\n🖼️ '+NREF+' style reference'+(NREF>1?'s':''):'')+(LINKS.length?'\n🔗 '+LINKS.length+' link'+(LINKS.length>1?'s':''):'')}];TOK=rnd();NPH=0;NREF=0;save();studio(true)}).catch(function(){$('goBtn').disabled=false;location.href='quick.html?go=1&p='+encodeURIComponent(p)})}
 
 /* Dearie's tech gear at the desk: glasses, a headset and typing arms */
 (function(){var g=document.querySelector('#dzPaint .dz-body');if(!g)return;var NS='http://www.w3.org/2000/svg',w=document.createElementNS(NS,'g');
@@ -608,7 +672,7 @@ function peek(){if(peekBusy||!S.id)return;peekBusy=true;fetch(API+'?a=peek&id='+
   var fr=$('live').querySelectorAll('iframe'),show=fr[peekN%2],hide=fr[(peekN+1)%2];peekN++;
   show.onload=function(){show.classList.remove('off');hide.classList.add('off');if($('live').hidden){$('live').hidden=false;$('stWhat').textContent='Look, it\'s taking shape on the phone! 👀';mood('dzPaint','wow');setTimeout(function(){mood('dzPaint','code')},1300)}};
   show.srcdoc=h}).catch(function(){peekBusy=false})}
-function studio(on){$('stStudio').hidden=!on;document.body.style.overflow=on?'hidden':'';$('live').hidden=true;clearInterval(codeT);if(on)codeStart();$('live').querySelectorAll('iframe').forEach(function(f){f.removeAttribute('srcdoc');f.classList.add('off')});if(!on){clearInterval(tipT);return}
+function studio(on){$('stStudio').hidden=!on;document.body.style.overflow=on?'hidden':'';$('live').hidden=true;clearInterval(codeT);if(on){codeStart();playStart()}$('live').querySelectorAll('iframe').forEach(function(f){f.removeAttribute('srcdoc');f.classList.add('off')});if(!on){clearInterval(tipT);return}
   $('steps').innerHTML=STEPS.map(function(s){return '<li><b></b>'+s[0]+'</li>'}).join('');stepAt=Date.now();curStep=-1;setPct(3);mood('dzPaint','code');
   clearInterval(tipT);tipT=setInterval(function(){tipI=(tipI+1)%TIPS.length;$('stTip').textContent=TIPS[tipI]},4500);
   clearInterval(poll);poll=setInterval(function(){status().then(onStatus).catch(function(){})},1500)}
@@ -642,7 +706,7 @@ $('msg').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&
 $('send').onclick=sendMsg;
 $('phChat').onchange=function(){var fs=[].slice.call(this.files||[]);this.value='';if(!fs.length)return;var done=0,ok=0;toast('Adding '+fs.length+' photo'+(fs.length>1?'s':'')+'…');
   var chain=Promise.resolve();fs.forEach(function(f){chain=chain.then(function(){return upload(f,{id:S.id}).then(function(j){done++;if(j&&j.ok)ok++;else toast((j&&j.error)||'A photo could not be added');if(done===fs.length&&ok){S.photos=(S.photos||0)+ok;paintChat();$('msg').value='I added '+ok+' new photo'+(ok>1?'s':'')+'. Please use '+(ok>1?'them':'it')+' in the page.';$('msg').focus();toast('📷 Added! Now tap Send')}}).catch(function(){done++})})})};
-var BUSY=['Dearie is on it…','Repainting a few things 🎨','Moving things around ✨','Almost done 💗'],busyT=0;
+var BUSY=['Dearie is coding your change','Rewriting a few lines ⌨️','Testing it on a phone 📱','Almost done 💗'],busyT=0;
 function busy(on){$('busy').hidden=!on;$('send').disabled=on;clearInterval(busyT);var ty=document.querySelector('.typing-row');
   if(on){var k=0;$('busyTxt').textContent=BUSY[0];busyT=setInterval(function(){k=Math.min(BUSY.length-1,k+1);$('busyTxt').textContent=BUSY[k]},9000);mood('dzHead','paint');if(!ty)$('msgs').insertAdjacentHTML('beforeend','<div class="mrow typing-row">'+MINI+'<div class="m a typing"><i></i><i></i><i></i> Dearie is designing…</div></div>')}
   else{if(ty)ty.remove();if($('dzHead').dataset.mood==='paint')mood('dzHead','happy')}}
@@ -681,11 +745,11 @@ function paintPrice(){var p=priceOf();$('price').textContent='₹'+p.now;$('was'
 $('unlock').onclick=function(){evt('unlock');
   var asks=S.chat.filter(function(m,i){return m.r==='u'&&i>0}).map(function(m){return '- '+m.t}).join('\n');
   var story='✨ I designed this page with Dearie on the Create page. Please build from my design (version '+S.v+', attached).\n\nWhat I told Dearie: '+S.prompt+(asks?'\n\nChanges I asked for:\n'+asks:'');
-  try{localStorage.setItem('dearest-ai-draft',JSON.stringify({pending:true,at:Date.now(),design:{id:S.id,v:S.v},prompt:S.prompt,occ:S.category,other:S.category==='Something else'?'Custom page designed with Dearie':'',to:'',secs:['Something else'],secOther:'My page designed with Dearie (attached, version '+S.v+')',story:story.slice(0,5900),theme:'As in my design',photos:S.photos||0}))}catch(e){}
+  try{localStorage.setItem('dearest-ai-draft',JSON.stringify({pending:true,at:Date.now(),design:{id:S.id,v:S.v},prompt:S.prompt,occ:S.category,other:S.category==='Something else'?'Custom page designed with Dearie':'',to:'',secs:(S.motion?[S.motion]:[]).concat(['Something else']),secOther:'My page designed with Dearie (attached, version '+S.v+')',story:story.slice(0,5900),theme:'As in my design',photos:S.photos||0}))}catch(e){}
   location.href='../?draft=1#brief'};
 
 /* ---------- back where they left off ---------- */
-try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.id&&Date.now()-sv.at<14*864e5){S.id=sv.id;S.prompt=sv.prompt||'';S.v=sv.v||0;S.chat=sv.chat||[];
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.id&&Date.now()-sv.at<14*864e5){S.id=sv.id;S.prompt=sv.prompt||'';S.v=sv.v||0;S.chat=sv.chat||[];S.motion=sv.motion||'';
   status().then(function(j){if(!j||!j.ok){try{localStorage.removeItem(KEY)}catch(e){}return}S.photos=j.photos||0;S.versions=j.versions;S.category=j.category;S.notice=j.notice;S.left=j.edits_left;
     if(j.job.status==='running'){if(!S.v&&!j.versions.length)studio(true);else{openDesign();busy(true);clearInterval(poll);poll=setInterval(function(){status().then(onStatus).catch(function(){})},1500)}}
     else if(j.versions.length){S.v=Math.min(S.v||j.versions.length,j.versions.length);openDesign()}}).catch(function(){})}}catch(e){}
