@@ -38,6 +38,13 @@ if (isset($_GET['journey_diag'])) {   // owner check: what happened to the form 
     $out['error_log'][basename(dirname($el)) . '/' . basename($el)] = array_map(fn($l) => preg_replace('/[^@\s]+@[^@\s]+/', '[email]', mb_substr($l, 0, 300)), $lines); }
   echo json_encode($out, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); exit;
 }
+if (isset($_GET['wish_diag'])) {   // owner check: is Wish Week ready on this server?
+  require_once __DIR__ . '/wishlib.php';
+  $d = wishes_dir(); $all = glob($d . '/W*/wish.json') ?: []; $by = [];
+  foreach ($all as $f) { $w = json_decode((string)file_get_contents($f), true) ?: []; $k = ($w['door'] ?? '?') . ':' . ($w['status'] ?? '?'); $by[$k] = ($by[$k] ?? 0) + 1; }
+  json_out(['gd' => function_exists('imagettftext'), 'fonts' => is_file(__DIR__ . '/fonts/YoungSerif-Regular.ttf'), 'storage_writable' => is_writable($d), 'rzp' => (bool)cfg('rzp_key_id'),
+    'secret_opens' => date('c', wish_secret_opens()), 'secret_open_now' => time() >= wish_secret_opens(), 'open' => [cfg('wish_open_from', '2026-12-24'), cfg('wish_open_until', '2027-01-01')], 'wishes' => $by, 'wa_secret_template' => (string)cfg('wa_tpl_secret', '')]);
+}
 if (isset($_GET['wa_diag'])) {   // owner check: is WhatsApp set up? with &to=<number>, sends one test template
   header('Content-Type: application/json');
   $out = ['enabled' => wa_enabled(), 'template_ready' => cfg('wa_tpl_ready', 'dearest_page_ready'), 'template_change' => cfg('wa_tpl_change', 'dearest_change_ready'), 'lang' => cfg('wa_lang', 'en')];

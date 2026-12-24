@@ -13,6 +13,8 @@ const WISH_GREETINGS = ['Merry Christmas', 'Happy New Year 2027', 'Merry Christm
 const WISH_SECTIONS = ['wishes' => 'Wishes, line by line', 'gift' => 'Tap-to-open gift', 'lantern' => 'Sky lantern', 'photo' => 'A photo moment', 'countdown' => 'Countdown to 2027', 'scratch' => 'Scratch to reveal', 'smile' => 'Smile to reveal', 'stars' => 'Catch the falling stars'];
 const WISH_DESIGN_NAMES = ['snow' => 'Christmas snow', 'fireworks' => 'New Year fireworks', 'gold' => 'Gold & ivory', 'midnight' => 'Midnight sky', 'aurora' => 'Northern lights', 'candy' => 'Candy cane', 'forest' => 'Winter forest', 'cozy' => 'Cozy fireside'];
 
+/* Secret wishes open at midnight on Christmas (India time); status wishes are open all week. */
+function wish_secret_opens(): int { return strtotime((string)cfg('wish_secret_from', '2026-12-25T00:00:00+05:30')) ?: 0; }
 function wishes_dir(): string { $d = priv_dir() . '/wishes'; if (!is_dir("$d/slugs")) @mkdir("$d/slugs", 0700, true); return $d; }
 function wish_path(string $ref): string {
   if (!preg_match('/^W\d{6}-[A-F0-9]{6}$/', $ref)) throw new RuntimeException('Bad wish reference');

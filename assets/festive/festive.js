@@ -6,6 +6,10 @@
   if(nm){var im=new Image();im.src='assets/festive/logo-festive.webp';im.alt='';im.className='fest-logo';im.width=40;im.height=47;
     im.onload=function(){nm.replaceWith(im)};}
   var hm=document.getElementById('heroMain');if(hm){var h=new Image();h.src='assets/festive/hat.webp';h.alt='';h.className='fest-hat';hm.appendChild(h)}
+  /* secret wishes open at midnight, 25 Dec (IST) */
+  var sb=document.getElementById('wwSecretBtn');
+  if(sb){var AT=Date.parse('2026-12-25T00:00:00+05:30');(function t(){var ms=AT-Date.now();if(ms<=0){sb.textContent='Send a secret wish · ₹99';return}
+    var h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);sb.textContent='🔒 Opens at midnight · in '+(h?h+'h ':'')+m+'m';setTimeout(t,30000)})()}
   /* staging tag */
   if(location.hostname!=='fromdearest.tech'&&location.hostname!=='www.fromdearest.tech'){
     var m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m);

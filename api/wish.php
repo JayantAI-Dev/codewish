@@ -65,6 +65,7 @@ if ($today < $open || $today > $close) fail('Dearest Wish Week runs from 25 Dece
 
 $p = fn(string $k, int $max = 200) => clean((string)($_POST[$k] ?? ''), $max);
 $door = $p('door', 10) === 'secret' ? 'secret' : 'status';
+if ($door === 'secret' && time() < wish_secret_opens()) fail('Secret wishes open at 12 AM on 25 December. You can make a status wish right now!');
 $design = in_array($p('design', 20), WISH_DESIGNS, true) ? $p('design', 20) : 'snow';
 $greeting = in_array($p('greeting', 60), WISH_GREETINGS, true) ? $p('greeting', 60) : 'Merry Christmas';
 $to = $p('to', 40); $from = $door === 'secret' ? '' : $p('from', 40);

@@ -41,6 +41,7 @@ textarea{resize:vertical;min-height:96px}
 .opt:hover{transform:translateY(-2px)}
 .opt input{position:absolute;opacity:0;pointer-events:none}
 .opt b{display:block;font-size:17px;color:#2a0d18;margin-bottom:4px}.opt span{color:#6b4a55;font-size:14px;display:block}
+.doors .opt.off{opacity:.55;cursor:not-allowed}.doors .opt.off:hover{transform:none}
 .opt:has(input:checked){border-color:#a3174a;box-shadow:0 0 0 4px rgba(163,23,74,.12);background:#fff5f8}
 .opt:has(input:focus-visible){outline:3px solid #a3174a;outline-offset:2px}
 .opt .tick{position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;border:2px solid #ead3c6;display:grid;place-items:center;font-size:12px;color:#fff}
@@ -114,7 +115,7 @@ body.pvopen{overflow:hidden}body.pvopen .stagebar{display:none}
 
   <div class="box"><h2><span class="n">1</span>How should it travel?</h2><p class="sub">Pick one. You can't change this after paying.</p>
     <div class="doors">
-      <label class="opt"><input type="radio" name="door" value="secret"><span class="tick"></span><b>🤫 Secret wish</b><span>We deliver it to one special person by email (and WhatsApp). Your name stays hidden.</span></label>
+      <label class="opt" id="secretOpt"><input type="radio" name="door" value="secret"><span class="tick"></span><b>🤫 Secret wish <small id="secretSoon" hidden style="color:#a3174a">· opens 12 AM, 25 Dec</small></b><span>We deliver it to one special person by email (and WhatsApp). Your name stays hidden.</span></label>
       <label class="opt"><input type="radio" name="door" value="status" checked><span class="tick"></span><b>📲 Status wish</b><span>You get the link right away to post on your WhatsApp status, signed with your name.</span></label>
     </div></div>
 
@@ -222,7 +223,14 @@ function mode(){var s=door()==='secret';$('recBox').hidden=!s;$('fromWrap').hidd
   $('toLbl').innerHTML=s?'Their name':'Who is it for? <small>(optional)</small>';$('to').placeholder=s?'e.g. Ananya':'e.g. Everyone we love';
   $('youN').textContent=s?'6':'5';$('youSub').textContent=s?'Only for your receipt and updates. Never shown to them.':'So we can send you your link and receipt.';later(0)}
 function price(){var v=$('video').checked,t=99+(v?50:0);$('tot').firstChild.nodeValue='₹'+t;$('totNote').textContent=v?'Wish page + status video':'Wish page';$('go').textContent='Pay ₹'+t+' & make my wish'}
-var qd=(location.search.match(/[?&]door=(secret|status)/)||[])[1];if(qd)f.querySelector('[name=door][value='+qd+']').checked=true;
+var SECRET_AT=Date.parse('2026-12-25T00:00:00+05:30');
+function secretOpen(){return Date.now()>=SECRET_AT}
+function lockSecret(){var r=f.querySelector('[name=door][value=secret]'),o=$('secretOpt'),open=secretOpen();r.disabled=!open;o.classList.toggle('off',!open);$('secretSoon').hidden=open;
+  if(!open){var ms=SECRET_AT-Date.now(),h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);$('secretSoon').textContent='· opens 12 AM, 25 Dec (in '+(h?h+'h ':'')+m+'m)';if(r.checked){f.querySelector('[name=door][value=status]').checked=true;mode()}}
+  else if(qd==='secret'&&!r.checked&&!lockSecret.done){r.checked=true;lockSecret.done=true;mode()}}
+var qd=(location.search.match(/[?&]door=(secret|status)/)||[])[1];if(qd&&(qd==='status'||secretOpen()))f.querySelector('[name=door][value='+qd+']').checked=true;
+if(qd==='secret'&&!secretOpen()){setTimeout(function(){$('err').textContent='Secret wishes open at 12 AM on 25 December. You can make a status wish right now, or come back at midnight!'},300)}
+setInterval(lockSecret,30000);setTimeout(lockSecret,0);
 mode();price();
 if(matchMedia('(max-width:940px)').matches){f.addEventListener('focusin',function(e){if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&e.target.type!=='radio'&&e.target.type!=='checkbox')$('side').classList.add('hide')});f.addEventListener('focusout',function(){setTimeout(function(){if(!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))$('side').classList.remove('hide')},150)})}
 /* mobile preview */
