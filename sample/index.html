@@ -51,10 +51,9 @@ h2 em{font-style:normal;color:#f9c6d3}
 @keyframes up{to{opacity:1;transform:none}}
 .name{font:clamp(54px,16vw,96px)/1 Caveat,cursive;font-weight:700;color:#f9c6d3;display:block;margin-top:6px;opacity:0;animation:up .9s 1.1s cubic-bezier(.2,.9,.25,1.3) forwards}
 .balloons{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.bal{position:absolute;bottom:-160px;width:84px;cursor:pointer;pointer-events:auto;border:0;background:none;padding:0;-webkit-tap-highlight-color:transparent}
-.bal img{width:100%;display:block;filter:drop-shadow(0 14px 16px rgba(0,0,0,.35))}
-.bal.pop{animation:popb .35s forwards!important}
-@keyframes popb{to{transform:scale(1.6);opacity:0}}
+.bal{position:absolute;left:0;bottom:-170px;width:76px;height:150px;cursor:pointer;pointer-events:auto;border:0;background:none;padding:0;-webkit-tap-highlight-color:transparent;will-change:transform;transform:translate3d(0,0,0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.bal svg{width:100%;height:100%;display:block;overflow:visible;transition:transform .3s ease-out,opacity .3s ease-out}
+.bal.pop svg{transform:scale(1.5);opacity:0}
 .hint{margin-top:22px;font-size:14px;color:#f0d0dc}
 /* days counter */
 .odo{display:flex;gap:6px;justify-content:center;margin:10px 0 14px}
@@ -249,11 +248,12 @@ $('gbox').onclick=function(){ac();chime();var g=$('gate');g.classList.add('go');
   setTimeout(function(){g.remove();launchBalloons()},900);setTimeout(function(){$('mk').classList.add('on')},6000)};
 /* ---------- balloons ---------- */
 var popped=0;
-function launchBalloons(){var box=$('balloons'),hues=[0,-40,200,140,40,280,-20,100];
+function launchBalloons(){var box=$('balloons'),BCOL=['#ff5c8a','#ffc53d','#4fc3f7','#7ee08a','#b388ff','#ff8a50','#f06292','#4dd0e1'];
   for(var i=0;i<8;i++)(function(i){var b=document.createElement('button');b.className='bal';b.type='button';b.setAttribute('aria-label','Pop the balloon');
-    var x=8+Math.random()*80,dur=9+Math.random()*6,del=i*.55;b.style.left=x+'%';b.style.filter='hue-rotate('+hues[i]+'deg)';b.innerHTML='<img src="../assets/balloon.webp" alt="">';
+    var x=6+Math.random()*74,dur=9+Math.random()*6,del=i*.55,col=BCOL[i%BCOL.length];b.style.left=x+'%';
+    b.innerHTML='<svg viewBox="0 0 76 150" aria-hidden="true"><defs><radialGradient id="bg'+i+'" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".25" stop-color="'+col+'"/><stop offset="1" stop-color="'+col+'" stop-opacity=".85"/></radialGradient></defs><path d="M38 96 Q32 112 40 124 Q48 136 38 150" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.6"/><path d="M33 96 h10 l-5 -7 z" fill="'+col+'"/><ellipse cx="38" cy="46" rx="33" ry="42" fill="url(#bg'+i+')"/><ellipse cx="25" cy="27" rx="6" ry="10" fill="#fff" opacity=".45" transform="rotate(-20 25 27)"/></svg>';
     var start=null,sway=Math.random()*6.3;function fly(t){if(!b.isConnected||b.classList.contains('pop'))return;if(!start)start=t;var k=(t-start)/1000-del;if(k<0){requestAnimationFrame(fly);return}
-      var y=-(k/dur)*(box.clientHeight+260);b.style.transform='translate('+Math.sin(k*1.4+sway)*18+'px,'+y+'px) rotate('+Math.sin(k*1.2+sway)*6+'deg)';if(-y>box.clientHeight+240){start=t;del=0}requestAnimationFrame(fly)}
+      var y=-(k/dur)*(box.clientHeight+260);b.style.transform='translate3d('+Math.sin(k*1.4+sway)*18+'px,'+y+'px,0) rotate('+Math.sin(k*1.2+sway)*6+'deg)';if(-y>box.clientHeight+240){start=t;del=0}requestAnimationFrame(fly)}
     requestAnimationFrame(fly);
     b.onclick=function(e){if(b.classList.contains('pop'))return;b.classList.add('pop');pop();var r=b.getBoundingClientRect();confetti(r.left+r.width/2,r.top+r.height*.35,40,8);popped++;
       $('popHint').textContent=popped>=8?'🎉 All 8 popped! You\'re a natural. Scroll down ↓':'🎈 '+popped+' popped · '+(8-popped)+' to go';setTimeout(function(){b.remove()},400)};
