@@ -292,7 +292,7 @@
   .dz-tip .dz-act{margin-top:8px}
   html.dz-noscroll,html.dz-noscroll body{overflow:hidden!important;overscroll-behavior:none}
   .dz-foot .dz-person{margin:0 4px;padding:3px 9px;font-size:12px;background:none;color:#a3174a;border:1.5px solid #f1c0cd;text-decoration:none}
-  .dz-help{display:grid;gap:8px;margin:0}.dz-help span{font-size:13px;color:#6b4a55}.dz-help input,.dz-help textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid #f1c0cd;border-radius:12px;background:#fff;color:#2a0d18;font:15px/1.4 Figtree,system-ui,sans-serif;min-height:0;resize:vertical}.dz-help input:focus,.dz-help textarea:focus{outline:2px solid #c8365f;outline-offset:1px}.dz-help .dz-act{justify-self:start;margin:2px 0 0}.dz-help .dz-act:disabled{opacity:.7}.dz-herr{font-style:normal;font-size:13px;color:#b3123f}.dz-herr:empty{display:none}.dz-hp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0}
+  .dz-help{display:grid;gap:8px;margin:0;background:none!important;border:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important;color:#2a0d18}.dz-help b{color:#2a0d18}.dz-help span{font-size:13px;color:#6b4a55}.dz-help input,.dz-help textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid #f1c0cd;border-radius:12px;background:#fff;color:#2a0d18;font:15px/1.4 Figtree,system-ui,sans-serif;min-height:0;resize:vertical}.dz-help input:focus,.dz-help textarea:focus{outline:2px solid #c8365f;outline-offset:1px}.dz-help .dz-act{justify-self:start;margin:2px 0 0}.dz-help .dz-act:disabled{opacity:.7}.dz-herr{font-style:normal;font-size:13px;color:#b3123f}.dz-herr:empty{display:none}.dz-hp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0}
   .dz-act{display:inline-flex;align-items:center;gap:6px;margin:8px 6px 0 0;padding:8px 13px;border-radius:99px;border:0;background:#c8365f;color:#fff;font:700 13.5px Figtree,system-ui,sans-serif;cursor:pointer}
   .dz-panel{position:absolute;right:0;bottom:84px;width:min(360px,calc(100vw - 28px));height:min(540px,calc(100vh - 140px));display:none;flex-direction:column;background:#fff8f4;border:1px solid #f1d3db;border-radius:22px;box-shadow:0 18px 50px rgba(90,15,40,.25);overflow:hidden}
   .dz.open .dz-panel{display:flex;animation:dzIn .32s cubic-bezier(.2,.8,.2,1)}.dz.open .dz-tip{display:none}
@@ -495,7 +495,7 @@
       <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="dz-hp">
       <button type="submit" class="dz-act">Send message 💌</button><em class="dz-herr" role="alert"></em></form>`;
   }
-  function openHelp() { if (!root.classList.contains('open')) openChat(); tip.classList.remove('on'); const m = addMsg(helpForm(), 'bot');
+  function openHelp() { if (!root.classList.contains('open')) openChat(); tip.classList.remove('on'); if (flow || story) { flow = null; story = null; input.placeholder = 'Ask me anything…'; chips.innerHTML = ''; } const m = addMsg(helpForm(), 'bot');
     const fm = m.querySelector('form'); const first = [...fm.querySelectorAll('input[name=email],textarea')].find((x) => !x.value.trim()); setTimeout(() => (first || fm.message).focus(), 150); }
   root.addEventListener('submit', async (e) => { const fm = e.target.closest('.dz-help'); if (!fm) return; e.preventDefault(); e.stopPropagation();
     const err = fm.querySelector('.dz-herr'), btn = fm.querySelector('button'); err.textContent = '';
