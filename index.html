@@ -148,6 +148,7 @@ nav .btn{min-height:42px;padding:0 18px}
 @media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.stage{height:clamp(320px,90vw,460px);margin-top:8px}.f5,.f6{display:none}.f1{width:13%;top:2%}.f2{width:14%;top:0}}
 .hero .wrap>div:first-child{position:relative;z-index:2}
 @media(max-width:560px){.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px;margin-top:30px}.facts b{font-size:26px}.hero .cta .btn{flex:1 1 100%;justify-content:center;text-align:center}}
+.sample-btn{position:relative}.sample-btn::after{content:"NEW";position:absolute;top:-9px;right:-6px;background:#ffd36e;color:#3a1a05;font:800 10.5px Figtree,sans-serif;letter-spacing:.06em;padding:3px 7px;border-radius:99px;box-shadow:0 4px 10px rgba(0,0,0,.15)}
 </style>
 <div class="mcta" id="mcta" aria-hidden="true"><div class="mc-t"><b>Make their page</b><span id="mcPrice">From ₹149 · launch price</span></div><a href="#brief" tabindex="-1">Start now →</a></div>
 <header class="band hero" id="top"><div class="wrap">
@@ -156,7 +157,7 @@ nav .btn{min-height:42px;padding:0 18px}
     <a class="launchbar" id="launchBar" href="#pricing"><span class="lb-tag">🎉 Launch offer</span><span class="lb-txt">Special prices for our <b>first 10 customers only</b>. <span id="lbLeft">Limited spots left</span></span><span class="lb-go">See prices →</span></a>
     <h1>Some feelings deserve more than a text.</h1>
     <p class="lead">So turn them into a little website, made for the one person who matters. Birthday surprises, proposals, anniversaries, apologies: tell us the moment and we'll design and code a page you share as a single link, delivered within 4 hours.</p>
-    <div class="cta"><a class="btn coral" href="#brief">Share your requirements</a><a class="btn ghost" href="#story">See how a page unfolds</a></div>
+    <div class="cta"><a class="btn coral" href="#brief">Share your requirements</a><a class="btn ghost sample-btn" href="sample/">👀 Open a sample page</a></div>
     <div class="facts"><div><b id="factFrom">₹149</b><span id="factLbl">launch price</span></div><div><b>3 sections</b>included</div><div><b>4 hrs</b>delivery</div><div><b>1 link</b>to share anywhere</div></div>
   </div>
   <div class="stage" id="stage" aria-hidden="true">
@@ -1364,6 +1365,7 @@ $('occChips').addEventListener('change',otherToggle);
 document.body.insertAdjacentHTML('beforeend','<datalist id="wevList">'+WEV_NAMES.map(n=>`<option value="${n}">`).join('')+'</datalist>');
 $('wevAdd').onclick=()=>{ addWev(); $('wevs').lastElementChild.querySelector('.wn').focus(); save(); };
 $('wevs').addEventListener('click',e=>{ const x=e.target.closest('.x'); if(!x)return; x.closest('.wev').remove(); if(!$('wevs').children.length) addWev(); $('wevAdd').hidden=false; save(); });
+try{const mk=new URLSearchParams(location.search).get('make');if(mk){const inp=[...document.querySelectorAll('#occChips input, input[name=occasion]')].find(i=>i.value===mk);if(inp){inp.checked=true;try{otherToggle()}catch(e){}try{save()}catch(e){}}}}catch(e){}
 document.querySelectorAll('[data-occ]').forEach(b=>b.onclick=()=>{ $('occ-'+b.dataset.occ).checked=true; otherToggle(); $('brief').scrollIntoView({behavior:'smooth'}); save(); });
 $('secChips').addEventListener('change',paint);
 $('inspoMore').onclick=()=>{ const nx=['inspo2','inspo3','inspo4'].find(k=>$(k+'Wrap').hidden); if(!nx) return; $(nx+'Wrap').hidden=false; $(nx).focus(); if(nx==='inspo4') $('inspoMore').hidden=true; };
