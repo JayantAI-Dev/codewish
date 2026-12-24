@@ -60,7 +60,8 @@ if (isset($_GET['wish_diag'])) {   // owner check: is Wish Week ready on this se
 }
 if (isset($_GET['wa_diag'])) {   // owner check: is WhatsApp set up? with &to=<number>, sends one test template
   header('Content-Type: application/json');
-  $out = ['enabled' => wa_enabled(), 'template_ready' => cfg('wa_tpl_ready', 'dearest_page_ready'), 'template_change' => cfg('wa_tpl_change', 'dearest_change_ready'), 'lang' => cfg('wa_lang', 'en')];
+  $vt = (string)cfg('wa_verify_token', ''); $as = (string)cfg('wa_app_secret', '');
+  $out = ['inbox' => ['verify_token_set' => $vt !== '', 'verify_token_length' => strlen($vt), 'verify_token_has_spaces' => $vt !== trim($vt), 'app_secret_set' => $as !== '', 'app_secret_length' => strlen($as)], 'enabled' => wa_enabled(), 'template_ready' => cfg('wa_tpl_ready', 'dearest_page_ready'), 'template_change' => cfg('wa_tpl_change', 'dearest_change_ready'), 'lang' => cfg('wa_lang', 'en')];
   if (!empty($_GET['to']) && isset($_GET['hello'])) $out['test'] = wa_template((string)$_GET['to'], 'hello_world', [], 'TEST', 'en_US');   // Meta's pre-approved test message
   elseif (!empty($_GET['to'])) $out['test'] = wa_template((string)$_GET['to'], (string)cfg('wa_tpl_ready', 'dearest_page_ready'), ['Jayant', 'Golu', SITE . '/'], 'TEST');
   $log = @file(priv_dir() . '/wa.log', FILE_IGNORE_NEW_LINES) ?: []; $out['recent'] = array_slice($log, -15);
