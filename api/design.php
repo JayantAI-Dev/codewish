@@ -158,6 +158,14 @@ if ($a === 'view') {
   echo $html; exit;
 }
 
+/* ---------- the code Dearie is writing right now (the tail of the page so far), for the "Dearie is coding" screen ---------- */
+if ($a === 'code') {
+  $id = (string)($_GET['id'] ?? ''); $dir = design_path($id);
+  $html = (string)@file_get_contents("$dir/partial.html");
+  $html = preg_replace('~data:[a-z/+]+;base64,[A-Za-z0-9+/=]{40,}~', 'data:…', $html);
+  json_out(['ok' => true, 'n' => strlen($html), 'tail' => mb_strcut($html, max(0, strlen($html) - 2400))]);
+}
+
 /* ---------- the page while Dearie is still writing it: a still picture (no scripts), refreshed every few seconds ---------- */
 if ($a === 'peek') {
   $id = (string)($_GET['id'] ?? ''); $dir = design_path($id);
