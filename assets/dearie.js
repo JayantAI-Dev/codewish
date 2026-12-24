@@ -36,6 +36,7 @@
     { id: 'time', q: 'How fast will I get it?', k: ['fast', 'time', 'kab', 'when', 'deliver', 'delivery', 'milega', 'ready', 'quick', 'hours', 'tonight', 'today', 'urgent', 'der', 'jaldi', 'soon'], a: () => 'Your page link arrives by email <b>within 4 hours</b> of paying, day or night, and usually in 1 to 2 hours. If it ever takes longer than 24 hours, you get a full refund.' },
     { id: 'how', q: 'How does it work?', k: ['how', 'work', 'works', 'process', 'steps', 'kaise', 'order', 'procedure', 'how does'], a: () => 'It takes about 3 minutes:<ol><li>Answer a few simple questions (who it\'s for, your story, photos).</li><li>Pay securely.</li><li>Get your page link by email, ready to send on WhatsApp.</li></ol>No writing skills needed, just tell us in your own words. ' + go('start') },
     { id: 'make', q: 'Help me make a page ✨', k: [], a: () => '' },
+    { id: 'studio', q: 'What is Dearie Studio? 🎨', k: ['studio', 'dearie studio', 'ai designer', 'generate', 'prompt', 'see it first', 'preview first'], a: () => 'In Dearie Studio you just describe the page, in any language, and I design an original, animated page in about a minute. You see it right away, change anything by chatting, and only pay if you love it 💗 You get 6 free tries every 12 hours.<br><button type="button" class="dz-act" data-go="studio">Open Dearie Studio 🎨</button>' },
     { id: 'what', q: 'What is Dearest?', k: ['what', 'dearest', 'kya', 'about', 'website', 'idea', 'exactly', 'explain'], a: () => 'Dearest turns your wishes into a <b>personal website</b> made just for the person you love: their photos, your song, a letter, little games and a surprise. You send them one link instead of the usual "HBD" message 💌' },
     { id: 'motion', q: 'What is motion magic?', k: ['motion', 'magic', 'camera', 'wave', 'smile', 'clap', 'run', 'candles', 'mic', 'microphone', 'balloon', 'reveal', 'unlock'], a: () => 'Motion magic is our signature ✨ The page reacts to them: they <b>wave</b> to blow out the candles, <b>smile</b> to reveal a surprise, <b>clap</b> to pop balloons or <b>run on the spot</b> to unlock a letter. It uses the phone\'s camera or mic for that moment only, fully on the phone: nothing is recorded or sent anywhere.' },
     { id: 'photos', q: 'Do I need photos?', k: ['photo', 'photos', 'pic', 'pics', 'picture', 'pictures', 'image', 'images', 'later', 'tasveer', 'selfie'], a: () => 'Photos make it feel like yours, but you can <b>add them later</b>. Tick "I\'ll add photos & song later" and we\'ll send a first draft with lovely illustrations, plus a button to add your photos and song whenever you\'re ready (up to 7 days after delivery, free).' },
@@ -61,7 +62,7 @@
     { id: 'hi', q: '', k: ['hi', 'hello', 'hey', 'namaste', 'hii', 'heyy', 'yo', 'sup'], a: () => 'Hi there! 💗 I\'m Dearie, Dearest\'s little helper. Ask me anything about making a page, or tap a question below.' },
     { id: 'thanks', q: '', k: ['thanks', 'thank you', 'thankyou', 'thx', 'shukriya', 'dhanyavad', 'great', 'cool', 'nice', 'awesome', 'ok', 'okay'], a: () => 'Anytime! 💗 I\'m right here if you need me.' },
   ];
-  const SUGGEST = ['make', 'price', 'time', 'contact', 'motion', 'storyhelp', 'theme', 'brief', 'pick', 'photos', 'wedding', 'examples'];
+  const SUGGEST = ['make', 'studio', 'price', 'time', 'contact', 'motion', 'storyhelp', 'theme', 'brief', 'pick', 'photos', 'wedding', 'examples'];
   const GENERIC = new Set(['what', 'how', 'see', 'show', 'code', 'money', 'date', '12', 'share', 'data', 'play', 'when', 'time', 'kya', 'about', 'help', 'order', 'stay', 'ok', 'okay', 'sections', 'nice', 'great', 'cool', 'idea', 'early']);
   const norm = (s) => ' ' + s.toLowerCase().replace(/[^a-z0-9₹\u0900-\u097f\s]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
   function answer(text) {
@@ -375,6 +376,19 @@
   /* "help me create a website" → start right here in the chat: a few quick questions, then the form opens filled in */
   const START_RE = /\b(create|make|build|design|start|begin|order|bana\w*)\b.*\b(website|web ?site|site|page|surprise|invite|invitation|one|it)\b|^\s*(start|get started|let'?s (start|begin|go|do it|make it)|i want (one|a page|a website|to make|to order)|make one|help me)\s*[.!?]*\s*$/i;
   const OCC_EMO = { 'Birthday surprise': '🎂', 'Best friend': '🫶', 'Apology': '🥺', 'Farewell & thank you': '👋', 'Congratulations': '🎉', 'Anniversary': '💞', 'Proposal': '💍', 'Wedding invite': '💒', 'Something else': '✨' };
+  /* two ways to make a page: Dearie Studio designs it from a description, or Dearie helps fill the form here */
+  const WED_RE = /\b(wedding|shaadi|shadi|vivah|marriage|engagement|haldi|mehendi|mehndi|sangeet|nikah)\b|शादी|विवाह|పెళ్లి|கல்யாண|বিয়ে|लग्न|લગ્ન|ಮದುವೆ|വിവാഹ|ਵਿਆਹ/i;
+  let wayText = '';
+  function chooseWay(text) {
+    text = (text || '').trim();
+    if (WED_RE.test(text) && !/anniversar/i.test(text)) { startMaking(); return; }   // wedding invites are made through the form for now
+    wayText = text.length > 25 && !START_RE.test(text) ? text : (text.length > 40 ? text : '');
+    addMsg('Yay, let\'s make it! 💗 Pick how you\'d like to do it:'
+      + '<br><button type="button" class="dz-act" data-go="studio">🎨 Describe it, I design it (about 1 min)</button>'
+      + '<br><button type="button" class="dz-act" data-go="form">📝 Answer a few questions here</button>'
+      + '<br><small style="opacity:.75">With 🎨 you see your page right away and change anything by chatting. Wedding invites use 📝 for now.</small>', 'bot');
+    mood('happy', 1800); chips.innerHTML = '';
+  }
   function startMaking() {
     const f = readForm() || {}, steps = [], occs = [...document.querySelectorAll('#f input[name=occ]')].map((i) => i.value);
     if (!(f.name || '').trim()) steps.push({ q: 'Yay, let\'s make it together! 💗 First, what\'s <b>your</b> name?', chips: [], type: 'Type your name…', done: (v) => D().setField('#name', v.trim().slice(0, 80)) });
@@ -391,7 +405,7 @@
     if (!steps.length) { finish(); return; }
     runFlow(steps); flow.onEnd = finish;
   }
-  function ask(text) { text = text.trim(); if (!text) return; addMsg(esc(text), 'me'); if (story) { storyAnswer(text); return; } if (flow) { flowPick(text, text); return; } if (START_RE.test(text) && !/\bhow\b|\bkaise\b|\?$/.test(text.replace(/^help me\b.*/i, ''))) { startMaking(); return; } if (navTo(text)) return; reply(answer(text), text); }
+  function ask(text) { text = text.trim(); if (!text) return; addMsg(esc(text), 'me'); if (story) { storyAnswer(text); return; } if (flow) { flowPick(text, text); return; } if (START_RE.test(text) && !/\bhow\b|\bkaise\b|\?$/.test(text.replace(/^help me\b.*/i, ''))) { chooseWay(text); return; } if (navTo(text)) return; reply(answer(text), text); }
   /* while the chat is open the page behind it stays still (only the chat scrolls) */
   const lockPage = (on) => { document.documentElement.classList.toggle('dz-noscroll', on); };
   document.addEventListener('touchmove', (e) => { if (!root.classList.contains('open')) return; const sc = e.target.closest && e.target.closest('.dz-log,.dz-chips,.dz-help textarea,.dz-form input'); if (!sc) e.preventDefault(); }, { passive: false });
@@ -408,7 +422,7 @@
   chips.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.flow) { if (flow) flowPick(b.dataset.flow, b.textContent); return; }
     if (b.dataset.story) { if (!story) return; if (b.dataset.story === 'skip') { addMsg('Skip', 'me'); storyAnswer(''); } else { addMsg('Stop', 'me'); finishStory(); } return; }
-    const k = KB.find((x) => x.id === b.dataset.q); addMsg(esc(k.q), 'me'); if (k.id === 'make') { startMaking(); return; } reply(k, k.q); });
+    const k = KB.find((x) => x.id === b.dataset.q); addMsg(esc(k.q), 'me'); if (k.id === 'make') { chooseWay(''); return; } reply(k, k.q); });
   root.querySelector('.dz-hide').addEventListener('click', () => { store.set('dearie-hide', String(Date.now() + 7 * 86400e3)); closeChat(); root.classList.add('gone'); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && root.classList.contains('open')) closeChat(); });
   root.addEventListener('click', (e) => {
@@ -418,6 +432,8 @@
     if (b.dataset.go === 'start') { closeChat(); document.getElementById('brief')?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); return; }
     if (b.dataset.auto) { autoFix(b.dataset.auto); return; }
     if (b.dataset.go === 'help') { openHelp(); return; }
+    if (b.dataset.go === 'studio') { addMsg('🎨 Design it for me', 'me'); addMsg('Opening Dearie Studio… ✨', 'bot'); location.href = '/create/' + (wayText ? '?p=' + encodeURIComponent(wayText.slice(0, 1500)) : ''); return; }
+    if (b.dataset.go === 'form') { addMsg('📝 Answer questions here', 'me'); if (!document.querySelector('#f')) { location.href = '/#brief'; return; } startMaking(); return; }
     if (b.dataset.go === 'fixall') { tip.classList.remove('on'); fixAll(); return; }
     if (b.dataset.theme) { D() && D().addTheme(b.dataset.theme); b.disabled = true; addMsg(magic('Done! ✨ Your theme is in. Add anything you like in your own words too 💗') + ' ' + goBtn(themeStep(), 'See my theme'), 'bot'); return; }
     if (b.dataset.fix) { const fx = b.dataset.fix; tip.classList.remove('on');
