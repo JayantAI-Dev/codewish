@@ -171,16 +171,17 @@ function design_run(string $id, string $kind, string $text, ?int $base): void {
     CURLOPT_HTTPHEADER => ['content-type: application/json', 'x-api-key: ' . cfg('anthropic_key'), 'anthropic-version: 2023-06-01'],
     CURLOPT_POSTFIELDS => json_encode($body),
     CURLOPT_WRITEFUNCTION => function ($ch, $chunk) use (&$out, &$buf, &$last, &$err, &$stop, $id) {
-      $buf .= $chunk;
+      $buf .= $chunk; $GLOBALS['dz_bytes'] = ($GLOBALS['dz_bytes'] ?? 0) + strlen($chunk);
       while (($p = strpos($buf, "\n")) !== false) {
         $line = trim(substr($buf, 0, $p)); $buf = substr($buf, $p + 1);
         if (!str_starts_with($line, 'data:')) continue;
         $ev = json_decode(trim(substr($line, 5)), true); if (!$ev) continue;
+        $tk = ($ev['type'] ?? '?') . (isset($ev['delta']['type']) ? ':' . $ev['delta']['type'] : ''); $GLOBALS['dz_types'][$tk] = ($GLOBALS['dz_types'][$tk] ?? 0) + 1;
         if (($ev['type'] ?? '') === 'content_block_delta' && ($ev['delta']['type'] ?? '') === 'text_delta') $out .= $ev['delta']['text'];
         elseif (($ev['type'] ?? '') === 'message_delta') $stop = (string)($ev['delta']['stop_reason'] ?? $stop);
         elseif (($ev['type'] ?? '') === 'error') $err = (string)($ev['error']['message'] ?? 'error');
       }
-      if ($last === 0 && $out === '' && strlen($buf) + strlen($chunk) > 0 && empty($GLOBALS['dz_first'])) { $GLOBALS['dz_first'] = 1; $j = design_job($id); $j['stage'] = 'receiving'; $j['touched'] = time(); design_job($id, $j); }
+      if (time() - ($GLOBALS['dz_w'] ?? 0) >= 3) { $GLOBALS['dz_w'] = time(); $j = design_job($id); $j['stage'] = 'receiving ' . $GLOBALS['dz_bytes'] . 'B ' . json_encode($GLOBALS['dz_types'] ?? []); $j['touched'] = time(); design_job($id, $j); }
       if (strlen($out) - $last > 1500) { $last = strlen($out); $j = design_job($id); $j['chars'] = $last; $j['touched'] = time(); design_job($id, $j); }
       return strlen($chunk);
     }]);
