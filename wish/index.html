@@ -117,7 +117,7 @@ body.pvopen{overflow:hidden}body.pvopen .stagebar{display:none}
     <div class="doors">
       <label class="opt" id="secretOpt"><input type="radio" name="door" value="secret"><span class="tick"></span><b>🤫 Secret wish <small id="secretSoon" hidden style="color:#a3174a">· opens 12 AM, 25 Dec</small></b><span>We deliver it to one special person by email (and WhatsApp). Your name stays hidden.</span></label>
       <label class="opt"><input type="radio" name="door" value="status" checked><span class="tick"></span><b>📲 Status wish</b><span>You get the link right away to post on your WhatsApp status, signed with your name.</span></label>
-    </div></div>
+    </div><p class="note" id="doorNote" hidden>🔒 Secret wishes open at 12 AM on 25 December. You can make a status wish right now, or come back at midnight!</p></div>
 
   <div class="box"><h2><span class="n">2</span>Choose a look</h2>
     <div class="designs">
@@ -229,9 +229,12 @@ function lockSecret(){var r=f.querySelector('[name=door][value=secret]'),o=$('se
   if(!open){var ms=SECRET_AT-Date.now(),h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);$('secretSoon').textContent='· opens 12 AM, 25 Dec (in '+(h?h+'h ':'')+m+'m)';if(r.checked){f.querySelector('[name=door][value=status]').checked=true;mode()}}
   else if(qd==='secret'&&!r.checked&&!lockSecret.done){r.checked=true;lockSecret.done=true;mode()}}
 var qd=(location.search.match(/[?&]door=(secret|status)/)||[])[1];if(qd&&(qd==='status'||secretOpen()))f.querySelector('[name=door][value='+qd+']').checked=true;
-if(qd==='secret'&&!secretOpen()){setTimeout(function(){$('err').textContent='Secret wishes open at 12 AM on 25 December. You can make a status wish right now, or come back at midnight!'},300)}
+if(qd==='secret'&&!secretOpen())$('doorNote').hidden=false;
 setInterval(lockSecret,30000);setTimeout(lockSecret,0);
 mode();price();
+(function(){var sd=$('side'),pay=document.querySelector('.pay');if(!sd||!pay)return;var mq=matchMedia('(max-width:940px)');
+  function place(){if(!mq.matches){sd.style.bottom='';return}var top=pay.getBoundingClientRect().top,gap=Math.max(16,innerHeight-Math.min(top,innerHeight-60)+14);sd.style.bottom=gap+'px'}
+  addEventListener('scroll',place,{passive:true});addEventListener('resize',place);new MutationObserver(place).observe(pay,{subtree:true,childList:true,characterData:true});setInterval(place,800);place()})();
 if(matchMedia('(max-width:940px)').matches){f.addEventListener('focusin',function(e){if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&e.target.type!=='radio'&&e.target.type!=='checkbox')$('side').classList.add('hide')});f.addEventListener('focusout',function(){setTimeout(function(){if(!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))$('side').classList.remove('hide')},150)})}
 /* mobile preview */
 $('tapzone').onclick=function(){$('mprev').onclick()};
