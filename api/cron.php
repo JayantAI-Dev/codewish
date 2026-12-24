@@ -38,6 +38,11 @@ if (isset($_GET['journey_diag'])) {   // owner check: what happened to the form 
     $out['error_log'][basename(dirname($el)) . '/' . basename($el)] = array_map(fn($l) => preg_replace('/[^@\s]+@[^@\s]+/', '[email]', mb_substr($l, 0, 300)), $lines); }
   echo json_encode($out, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); exit;
 }
+if (isset($_GET['design_diag'])) {   // owner check: is the AI designer (/create/) ready?
+  $sf = priv_dir() . '/designs/stats.json'; $st = is_file($sf) ? (json_decode((string)file_get_contents($sf), true) ?: []) : [];
+  $ef = priv_dir() . '/designs/last_error.txt';
+  json_out(['ok' => true, 'key_set' => (string)cfg('anthropic_key', '') !== '', 'model' => (string)cfg('design_model', 'claude-sonnet-5-5'), 'daily_cap' => (int)cfg('design_daily_cap', 150), 'finish_request' => function_exists('litespeed_finish_request') || function_exists('fastcgi_finish_request'), 'max_execution_time' => ini_get('max_execution_time'), 'days' => array_slice($st, -7, null, true), 'last_error' => is_file($ef) ? substr((string)file_get_contents($ef), 0, 300) : null]);
+}
 if (isset($_GET['draft_diag'])) {   // owner check: is the AI draft maker (/create/) ready?
   $sf = priv_dir() . '/drafts/stats.json'; $st = is_file($sf) ? (json_decode((string)file_get_contents($sf), true) ?: []) : [];
   $ef = priv_dir() . '/drafts/last_error.txt';
@@ -142,6 +147,7 @@ foreach (glob(orders_dir() . '/*/order.json') ?: [] as $f) {
         if ($o['music']) $extra["orders/$ref/files/{$o['music']}"] = "$dir/files/{$o['music']}";
         if ($s = $o['inspiration']['screenshot'] ?? null) $extra["orders/$ref/files/$s"] = "$dir/files/$s";
         foreach ($o['inspiration']['references'] ?? [] as $s) $extra["orders/$ref/files/$s"] = "$dir/files/$s";   // design screenshots / screen recordings
+        if ($df = $o['ai_design']['file'] ?? null) if (is_file("$dir/files/$df")) $extra["orders/$ref/files/$df"] = "$dir/files/$df";   // the page they designed on /create/
         push_brief($o, $extra);
         $o['status'] = 'synced'; $o['synced_at'] = time(); save_order($o); $log("$ref pushed to builder");
         return;

@@ -157,7 +157,7 @@ nav .btn{min-height:42px;padding:0 18px}
     <a class="launchbar" id="launchBar" href="#pricing"><span class="lb-tag">🎉 Launch offer</span><span class="lb-txt">Special prices for our <b>first 10 customers only</b>. <span id="lbLeft">Limited spots left</span></span><span class="lb-go">See prices →</span></a>
     <h1>Some feelings deserve more than a text.</h1>
     <p class="lead">So turn them into a little website, made for the one person who matters. Birthday surprises, proposals, anniversaries, apologies: tell us the moment and we'll design and code a page you share as a single link, delivered within 4 hours.</p>
-    <div class="cta"><a class="btn coral" href="#brief">Share your requirements</a><a class="btn ghost sample-btn" href="create/">✨ Create yours in seconds</a></div>
+    <div class="cta"><a class="btn coral" href="#brief">Share your requirements</a><a class="btn ghost sample-btn" href="create/">✨ Design yours with AI</a></div>
     <div class="facts"><div><b id="factFrom">₹149</b><span id="factLbl">launch price</span></div><div><b>3 sections</b>included</div><div><b>4 hrs</b>delivery</div><div><b>1 link</b>to share anywhere</div></div>
   </div>
   <div class="stage" id="stage" aria-hidden="true">
@@ -1447,7 +1447,7 @@ f.addEventListener('submit',async e=>{
   try{
     const fd=new FormData();
     Object.entries({name:d.name,email:d.email,phone:d.phone,wa_optin:d.waOptin?'1':'',occasion:d.occ,occasion_other:d.other,recipient:d.for,needed_by:d.date,vibe:d.vibe,story:d.msg,slug:d.slug.replace(/-$/,''),agree:'1',ref_source:d.refsrc,ref_detail:d.refby.trim(),landing:REFD?.landing||'',website:$('website').value,elapsed:String(Date.now()-FORM_T0),inspo_1:d.inspo1.trim(),inspo_2:d.inspo2.trim(),inspo_3:d.inspo3.trim(),inspo_4:d.inspo4.trim(),inspo_note:d.inspoNote.trim(),music_when:$('mwWrap').hidden?'':(d.mw||'You decide'),music_after:$('mwWrap').hidden?'':d.mwAfter,music_note:$('mwWrap').hidden?'':d.mwNote.trim(),...(d.occ==='Wedding invite'?{w_name1:d.wn1.trim(),w_name2:d.wn2.trim(),w_hosts:d.whosts.trim(),w_rsvp:d.wrsvp.trim(),w_lang:d.wlang,w_dress:d.wdress.trim(),w_events:JSON.stringify(d.wevs.filter(e=>e.name||e.date||e.venue)),w_look:d.wlook,w_look_note:d.wlook==='illustration'?illusNote(d):'',w_video:d.wvideo?'1':''}:{})}).forEach(([k,v])=>fd.append(k,v));
-    fd.append('sections',JSON.stringify(d.secs)); try{const ad=JSON.parse(localStorage.getItem('dearest-ai-draft')||'null'); if(ad&&ad.draft&&!ad.removed) fd.append('ai_draft',JSON.stringify(ad.draft));}catch(e){} if(d.secs.includes('Something else')) fd.append('section_other',d.secOther.trim());
+    fd.append('sections',JSON.stringify(d.secs)); try{const ad=JSON.parse(localStorage.getItem('dearest-ai-draft')||'null'); if(ad&&!ad.removed){ if(ad.draft) fd.append('ai_draft',JSON.stringify(ad.draft)); if(ad.design) fd.append('ai_design',JSON.stringify(ad.design)); }}catch(e){} if(d.secs.includes('Something else')) fd.append('section_other',d.secOther.trim());
     const art=d.occ==='Wedding invite'&&d.wlook&&d.wlook!=='photos';
     REFS.forEach((fl,i)=>fd.append('ref_'+i,fl,fl.name));
     if(d.mlater&&!art) fd.append('media_later','1'); else Object.entries(files).forEach(([k,v])=>{ if(art&&k!=='music') return; fd.append(k,v,v.name); });
@@ -1766,9 +1766,9 @@ window.__dearest={get PR(){return PR}, read:()=>read(), get step(){return STEPS[
     setTimeout(()=>{ el.scrollIntoView({block:'center',behavior:'smooth'}); el.focus({preventScroll:true}); },450); },
   addStory:(text)=>{ const m=$('msg'); m.value=(m.value.trim()?m.value.replace(/\s+$/,'')+'\n\n':'')+text; m.dispatchEvent(new Event('input',{bubbles:true})); save(); reviewAgain(); }};
 /* a draft made on /create/: fill the form from it, show it is attached */
-(function(){ let a; try{ a=JSON.parse(localStorage.getItem('dearest-ai-draft')||'null'); }catch(e){} if(!a||!a.draft||a.removed) return;
+(function(){ let a; try{ a=JSON.parse(localStorage.getItem('dearest-ai-draft')||'null'); }catch(e){} if(!a||!(a.draft||a.design)||a.removed) return;
   if(Date.now()-(a.at||0)>14*864e5){ try{localStorage.removeItem('dearest-ai-draft')}catch(e){} return; }
-  const D=a.draft, A=window.__dearest;
+  const D=a.draft||{}, A=window.__dearest;
   if(a.pending){
     const o=document.querySelector(`input[name=occ][value="${a.occ||D.occasion}"]`); if(o){ o.checked=true; try{otherToggle()}catch(e){} } if(a.other) A.setField('#other',a.other.slice(0,120));
     A.setField('#for',(a.to||D.to||'').slice(0,80)||'Someone special'); if(D.vibe) A.setField('#vibe',D.vibe);
@@ -1780,7 +1780,7 @@ window.__dearest={get PR(){return PR}, read:()=>read(), get step(){return STEPS[
   }
   const n=document.createElement('div'); n.id='aiDraftNote';
   n.style.cssText='display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff5f8;border:1.5px solid #f3c6d4;border-radius:16px;padding:10px 14px;margin:0 0 14px;font-size:14.5px';
-  n.innerHTML='<span>✨ <b>Your draft'+(a.to?' for '+String(a.to).replace(/[<>&"]/g,''):'')+' is attached.</b> We build from it. Photos are optional (send them later).</span><span style="display:flex;gap:12px"><a href="create/" style="font-weight:800;color:#c8365f">Edit draft</a><button type="button" style="border:0;background:none;color:#7a5562;font-weight:700;cursor:pointer;padding:0">Remove</button></span>';
+  n.innerHTML='<span>✨ <b>Your '+(a.design?'design':'draft')+(a.to?' for '+String(a.to).replace(/[<>&"]/g,''):'')+' is attached.</b> We build from it. Photos are optional (send them later).</span><span style="display:flex;gap:12px"><a href="create/" style="font-weight:800;color:#c8365f">Edit</a><button type="button" style="border:0;background:none;color:#7a5562;font-weight:700;cursor:pointer;padding:0">Remove</button></span>';
   n.querySelector('button').onclick=()=>{ a.removed=true; try{localStorage.setItem('dearest-ai-draft',JSON.stringify(a))}catch(e){} n.remove(); };
   const fs=document.getElementById('fsteps'); fs&&fs.parentNode.insertBefore(n,fs);
 })();

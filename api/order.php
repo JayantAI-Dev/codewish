@@ -141,11 +141,22 @@ $cupid = $cm ? ['code' => $cm['code'], 'rate' => CUPID_RATE, 'self' => strcasecm
 /* a draft the customer made on /create/ (plain text only; the builder starts from it) */
 $aiDraft = null; $adRaw = (string)($_POST['ai_draft'] ?? '');
 if ($adRaw !== '' && strlen($adRaw) < 30000) { $ad = json_decode($adRaw, true); if (is_array($ad)) { array_walk_recursive($ad, function (&$v) { if (is_string($v)) $v = clean($v, 900); elseif (!is_int($v) && !is_bool($v) && $v !== null) $v = null; }); $aiDraft = $ad; } }
+/* a page designed by the AI designer on /create/: copy the chosen version into this order for the builder */
+$aiDesign = null; $adz = json_decode((string)($_POST['ai_design'] ?? ''), true);
+if (is_array($adz) && preg_match('/^[a-f0-9]{24}$/', (string)($adz['id'] ?? ''))) {
+  $ddir = priv_dir() . '/designs/' . $adz['id']; $dm = is_file("$ddir/meta.json") ? (json_decode((string)file_get_contents("$ddir/meta.json"), true) ?: []) : [];
+  $dv = max(1, (int)($adz['v'] ?? 0));
+  if ($dm && is_file("$ddir/v$dv.html") && copy("$ddir/v$dv.html", "$dir/files/design.html")) {
+    $aiDesign = ['file' => 'design.html', 'id' => $adz['id'], 'version' => $dv, 'occasion' => $dm['occasion'] ?? '', 'prompt' => $dm['prompt'] ?? '',
+      'changes' => array_values(array_filter(array_map(fn($x) => $x['ask'] ?? '', array_slice($dm['versions'] ?? [], 0, $dv)))), 'notice' => $dm['notice'] ?? ''];
+    $dm['ordered'] = $ref; file_put_contents("$ddir/meta.json", json_encode($dm, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+  }
+}
 $order = ['ref'=>$ref,'token'=>bin2hex(random_bytes(16)),'created'=>time(),'status'=>'created',
   'name'=>$name,'email'=>$email,'phone'=>$phone,'wa_optin'=>!empty($_POST['wa_optin']),'occasion'=>$occasion,'occasion_other'=>$occOther,'recipient'=>$recipient,
   'needed_by'=>$needed,'vibe'=>$vibe,'manual'=>$occasion === WEDDING,'sections'=>$sections,'section_notes'=>$secOther !== '' ? "Their own section idea (\"Something else\"): $secOther" : '','story'=>$story,'slug'=>$slug,'files'=>$saved,'music'=>$music,'wedding'=>$wedding,'music_plan'=>['when'=>$mWhen,'after'=>$mAfter,'note'=>$mNote],'inspiration'=>['links'=>$inspo,'note'=>$inspoNote,'screenshot'=>$inspoFile,'references'=>$refs],
   'amount'=>$amount,'media_later'=>$p('media_later', 2) === '1','launch'=>$launch,'list_price'=>$listPrice,'revisions'=>[],'emails'=>[],
-  'ref_source'=>$refSource,'ref_detail'=>$refDetail,'cupid'=>$cupid,'landing'=>$landing,'ip_hash'=>substr(hash('sha256', client_ip()), 0, 12),'ai_draft'=>$aiDraft];
+  'ref_source'=>$refSource,'ref_detail'=>$refDetail,'cupid'=>$cupid,'landing'=>$landing,'ip_hash'=>substr(hash('sha256', client_ip()), 0, 12),'ai_draft'=>$aiDraft,'ai_design'=>$aiDesign];
 try {
   $rz = rzp('POST', 'orders', ['amount'=>$amount * 100,'currency'=>'INR','receipt'=>$ref,'notes'=>['ref'=>$ref,'page'=>$slug]]);
 } catch (RuntimeException $e) { fail('We could not start the payment. Please try again in a minute.', 502); }
