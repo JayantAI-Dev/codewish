@@ -476,7 +476,7 @@ function send_pending_mails(string $ref): void {
     $o = load_order($ref); if (!$o || empty($o['mail_pending'])) return;
     foreach ($o['mail_pending'] as $k) {
       $GLOBALS['MAIL_OK'] = 0;
-      if ($k === 'received') { if (send_mail_ok(fn() => mail_order_received($o))) $o['emails']['received'] = time(); else continue; }
+      if ($k === 'received') { if (send_mail_ok(fn() => mail_order_received($o))) $o['emails']['received'] = time(); else continue; try { wa_received($o); } catch (Throwable $e) { error_log('wa received: ' . $e->getMessage()); } }
       if ($k === 'owner_new') { if (send_mail_ok(fn() => mail_owner_new_order($o))) $o['emails']['owner_new'] = time(); else continue; }
       if ($k === 'cupid_used') { if (mail_cupid_used($o)) $o['emails']['cupid_used'] = time(); else continue; }
       $o['mail_pending'] = array_values(array_diff($o['mail_pending'], [$k])); save_order($o);
@@ -625,12 +625,47 @@ function wa_template(string $phone, string $tpl, array $params, string $ref = ''
   $msg = $j['error']['message'] ?? ($err ?: "HTTP $code"); wa_log("$ref $tpl to $tail FAILED: " . mb_substr($msg, 0, 200));
   return ['ok' => false, 'error' => $msg];
 }
-/* page ready / change live: only for customers who opted in; never blocks the email */
+/* Short link for WhatsApp buttons: /o/<ref>.<key> (same check as open.php) */
+function open_short(array $o): string { return $o['ref'] . '.' . open_key($o); }
+/* A richer template: optional image header, body texts, optional URL-button suffix. Returns like wa_template. */
+function wa_rich(string $phone, string $tpl, array $params, string $ref, ?string $image = null, ?string $btn = null): array {
+  if (!wa_enabled()) return ['ok' => false, 'error' => 'WhatsApp not set up'];
+  $to = wa_number($phone); if ($to === '') { wa_log("$ref skip: bad number"); return ['ok' => false, 'error' => 'bad number']; }
+  $comp = [];
+  if ($image) $comp[] = ['type' => 'header', 'parameters' => [['type' => 'image', 'image' => ['link' => $image]]]];
+  if ($params) $comp[] = ['type' => 'body', 'parameters' => array_map(fn($v) => ['type' => 'text', 'text' => mb_substr(trim(preg_replace('/\s+/', ' ', (string)$v)), 0, 300)], $params)];
+  if ($btn !== null) $comp[] = ['type' => 'button', 'sub_type' => 'url', 'index' => '0', 'parameters' => [['type' => 'text', 'text' => $btn]]];
+  $body = ['messaging_product' => 'whatsapp', 'to' => $to, 'type' => 'template', 'template' => ['name' => $tpl, 'language' => ['code' => (string)cfg('wa_lang_v2', cfg('wa_lang', 'en'))], 'components' => $comp]];
+  $ch = curl_init('https://graph.facebook.com/' . cfg('wa_api_version', 'v25.0') . '/' . rawurlencode((string)cfg('wa_phone_id')) . '/messages');
+  curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15,
+    CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . cfg('wa_token'), 'Content-Type: application/json'], CURLOPT_POSTFIELDS => json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]);
+  $res = curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); $err = curl_error($ch); curl_close($ch);
+  $j = json_decode((string)$res, true) ?: []; $tail = '…' . substr($to, -4);
+  if ($code >= 200 && $code < 300 && !empty($j['messages'][0]['id'])) { wa_log("$ref $tpl to $tail sent"); return ['ok' => true, 'id' => $j['messages'][0]['id']]; }
+  $msg = $j['error']['message'] ?? ($err ?: "HTTP $code"); wa_log("$ref $tpl to $tail FAILED: " . mb_substr($msg, 0, 200));
+  return ['ok' => false, 'error' => $msg, 'code' => (int)($j['error']['code'] ?? 0)];
+}
+/* page ready / change live: only for customers who opted in; never blocks the email.
+   Uses the new branded templates (image card + "Open your page" button) once Meta has approved them,
+   otherwise the original plain templates. */
 function wa_ready(array &$o, string $kind = 'ready'): void {
   if (empty($o['wa_optin']) || !wa_enabled()) return;
-  $tpl = $kind === 'change' ? (string)cfg('wa_tpl_change', 'dearest_change_ready') : (string)cfg('wa_tpl_ready', 'dearest_page_ready');
-  $r = wa_template((string)$o['phone'], $tpl, [first_name((string)$o['name']), (string)$o['recipient'], open_url($o)], (string)($o['ref'] ?? ''));
+  $ref = (string)($o['ref'] ?? ''); $name = first_name((string)$o['name']); $to = trim((string)$o['recipient']) !== '' ? (string)$o['recipient'] : 'someone special';
+  $v2 = $kind === 'change' ? (string)cfg('wa_tpl_change_v2', 'dearest_change_v2') : (string)cfg('wa_tpl_ready_v2', 'dearest_ready_v2');
+  $img = SITE . '/assets/wa/' . ($kind === 'change' ? 'change' : 'ready') . '.jpg';
+  $r = wa_rich((string)$o['phone'], $v2, [$name, $to], $ref, $img, open_short($o));
+  if (!$r['ok'] && in_array($r['code'] ?? 0, [132001, 132000, 132012, 132015, 132016], true)) {   // new template not approved yet (or changed): fall back
+    $tpl = $kind === 'change' ? (string)cfg('wa_tpl_change', 'dearest_change_ready') : (string)cfg('wa_tpl_ready', 'dearest_page_ready');
+    $r = wa_template((string)$o['phone'], $tpl, [$name, $to, SITE . '/o/' . open_short($o)], $ref);
+  }
   $o['wa'][] = ['at' => time(), 'kind' => $kind, 'ok' => $r['ok']] + ($r['ok'] ? [] : ['error' => mb_substr($r['error'], 0, 160)]);
+}
+/* order paid: "we've started" message (only once the dearest_order_received template is approved; otherwise just logged) */
+function wa_received(array &$o): void {
+  if (empty($o['wa_optin']) || !wa_enabled() || !empty($o['wa_received'])) return;
+  $to = trim((string)$o['recipient']) !== '' ? (string)$o['recipient'] : 'someone special';
+  $r = wa_rich((string)$o['phone'], (string)cfg('wa_tpl_received', 'dearest_order_received'), [first_name((string)$o['name']), $to, (string)$o['ref']], (string)$o['ref'], SITE . '/assets/wa/received.jpg');
+  $o['wa_received'] = time(); $o['wa'][] = ['at' => time(), 'kind' => 'received', 'ok' => $r['ok']] + ($r['ok'] ? [] : ['error' => mb_substr($r['error'], 0, 160)]);
 }
 
 /* Is this browser signed in to the admin dashboard? (reads the admin session without keeping it open) */

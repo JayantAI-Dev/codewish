@@ -19,6 +19,8 @@ RewriteRule (^|/)\.(?!well-known/) - [F,L]
 RewriteRule (^|/)(README|readme)\.md$ - [F,L]
 RewriteRule \.(md|log|sql|bak|old|orig|swp|ini|env|lock|sh)$ - [F,L]
 RewriteRule ^api/(lib|push|stats|cupid|wishlib)\.php$ - [F,L]
+# short "open your page" links (WhatsApp buttons): /o/<order>.<key>
+RewriteRule ^o/(D[0-9]{6}-[A-F0-9]{6})\.([a-f0-9]{16})/?$ api/open.php?o=$1&k=$2 [L,QSA]
 # Wish Week pages
 RewriteRule ^w/([a-z0-9-]+)/og\.png$ api/wish_page.php?s=$1&og=1 [L,QSA]
 RewriteRule ^w/([a-z0-9-]+)/photo$ api/wish_page.php?s=$1&img=1 [L,QSA]
