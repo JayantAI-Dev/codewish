@@ -360,6 +360,22 @@ button,input,textarea{font:inherit;color:inherit}
 .mslive b{display:block;font-size:15px;color:var(--ink);margin-bottom:8px}.mslive .meter{width:100%;margin:0}
 .msdone{font:400 20px "Young Serif",serif}
 @media(min-width:700px){.msheet{align-items:center}.msheet .qbox{border-radius:28px}}
+.play{padding:10px 12px 12px}
+.play .gh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13.5px}.play .gh b{color:var(--ink)}.play .gh span{color:var(--muted);font-size:12.5px}
+.gwrap{position:relative;border-radius:14px;overflow:hidden;background:linear-gradient(180deg,var(--soft),var(--card));border:1px solid var(--line)}
+#gcv{display:block;width:100%;height:170px;touch-action:none;color:var(--ink);cursor:none}
+.gov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:color-mix(in srgb,var(--card) 70%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);text-align:center;padding:10px}
+.gov b{font:400 26px "Young Serif",serif;color:var(--ink)}.gov small{font-size:12.5px;color:var(--muted)}.gov .go{padding:11px 20px;font-size:15px}
+/* mic */
+.mic{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #ecd0c6;background:#fff;color:#5b1230;border-radius:999px;padding:9px 14px;font:700 14px Figtree,sans-serif;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+.mic:hover{border-color:#5b1230}
+.mic.on{background:#c8365f;border-color:#c8365f;color:#fff;animation:micp 1.2s ease-in-out infinite}
+@keyframes micp{0%,100%{box-shadow:0 0 0 0 rgba(200,54,95,.45)}50%{box-shadow:0 0 0 9px rgba(200,54,95,0)}}
+.micl{border:0;background:transparent;color:#7a5562;font:600 12.5px Figtree,sans-serif;cursor:pointer;max-width:160px}
+@media(max-width:560px){.box .row .go{width:100%}}
+.voice{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.box .row{flex-wrap:wrap;row-gap:8px}
+.ask .mic{padding:0;width:44px;height:44px;justify-content:center;border-radius:50%;flex:none;font-size:18px}
 </style>
 </head>
 <body>
@@ -385,7 +401,7 @@ button,input,textarea{font:inherit;color:inherit}
     <g class="dz-zz"><text x="92" y="30">z</text><text x="100" y="18">z</text><text x="108" y="6">Z</text></g></svg></span><div class="bubble" id="helloTxt">Hi, I'm <b>Dearie</b>! 💗 Tell me about the moment and I'll design a page just for them.</div></div>
     <div class="box">
       <label for="prompt" style="position:absolute;left:-9999px">Tell Dearie about your page</label>
-      <textarea id="prompt" maxlength="1500" placeholder="Write it any way, in any language 💬  e.g. A superhero-style invite for my son Aarav's 6th birthday on 31 December at 5pm. Games for kids AND parents. (Tip: tap 🎤 on your keyboard to just say it.)"></textarea>
+      <textarea id="prompt" maxlength="1500" placeholder="Write it any way, in any language 💬  e.g. A superhero-style invite for my son Aarav's 6th birthday on 31 December at 5pm. Games for kids AND parents. (Or tap 🎤 Speak and just say it.)"></textarea>
       <input id="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
       <div class="thumbs" id="thumbs" hidden><span class="tag pg">📷 IN YOUR PAGE</span></div>
       <div class="lks" id="lks" hidden></div>
@@ -400,7 +416,7 @@ button,input,textarea{font:inherit;color:inherit}
         </div>
         <p class="later">🎵 <b>Your song and more photos</b> can be sent by email or WhatsApp after your page is delivered. No need to add them now.</p>
       </div>
-      <div class="row"><span class="cnt"><span id="cnt">0 / 1500</span><span class="lang2"> · any language: हिंदी · తెలుగు · தமிழ் · বাংলা</span></span><button class="go" id="goBtn" type="button">💗 Ask Dearie to design it</button></div>
+      <div class="row"><span class="voice"><button type="button" class="mic" id="micBtn" aria-label="Speak instead of typing">🎤 <span id="micTxt">Speak</span></button><select class="micl" id="micLang" aria-label="Language you will speak"><option value="en-IN">English / Hinglish</option><option value="hi-IN">हिंदी</option><option value="te-IN">తెలుగు</option><option value="ta-IN">தமிழ்</option><option value="bn-IN">বাংলা</option><option value="mr-IN">मराठी</option><option value="gu-IN">ગુજરાતી</option><option value="kn-IN">ಕನ್ನಡ</option><option value="ml-IN">മലയാളം</option><option value="pa-IN">ਪੰਜਾਬੀ</option><option value="ur-IN">اردو</option></select></span><span class="cnt"><span id="cnt">0 / 1500</span><span class="lang2"> · any language: हिंदी · తెలుగు · தமிழ் · বাংলা</span></span><button class="go" id="goBtn" type="button">💗 Ask Dearie to design it</button></div>
     </div>
     <p class="err" id="err" role="alert"></p>
     <div class="askp" id="askWrap" hidden>
@@ -477,7 +493,7 @@ button,input,textarea{font:inherit;color:inherit}
       <span class="phc" id="phc">📷 No photos yet. Tap 📷 below to add some</span></div>
     <div class="msgs" id="msgs" aria-live="polite"></div>
     <div class="sugg" id="sugg"></div>
-    <div class="ask"><label class="clip" title="Add photos to put in the page" aria-label="Add photos to put in the page" style="display:grid;place-items:center">📷<input type="file" id="phChat" accept="image/*" multiple hidden></label><label for="msg" style="position:absolute;left:-9999px">Ask Dearie for a change</label><textarea id="msg" rows="1" maxlength="600" placeholder="Tell Dearie: make it pastel, add a quiz, change the time…"></textarea><button class="go" id="send" type="button">Send</button></div>
+    <div class="ask"><label class="clip" title="Add photos to put in the page" aria-label="Add photos to put in the page" style="display:grid;place-items:center">📷<input type="file" id="phChat" accept="image/*" multiple hidden></label><button type="button" class="mic" id="micChat" aria-label="Speak your change">🎤</button><label for="msg" style="position:absolute;left:-9999px">Ask Dearie for a change</label><textarea id="msg" rows="1" maxlength="600" placeholder="Tell Dearie: make it pastel, add a quiz, change the time…"></textarea><button class="go" id="send" type="button">Send</button></div>
     <div class="left" id="left"></div>
   </div>
 </main>
@@ -569,11 +585,11 @@ var REACT=[
   [/\b(pink|pastel|gold|golden|blue|purple|red|black|white|green|neon|vintage|royal|minimal|cute|dreamy|elegant)\b/i,'wow','Love that look 🎨 Noted!'],
   [/\b\d{1,2}(st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*\s+\d{1,2}\b|\b\d{1,2}[\/\-.]\d{1,2}([\/\-.]\d{2,4})?\b/i,'happy','Got the date 📅'],
   [/\b\d{1,2}(:\d{2})?\s*(am|pm)\b|\bbaje\b/i,'happy','And the time ⏰ Perfect.'],
-  [/[\u0900-\u097F]/,'wow','Oh, हिंदी! I\'ll write the whole page in it 💗'],
-  [/[\u0C00-\u0C7F]/,'wow','తెలుగు! I\'ll write the page in Telugu 💗'],
-  [/[\u0B80-\u0BFF]/,'wow','தமிழ்! I\'ll write the page in Tamil 💗'],
-  [/[\u0980-\u09FF]/,'wow','বাংলা! I\'ll write the page in Bengali 💗'],
-  [/[\u0A80-\u0AFF\u0C80-\u0CFF\u0D00-\u0D7F\u0A00-\u0A7F\u0600-\u06FF]/,'wow','Your language! I\'ll write the page in it 💗']];
+  [/[\u0900-\u097F]/,'wow','I understand हिंदी 💗 The page will be in English unless you say "Hindi mein banao".'],
+  [/[\u0C00-\u0C7F]/,'wow','I understand తెలుగు 💗 The page will be in English unless you say Telugu.'],
+  [/[\u0B80-\u0BFF]/,'wow','I understand தமிழ் 💗 The page will be in English unless you say Tamil.'],
+  [/[\u0980-\u09FF]/,'wow','I understand বাংলা 💗 The page will be in English unless you say Bengali.'],
+  [/[\u0A80-\u0AFF\u0C80-\u0CFF\u0D00-\u0D7F\u0A00-\u0A7F\u0600-\u06FF]/,'wow','I understand your language 💗 The page will be in English unless you tell me which language you want.']];
 function say(html,m){var b=$('helloTxt');b.innerHTML=html;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');if(m)mood('dzHello',m,m==='type'?0:1600)}
 function nod(){var d=$('dzHello');d.classList.remove('listen');void d.offsetWidth;d.classList.add('listen');clearTimeout(nodT);nodT=setTimeout(function(){d.classList.remove('listen')},460)}
 $('prompt').addEventListener('focus',function(){if(!this.value)say('I\'m all ears 👂 Tell me who it\'s for and what the moment is.','type')});
@@ -587,6 +603,20 @@ $('prompt').addEventListener('input',function(){cnt();var v=this.value,n=v.lengt
     else if(n>90&&!SAID.l2){SAID.l2=1;say('Ooh, I can already picture it ✨ Names, dates, the vibe, inside jokes all help.','happy')}
     else if(n>15&&!SAID.l1){SAID.l1=1;say('Keep going! The more you tell me, the better it gets 💗','happy')}},450)});
 $('prompt').addEventListener('blur',function(){if($('dzHello').dataset.mood==='type')mood('dzHello','happy')});
+/* ---------- 🎤 speak instead of typing (the browser turns speech into text) ---------- */
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition,REC=null;
+try{var sl=localStorage.getItem('dz-lang');if(sl)$('micLang').value=sl}catch(e){}
+$('micLang').onchange=function(){try{localStorage.setItem('dz-lang',this.value)}catch(e){}};
+function dictate(ta,btn,label,onText){if(REC){REC.stop();return}
+  if(!SR){toast('Your browser can\'t listen here. Tap 🎤 on your keyboard instead');return}
+  var base=ta.value?ta.value.replace(/\s*$/,' '):'',fin='',r=new SR();REC=r;r.lang=$('micLang').value;r.continuous=true;r.interimResults=true;
+  btn.classList.add('on');if(label)label.textContent='Listening… tap to stop';
+  r.onresult=function(e){var tmp='';for(var i=e.resultIndex;i<e.results.length;i++){var t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t+' ';else tmp+=t}ta.value=(base+fin+tmp).slice(0,+ta.maxLength||1500);ta.dispatchEvent(new Event('input'))};
+  r.onerror=function(e){if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('Allow the microphone to speak to Dearie');else if(e.error==='no-speech')toast('I didn\'t hear anything. Try again?')};
+  r.onend=function(){REC=null;btn.classList.remove('on');if(label)label.textContent='Speak';if(onText&&fin.trim())onText()};
+  try{r.start()}catch(x){REC=null;btn.classList.remove('on');if(label)label.textContent='Speak'}}
+$('micBtn').onclick=function(){if(!REC){say('I\'m listening 👂 Speak in any language. Tell me who it\'s for, the moment, names and dates.','type')}dictate($('prompt'),this,$('micTxt'),function(){say('Got it! ✨ Check the words, then tap <b>Ask Dearie</b>.','cheer')})};
+$('micChat').onclick=function(){dictate($('msg'),this,null)};
 /* in the chat too: Dearie watches you write a change */
 $('msg').addEventListener('input',function(){var d=$('dzHead');if(!this.value){if(d.dataset.mood==='type')mood(d,'happy');return}if(d.dataset.mood!=='paint'){d.dataset.mood='type';d.classList.remove('listen');void d.offsetWidth;d.classList.add('listen')}});
 $('prompt').addEventListener('keydown',function(e){if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))start()});
@@ -605,15 +635,39 @@ function pickMotion(e){var b=e.target.closest('.mopt'),pm=e.target.closest('#mPi
   MPICK=b.dataset.m;document.querySelectorAll('.mopt').forEach(function(x){x.classList.toggle('on',x===b)});mood('dzHello','cheer',1500);
   $('helloTxt').innerHTML='<b>'+esc(MPICK)+'</b>! Ooh, they\'re going to love that 😍'+(QS.length?' Now the quick questions:':' Tap <b>Design it</b> when you\'re ready.');return true}
 function needMotion(){if(MPICK)return true;var c=$('mcard');if(c){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');c.scrollIntoView({behavior:'smooth',block:'center'})}mood('dzHello','think',1500);$('helloTxt').innerHTML='Pick one <b>motion magic</b> first. It\'s our signature ✨';return false}
-/* ---------- while Dearie codes: motion magic, for real (no tap or hold fakes: it is the offline camera) ---------- */
-var MDO={'Wave out the candles':'wave at your phone to blow out the candles','Smile to reveal':'smile big at your phone to reveal the surprise','Clap to pop':'clap to pop every balloon','Run to unlock':'jog on the spot to unlock the letter'},
-    MANI={'Wave out the candles':['cake','👋','wv'],'Smile to reveal':['polaroid','😁','sm'],'Clap to pop':['balloon','👏','cp'],'Run to unlock':['step-link','🏃','rn']},MPREP=null;
-function playStart(){var el=$('play'),m=S.motion||MPICK;if(!m||!MOTION[m]){el.hidden=true;return}el.hidden=false;var a=MANI[m];
-  el.innerHTML='<div class="mm"><div class="mmart '+a[2]+'"><img src="../assets/'+a[0]+'.webp" alt=""><span>'+a[1]+'</span></div><div class="mmtx"><b>📳 Your motion magic: '+esc(m)+'</b><span>When your page is ready, tap <b>Try it for real</b>, switch off your internet and '+esc(MDO[m])+'. The camera only works offline. Nothing is recorded.</span><small id="mmPrep"></small></div></div>';
-  prepMotion(m)}
+/* ---------- while Dearie codes: a quick game (catch the love in the gift box) ---------- */
+var MPREP=null,GAME=null;
 function prepMotion(m){if(!window.DearestMotion||!DearestMotion.supported()||!DearestMotion.needsTracker(m)){MPREP=Promise.resolve();return MPREP}
-  if(MPREP&&MPREP.kind===m)return MPREP;var set=function(t){var x=$('mmPrep');if(x)x.textContent=t;var y=$('msPrep');if(y)y.textContent=t};
-  MPREP=DearestMotion.prepare(m,function(p){set(p<1?'Saving it on this phone: '+Math.round(p*100)+'% (only once)':'✓ Saved on this phone, works offline')}).catch(function(){set('');MPREP=null});if(MPREP)MPREP.kind=m;return MPREP}
+  if(MPREP&&MPREP.kind===m)return MPREP;MPREP=DearestMotion.prepare(m,function(p){var y=$('msPrep');if(y)y.textContent=p<1?'Saving it on this phone: '+Math.round(p*100)+'% (only once)':'✓ Saved on this phone, works offline'}).catch(function(){MPREP=null});if(MPREP)MPREP.kind=m;return MPREP}
+function playStart(){var el=$('play');el.hidden=false;if(S.motion||MPICK)setTimeout(function(){prepMotion(S.motion||MPICK)},4000);
+  var best=0;try{best=+localStorage.getItem('dz-best')||0}catch(e){}
+  el.innerHTML='<div class="gh"><b>While I code: catch the love 💗</b><span id="gScore">Best: '+best+'</span></div><div class="gwrap"><canvas id="gcv"></canvas><div class="gov" id="gov"><button type="button" class="go" id="gGo">▶ Play</button><small>Move the gift box to catch 💗 and ✨. Dodge 💔</small></div></div>';
+  if(GAME)GAME.stop();GAME=heartGame($('gcv'),best)}
+function heartGame(cv,best){var g=cv.getContext('2d'),W=0,H=170,dpr=Math.min(2,devicePixelRatio||1),box=new Image(),x=0.5,items=[],score=0,lives=3,run=false,raf=0,last=0,spawn=0,t=0,pops=[];
+  box.src='../assets/gift.webp';
+  function size(){W=cv.clientWidth||300;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);draw()}
+  function draw(){g.clearRect(0,0,W,H);var bx=x*W;
+    g.globalAlpha=.25;g.fillStyle='#e85a7f';g.fillRect(0,H-6,W,6);g.globalAlpha=1;
+    g.font='24px system-ui,"Apple Color Emoji","Segoe UI Emoji"';g.textAlign='center';g.textBaseline='middle';
+    items.forEach(function(it){g.save();g.translate(it.x*W,it.y);g.rotate(Math.sin(t*3+it.x*9)*.25);g.fillText(it.k,0,0);g.restore()});
+    pops.forEach(function(p){g.globalAlpha=Math.max(0,p.l);g.font='800 15px Figtree,sans-serif';g.fillStyle=p.c;g.fillText(p.s,p.x,p.y);g.globalAlpha=1});
+    if(box.complete&&box.naturalWidth)g.drawImage(box,bx-24,H-58,48,48);else{g.font='36px system-ui';g.fillText('🎁',bx,H-32)}
+    g.font='700 13px Figtree,sans-serif';g.textAlign='left';g.fillStyle=getComputedStyle(cv).color;g.fillText('💗 '+score,8,14);g.textAlign='right';g.fillText('❤️'.repeat(lives)+'🤍'.repeat(3-lives),W-8,14)}
+  function step(now){if(!run)return;var dt=Math.min(.05,(now-last)/1000||0);last=now;t+=dt;spawn-=dt;var sp=110+Math.min(220,t*9);
+    if(spawn<=0){spawn=Math.max(.28,.85-t*.012);var r=Math.random();items.push({x:.06+Math.random()*.88,y:-14,k:r<.68?'💗':r<.8?'✨':'💔',v:sp*(.85+Math.random()*.4)})}
+    var bx=x*W;items=items.filter(function(it){it.y+=it.v*dt;if(it.y>H-46&&it.y<H-14&&Math.abs(it.x*W-bx)<30){
+        if(it.k==='💔'){lives--;pops.push({x:it.x*W,y:it.y,s:'ouch',c:'#b3123f',l:1});if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}}else{var p=it.k==='✨'?3:1;score+=p;pops.push({x:it.x*W,y:it.y-10,s:'+'+p,c:'#c8365f',l:1});if(score%10===0)mood('dzPaint','cheer',900)}return false}
+      return it.y<H+20});
+    pops.forEach(function(p){p.y-=30*dt;p.l-=dt*1.6});pops=pops.filter(function(p){return p.l>0});
+    draw();if(lives<=0){over();return}raf=requestAnimationFrame(step)}
+  function over(){run=false;if(score>best){best=score;try{localStorage.setItem('dz-best',best)}catch(e){}}var o=document.getElementById('gov');if(!o)return;
+    o.innerHTML='<b>'+score+' 💗</b><small>'+(score>=best&&score>0?'New best! ':'Best: '+best+' · ')+'Dearie is still coding…</small><button type="button" class="go" id="gGo">↺ Play again</button>';o.hidden=false;document.getElementById('gGo').onclick=start;var sc=document.getElementById('gScore');if(sc)sc.textContent='Best: '+best}
+  function start(){items=[];pops=[];score=0;lives=3;t=0;spawn=0;run=true;last=performance.now();document.getElementById('gov').hidden=true;raf=requestAnimationFrame(step)}
+  var mv=function(e){var r=cv.getBoundingClientRect();x=Math.max(.05,Math.min(.95,(e.clientX-r.left)/r.width));if(!run)draw()};
+  cv.addEventListener('pointermove',mv);cv.addEventListener('pointerdown',function(e){mv(e);try{cv.setPointerCapture(e.pointerId)}catch(x){}});
+  addEventListener('keydown',function k(e){if(!run)return;if(e.key==='ArrowLeft')x=Math.max(.05,x-.06);if(e.key==='ArrowRight')x=Math.min(.95,x+.06)});
+  document.getElementById('gGo').onclick=start;size();addEventListener('resize',size);box.onload=draw;
+  return {stop:function(){run=false;cancelAnimationFrame(raf)}}}
 /* the "Try it for real" sheet: save trackers → go offline → allow camera → move → the page reacts live */
 var MS={stop:null,state:''};
 function toPage(msg){try{$('pv').contentWindow.postMessage(msg,'*')}catch(e){}}
@@ -714,7 +768,7 @@ function peek(){if(peekBusy||!S.id)return;peekBusy=true;fetch(API+'?a=peek&id='+
   var fr=$('live').querySelectorAll('iframe'),show=fr[peekN%2],hide=fr[(peekN+1)%2];peekN++;
   show.onload=function(){show.classList.remove('off');hide.classList.add('off');if($('live').hidden){$('live').hidden=false;$('stWhat').textContent='Look, it\'s taking shape on the phone! 👀';mood('dzPaint','wow');setTimeout(function(){mood('dzPaint','code')},1300)}};
   show.srcdoc=h}).catch(function(){peekBusy=false})}
-function studio(on){$('stStudio').hidden=!on;document.body.style.overflow=on?'hidden':'';$('live').hidden=true;clearInterval(codeT);if(on){codeStart();playStart()}$('live').querySelectorAll('iframe').forEach(function(f){f.removeAttribute('srcdoc');f.classList.add('off')});if(!on){clearInterval(tipT);return}
+function studio(on){if(!on&&GAME){GAME.stop();GAME=null}$('stStudio').hidden=!on;document.body.style.overflow=on?'hidden':'';$('live').hidden=true;clearInterval(codeT);if(on){codeStart();playStart()}$('live').querySelectorAll('iframe').forEach(function(f){f.removeAttribute('srcdoc');f.classList.add('off')});if(!on){clearInterval(tipT);return}
   $('steps').innerHTML=STEPS.map(function(s){return '<li><b></b>'+s[0]+'</li>'}).join('');stepAt=Date.now();curStep=-1;setPct(3);mood('dzPaint','code');
   clearInterval(tipT);tipT=setInterval(function(){tipI=(tipI+1)%TIPS.length;$('stTip').textContent=TIPS[tipI]},4500);
   clearInterval(poll);poll=setInterval(function(){status().then(onStatus).catch(function(){})},1500)}
