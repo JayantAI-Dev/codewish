@@ -73,6 +73,17 @@ button,input,textarea{font:inherit;color:inherit}
 .chips button{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 13px;font:600 13.5px Figtree,sans-serif;cursor:pointer;color:var(--wine)}
 .chips button:hover{border-color:#eaa3b8;background:#fff5f8}
 .how{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px;font-size:13.5px;color:var(--muted)}.how span{background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.askp{text-align:left;max-width:640px;margin:0 auto}
+.qcard{background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:14px 14px 12px;margin-bottom:10px;box-shadow:0 14px 30px -24px rgba(90,15,40,.5);animation:qin .4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes qin{from{opacity:0;transform:translateY(10px)}}
+.qcard .qh{display:flex;gap:10px;align-items:flex-start;font-weight:700;font-size:16px;margin-bottom:10px}
+.qcard .qh .dz{width:32px;height:31px;flex:none}
+.qcard .ops{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}
+.qcard .ops button{border:1.5px solid var(--line);background:#fff7f9;color:var(--wine);border-radius:999px;padding:8px 13px;font-weight:700;font-size:14px;cursor:pointer}
+.qcard .ops button.on{background:var(--rose);border-color:var(--rose);color:#fff}
+.qcard input{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:11px 13px;font-size:16px;outline:0;background:#fff;color:var(--ink)}
+.qcard input:focus{border-color:#eaa3b8}
+.askbtns{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px}
 .fine{margin-top:16px;font-size:13px;color:var(--muted)}
 /* ---------- 2 · Dearie designing ---------- */
 .studio{position:fixed;inset:0;z-index:60;background:var(--cream);display:grid;place-items:center;padding:24px;overflow:hidden}
@@ -176,6 +187,10 @@ button,input,textarea{font:inherit;color:inherit}
       <div class="row"><span class="cnt" id="cnt">0 / 1500</span><button class="go" id="goBtn" type="button">💗 Ask Dearie to design it</button></div>
     </div>
     <p class="err" id="err" role="alert"></p>
+    <div class="askp" id="askWrap" hidden>
+      <div id="qs"></div>
+      <div class="askbtns"><button class="lnk" id="askBack" type="button">← Edit my description</button><span style="display:flex;gap:14px;align-items:center"><button class="lnk" id="askSkip" type="button">Skip, surprise me</button><button class="go" id="askGo" type="button">💗 Design it</button></span></div>
+    </div>
     <div class="chips" id="chips"></div>
     <div class="how"><span>💬 Tell Dearie anything</span><span>🎨 Original design in ~1 min</span><span>✍️ Ask for changes</span><span>💌 We polish &amp; deliver</span></div>
     <p class="fine">Free to try · no sign-up · you only pay if you love it</p>
@@ -273,8 +288,26 @@ function cnt(){$('cnt').textContent=$('prompt').value.length+' / 1500'}
 var typedOnce=false;$('prompt').addEventListener('input',function(){cnt();if(!typedOnce&&this.value.length>15){typedOnce=true;mood('dzHello','happy');$('helloTxt').innerHTML='Keep going! Names, dates, the vibe, inside jokes… the more you tell me, the better it gets 💗'}});
 $('prompt').addEventListener('keydown',function(e){if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))start()});
 $('goBtn').onclick=start;
+var QS=[],BASE='';
 function start(){var p=$('prompt').value.trim();$('err').textContent='';
-  if(p.length<12){$('err').textContent='Tell Dearie a little more: what it\'s for, who it\'s for, names, date, the vibe…';mood('dzHello','think',1500);return}
+  if(p.length<4){$('err').textContent='Tell Dearie a little about the page you want 💗';mood('dzHello','think',1500);return}
+  $('goBtn').disabled=true;$('goBtn').textContent='Dearie is reading…';mood('dzHello','think');$('helloTxt').innerHTML='Hmm, let me read that… 🤔';
+  api('understand',{prompt:p,website:$('website').value,elapsed:Date.now()-T0}).then(function(j){
+    $('goBtn').disabled=false;$('goBtn').textContent='💗 Ask Dearie to design it';
+    if(!j||!j.ok){$('err').textContent=(j&&j.error)||'Something went wrong. Please try again.';mood('dzHello','happy');return}
+    if(j.ready||!j.questions||!j.questions.length){design(p);return}
+    BASE=p;QS=j.questions;showAsk(j.summary)}).catch(function(){$('goBtn').disabled=false;$('goBtn').textContent='💗 Ask Dearie to design it';design(p)})}
+function showAsk(summary){['chips','err'].forEach(function(id){$(id).hidden=true});document.querySelector('.box').hidden=true;document.querySelector('.how').hidden=true;document.querySelector('.hero h1').hidden=true;document.querySelector('.hero p.l').hidden=true;document.querySelector('.badge').hidden=true;
+  mood('dzHello','happy');$('helloTxt').innerHTML=esc(summary||'Lovely idea! 💗')+'<br>A few quick questions so I get it just right:';
+  $('qs').innerHTML=QS.map(function(q,i){return '<div class="qcard" style="animation-delay:'+(i*.08)+'s" data-i="'+i+'"><div class="qh">'+MINI.replace('dz av','dz')+'<span>'+esc(q.q)+'</span></div>'+(q.options&&q.options.length?'<div class="ops">'+q.options.map(function(o){return '<button type="button">'+esc(o)+'</button>'}).join('')+'</div>':'')+'<input type="text" maxlength="200" placeholder="'+esc(q.placeholder||(q.options&&q.options.length?'Or type your own…':'Type here…'))+'"></div>'}).join('');
+  $('askWrap').hidden=false;window.scrollTo({top:0,behavior:'smooth'});var f=$('qs').querySelector('input');if(f&&innerWidth>960)f.focus()}
+function hideAsk(){$('askWrap').hidden=true;['chips','err'].forEach(function(id){$(id).hidden=false});document.querySelector('.box').hidden=false;document.querySelector('.how').hidden=false;document.querySelector('.hero h1').hidden=false;document.querySelector('.hero p.l').hidden=false;document.querySelector('.badge').hidden=false}
+$('qs').addEventListener('click',function(e){var b=e.target.closest('.ops button');if(!b)return;var card=b.closest('.qcard'),q=QS[+card.dataset.i];if(!q.multi)card.querySelectorAll('.ops button').forEach(function(x){if(x!==b)x.classList.remove('on')});b.classList.toggle('on');mood('dzHello','happy')});
+function answers(){var out=[];[].forEach.call($('qs').children,function(card){var q=QS[+card.dataset.i],picked=[].map.call(card.querySelectorAll('.ops button.on'),function(b){return b.textContent}),typed=card.querySelector('input').value.trim();var a=picked.concat(typed?[typed]:[]).join(', ');if(a)out.push('- '+q.q+' '+a)});return out}
+$('askGo').onclick=function(){var a=answers();hideAsk();design(BASE+(a.length?'\n\nMore details I gave Dearie:\n'+a.join('\n'):''))};
+$('askSkip').onclick=function(){hideAsk();design(BASE+'\n\n(Fill any missing details with tasteful [placeholders] I can change later.)')};
+$('askBack').onclick=function(){hideAsk();$('prompt').value=BASE;cnt();$('prompt').focus();mood('dzHello','happy');$('helloTxt').innerHTML='Sure! Add anything you like, then tap <b>Ask Dearie</b> again 💗'};
+function design(p){$('err').textContent='';
   $('goBtn').disabled=true;S={id:null,prompt:p,v:0,versions:[],chat:[],category:'Something else',notice:'',left:10};
   api('start',{prompt:p,website:$('website').value,elapsed:Date.now()-T0}).then(function(j){$('goBtn').disabled=false;
     if(j&&j.fallback){location.href='quick.html?go=1&p='+encodeURIComponent(p);return}
