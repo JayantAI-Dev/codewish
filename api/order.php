@@ -147,7 +147,9 @@ if (is_array($adz) && preg_match('/^[a-f0-9]{24}$/', (string)($adz['id'] ?? ''))
   $ddir = priv_dir() . '/designs/' . $adz['id']; $dm = is_file("$ddir/meta.json") ? (json_decode((string)file_get_contents("$ddir/meta.json"), true) ?: []) : [];
   $dv = max(1, (int)($adz['v'] ?? 0));
   if ($dm && is_file("$ddir/v$dv.html") && copy("$ddir/v$dv.html", "$dir/files/design.html")) {
-    $aiDesign = ['file' => 'design.html', 'id' => $adz['id'], 'version' => $dv, 'occasion' => $dm['occasion'] ?? '', 'prompt' => $dm['prompt'] ?? '',
+    $dphotos = []; $pf = glob("$ddir/photos/p*.jpg") ?: []; natsort($pf);
+    foreach (array_values($pf) as $k => $pp) { $nm = 'design-photo-' . ($k + 1) . '.jpg'; if (copy($pp, "$dir/files/$nm")) $dphotos[] = $nm; }
+    $aiDesign = ['photos' => $dphotos, 'links' => array_map(fn($l) => $l['url'] ?? '', $dm['links'] ?? []), 'file' => 'design.html', 'id' => $adz['id'], 'version' => $dv, 'occasion' => $dm['occasion'] ?? '', 'prompt' => $dm['prompt'] ?? '',
       'changes' => array_values(array_filter(array_map(fn($x) => $x['ask'] ?? '', array_slice($dm['versions'] ?? [], 0, $dv)))), 'notice' => $dm['notice'] ?? ''];
     $dm['ordered'] = $ref; file_put_contents("$ddir/meta.json", json_encode($dm, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
   }
