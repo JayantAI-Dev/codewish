@@ -29,7 +29,7 @@
 .door h3{color:#fff;font-size:24px;margin:0}
 .door p{color:#efd3dc;margin:0}
 .door ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:15.5px;color:#fbe9ef}
-.door li::before{content:"❄";color:#f9c6d3;margin-right:8px}
+.door li::before{content:"\2744\FE0E";color:#f9c6d3;margin-right:8px}
 .door .btn{align-self:flex-start;margin-top:auto;background:#f9c6d3;color:#3a0a1d}
 .door .btn:hover{background:#fff}
 .door.status .btn{background:#bfe8cf;color:#123d26}.door.status .btn:hover{background:#fff}
@@ -62,7 +62,11 @@
 .sphone .scr .tree{font-size:26px;display:block;animation:bob 3s ease-in-out infinite}
 .ww-foot{margin-top:22px;color:#e9c7d2;font-size:14.5px;text-align:center}
 .ww-foot b{color:#fff}
-.ww-flake{position:absolute;color:rgba(255,255,255,.12);font-size:120px;line-height:1;pointer-events:none;animation:spin 40s linear infinite}
+.ww-flake{position:absolute;z-index:0;color:rgba(255,255,255,.09);line-height:0;pointer-events:none;animation:spin 40s linear infinite}
+.ww-flake svg{width:100%;height:100%;display:block}
+.ww-flake.f1{top:-50px;left:-50px;width:170px;height:170px}
+.ww-flake.f2{bottom:-50px;right:3%;width:230px;height:230px;animation-direction:reverse}
+@media(max-width:700px){.ww-flake.f1{top:-40px;left:auto;right:-40px;width:130px;height:130px}.ww-flake.f2{width:160px;height:160px;bottom:-40px}}
 @keyframes spin{to{transform:rotate(360deg)}}
 .stagebar{position:fixed;left:50%;top:72px;transform:translateX(-50%);z-index:9999;background:#111;color:#fff;font:600 13px Figtree,sans-serif;padding:8px 14px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;gap:8px;align-items:center;white-space:nowrap}
 .stagebar i{width:8px;height:8px;border-radius:50%;background:#f5b400;display:inline-block}
