@@ -42,7 +42,12 @@ const REF_MAX = 6;                              // design references (screenshot
 const VIDEO_ADDON = 199;                        // wedding invites: MP4 video invite, emailed with the link
 const SITE = 'https://fromdearest.tech';
 
-function priv_dir(): string { return dirname(__DIR__, 2) . '/private'; }
+function priv_dir(): string {
+  $up = dirname(__DIR__, 2);
+  /* a copy inside another site's public_html (e.g. a staging subdomain in public_html/staging) keeps its private files next to public_html, never inside it */
+  if (basename($up) === 'public_html') return dirname($up) . '/private-staging';
+  return $up . '/private';
+}
 function orders_dir(): string { $d = priv_dir() . '/orders'; if (!is_dir($d)) @mkdir($d, 0700, true); return $d; }
 function public_dir(): string { return dirname(__DIR__); }
 
