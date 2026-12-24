@@ -245,7 +245,7 @@ button,input,textarea{font:inherit;color:inherit}
     </div>
     <div class="chips" id="chips"></div>
     <div class="how"><span>💬 Tell Dearie anything</span><span>🎨 Original design in ~1 min</span><span>✍️ Ask for changes</span><span>💌 We polish &amp; deliver</span></div>
-    <p class="fine"><span id="triesTxt">💗 3 free tries every 12 hours</span><br>No sign-up · you only pay if you love it<br>💍 Wedding invites are coming soon to Dearie Studio</p>
+    <p class="fine"><span id="triesTxt">💗 6 free tries every 12 hours</span><br>No sign-up · you only pay if you love it<br>💍 Wedding invites are coming soon to Dearie Studio</p>
   </div>
 </section>
 
@@ -327,7 +327,7 @@ button,input,textarea{font:inherit;color:inherit}
     <g class="dz-joy"><path d="M43 60 Q48 53 53 60"/><path d="M67 60 Q72 53 77 60"/></g></g>
     <ellipse class="dz-blush" cx="38" cy="68" rx="5.5" ry="3.2"/><ellipse class="dz-blush" cx="82" cy="68" rx="5.5" ry="3.2"/>
     <path class="dz-mouth dz-smile" d="M53 68 Q60 76 67 68"/><ellipse class="dz-mouth dz-o" cx="60" cy="71" rx="3.6" ry="4.4"/></g>
-    <g class="dz-zz"><text x="92" y="30">z</text><text x="100" y="18">z</text><text x="108" y="6">Z</text></g></svg></span><div><h3 id="qT">You've used your free tries for now 💗</h3><p>Every new design or change is one try. You get 3 free every 12 hours.</p></div></div>
+    <g class="dz-zz"><text x="92" y="30">z</text><text x="100" y="18">z</text><text x="108" y="6">Z</text></g></svg></span><div><h3 id="qT">You've used your free tries for now 💗</h3><p>Every new design or change is one try. You get <span id="qFree">6</span> free every 12 hours.</p></div></div>
   <button class="qopt main" id="qBuy" type="button"><em>✨</em><span><b>Get 3 more tries</b><small>Keep designing right now</small></span><span class="pr">₹29</span></button>
   <div class="qopt wait"><em>⏳</em><span><b>Wait for free tries</b><small id="qWait">Free again in a few hours</small></span></div>
   <button class="qopt" id="qOrder" type="button"><em>💌</em><span><b>Unlock &amp; order this design</b><small id="qOrdTxt">Get your link by email, then ask our team for any changes</small></span></button>
@@ -352,13 +352,13 @@ fetch('../api/pricing.php',{cache:'no-store'}).then(function(r){return r.json()}
 var TRIES=null,PENDING=null,qT=0;
 function fmtLeft(ts){var s=Math.max(0,ts-Date.now()/1000),h=Math.floor(s/3600),m=Math.ceil((s%3600)/60);if(m===60){h++;m=0}return h?h+'h '+m+'m':m+' min'}
 function triesText(){if(!TRIES)return '';var t=TRIES,f=t.free_left,c=t.credits;if(f+c>0)return (f?f+' free tr'+(f===1?'y':'ies'):'')+(f&&c?' + ':'')+(c?c+' extra tr'+(c===1?'y':'ies'):'')+' left';return 'No tries left · free again in '+fmtLeft(t.next_free_at)}
-function setTries(t){if(t)TRIES=t;var el=$('triesTxt');if(el)el.textContent=TRIES?'💗 '+triesText()+' (3 free every 12 hours)':'';if(!$('stDesign').hidden)paintChat()}
+function setTries(t){if(t)TRIES=t;var el=$('triesTxt');if(el)el.textContent=TRIES?'💗 '+triesText()+' ('+TRIES.free_total+' free every 12 hours)':'';if(!$('stDesign').hidden)paintChat()}
 var RESTING=false;
 fetch(API+'?a=tries&visit=1',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok){setTries(j.tries);RESTING=!!j.resting}}).catch(function(){});
 function evt(e){try{fetch(API+'?a=evt',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({e:e}),keepalive:true})}catch(x){}}
 function outOfTries(t,retry){setTries(t);PENDING=retry;studio(false);busy(false);$('qBuy').hidden=!(t&&t.can_buy);$('qOrder').hidden=!S.v;
   var tick=function(){$('qWait').textContent=t&&t.next_free_at?'Free again in '+fmtLeft(t.next_free_at)+' · no payment needed':'Free again soon'};tick();clearInterval(qT);qT=setInterval(tick,30000);
-  $('qov').hidden=false;mood('dzQ','think',1800)}
+  if(t&&t.free_total)$('qFree').textContent=t.free_total;$('qov').hidden=false;mood('dzQ','think',1800)}
 function closeQ(){$('qov').hidden=true;clearInterval(qT)}
 $('qClose').onclick=closeQ;$('qov').addEventListener('click',function(e){if(e.target===this)closeQ()});
 $('qOrder').onclick=function(){evt('quota_order');closeQ();$('unlock').click()};

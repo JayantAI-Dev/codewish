@@ -108,10 +108,10 @@ function design_context(array $m): string {
   return $t;
 }
 
-/* ---------- tries: every new design or chat change is one try. 3 free per device every 12 hours;
+/* ---------- tries: every new design or chat change is one try. 6 free per device every 12 hours;
    then ₹29 buys 3 more, or wait, or order the design and our team makes the changes ---------- */
 const DZ_PACK_PRICE = 29, DZ_PACK_TRIES = 3;
-function dz_free(): int { return (int)cfg('design_free_uses', 3); }
+function dz_free(): int { return (int)cfg('design_free_uses', 6); }
 function dz_window(): int { return (int)cfg('design_free_hours', 12) * 3600; }
 function dz_device(): string {
   $d = (string)($_COOKIE['dz_dev'] ?? '');
