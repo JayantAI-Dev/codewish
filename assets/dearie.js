@@ -493,7 +493,7 @@
     const f = readForm() || {};
     return `<form class="dz-help" novalidate><b>Message the Dearest team 💬</b><span>We'll reply to your email, usually within a few hours.</span>
       <input name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="Your email" value="${esc((f.email || '').trim())}" required aria-label="Your email">
-      <input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="WhatsApp number (optional)" value="${esc((f.phone || '').trim())}" aria-label="WhatsApp number, optional">
+      <input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Phone number (optional)" value="${esc((f.phone || '').trim())}" aria-label="Phone number, optional">
       <textarea name="message" rows="3" maxlength="1500" placeholder="How can we help?" required aria-label="Your message">${esc(lastAsk)}</textarea>
       <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="dz-hp">
       <button type="submit" class="dz-act">Send message 💌</button><em class="dz-herr" role="alert"></em></form>`;

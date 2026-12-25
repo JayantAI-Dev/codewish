@@ -85,6 +85,7 @@ function wa_owner_ping(array $o, string $what): void {   // at most one owner al
 }
 
 function wa_inbound(array $m): void {
+  if (!wa_enabled()) { wa_log('inbox paused, ignored ' . substr((string)($m['type'] ?? ''), 0, 12) . ' from …' . substr((string)($m['from'] ?? ''), -4)); return; }
   $from = wa_number((string)($m['from'] ?? '')); $id = (string)($m['id'] ?? ''); $type = (string)($m['type'] ?? '');
   if ($from === '' || $id === '' || wa_seen($id)) return;
   $orders = wa_orders_for($from);
