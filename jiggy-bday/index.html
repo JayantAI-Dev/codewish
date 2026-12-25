@@ -229,6 +229,31 @@ h2 em{font-style:normal;color:var(--amber)}
 .fin{padding-top:110px;padding-bottom:150px}
 .sky2{position:absolute;left:0;right:0;bottom:0;width:100%;height:150px;pointer-events:none}
 .sign .hw{font-size:30px;display:block;line-height:1}
+
+/* pass 3 */
+.bulbring{position:absolute;z-index:1;width:min(98vw,390px);height:auto;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-2.5deg);pointer-events:none;filter:drop-shadow(0 0 5px #ffd27a)}
+.bulbring rect{animation:bulbs 1.1s steps(2) infinite}
+@keyframes bulbs{to{stroke-dashoffset:-20}}
+.cake:focus{outline:none}.cake:focus-visible{outline:2px dashed var(--amber);outline-offset:6px}
+.ticket{overflow:hidden}
+.ticket .shine{position:absolute;inset:-40% auto -40% -60%;width:40%;background:linear-gradient(100deg,#0000,#ffffffcc,#0000);transform:skewX(-20deg);animation:shine 3.6s 1.4s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%{left:-60%}35%,100%{left:130%}}
+.props g{animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -6px}}
+#prog{position:fixed;left:0;right:0;top:0;height:4px;z-index:95;pointer-events:none;background:#0003}
+#prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--rose));box-shadow:0 0 10px var(--amber)}
+.card3 .back{position:absolute;inset:0;border-radius:6px;background:var(--cream);box-shadow:0 20px 40px #0008}
+.card3 .back.b1{transform:translateZ(-20px) rotate(-7deg) translate(-14px,10px);background:#ffd27a}
+.card3 .back.b2{transform:translateZ(-10px) rotate(6deg) translate(16px,4px);padding:12px 12px 52px}
+.card3 .back.b2 svg{width:100%;height:auto;aspect-ratio:4/4.4;display:block;border-radius:3px}
+.sugarcube{position:fixed;z-index:86;width:22px;height:22px;border-radius:4px;background:#fff;box-shadow:inset -3px -3px 0 #e8dccf,0 4px 8px #0006;pointer-events:none}
+.cake{cursor:pointer;transition:transform .3s cubic-bezier(.34,1.8,.5,1)}
+.cake:active{transform:scale(.96)}
+.cake.out .flame{animation:none;opacity:0;transition:opacity .25s}
+.cake .smoke{opacity:0}
+.cake.out .smoke{animation:smk 1.6s ease-out forwards}
+@keyframes smk{0%{opacity:.8;transform:translateY(0)}100%{opacity:0;transform:translateY(-26px)}}
+.blowhint{position:relative;font-size:22px;color:var(--amber);margin:-4px 0 10px}
 @supports (animation-timeline:view()){
  .rv{opacity:1;transform:none;transition:none;animation:rvin linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
  @keyframes rvin{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
@@ -336,10 +361,12 @@ h2 em{font-style:normal;color:var(--amber)}
 <g><path d="M14 11l12 0-6 22z" fill="#ff7a3d"/><path d="M50 18l12 1-7 22z" fill="#ff4d6d"/><path d="M88 23l12 1-7 22z" fill="#ffb347"/><path d="M126 27l12 0-6 22z" fill="#2c3fd6"/><path d="M164 29l12 0-6 22z" fill="#ff7a3d"/><path d="M202 30l12 0-6 22z" fill="#ff4d6d"/><path d="M240 29l12 0-6 22z" fill="#ffb347"/><path d="M278 27l12 0-6 22z" fill="#2c3fd6"/><path d="M316 23l12-1-5 22z" fill="#ff7a3d"/><path d="M354 18l12-1-5 22z" fill="#ff4d6d"/><path d="M386 11l12-1-5 21z" fill="#ffb347"/></g></symbol>
 <symbol id="spark" viewBox="0 0 20 20"><path d="M10 0c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z"/></symbol>
 </defs></svg>
+<div id="prog" aria-hidden="true"><i></i></div>
 <button id="mute" aria-label="Sound on or off" data-sfx="none">🔊</button>
 
 <div id="open">
   <div class="sunc"></div>
+  <svg class="bulbring" viewBox="0 0 380 350" aria-hidden="true"><rect x="8" y="8" width="364" height="334" rx="26" fill="none" stroke="#fff2c9" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 20"/></svg>
   <svg class="props" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
  <g transform="translate(282 118) rotate(14)">
   <rect x="-46" y="-90" width="92" height="150" rx="10" fill="#1a0f1f"/>
@@ -355,7 +382,7 @@ h2 em{font-style:normal;color:var(--amber)}
  </g>
  <g fill="#ffd27a"><use href="#spark" x="30" y="120" width="22" height="22"/><use href="#spark" x="150" y="40" width="16" height="16"/><use href="#spark" x="300" y="470" width="20" height="20"/></g>
 </svg>
-  <div class="ticket">
+  <div class="ticket"><i class="shine" aria-hidden="true"></i>
     <small>ADMIT ONE · GOLDEN HOUR</small>
     <h1>Season<br>24</h1>
     <p>A very special premiere for Jigyasa</p>
@@ -368,7 +395,7 @@ h2 em{font-style:normal;color:var(--amber)}
   <div class="sun" id="sun"></div>
   <canvas id="sparks"></canvas>
   <svg class="scene" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-  <path d="M0 150h22v-18h14v10h12v-30h16v38h10v-22h18v22h12v-46h8v-8h8v8h6v46h14v-16h20v16h10v-34h18v34h14v-20h16v20h12v-40h14v40h18v-26h16v26h10v-14h22v14h12v-30h16v30h18v-12h20v162H0z" fill="#9b2a62" opacity=".55"/>
+  <path id="pxSky" d="M0 150h22v-18h14v10h12v-30h16v38h10v-22h18v22h12v-46h8v-8h8v8h6v46h14v-16h20v16h10v-34h18v34h14v-20h16v20h12v-40h14v40h18v-26h16v26h10v-14h22v14h12v-30h16v30h18v-12h20v162H0z" fill="#9b2a62" opacity=".55"/>
   <rect y="150" width="400" height="80" fill="url(#gSea)"/>
   <g class="shim" fill="#ffe1a3" opacity=".8"><rect x="150" y="158" width="100" height="3" rx="1.5"/><rect x="164" y="168" width="72" height="3" rx="1.5"/><rect x="176" y="178" width="48" height="3" rx="1.5"/><rect x="186" y="188" width="28" height="2.5" rx="1.2"/><rect x="194" y="197" width="12" height="2" rx="1"/></g>
   <g fill="#fff4e6" opacity=".35"><rect x="30" y="172" width="34" height="2" rx="1"/><rect x="300" y="184" width="40" height="2" rx="1"/><rect x="80" y="200" width="26" height="2" rx="1"/></g>
@@ -377,12 +404,12 @@ h2 em{font-style:normal;color:var(--amber)}
   <path d="M0 206Q60 196 120 206T240 206T400 206" stroke="#1a0f1f" stroke-width="1.2" fill="none"/><g class="bulbs" fill="#ffe1a3"><circle cx="20" cy="203" r="2.2"/><circle cx="50" cy="200" r="2.2"/><circle cx="80" cy="201" r="2.2"/><circle cx="160" cy="201" r="2.2"/><circle cx="200" cy="200" r="2.2"/><circle cx="230" cy="204" r="2.2"/><circle cx="300" cy="201" r="2.2"/><circle cx="340" cy="200" r="2.2"/><circle cx="370" cy="203" r="2.2"/></g>
   <g fill="#1a0f1f"><rect x="118" y="150" width="4" height="66"/><rect x="278" y="150" width="4" height="66"/><path d="M112 150h16l-3-8h-10z"/><path d="M272 150h16l-3-8h-10z"/></g>
   <g fill="#ffe1a3"><circle cx="120" cy="153" r="4"/><circle cx="280" cy="153" r="4"/></g><g fill="#ffe1a3" opacity=".25"><circle cx="120" cy="153" r="14"/><circle cx="280" cy="153" r="14"/></g>
-  <g transform="translate(326 212)"><path d="M0 0c-4-50 4-110 22-150" stroke="url(#gTrunk)" stroke-width="11" fill="none" stroke-linecap="round"/>
+  <g id="pxPalmR"><g transform="translate(326 212)"><path d="M0 0c-4-50 4-110 22-150" stroke="url(#gTrunk)" stroke-width="11" fill="none" stroke-linecap="round"/>
    <g fill="#1a0f1f"><path d="M22-150c-30-6-56 6-70 26 22-14 44-18 70-26z"/><path d="M22-150c26-12 54-8 72 8-24-6-46-6-72-8z"/><path d="M22-150c-14-20-38-28-60-24 22 4 42 12 60 24z"/><path d="M22-150c10-22 34-34 58-32-22 6-40 16-58 32z"/><path d="M22-150c-4 20-20 40-36 50 12-16 22-32 36-50z"/><path d="M22-150c14 18 18 40 14 58-6-20-10-38-14-58z"/></g>
    <g fill="#ff7a3d"><circle cx="18" cy="-146" r="4"/><circle cx="26" cy="-144" r="4"/></g></g>
-  <g transform="translate(30 212) scale(.8)"><path d="M0 0c6-46-2-96-20-130" stroke="url(#gTrunk)" stroke-width="11" fill="none" stroke-linecap="round"/>
+  </g><g id="pxPalmL"><g transform="translate(30 212) scale(.8)"><path d="M0 0c6-46-2-96-20-130" stroke="url(#gTrunk)" stroke-width="11" fill="none" stroke-linecap="round"/>
    <g fill="#1a0f1f"><path d="M-20-130c28-4 52 8 64 28-20-14-40-18-64-28z"/><path d="M-20-130c-24-10-50-4-66 12 22-6 42-6 66-12z"/><path d="M-20-130c12-18 34-24 54-20-20 4-38 10-54 20z"/><path d="M-20-130c-10-20-30-30-52-28 20 6 36 14 52 28z"/><path d="M-20-130c4 20 18 38 32 48-10-16-20-30-32-48z"/></g></g>
-  <g transform="translate(196 180)">
+  </g><g transform="translate(196 180)">
    <path d="M-22 34c-2-14 2-26 8-32h28c6 6 10 18 8 32z" fill="#1a0f1f"/>
    <circle cx="0" cy="-14" r="13" fill="#1a0f1f"/><path d="M-13-16c0-14 26-14 26 0 2 10 4 22 10 30-12-4-18-12-20-22-4 4-12 6-16 4z" fill="#1a0f1f"/>
    <path d="M14 8l14-6" stroke="#1a0f1f" stroke-width="6" stroke-linecap="round"/><rect x="24" y="-8" width="11" height="13" rx="2" fill="#fff4e6"/><path class="hsteam" d="M27-12c-2-4 2-5 0-9M32-12c-2-4 2-5 0-9" stroke="#fff4e6" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8"/>
@@ -406,6 +433,7 @@ h2 em{font-style:normal;color:var(--amber)}
   <div class="stage rv" id="stage">
     <div class="card3" id="card3">
       <div class="glow3"></div>
+      <div class="back b1" aria-hidden="true"></div><div class="back b2" aria-hidden="true"><svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#ff9a5a"/><circle cx="50" cy="62" r="22" fill="#ffd27a"/><rect y="62" width="100" height="38" fill="#d6336c"/><rect y="62" width="100" height="38" fill="url(#ht)"/><path d="M0 78h100" stroke="#2b1235" stroke-width="3"/></svg></div>
       <div class="tape"></div>
       <svg class="stk s1" viewBox="0 0 80 80" aria-hidden="true"><path d="M40 2l9 13 15-5 1 16 15 5-8 14 8 14-15 5-1 16-15-5-9 13-9-13-15 5-1-16-15-5 8-14-8-14 15-5 1-16 15 5z" fill="#ff4d6d"/><text x="40" y="38" text-anchor="middle" font-family="Anton,Impact" font-size="13" fill="#fff4e6">GOLDEN</text><text x="40" y="54" text-anchor="middle" font-family="Anton,Impact" font-size="13" fill="#fff4e6">HOUR</text></svg>
       <svg class="stk s2" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28" fill="#fff4e6"/><use href="#bean" x="18" y="12" width="24" height="34"/></svg>
@@ -508,7 +536,7 @@ h2 em{font-style:normal;color:var(--amber)}
   <svg class="sky2" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 70h20v-20h14v12h12v-34h16v42h10v-26h18v26h12v-52h16v52h14v-18h20v18h10v-38h18v38h14v-22h16v22h12v-44h14v44h18v-30h16v30h10v-16h22v16h12v-34h16v34h18v-14h20v70H0z" fill="#1a0f1f" opacity=".55"/><g fill="#ffe1a3" opacity=".9"><rect x="66" y="40" width="3" height="4"/><rect x="146" y="34" width="3" height="4"/><rect x="146" y="46" width="3" height="4"/><rect x="232" y="44" width="3" height="4"/><rect x="290" y="56" width="3" height="4"/><rect x="104" y="58" width="3" height="4"/></g><rect y="104" width="400" height="16" fill="#1a0f1f" opacity=".6"/></svg>
   <canvas id="conf"></canvas>
   
-  <svg class="cake rv" viewBox="0 0 200 170" aria-hidden="true">
+  <svg class="cake rv" id="cake" viewBox="0 0 200 170" role="button" aria-label="Blow out the candles" tabindex="0">
   <ellipse cx="100" cy="158" rx="86" ry="10" fill="#1a0f1f" opacity=".35"/>
   <rect x="34" y="96" width="132" height="58" rx="10" fill="#d6336c"/><rect x="34" y="96" width="132" height="58" rx="10" fill="url(#ht)" opacity=".4"/>
   <path d="M34 106c11 12 22-8 33 4s22-8 33 4 22-8 33 4 22-8 33 4v-12H34z" fill="#fff4e6"/>
@@ -516,9 +544,11 @@ h2 em{font-style:normal;color:var(--amber)}
   <g fill="#ffb347"><circle cx="64" cy="86" r="3"/><circle cx="84" cy="80" r="3"/><circle cx="116" cy="84" r="3"/><circle cx="136" cy="80" r="3"/><circle cx="100" cy="90" r="3"/></g>
   <text x="80" y="54" text-anchor="middle" font-family="Anton,Impact" font-size="34" fill="#ffb347" stroke="#1a0f1f" stroke-width="2">2</text>
   <text x="120" y="54" text-anchor="middle" font-family="Anton,Impact" font-size="34" fill="#ffb347" stroke="#1a0f1f" stroke-width="2">4</text>
+  <g class="smoke" stroke="#fff4e6" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M80 26c-4-6 4-8 0-14"/><path d="M120 26c-4-6 4-8 0-14"/></g>
   <g class="flame"><path d="M80 14c6 8 6 14 0 16-6-2-6-8 0-16z" fill="#fff2c9"/><path d="M120 14c6 8 6 14 0 16-6-2-6-8 0-16z" fill="#fff2c9"/></g>
   <g fill="#ffd27a"><use href="#spark" x="20" y="30" width="18" height="18"/><use href="#spark" x="164" y="40" width="14" height="14"/></g>
 </svg>
+  <p class="hw blowhint" id="blowHint">tap the cake to blow out the candles ↑</p>
   <h2 class="rv">Happy<br>Birthday,<br><em style="color:var(--amber)">Jigyasa!</em></h2>
   <div class="cd" id="cd"></div>
   <p class="sign rv"><span class="hw">Always your friend,</span><b>Jayant</b></p>
@@ -633,6 +663,18 @@ function cd(){const now=new Date(),y=now.getFullYear();let t=new Date(y,0,8);if(
  const d=t-now,D=Math.floor(d/864e5),H=Math.floor(d/36e5)%24,M=Math.floor(d/6e4)%60,S=Math.floor(d/1e3)%60;
  el.innerHTML=[['Days',D],['Hrs',H],['Min',M],['Sec',S]].map(([l,v])=>`<div><b>${String(v).padStart(2,'0')}</b><span>${l}</span></div>`).join('')}
 cd();setInterval(cd,1000);
+
+/* pass 3: parallax, progress, sugar cube, candles */
+const pxSky=document.getElementById('pxSky'),pxR=document.getElementById('pxPalmR'),pxL=document.getElementById('pxPalmL'),progI=document.querySelector('#prog i');
+(function px(){const y=Math.min(scrollY,innerHeight);if(!RM){pxSky.style.transform=`translateY(${y*.06}px)`;pxR.style.transform=`translateX(${y*.05}px)`;pxL.style.transform=`translateX(${-y*.05}px)`}
+ const h=document.documentElement.scrollHeight-innerHeight;progI.style.width=(h>0?scrollY/h*100:0)+'%';requestAnimationFrame(px)})();
+document.getElementById('sgBtn').addEventListener('click',()=>{if(RM)return;const c=document.querySelector('.cup').getBoundingClientRect(),b=document.getElementById('sgBtn').getBoundingClientRect();
+ const q=document.createElement('div');q.className='sugarcube';document.body.appendChild(q);const x0=b.left+b.width/2-11,y0=b.top-10,x1=c.left+c.width*.5-11,y1=c.top+c.height*.25,dir=Math.random()<.5?-1:1;
+ q.animate([{transform:`translate(${x0}px,${y0}px)`},{transform:`translate(${x1}px,${y1-90}px) rotate(${dir*90}deg)`,offset:.45},{transform:`translate(${x1}px,${y1}px) rotate(${dir*160}deg)`,offset:.65},{transform:`translate(${x1+dir*160}px,${y1+260}px) rotate(${dir*420}deg)`,opacity:0}],{duration:1300,easing:'cubic-bezier(.3,.6,.4,1)'}).onfinish=()=>q.remove();setTimeout(()=>SFX.play('pop'),850)});
+const cake=document.getElementById('cake');let blown=false;
+function blow(){if(blown){cake.classList.remove('out');blown=false;document.getElementById('blowHint').textContent='tap the cake to blow out the candles ↑';return}
+ blown=true;cake.classList.add('out');SFX.play('puff');setTimeout(()=>SFX.play('win'),350);const r=cake.getBoundingClientRect();fire(r.left+r.width/2,r.top+r.height*.2,140);document.getElementById('blowHint').textContent='wish made ✨ (tap again to relight)'}
+cake.addEventListener('click',blow);cake.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();blow()}});
 /* motion magic: smile to reveal */
 const rev=$('#reveal'),cov=$('#cover');let revDone=false,glow=0;
 function setP(v){if(revDone)return;cov.style.setProperty('--p',clamp(v));cov.style.opacity=1-clamp(v)*.35}
