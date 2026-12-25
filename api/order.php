@@ -147,6 +147,9 @@ if ($occasion !== WEDDING && ($cdN = (int)($_POST['countdown_days'] ?? 0)) > 0) 
   if ($needed > $countdown['start'] || $needed === '') $needed = $countdown['start'];
 }
 $videoAddon += $countdown['price'] ?? 0;
+/* 🔒 PIN lock (free): the page is encrypted with a PIN the customer picks */
+$pin = null; $pinCode = trim((string)($_POST['pin_code'] ?? ''));
+if ($pinCode !== '') { if (!preg_match('/^\d{4,6}$/', $pinCode)) fail('Please choose a PIN of 4 to 6 digits.'); $pin = ['code' => $pinCode, 'hint' => $p('pin_hint', 60)]; }
 $amount = price_for(count($sections), $occasion, $launch) + $videoAddon;
 $listPrice = price_for(count($sections), $occasion, false) + $videoAddon;
 /* Dearest Circle: a member code typed (or filled in from their link) earns that member 10% once the page is delivered. Own code = no reward. */
@@ -178,7 +181,7 @@ $order = ['ref'=>$ref,'token'=>bin2hex(random_bytes(16)),'created'=>time(),'stat
   'name'=>$name,'email'=>$email,'phone'=>$phone,'wa_optin'=>!empty($_POST['wa_optin']),'occasion'=>$occasion,'occasion_other'=>$occOther,'recipient'=>$recipient,
   'needed_by'=>$needed,'vibe'=>$vibe,'manual'=>$occasion === WEDDING,'sections'=>$sections,'section_notes'=>$secOther !== '' ? "Their own section idea (\"Something else\"): $secOther" : '','story'=>$story,'slug'=>$slug,'files'=>$saved,'music'=>$music,'wedding'=>$wedding,'music_plan'=>['when'=>$mWhen,'after'=>$mAfter,'note'=>$mNote],'inspiration'=>['links'=>$inspo,'note'=>$inspoNote,'screenshot'=>$inspoFile,'references'=>$refs],
   'amount'=>$amount,'game_discount'=>$gameOff,'media_later'=>$p('media_later', 2) === '1','launch'=>$launch,'list_price'=>$listPrice,'revisions'=>[],'emails'=>[],
-  'ref_source'=>$refSource,'ref_detail'=>$refDetail,'cupid'=>$cupid,'landing'=>$landing,'ip_hash'=>substr(hash('sha256', client_ip()), 0, 12),'ai_draft'=>$aiDraft,'ai_design'=>$aiDesign,'countdown'=>$countdown];
+  'ref_source'=>$refSource,'ref_detail'=>$refDetail,'cupid'=>$cupid,'landing'=>$landing,'ip_hash'=>substr(hash('sha256', client_ip()), 0, 12),'ai_draft'=>$aiDraft,'ai_design'=>$aiDesign,'countdown'=>$countdown,'pin'=>$pin];
 try {
   $rz = rzp('POST', 'orders', ['amount'=>$amount * 100,'currency'=>'INR','receipt'=>$ref,'notes'=>['ref'=>$ref,'page'=>$slug]]);
 } catch (RuntimeException $e) { fail('We could not start the payment. Please try again in a minute.', 502); }

@@ -876,6 +876,7 @@ textarea{min-height:120px;resize:vertical}
 .cddays span{flex:none;display:grid;place-items:center;width:46px;height:54px;border-radius:12px;background:light-dark(#ffe6ee,#3a1527);font-size:11px;font-weight:800;line-height:1.2;color:var(--ink);text-align:center}
 .cddays span i{font-style:normal;font-size:16px}
 .cddays span.big{background:var(--coral-ink);color:#fff}
+.cdrow input:not([type=date]){flex:1 1 170px;max-width:100%}
 .cdsum{margin:0;font-size:14px;line-height:1.55;color:var(--ink)}
 .cdsum.bad{color:#c0392b;font-weight:700}
 .vadd{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:18px;background:light-dark(linear-gradient(160deg,#fff4ef,#ffe6ee),linear-gradient(160deg,#25101b,#2e1121));border:2px solid light-dark(#f2a9bd,#7a2a4a);cursor:pointer;color:var(--ink)}
@@ -1035,6 +1036,12 @@ textarea{min-height:120px;resize:vertical}
         <div class="cddays" id="cdDays" aria-hidden="true"></div>
         <p class="cdsum" id="cdSum"></p>
       </div>
+      </div>
+      <label class="vadd" id="pinBox"><input type="checkbox" id="pinOn"> <span><b>🔒 Lock it with a PIN <em class="vprice">Free</em></b><small>Only someone who knows the PIN can open the page. You choose the PIN and tell them.</small></span></label>
+      <div class="cdopts" id="pinOpts" hidden>
+        <div class="cdrow"><label class="lbl" for="pinCode">Choose a PIN <small>(4 to 6 digits)</small></label><input id="pinCode" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="e.g. 1402"></div>
+        <div class="cdrow"><label class="lbl" for="pinHint">Hint on the lock screen <small>(optional)</small></label><input id="pinHint" maxlength="60" autocomplete="off" placeholder="e.g. the day we first met (DDMM)"></div>
+        <p class="cdsum">💡 Pick something they'll know, like a special date. Don't use a bank or phone PIN.</p>
       </div>
       <div id="musicRow"><span class="lbl">Add a song <small>(optional, 1 file, MP3 or M4A up to 10 MB)</small></span><div class="ups" id="musicUp"></div></div>
       <div id="mwWrap" class="inspo" hidden>
@@ -1422,7 +1429,7 @@ $('slug').addEventListener('input',()=>{
 });
 
 /* draft (text only, files are not saved) */
-const read = () => ({cdOn:$('cdOn').checked,cdN:+$('cdN').textContent,cdEnd:$('cdEnd').value,name:$('name').value,phone:$('phone').value,waOptin:$('waOptin').checked,email:$('email').value,date:$('date').value,occ:document.querySelector('input[name=occ]:checked')?.value||'',other:$('other').value,for:$('for').value,vibe:$('vibe').value,secs:picked(),msg:$('msg').value,slug:$('slug').value,refsrc:$('refsrc').value,refby:$('refby').value,inspo1:$('inspo1').value,inspo2:$('inspo2').value,inspo3:$('inspo3').value,inspo4:$('inspo4').value,inspoNote:$('inspoNote').value,mw:document.querySelector('input[name=mw]:checked')?.value||'',mwAfter:$('mwAfter').value,mwNote:$('mwNote').value,wn1:$('wn1').value,wn2:$('wn2').value,whosts:$('whosts').value,wrsvp:$('wrsvp').value,wlang:$('wlang').value,wdress:$('wdress').value,wevs:readWevs(),mlater:$('mlater').checked,secOther:$('secOther').value,wlook:document.querySelector('input[name=wlook]:checked')?.value||'',wlookNote:$('wlookNote').value,wvideo:$('wvideo').checked,illus:typeof readIllus==='function'?readIllus():{}});
+const read = () => ({pinOn:$('pinOn').checked,pinCode:$('pinCode').value,pinHint:$('pinHint').value,cdOn:$('cdOn').checked,cdN:+$('cdN').textContent,cdEnd:$('cdEnd').value,name:$('name').value,phone:$('phone').value,waOptin:$('waOptin').checked,email:$('email').value,date:$('date').value,occ:document.querySelector('input[name=occ]:checked')?.value||'',other:$('other').value,for:$('for').value,vibe:$('vibe').value,secs:picked(),msg:$('msg').value,slug:$('slug').value,refsrc:$('refsrc').value,refby:$('refby').value,inspo1:$('inspo1').value,inspo2:$('inspo2').value,inspo3:$('inspo3').value,inspo4:$('inspo4').value,inspoNote:$('inspoNote').value,mw:document.querySelector('input[name=mw]:checked')?.value||'',mwAfter:$('mwAfter').value,mwNote:$('mwNote').value,wn1:$('wn1').value,wn2:$('wn2').value,whosts:$('whosts').value,wrsvp:$('wrsvp').value,wlang:$('wlang').value,wdress:$('wdress').value,wevs:readWevs(),mlater:$('mlater').checked,secOther:$('secOther').value,wlook:document.querySelector('input[name=wlook]:checked')?.value||'',wlookNote:$('wlookNote').value,wvideo:$('wvideo').checked,illus:typeof readIllus==='function'?readIllus():{}});
 function save(){ try{localStorage.setItem(KEY,JSON.stringify(read()))}catch(e){} }
 const setLater=()=>{ f.classList.toggle('later',$('mlater').checked); };
 $('mlater').addEventListener('change',()=>{ setLater(); save(); journeySoon(); });
@@ -1474,7 +1481,7 @@ f.addEventListener('submit',async e=>{
   try{
     const fd=new FormData();
     Object.entries({name:d.name,email:d.email,phone:d.phone,wa_optin:d.waOptin?'1':'',occasion:d.occ,occasion_other:d.other,recipient:d.for,needed_by:d.date,vibe:d.vibe,story:d.msg,slug:d.slug.replace(/-$/,''),agree:'1',ref_source:d.refsrc,ref_detail:d.refby.trim(),landing:REFD?.landing||'',website:$('website').value,elapsed:String(Date.now()-FORM_T0),inspo_1:d.inspo1.trim(),inspo_2:d.inspo2.trim(),inspo_3:d.inspo3.trim(),inspo_4:d.inspo4.trim(),inspo_note:d.inspoNote.trim(),music_when:$('mwWrap').hidden?'':(d.mw||'You decide'),music_after:$('mwWrap').hidden?'':d.mwAfter,music_note:$('mwWrap').hidden?'':d.mwNote.trim(),...(d.occ==='Wedding invite'?{w_name1:d.wn1.trim(),w_name2:d.wn2.trim(),w_hosts:d.whosts.trim(),w_rsvp:d.wrsvp.trim(),w_lang:d.wlang,w_dress:d.wdress.trim(),w_events:JSON.stringify(d.wevs.filter(e=>e.name||e.date||e.venue)),w_look:d.wlook,w_look_note:d.wlook==='illustration'?illusNote(d):'',w_video:d.wvideo?'1':''}:{})}).forEach(([k,v])=>fd.append(k,v));
-    fd.append('sections',JSON.stringify(d.secs)); if(cdDays()){ fd.append('countdown_days',String(cdDays())); fd.append('countdown_end',$('cdEnd').value); } try{const ad=JSON.parse(localStorage.getItem('dearest-ai-draft')||'null'); if(ad&&!ad.removed){ if(ad.draft) fd.append('ai_draft',JSON.stringify(ad.draft)); if(ad.design) fd.append('ai_design',JSON.stringify(ad.design)); }}catch(e){} if(d.secs.includes('Something else')) fd.append('section_other',d.secOther.trim());
+    fd.append('sections',JSON.stringify(d.secs)); if($('pinOn').checked){ fd.append('pin_code',$('pinCode').value.trim()); fd.append('pin_hint',$('pinHint').value.trim()); } if(cdDays()){ fd.append('countdown_days',String(cdDays())); fd.append('countdown_end',$('cdEnd').value); } try{const ad=JSON.parse(localStorage.getItem('dearest-ai-draft')||'null'); if(ad&&!ad.removed){ if(ad.draft) fd.append('ai_draft',JSON.stringify(ad.draft)); if(ad.design) fd.append('ai_design',JSON.stringify(ad.design)); }}catch(e){} if(d.secs.includes('Something else')) fd.append('section_other',d.secOther.trim());
     const art=d.occ==='Wedding invite'&&d.wlook&&d.wlook!=='photos';
     REFS.forEach((fl,i)=>fd.append('ref_'+i,fl,fl.name));
     if(d.mlater&&!art) fd.append('media_later','1'); else Object.entries(files).forEach(([k,v])=>{ if(art&&k!=='music') return; fd.append(k,v,v.name); });
@@ -1590,6 +1597,7 @@ function problems(st,mark){
     const pd=d.phone.replace(/\D/g,''); need(pd.length>=10&&pd.length<=15&&/^\+?[0-9\-\s()]+$/.test(d.phone.trim()),'a valid phone number','phone');
     need(d.date&&d.date>=$('date').min&&d.date<=$('date').max,'a valid date','date');
     need(slugOK,'a free page address (or leave it empty)','slug'); }
+  if(st==='media'&&d.pinOn) need(/^\d{4,6}$/.test(d.pinCode.trim()),'a PIN of 4 to 6 digits','pinCode');
   if(st==='media'&&cdDays()) need(cdInfo().ok,cdInfo().why||'a big day for your countdown','cdEnd');
   if(st==='agree') need($('ok').checked,'a tick on the pricing note','ok');
   return P;
@@ -1622,6 +1630,7 @@ function renderReview(){
     +(d.inspoNote.trim()||REFS.length?row('🎨','Theme & style',esc(d.inspoNote.trim().slice(0,140))+(REFS.length?`<br><small style="color:var(--mute)">+ ${REFS.length} design reference${REFS.length>1?'s':''}</small>`:''),wed?'media':'story'):'')
     +(wed&&d.wlook==='illustration'?row('👰','Illustration',esc([d.illus.bSkin&&'Bride '+d.illus.bSkin.toLowerCase(),d.illus.gSkin&&'Groom '+d.illus.gSkin.toLowerCase(),d.illus.gBeard].filter(Boolean).join(' · '))+'<br><small style="color:var(--mute)">'+esc(Object.entries(d.illus.outfits||{}).map(([k,v])=>k+': '+v).join(' | ').slice(0,160))+'</small>','media'):'')
     +(wed?row('🎬','Video invite (MP4)',d.wvideo?`Yes, emailed with your website link (+${inr(PR.video_addon||199)})`:'Not added','media'):'')
+    +(d.pinOn?row('🔒','PIN lock',`On · PIN ${esc(d.pinCode.trim())}${d.pinHint.trim()?' · hint: '+esc(d.pinHint.trim()):''}`,'media'):'')
     +(cdDays()?row('🎁','Countdown',`${cdDays()} days · Day 1 opens ${cdFmt(cdInfo().start)} · big day ${cdFmt(cdInfo().end)} (+${inr(cdAdd())})`,'media'):'')
     +row('📬','Send it to',`${esc(d.email)} · by ${esc(d.date?new Date(d.date+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'')}`,'details')
     +row('🔗','Page address',d.slug?`fromdearest.tech/${esc(d.slug.replace(/-$/,''))}`:"We'll make one from their name",'details')
@@ -1746,6 +1755,12 @@ $('cdMinus').addEventListener('click',()=>{ $('cdN').textContent=+$('cdN').textC
 $('cdPlus').addEventListener('click',()=>{ $('cdN').textContent=+$('cdN').textContent+1; paintCd(); paint(); save(); });
 $('cdEnd').addEventListener('change',()=>{ $('cdEnd').removeAttribute('aria-invalid'); paintCd(); paint(); save(); });
 try{ const dd=JSON.parse(localStorage.getItem(KEY)||'null'); if(dd){ if(dd.cdN) $('cdN').textContent=dd.cdN; if(dd.cdEnd) $('cdEnd').value=dd.cdEnd; if(dd.cdOn) $('cdOn').checked=true; } }catch(e){}
+function paintPin(){ $('pinOpts').hidden=!$('pinOn').checked; }
+$('pinOn').addEventListener('change',e=>{ if(e.target.checked){ burst(e.target.nextElementSibling,8,['🔒','✨','💗']); setTimeout(()=>$('pinCode').focus(),50); } paintPin(); save(); });
+$('pinCode').addEventListener('input',e=>{ e.target.value=e.target.value.replace(/\D/g,'').slice(0,6); e.target.removeAttribute('aria-invalid'); save(); });
+$('pinHint').addEventListener('input',save);
+try{ const dd=JSON.parse(localStorage.getItem(KEY)||'null'); if(dd){ if(dd.pinCode) $('pinCode').value=dd.pinCode; if(dd.pinHint) $('pinHint').value=dd.pinHint; if(dd.pinOn) $('pinOn').checked=true; } }catch(e){}
+paintPin();
 paintCd();
 var storyAnchor=document.createComment('theme'); $('themeBox').before(storyAnchor); paintLook();
 
