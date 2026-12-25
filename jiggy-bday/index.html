@@ -16,10 +16,10 @@
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#2b1235">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600;700&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 @property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
-:root{--ink:#1a0f1f;--plum:#2b1235;--sun:#ff7a3d;--amber:#ffb347;--rose:#ff4d6d;--cream:#fff4e6;--blue:#2c3fd6;--d:'Anton',Impact,sans-serif;--t:'Manrope',system-ui,sans-serif}
+:root{--ink:#1a0f1f;--plum:#2b1235;--sun:#ff7a3d;--amber:#ffb347;--rose:#ff4d6d;--cream:#fff4e6;--blue:#2c3fd6;--d:'Anton',Impact,sans-serif;--t:'Manrope',system-ui,sans-serif;--h:'Caveat',cursive}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth;overflow-x:clip}
 body{font-family:var(--t);background:var(--ink);color:var(--cream);overflow-x:hidden;overflow-x:clip;line-height:1.5}
@@ -160,7 +160,7 @@ h2 em{font-style:normal;color:var(--amber)}
 .props{position:absolute;inset:0;margin:auto;width:100%;height:100%;max-width:520px;z-index:1;pointer-events:none;animation:propin 1.2s .2s cubic-bezier(.2,.9,.3,1.2) both}
 @keyframes propin{from{opacity:0;transform:scale(.85)}}
 .scene{position:absolute;left:0;right:0;bottom:0;width:100%;height:56%;pointer-events:none}
-.hero{align-content:start;padding-top:15svh}.hero .sun{top:auto;bottom:30%;width:52vmin;height:52vmin}.hero #heroTxt{position:relative;z-index:2;text-shadow:0 2px 24px #2b123599}
+.hero{align-content:start;padding-top:15svh}.hero .sun{top:auto;bottom:30%;width:52vmin;height:52vmin}.hero #heroTxt{position:relative;z-index:2}.hero .kick,.hero .sub{text-shadow:0 1px 14px #2b123580}
 .hero .scrollhint{z-index:2}
 .tr{padding-bottom:16px}
 .tr .vig{width:118px;height:118px;align-self:flex-end;filter:drop-shadow(0 10px 18px #0005)}
@@ -180,6 +180,55 @@ h2 em{font-style:normal;color:var(--amber)}
 .scal{height:26px;background:radial-gradient(circle at 13px 0,#0000 12px,var(--cream) 13px) 0 0/26px 26px repeat-x;margin-top:-26px;position:relative;z-index:2}
 .photo::before{content:"";position:absolute;left:0;right:0;top:0;height:18px;background:repeating-linear-gradient(90deg,#1a0f1f 0 14px,#fff4e61a 14px 22px);opacity:.8}
 .coffee::before,.puz::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 30%,#ff7a3d22,transparent 70%);pointer-events:none}
+
+/* polish layer */
+.pin::before{content:"";position:absolute;left:0;right:0;top:50%;height:min(66svh,470px);transform:translateY(-44%);background:#1a0f1f;border-block:16px solid #1a0f1f;box-shadow:inset 0 22px 0 -6px #1a0f1f;background-image:radial-gradient(#fff4e622 0 0);opacity:.9;
+ -webkit-mask:linear-gradient(#000 0 0);pointer-events:none}
+.pin::after{content:"";position:absolute;left:0;right:0;top:50%;height:min(66svh,470px);transform:translateY(-44%);pointer-events:none;
+ background:repeating-linear-gradient(90deg,#fff4e62e 0 12px,#0000 12px 26px) top/100% 8px no-repeat,repeating-linear-gradient(90deg,#fff4e62e 0 12px,#0000 12px 26px) bottom/100% 8px no-repeat;margin-top:4px}
+.pin>*{position:relative;z-index:1}
+.scap{padding:10px 20px 0;font-size:22px;color:var(--amber);opacity:.9}
+.hw{font-family:var(--h)!important;font-weight:700;letter-spacing:0!important;text-transform:none!important}
+.polaroid b.hw{font-size:26px}
+.doodle{position:absolute;left:52%;bottom:-54px;display:flex;align-items:flex-end;gap:4px;transform:rotate(-4deg);opacity:0;transition:opacity 1s 1.4s}#heroTxt{position:relative}
+.on .doodle{opacity:1}
+.doodle svg{width:36px;height:30px;transform:scaleX(-1) rotate(10deg)}
+.doodle span{font-family:var(--h);font-size:22px;line-height:1;color:#fff4e6}
+.shim rect{animation:shim 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.shim rect:nth-child(2n){animation-delay:-1.4s}
+@keyframes shim{50%{transform:scaleX(.6);opacity:.5}}
+.birds{animation:birds 9s ease-in-out infinite alternate}
+@keyframes birds{to{transform:translate(18px,-8px)}}
+.hsteam{animation:hst 2.6s ease-in-out infinite}
+@keyframes hst{50%{opacity:.2;transform:translateY(-2px)}}
+.bulbs circle{animation:blink 2.4s ease-in-out infinite}
+.bulbs circle:nth-child(3n){animation-delay:-.8s}.bulbs circle:nth-child(3n+1){animation-delay:-1.6s}
+@keyframes blink{50%{opacity:.35}}
+.tr .wm{position:absolute;right:14px;top:4px;font-family:var(--d);font-style:normal;font-size:120px;line-height:1;color:transparent;-webkit-text-stroke:2px currentColor;opacity:.24;pointer-events:none}
+.tr>*:not(.wm){position:relative}
+.tr{-webkit-mask:radial-gradient(circle 11px at 0 62%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 62%,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 11px at 0 62%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 62%,#0000 98%,#000) right/51% 100% no-repeat}
+.tr:nth-child(odd){transform:rotate(-1.2deg)}.tr:nth-child(even){transform:rotate(1deg) translateY(8px)}
+.menu{background:var(--cream);color:var(--ink);border-radius:6px 6px 18px 18px;padding:22px 20px 14px;box-shadow:0 30px 60px #0008;transform:rotate(-1deg);position:relative;gap:0;margin-top:40px}
+.menu::before{content:"";position:absolute;left:0;right:0;top:-10px;height:12px;background:radial-gradient(circle at 6px 12px,var(--cream) 6px,#0000 6.5px) 0 0/12px 12px repeat-x}
+.menu .mt{display:block;border:0;padding:0 0 8px;font-family:var(--h);font-size:30px;font-weight:700;color:var(--rose);text-align:center}
+.menu .mt span{display:block;font-family:var(--t);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink);opacity:.55;font-weight:800}
+.menu div{border-bottom:1.5px dashed #1a0f1f2e}
+.menu div:last-child{border:0}
+.menu b{color:var(--ink);display:flex;align-items:center;gap:10px}
+.menu .mi{width:26px;height:26px;flex:none}
+.menu span{color:#1a0f1f;opacity:.6;text-align:right}
+.frame{position:relative;width:min(94vw,420px);margin:30px auto 0;background:var(--cream);padding:12px 12px 6px;border-radius:8px;transform:rotate(1deg);box-shadow:0 30px 60px #000a}
+.frame #board{width:100%;margin:0;border:0;background:#2b1235;border-radius:4px}
+.frame .tp{position:absolute;width:90px;height:26px;background:#ffb347aa;z-index:30}
+.frame .tp.a{left:-20px;top:10px;transform:rotate(-35deg)}.frame .tp.b{right:-20px;bottom:46px;transform:rotate(-35deg)}
+.fcap{color:var(--ink);text-align:center;font-size:22px;margin:6px 0 2px}
+.bunting{position:absolute;left:0;top:0;width:100%;height:64px;pointer-events:none;z-index:1}
+.smile{padding-top:110px}
+.rays{position:absolute;left:50%;top:52%;width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;background:repeating-conic-gradient(#ffb34722 0 8deg,#0000 8deg 16deg);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 10%,#0000 45%);mask:radial-gradient(circle,#000 10%,#0000 45%);animation:spin 80s linear infinite;pointer-events:none}
+.smile>*:not(.rays):not(.bunting){position:relative}
+.fin{padding-top:110px;padding-bottom:150px}
+.sky2{position:absolute;left:0;right:0;bottom:0;width:100%;height:150px;pointer-events:none}
+.sign .hw{font-size:30px;display:block;line-height:1}
 @supports (animation-timeline:view()){
  .rv{opacity:1;transform:none;transition:none;animation:rvin linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
  @keyframes rvin{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
@@ -283,6 +332,8 @@ h2 em{font-style:normal;color:var(--amber)}
 <radialGradient id="gCof" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#8a4a22"/><stop offset=".5" stop-color="#4a230e"/><stop offset="1" stop-color="#1e0c04"/></radialGradient>
 <linearGradient id="gCake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4e6"/><stop offset="1" stop-color="#ffd2b0"/></linearGradient>
 <symbol id="bean" viewBox="0 0 20 28"><ellipse cx="10" cy="14" rx="8.5" ry="12.5" fill="#5a2c12"/><ellipse cx="7.5" cy="10" rx="3" ry="6" fill="#8a4a22" opacity=".6"/><path d="M10 2c-4 6 4 18 0 24" stroke="#1e0c04" stroke-width="2" fill="none"/></symbol>
+<symbol id="bunt" viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 8Q200 40 400 8" stroke="#1a0f1f" stroke-width="2" fill="none"/>
+<g><path d="M14 11l12 0-6 22z" fill="#ff7a3d"/><path d="M50 18l12 1-7 22z" fill="#ff4d6d"/><path d="M88 23l12 1-7 22z" fill="#ffb347"/><path d="M126 27l12 0-6 22z" fill="#2c3fd6"/><path d="M164 29l12 0-6 22z" fill="#ff7a3d"/><path d="M202 30l12 0-6 22z" fill="#ff4d6d"/><path d="M240 29l12 0-6 22z" fill="#ffb347"/><path d="M278 27l12 0-6 22z" fill="#2c3fd6"/><path d="M316 23l12-1-5 22z" fill="#ff7a3d"/><path d="M354 18l12-1-5 22z" fill="#ff4d6d"/><path d="M386 11l12-1-5 21z" fill="#ffb347"/></g></symbol>
 <symbol id="spark" viewBox="0 0 20 20"><path d="M10 0c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z"/></symbol>
 </defs></svg>
 <button id="mute" aria-label="Sound on or off" data-sfx="none">🔊</button>
@@ -319,10 +370,11 @@ h2 em{font-style:normal;color:var(--amber)}
   <svg class="scene" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <path d="M0 150h22v-18h14v10h12v-30h16v38h10v-22h18v22h12v-46h8v-8h8v8h6v46h14v-16h20v16h10v-34h18v34h14v-20h16v20h12v-40h14v40h18v-26h16v26h10v-14h22v14h12v-30h16v30h18v-12h20v162H0z" fill="#9b2a62" opacity=".55"/>
   <rect y="150" width="400" height="80" fill="url(#gSea)"/>
-  <g fill="#ffe1a3" opacity=".8"><rect x="150" y="158" width="100" height="3" rx="1.5"/><rect x="164" y="168" width="72" height="3" rx="1.5"/><rect x="176" y="178" width="48" height="3" rx="1.5"/><rect x="186" y="188" width="28" height="2.5" rx="1.2"/><rect x="194" y="197" width="12" height="2" rx="1"/></g>
+  <g class="shim" fill="#ffe1a3" opacity=".8"><rect x="150" y="158" width="100" height="3" rx="1.5"/><rect x="164" y="168" width="72" height="3" rx="1.5"/><rect x="176" y="178" width="48" height="3" rx="1.5"/><rect x="186" y="188" width="28" height="2.5" rx="1.2"/><rect x="194" y="197" width="12" height="2" rx="1"/></g>
   <g fill="#fff4e6" opacity=".35"><rect x="30" y="172" width="34" height="2" rx="1"/><rect x="300" y="184" width="40" height="2" rx="1"/><rect x="80" y="200" width="26" height="2" rx="1"/></g>
   <path d="M0 212h400v88H0z" fill="#2b1235"/><rect y="212" width="400" height="88" fill="url(#ht)" opacity=".35"/>
   <g stroke="#1a0f1f" stroke-width="3"><path d="M0 214h400M0 228h400"/><path d="M14 214v24M54 214v24M94 214v24M134 214v24M174 214v24M214 214v24M254 214v24M294 214v24M334 214v24M374 214v24"/></g>
+  <path d="M0 206Q60 196 120 206T240 206T400 206" stroke="#1a0f1f" stroke-width="1.2" fill="none"/><g class="bulbs" fill="#ffe1a3"><circle cx="20" cy="203" r="2.2"/><circle cx="50" cy="200" r="2.2"/><circle cx="80" cy="201" r="2.2"/><circle cx="160" cy="201" r="2.2"/><circle cx="200" cy="200" r="2.2"/><circle cx="230" cy="204" r="2.2"/><circle cx="300" cy="201" r="2.2"/><circle cx="340" cy="200" r="2.2"/><circle cx="370" cy="203" r="2.2"/></g>
   <g fill="#1a0f1f"><rect x="118" y="150" width="4" height="66"/><rect x="278" y="150" width="4" height="66"/><path d="M112 150h16l-3-8h-10z"/><path d="M272 150h16l-3-8h-10z"/></g>
   <g fill="#ffe1a3"><circle cx="120" cy="153" r="4"/><circle cx="280" cy="153" r="4"/></g><g fill="#ffe1a3" opacity=".25"><circle cx="120" cy="153" r="14"/><circle cx="280" cy="153" r="14"/></g>
   <g transform="translate(326 212)"><path d="M0 0c-4-50 4-110 22-150" stroke="url(#gTrunk)" stroke-width="11" fill="none" stroke-linecap="round"/>
@@ -333,13 +385,14 @@ h2 em{font-style:normal;color:var(--amber)}
   <g transform="translate(196 180)">
    <path d="M-22 34c-2-14 2-26 8-32h28c6 6 10 18 8 32z" fill="#1a0f1f"/>
    <circle cx="0" cy="-14" r="13" fill="#1a0f1f"/><path d="M-13-16c0-14 26-14 26 0 2 10 4 22 10 30-12-4-18-12-20-22-4 4-12 6-16 4z" fill="#1a0f1f"/>
-   <path d="M14 8l14-6" stroke="#1a0f1f" stroke-width="6" stroke-linecap="round"/><rect x="24" y="-8" width="11" height="13" rx="2" fill="#fff4e6"/><path d="M27-12c-2-4 2-5 0-9M32-12c-2-4 2-5 0-9" stroke="#fff4e6" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8"/>
+   <path d="M14 8l14-6" stroke="#1a0f1f" stroke-width="6" stroke-linecap="round"/><rect x="24" y="-8" width="11" height="13" rx="2" fill="#fff4e6"/><path class="hsteam" d="M27-12c-2-4 2-5 0-9M32-12c-2-4 2-5 0-9" stroke="#fff4e6" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8"/>
   </g>
-  <g fill="none" stroke="#2b1235" stroke-width="2.2" stroke-linecap="round"><path d="M80 70q6-6 12 0q6-6 12 0"/><path d="M110 50q4-4 8 0q4-4 8 0"/><path d="M290 88q5-5 10 0q5-5 10 0"/></g>
+  <g class="birds" fill="none" stroke="#2b1235" stroke-width="2.2" stroke-linecap="round"><path d="M80 70q6-6 12 0q6-6 12 0"/><path d="M110 50q4-4 8 0q4-4 8 0"/><path d="M290 88q5-5 10 0q5-5 10 0"/></g>
 </svg>
   <div id="heroTxt">
     <div class="kick">Happy birthday · 8 January</div>
     <h1 class="big"><span class="m"><span>Jig</span></span><span class="m"><span style="transition-delay:.12s">yasa</span></span></h1>
+    <div class="doodle" aria-hidden="true"><svg viewBox="0 0 60 50"><path d="M50 46C46 26 32 12 10 8" stroke="#fff4e6" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M20 2L9 8l9 9" stroke="#fff4e6" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>the main character</span></div>
     <p class="sub">Season 24 is here. Zero sugar in the coffee, extra sweet in the friendship.</p>
   </div>
   <div class="scrollhint">SCROLL ↓</div>
@@ -358,7 +411,7 @@ h2 em{font-style:normal;color:var(--amber)}
       <svg class="stk s2" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28" fill="#fff4e6"/><use href="#bean" x="18" y="12" width="24" height="34"/></svg>
       <div class="polaroid">
         <img src="design-photo-1.jpg" width="1033" height="655" alt="Jigyasa smiling widely at a glowing orange sunset by the seaside promenade">
-        <b>Sunset, but make it her.</b>
+        <b class="hw">Sunset, but make it her.</b>
       </div>
     </div>
   </div>
@@ -368,26 +421,26 @@ h2 em{font-style:normal;color:var(--amber)}
   <div class="pin">
     <h2>The <em>episode</em> guide</h2>
     <div class="track" id="track">
-      <div class="tr t1"><span class="n">EP 01 · THE BREW</span><div><h3>Black coffee. No sugar.</h3><p>Bold, a little bitter, never boring. Just like the order.</p></div>
+      <div class="tr t1"><i class="wm" aria-hidden="true">01</i><span class="n">EP 01 · THE BREW</span><div><h3>Black coffee. No sugar.</h3><p>Bold, a little bitter, never boring. Just like the order.</p></div>
         <svg class="vig" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#ffb347"/><circle cx="60" cy="60" r="56" fill="url(#htd)"/>
 <ellipse cx="60" cy="96" rx="38" ry="8" fill="#a8431b"/><path d="M28 50h56v26a22 22 0 0 1-22 22h-12a22 22 0 0 1-22-22z" fill="url(#gMug)"/><path d="M84 56h6a11 11 0 0 1 0 22h-6" stroke="#fff4e6" stroke-width="6" fill="none"/>
 <rect x="28" y="66" width="56" height="8" fill="#ff4d6d"/><ellipse cx="56" cy="50" rx="28" ry="6" fill="url(#gCof)"/><path d="M44 50c6-3 18-3 24 0" stroke="#c9844a" stroke-width="2" fill="none" opacity=".7"/>
 <path d="M46 40c-6-6 6-9 0-17M58 40c-6-6 6-9 0-17M70 40c-6-6 6-9 0-17" stroke="#fff4e6" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/>
 <use href="#bean" x="12" y="78" width="14" height="20"/><use href="#bean" x="92" y="84" width="12" height="17" transform="rotate(20 98 92)"/></svg></div>
-      <div class="tr t2"><span class="n">EP 02 · THE KITCHEN</span><div><h3>Foodie who can also cook</h3><p>Rare combo. She finds the best plate and then makes it better.</p></div>
+      <div class="tr t2"><i class="wm" aria-hidden="true">02</i><span class="n">EP 02 · THE KITCHEN</span><div><h3>Foodie who can also cook</h3><p>Rare combo. She finds the best plate and then makes it better.</p></div>
         <svg class="vig" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#fff4e6"/><circle cx="60" cy="60" r="56" fill="url(#htd)" opacity=".6"/>
 <path d="M44 100c4-10 10-8 16-14 6 6 12 4 16 14z" fill="#ff4d6d"/><path d="M50 100c3-6 6-5 10-9 4 4 7 3 10 9z" fill="#ffb347"/>
 <path d="M22 62h76v14a22 22 0 0 1-22 22H44a22 22 0 0 1-22-22z" fill="#2b1235"/><rect x="16" y="58" width="88" height="8" rx="4" fill="#3b1a3a"/><path d="M28 76h64" stroke="#fff4e6" stroke-width="2" opacity=".25"/>
 <path d="M40 56c0-6 6-6 6-12M58 56c0-6 6-6 6-12M76 56c0-6 6-6 6-12" stroke="#2b1235" stroke-width="3" fill="none" stroke-linecap="round" opacity=".5"/>
 <g transform="translate(66 14) rotate(12)"><path d="M0 26h30v10H0z" fill="#fff"/><path d="M2 26c-10-2-10-18 2-16 0-10 22-12 24 0 12-2 12 14 0 16z" fill="#fff" stroke="#e8d5c4" stroke-width="2"/></g>
 <path d="M18 36l26 22" stroke="#a8431b" stroke-width="5" stroke-linecap="round"/><ellipse cx="14" cy="32" rx="7" ry="5" fill="#a8431b" transform="rotate(40 14 32)"/></svg></div>
-      <div class="tr t3"><span class="n">EP 03 · THE BINGE</span><div><h3>Movies. Series. One more episode.</h3><p>Ask her anything: she has seen it, rated it and has opinions.</p></div>
+      <div class="tr t3"><i class="wm" aria-hidden="true">03</i><span class="n">EP 03 · THE BINGE</span><div><h3>Movies. Series. One more episode.</h3><p>Ask her anything: she has seen it, rated it and has opinions.</p></div>
         <svg class="vig" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#ffd27a"/><circle cx="60" cy="60" r="56" fill="url(#htd)" opacity=".5"/>
 <path d="M42 22l14 12M78 22l-14 12" stroke="#1a0f1f" stroke-width="3" stroke-linecap="round"/><rect x="16" y="32" width="78" height="54" rx="10" fill="#1a0f1f"/><rect x="23" y="39" width="64" height="40" rx="5" fill="#ff7a3d"/><rect x="23" y="39" width="64" height="40" rx="5" fill="url(#ht)"/>
 <path d="M49 49l16 10-16 10z" fill="#fff4e6"/><path d="M40 86l-4 8M70 86l4 8" stroke="#1a0f1f" stroke-width="4" stroke-linecap="round"/>
 <g transform="translate(80 60)"><g fill="#fff4e6"><circle cx="6" cy="6" r="7"/><circle cx="16" cy="2" r="7"/><circle cx="26" cy="7" r="7"/><circle cx="12" cy="11" r="6"/><circle cx="22" cy="13" r="6"/></g>
 <path d="M0 12h32l-5 36H5z" fill="#ff4d6d"/><path d="M8 12l2 36M16 12v36M24 12l-2 36" stroke="#fff4e6" stroke-width="3"/></g></svg></div>
-      <div class="tr t4"><span class="n">EP 04 · THE CREW</span><div><h3>Friends since school</h3><p>Same bench, same bad jokes, many more years. Still the best company.</p></div>
+      <div class="tr t4"><i class="wm" aria-hidden="true">04</i><span class="n">EP 04 · THE CREW</span><div><h3>Friends since school</h3><p>Same bench, same bad jokes, many more years. Still the best company.</p></div>
         <svg class="vig" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#ff4d6d"/><circle cx="60" cy="60" r="56" fill="url(#htd)" opacity=".5"/>
 <rect x="14" y="70" width="92" height="9" rx="3" fill="#a8431b"/><rect x="14" y="58" width="92" height="6" rx="3" fill="#c25a2a"/><path d="M22 79v20M98 79v20" stroke="#5a2c12" stroke-width="6" stroke-linecap="round"/>
 <g transform="translate(26 34)"><rect width="28" height="34" rx="8" fill="#2c3fd6"/><rect x="5" y="16" width="18" height="12" rx="3" fill="#1f2fa8"/><path d="M8 0c0-8 12-8 12 0" stroke="#1f2fa8" stroke-width="4" fill="none"/></g>
@@ -395,6 +448,7 @@ h2 em{font-style:normal;color:var(--amber)}
 <path d="M60 30s-12-7-12-15a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 8-12 15-12 15z" fill="#fff4e6"/></svg></div>
     </div>
     <div class="bar"><i id="barI"></i></div>
+    <p class="hw scap">4 episodes, zero skips. Keep scrolling →</p>
   </div>
 </section>
 
@@ -419,24 +473,26 @@ h2 em{font-style:normal;color:var(--amber)}
   <div class="sugar rv">Sugar: <output id="sg">0</output> spoons
     <button class="btn" id="sgBtn" style="min-height:40px;padding:0 18px;background:#ffffff22;box-shadow:none">Add 🥄</button></div>
   <p id="sgMsg" class="fine" style="margin-top:12px;min-height:22px"></p>
-  <div class="menu rv">
-    <div><b>Black Americano</b><span>obviously</span></div>
-    <div><b>Cold brew, unsweetened</b><span>for the hot days</span></div>
-    <div><b>Her home-cooked special</b><span>the one you actually crave</span></div>
-    <div><b>Popcorn + a new series</b><span>refill: unlimited</span></div>
+  <div class="menu rv"><p class="mt">Today's menu <span>for the birthday girl</span></p>
+    <div><b><svg class="mi" viewBox="0 0 24 24"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="#4a230e"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17" stroke="#4a230e" stroke-width="2" fill="none"/><path d="M8 3c-1 2 1 3 0 5M12 3c-1 2 1 3 0 5" stroke="#ff7a3d" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>Black Americano</b><span>obviously</span></div>
+    <div><b><svg class="mi" viewBox="0 0 24 24"><path d="M6 5h12l-2 16H8z" fill="#cfe3ff"/><path d="M7 10h10l-1.4 11H8.4z" fill="#6b3a1c"/><rect x="9" y="11" width="4" height="4" rx="1" fill="#fff" opacity=".7"/><path d="M14 2l-2 8" stroke="#ff4d6d" stroke-width="2" stroke-linecap="round"/></svg>Cold brew, unsweetened</b><span>for the hot days</span></div>
+    <div><b><svg class="mi" viewBox="0 0 24 24"><path d="M3 12h18a9 7 0 0 1-18 0z" fill="#ff7a3d"/><rect x="2" y="10" width="20" height="3" rx="1.5" fill="#2b1235"/><path d="M8 8c0-2 2-2 2-4M13 8c0-2 2-2 2-4" stroke="#2b1235" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".6"/></svg>Her home-cooked special</b><span>the one you actually crave</span></div>
+    <div><b><svg class="mi" viewBox="0 0 24 24"><g fill="#fff4e6" stroke="#e8c9a0" stroke-width=".8"><circle cx="8" cy="7" r="3"/><circle cx="12" cy="5" r="3"/><circle cx="16" cy="7" r="3"/></g><path d="M5 8h14l-2 13H7z" fill="#ff4d6d"/><path d="M9 8l.8 13M15 8l-.8 13" stroke="#fff4e6" stroke-width="1.6"/></svg>Popcorn + a new series</b><span>refill: unlimited</span></div>
   </div>
 </section>
 
 <section class="puz" id="puzzle">
   <h2 class="rv">Piece it <em>together</em></h2>
   <p class="lead rv">Nine pieces. One golden-hour memory. Drag a piece onto another to swap them.</p>
-  <div id="board"><div class="win" id="win"></div></div>
+  <div class="frame"><span class="tp a"></span><span class="tp b"></span><div id="board"><div class="win" id="win"></div></div><p class="hw fcap">a golden-hour memory, in nine pieces</p></div>
   <div class="pmeta"><span id="moves">Moves: 0</span><button class="btn" id="shuf" data-sfx="none">Shuffle again</button></div>
   <div id="pmsg"></div>
 </section>
 
 <div class="scal" aria-hidden="true"></div>
 <section class="smile" id="smile">
+  <svg class="bunting" aria-hidden="true"><use href="#bunt"/></svg>
+  <div class="rays" aria-hidden="true"></div>
   <h2 class="rv">One last <em>surprise</em></h2>
   <p class="lead rv" style="margin-inline:auto">It stays hidden until you give it the thing it wants most.</p>
   <div class="reveal" id="reveal" data-motion="Smile to reveal">
@@ -448,6 +504,8 @@ h2 em{font-style:normal;color:var(--amber)}
 </section>
 
 <section class="fin" id="fin">
+  <svg class="bunting" aria-hidden="true"><use href="#bunt"/></svg>
+  <svg class="sky2" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 70h20v-20h14v12h12v-34h16v42h10v-26h18v26h12v-52h16v52h14v-18h20v18h10v-38h18v38h14v-22h16v22h12v-44h14v44h18v-30h16v30h10v-16h22v16h12v-34h16v34h18v-14h20v70H0z" fill="#1a0f1f" opacity=".55"/><g fill="#ffe1a3" opacity=".9"><rect x="66" y="40" width="3" height="4"/><rect x="146" y="34" width="3" height="4"/><rect x="146" y="46" width="3" height="4"/><rect x="232" y="44" width="3" height="4"/><rect x="290" y="56" width="3" height="4"/><rect x="104" y="58" width="3" height="4"/></g><rect y="104" width="400" height="16" fill="#1a0f1f" opacity=".6"/></svg>
   <canvas id="conf"></canvas>
   
   <svg class="cake rv" viewBox="0 0 200 170" aria-hidden="true">
@@ -463,7 +521,7 @@ h2 em{font-style:normal;color:var(--amber)}
 </svg>
   <h2 class="rv">Happy<br>Birthday,<br><em style="color:var(--amber)">Jigyasa!</em></h2>
   <div class="cd" id="cd"></div>
-  <p class="sign rv">Always your friend,<b>Jayant</b></p>
+  <p class="sign rv"><span class="hw">Always your friend,</span><b>Jayant</b></p>
   <div style="margin-top:30px;position:relative"><button class="btn sun" id="boom" data-sfx="none">Pop the confetti 🎉</button></div>
   <p class="credit"><a href="https://fromdearest.tech" target="_blank" rel="noopener" data-sfx="none">Made with ♥ on Dearest</a></p>
   <audio id="song" preload="none" hidden></audio>
