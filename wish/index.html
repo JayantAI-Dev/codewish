@@ -115,7 +115,7 @@ body.pvopen{overflow:hidden}body.pvopen .stagebar{display:none}
 
   <div class="box"><h2><span class="n">1</span>How should it travel?</h2><p class="sub">Pick one. You can't change this after paying.</p>
     <div class="doors">
-      <label class="opt" id="secretOpt"><input type="radio" name="door" value="secret"><span class="tick"></span><b>🤫 Secret wish <small id="secretSoon" hidden style="color:#a3174a">· opens 12 AM, 25 Dec</small></b><span>We deliver it to one special person by email (and WhatsApp). Your name stays hidden.</span></label>
+      <label class="opt" id="secretOpt"><input type="radio" name="door" value="secret"><span class="tick"></span><b>🤫 Secret wish <small id="secretSoon" hidden style="color:#a3174a">· opens 12 AM, 25 Dec</small></b><span>We deliver it to one special person by email. Your name stays hidden.</span></label>
       <label class="opt"><input type="radio" name="door" value="status" checked><span class="tick"></span><b>📲 Status wish</b><span>You get the link right away to post on your WhatsApp status, signed with your name.</span></label>
     </div><p class="note" id="doorNote" hidden>🔒 Secret wishes open at 12 AM on 25 December. You can make a status wish right now, or come back at midnight!</p></div>
 
@@ -166,13 +166,13 @@ body.pvopen{overflow:hidden}body.pvopen .stagebar{display:none}
 
   <div class="box" id="recBox" hidden><h2><span class="n">5</span>Where should we send it?</h2><p class="sub">We'll deliver your secret wish here once our team has read it (within 4 hours). We only use this to send the wish.</p>
     <div class="row"><div><label for="r_email">Their email</label><input type="email" id="r_email" name="r_email" maxlength="120" autocomplete="off"></div>
-      <div><label for="r_phone">Their WhatsApp <small>(optional)</small></label><input type="tel" id="r_phone" name="r_phone" maxlength="20" autocomplete="off" placeholder="+91"></div></div>
-    <p class="note">Add their email, their WhatsApp, or both.</p></div>
+      <div hidden><label for="r_phone">Their phone <small>(optional)</small></label><input type="tel" id="r_phone" name="r_phone" maxlength="20" autocomplete="off" placeholder="+91"></div></div>
+    <p class="note">We send it to their email.</p></div>
 
   <div class="box"><h2><span class="n" id="youN">5</span>Your details</h2><p class="sub" id="youSub">So we can send you your link and receipt.</p>
     <div class="row"><div><label for="name">Your name</label><input type="text" id="name" name="name" maxlength="80" autocomplete="name"></div>
       <div><label for="email">Your email</label><input type="email" id="email" name="email" maxlength="120" autocomplete="email"></div></div>
-    <label for="phone">Your WhatsApp</label><input type="tel" id="phone" name="phone" maxlength="20" autocomplete="tel" placeholder="+91">
+    <label for="phone">Your phone number</label><input type="tel" id="phone" name="phone" maxlength="20" autocomplete="tel" placeholder="+91">
     <label class="addon"><input type="checkbox" id="video" name="video" value="1"><span><b>🎬 Add a status video · +₹50</b><br><span style="color:#6b4a55;font-size:14px">A 20-second vertical video of your wish with music, made to post on your WhatsApp status. Emailed within 4 hours<span id="vidSec"> (for a secret wish, we send it to them too)</span>.</span></span></label>
     <label class="agree"><input type="checkbox" id="agree" name="agree" value="1"><span>I agree to the <a href="/terms/" target="_blank">terms</a>. <span id="agreeSec" hidden>Secret wishes must be kind: our team reads every one before it goes out and won't send anything hurtful or unwanted (you'd get a full refund).</span></span></label>
     <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
@@ -254,11 +254,11 @@ function check(){var s=door()==='secret',e=function(m,id){$('err').textContent=m
   if(S.indexOf('smile')>-1&&val('smile').length<2)return e('Please add the message they unlock with a smile.','smile');
   if(S.indexOf('stars')>-1&&val('stars').length<2)return e('Please add the message they win.','stars');
   if(S.indexOf('photo')>-1&&!($('photo').files||[]).length)return e('Please choose a photo for the photo moment.','photo');
-  if(s&&!em.test(val('r_email'))&&val('r_phone').replace(/\D/g,'').length<10)return e('Please add their email or WhatsApp number so we can send it.','r_email');
+  if(s&&!em.test(val('r_email')))return e('Please add their email so we can send it.','r_email');
   if(s&&val('r_email')&&!em.test(val('r_email')))return e('Please check their email address.','r_email');
   if(val('name').length<2)return e('Please add your name.','name');
   if(!em.test(val('email')))return e('Please add a valid email. Your receipt is sent there.','email');
-  if(val('phone').replace(/\D/g,'').length<10)return e('Please add your WhatsApp number.','phone');
+  if(val('phone').replace(/\D/g,'').length<10)return e('Please add your phone number.','phone');
   if(!$('agree').checked)return e('Please tick the box to agree.','agree');
   $('err').textContent='';return true}
 var rzpReady=null;

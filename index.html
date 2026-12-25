@@ -23,7 +23,7 @@
 <meta name="twitter:description" content="Turn your feelings into a little website made for one person. Birthday surprises, proposals, anniversaries and apologies with your photos, song, games and motion magic. Launch prices from ₹149, ready within 4 hours.">
 <meta name="twitter:image" content="https://fromdearest.tech/assets/og-dearest.jpg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Dearest","url":"https://fromdearest.tech/","logo":"https://fromdearest.tech/icon-512.png","email":"hello@fromdearest.tech","slogan":"Feelings, powered by motion.","sameAs":["https://www.instagram.com/dearest.tech/"]}</script>
-<meta name="claude:search" content="Dearest, a single-page website for a small studio that makes personal occasion websites, such as birthday surprises and proposal pages, from 149 rupees for three sections, delivered within 4 hours. Visitors browse occasions, watch a sample page fill a 3D phone as they scroll and play a small catch-the-wishes game on it, see pricing, and send their requirements over WhatsApp. Wine and warm white with blush pink accents and soft 3D clay illustrations; logo is a letter D with a heart drawn as connected motion-tracking dots and two sparkles, which animates from a motion-tracked human figure making heart hands into the logo when the page loads, beside the word Dearest underlined like a letter opening.">
+<meta name="claude:search" content="Dearest, a single-page website for a small studio that makes personal occasion websites, such as birthday surprises and proposal pages, from 149 rupees for three sections, delivered within 4 hours. Visitors browse occasions, watch a sample page fill a 3D phone as they scroll and play a small catch-the-wishes game on it, see pricing, and send their requirements by email. Wine and warm white with blush pink accents and soft 3D clay illustrations; logo is a letter D with a heart drawn as connected motion-tracking dots and two sparkles, which animates from a motion-tracked human figure making heart hands into the logo when the page loads, beside the word Dearest underlined like a letter opening.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
@@ -199,7 +199,7 @@ nav .btn{min-height:42px;padding:0 18px}
       <div class="mock" aria-hidden="true"><div class="env"><div class="back"></div><div class="wcard"><div><b>?</b>Someone made a wish for you ✨</div></div><div class="front"></div><div class="flap"><i></i><i></i></div><div class="seal">♥</div></div></div>
       <h3>🤫 Send a secret wish</h3>
       <p>The Dearest team delivers your wish to one special person. Your name stays hidden.</p>
-      <ul><li>Sent by us on email and WhatsApp</li><li>Every secret wish is read by our team before it goes out</li><li>Delivered within 4 hours</li></ul>
+      <ul><li>Sent by us on email</li><li>Every secret wish is read by our team before it goes out</li><li>Delivered within 4 hours</li></ul>
       <a class="btn" href="wish/?door=secret" id="wwSecretBtn">Send a secret wish · ₹99</a>
     </article>
     <article class="door status rv">
@@ -1050,7 +1050,7 @@ textarea{min-height:120px;resize:vertical}
       <p class="fsub">Your page link arrives by email, usually within a few hours.</p>
       <div><label for="email">Email <i>*</i></label><input id="email" type="email" autocomplete="email" required maxlength="120" placeholder="Your website link is sent here"></div>
       <div class="row">
-      <div><label for="phone">WhatsApp number <i>*</i></label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210" required maxlength="20">
+      <div><label for="phone">Phone number <i>*</i></label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210" required maxlength="20">
         <label class="agree waopt" hidden><input type="checkbox" id="waOptin" checked> <span>📲 Send my page link on WhatsApp too <small>(only messages about this order, nothing else)</small></span></label></div>
       <div><label for="date">Needed by <i>*</i></label><input id="date" type="date" required></div>
       </div>
@@ -1464,7 +1464,7 @@ f.addEventListener('submit',async e=>{
         const v=await (await fetch('/api/verify.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ref:o.ref,...r})})).json();
         if(!v.ok) throw new Error(v.error); try{localStorage.removeItem('dearest-ai-draft');localStorage.removeItem('dearest-create')}catch(e){} ok(); }catch(x){ no(x) } },
       modal:{ondismiss:()=>no(new Error('Payment was cancelled. Your details are saved, so you can try again anytime.'))}}).open());
-    $('doneText').innerHTML=d.occ==='Wedding invite'?`Payment confirmed. A beautiful website is in progress for <b>${esc(d.wn1+' & '+d.wn2)}</b>, designed by hand from your details, style and references. We will reach out to you within 4 hours on WhatsApp or at <b>${esc(d.email)}</b>.<br><br><small>Order ${esc(o.ref)}</small>`:`Payment confirmed. We have started on the page for <b>${esc(d.occ==='Wedding invite'?d.wn1+' & '+d.wn2:d.for)}</b>. You'll receive an email at <b>${esc(d.email)}</b> with your website link within 4 hours, usually much sooner.<br><br>It will live at <b>${esc(o.url.replace('https://',''))}</b><br><small>Order ${esc(o.ref)}</small>`;
+    $('doneText').innerHTML=d.occ==='Wedding invite'?`Payment confirmed. A beautiful website is in progress for <b>${esc(d.wn1+' & '+d.wn2)}</b>, designed by hand from your details, style and references. We will email you at <b>${esc(d.email)}</b> within 4 hours.<br><br><small>Order ${esc(o.ref)}</small>`:`Payment confirmed. We have started on the page for <b>${esc(d.occ==='Wedding invite'?d.wn1+' & '+d.wn2:d.for)}</b>. You'll receive an email at <b>${esc(d.email)}</b> with your website link within 4 hours, usually much sooner.<br><br>It will live at <b>${esc(o.url.replace('https://',''))}</b><br><small>Order ${esc(o.ref)}</small>`;
     [...f.children].forEach(c=>{ if(c.id!=='done') c.hidden=true; }); $('done').classList.add('show'); document.dispatchEvent(new CustomEvent('dearest:paid')); $('done').focus(); $('done').scrollIntoView({behavior:'smooth',block:'center'});
     try{localStorage.removeItem(KEY)}catch(x){}
   }catch(x){ $('err').textContent=x.message||'Something went wrong. Please try again.'; btn.disabled=false; btn.innerHTML=label; }
@@ -1561,7 +1561,7 @@ function problems(st,mark){
   }
   if(st==='details'){
     need(/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(d.email.trim()),'a valid email','email');
-    const pd=d.phone.replace(/\D/g,''); need(pd.length>=10&&pd.length<=15&&/^\+?[0-9\-\s()]+$/.test(d.phone.trim()),'a valid WhatsApp number','phone');
+    const pd=d.phone.replace(/\D/g,''); need(pd.length>=10&&pd.length<=15&&/^\+?[0-9\-\s()]+$/.test(d.phone.trim()),'a valid phone number','phone');
     need(d.date&&d.date>=$('date').min&&d.date<=$('date').max,'a valid date','date');
     need(slugOK,'a free page address (or leave it empty)','slug'); }
   if(st==='agree') need($('ok').checked,'a tick on the pricing note','ok');
@@ -1787,7 +1787,7 @@ window.__dearest={get PR(){return PR}, read:()=>read(), get step(){return STEPS[
   const fs=document.getElementById('fsteps'); fs&&fs.parentNode.insertBefore(n,fs);
   /* the photos step says what is already with the design and what to do now */
   if(a.design){ const ms=document.querySelector('.fstep[data-s="media"] .fsub'); if(ms){ const k=+a.photos||0, p=document.createElement('p'); p.className='fsub'; p.style.cssText='background:#fff5f8;border:1.5px solid #f3c6d4;border-radius:14px;padding:10px 12px;color:#5b1230';
-    p.innerHTML=k?('📷 <b>'+k+' photo'+(k>1?'s':'')+' from Dearie '+(k>1?'are':'is')+' already in your design.</b> Want to add more, swap them, or add a song? Do it here, or tick "add later" and send them on WhatsApp after ordering.'):'📷 <b>Your design has spots for your photos.</b> Add them here with a song if you like, or tick "add later" and send them on WhatsApp after ordering.';
+    p.innerHTML=k?('📷 <b>'+k+' photo'+(k>1?'s':'')+' from Dearie '+(k>1?'are':'is')+' already in your design.</b> Want to add more, swap them, or add a song? Do it here, or tick "add later" and email them to us after ordering.'):'📷 <b>Your design has spots for your photos.</b> Add them here with a song if you like, or tick "add later" and email them to us after ordering.';
     ms.after(p); } }
 })();
 

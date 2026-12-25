@@ -438,7 +438,7 @@ button,input,textarea{font:inherit;color:inherit}
           <label class="xb"><em>🎨</em><span><b>A style you like</b><small>Only for colours &amp; mood, never shown</small></span><input type="file" id="refIn" accept="image/*" multiple hidden></label>
           <button class="xb" type="button" id="linkBtn"><em>🔗</em><span><b>Inspiration link</b><small>Pinterest, Instagram, any site</small></span></button>
         </div>
-        <p class="later">🎵 <b>Your song and more photos</b> can be sent by email or WhatsApp after your page is delivered. No need to add them now.</p>
+        <p class="later">🎵 <b>Your song and more photos</b> can be sent by email after your page is delivered. No need to add them now.</p>
       </div>
       <div class="row"><span class="voice"><button type="button" class="mic" id="micBtn" aria-label="Speak instead of typing">🎤 <span id="micTxt">Speak</span></button><select class="micl" id="micLang" aria-label="Language you will speak"><option value="hi-IN">Hindi + English</option><option value="en-IN">English only</option><option value="te-IN">తెలుగు</option><option value="ta-IN">தமிழ்</option><option value="bn-IN">বাংলা</option><option value="mr-IN">मराठी</option><option value="gu-IN">ગુજરાતી</option><option value="kn-IN">ಕನ್ನಡ</option><option value="ml-IN">മലയാളം</option><option value="pa-IN">ਪੰਜਾਬੀ</option><option value="ur-IN">اردو</option></select></span><span class="cnt"><span id="cnt">0 / 1500</span><span class="lang2"> · any language: हिंदी · తెలుగు · தமிழ் · বাংলা</span></span><button class="go" id="goBtn" type="button">💗 Ask Dearie to design it</button></div>
     </div>
@@ -512,8 +512,8 @@ button,input,textarea{font:inherit;color:inherit}
     <div class="journey"><b class="t">How it works from here</b><ol>
       <li class="now"><i>1</i><span>Ask Dearie for changes in the chat, or fix names, dates and words yourself with <b>✏️ Fix words</b> (always free).</span></li>
       <li><i>2</i><span><b>Unlock &amp; pay</b> when you love it.</span></li>
-      <li><i>3</i><span><b>Your song and more photos:</b> add them on the order form, or send them by email or WhatsApp after your page is delivered. Photos you gave Dearie for the page are already in it.</span></li>
-      <li><i>4</i><span>Our team polishes it and you get <b>your page link by email</b> (and WhatsApp), usually within 4 hours.</span></li></ol>
+      <li><i>3</i><span><b>Your song and more photos:</b> add them on the order form, or send them by email after your page is delivered. Photos you gave Dearie for the page are already in it.</span></li>
+      <li><i>4</i><span>Our team polishes it and you get <b>your page link by email</b>, usually within 4 hours.</span></li></ol>
       <span class="phc" id="phc">📷 No photos yet. Tap 📷 below to add some</span></div>
     <div class="msgs" id="msgs" aria-live="polite"></div>
     <div class="sugg" id="sugg"></div>
@@ -858,7 +858,7 @@ function openDesign(){$('mmBtn').hidden=!(S.motion||MPICK);if(S.motion||MPICK)pr
   paintChat();paintVers();loadPage();paintPrice();window.scrollTo(0,0)}
 function loadPage(){$('pv').src=API+'?a=view&id='+S.id+'&v='+S.v+'&t='+Date.now();if(S.notice){$('notice').textContent='💡 '+S.notice;$('notice').hidden=false}else $('notice').hidden=true}
 function paintChat(){$('msgs').innerHTML=S.chat.map(function(m,i){return m.r==='u'?'<div class="m u">'+esc(m.t)+(i===0?'<small>What you told Dearie</small>':'')+'</div>':'<div class="mrow">'+MINI+'<div class="m a">'+esc(m.t)+'</div></div>'}).join('');
-  var np=S.photos||0;$('phc').textContent=np?'📷 '+np+' photo'+(np>1?'s':'')+' in your design · add more with 📷 below':'📷 No photos yet. Add them with 📷 below, or send them by email / WhatsApp after delivery';
+  var np=S.photos||0;$('phc').textContent=np?'📷 '+np+' photo'+(np>1?'s':'')+' in your design · add more with 📷 below':'📷 No photos yet. Add them with 📷 below, or email them to us after delivery';
   $('left').textContent=TRIES?'💗 '+triesText():''}
 function paintVers(){var n=S.versions.length;$('vers').innerHTML=n>1?S.versions.map(function(x){return '<button type="button" class="'+(x.v===S.v?'on':'')+'" data-v="'+x.v+'">v'+x.v+'</button>'}).join(''):''}
 $('vers').onclick=function(e){var b=e.target.closest('[data-v]');if(!b)return;S.v=+b.dataset.v;save();paintVers();loadPage();toast('Showing version '+S.v+(S.v<S.versions.length?' · changes now start from here':''))};

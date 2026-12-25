@@ -490,7 +490,7 @@ function mail_order_received(array $o): void {
   if (!empty($o['manual'])) {   // wedding invites: designed by the team, by hand, with the couple
     send_mail($o['email'], 'Your wedding invite with Dearest 💍', mail_layout('Thank you, ' . first_name($o['name']) . '!',
       '<p style="margin:0 0 10px">Your payment is confirmed and a beautiful website is in progress for <b>' . h($o['recipient']) . '</b>. Our design team is creating it by hand, following the details, style and references you shared.</p>'
-      . '<p style="margin:0">We will reach out to you <b>within 4 hours</b> on WhatsApp or email to go over the design. Nothing is sent to your guests until you\'re happy with it.</p>',
+      . '<p style="margin:0">We will email you <b>within 4 hours</b> to go over the design. Nothing is sent to your guests until you\'re happy with it.</p>',
       '', '', ['kicker' => 'Order confirmed', 'hero' => 'envelope', 'steps' => 2, 'pre' => 'Payment confirmed. Your wedding website is in progress, and we will reach out within 4 hours.',
         'card' => ['Order' => h($o['ref']), 'Couple' => h($o['recipient']), 'Paid' => '₹' . (int)$o['amount']]]));
     return;
@@ -599,7 +599,8 @@ require_once __DIR__ . '/cupid.php';
    and 'wa_tpl_change' (default dearest_change_ready), language 'wa_lang' (default en). Each template's body has
    {{1}} customer's first name, {{2}} recipient's name, {{3}} the page link. Off until both keys are set.
    Every send is logged (no token, last 4 digits of the number only) in private/wa.log. */
-function wa_enabled(): bool { return (string)cfg('wa_token', '') !== '' && (string)cfg('wa_phone_id', '') !== ''; }
+/* WhatsApp is paused until testing is complete: nothing is sent or answered unless 'wa_live' => true is in secrets. */
+function wa_enabled(): bool { return !empty(cfg('wa_live', false)) && (string)cfg('wa_token', '') !== '' && (string)cfg('wa_phone_id', '') !== ''; }
 function wa_number(string $phone): string {
   $d = preg_replace('/\D/', '', $phone);
   if (strlen($d) === 11 && $d[0] === '0') $d = substr($d, 1);

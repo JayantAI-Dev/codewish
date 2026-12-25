@@ -94,13 +94,13 @@ if (in_array('smile', $secs, true) && mb_strlen($smile) < 2) fail('Please add th
 if (in_array('stars', $secs, true) && mb_strlen($stars) < 2) fail('Please add the message they win by catching the stars.');
 if ($door === 'secret') {
   if ($rEmail !== '' && !$okMail($rEmail)) fail('Please check their email address.');
-  if ($rPhone !== '' && ($digits($rPhone) < 10 || $digits($rPhone) > 15)) fail('Please check their WhatsApp number.');
-  if ($rEmail === '' && $rPhone === '') fail('Please add their email or WhatsApp number so we can send it.');
+  if ($rPhone !== '' && ($digits($rPhone) < 10 || $digits($rPhone) > 15)) fail('Please check their phone number.');
+  if ($rEmail === '') fail('Please add their email so we can send it.');
   if ($rEmail !== '' && $rEmail === $email) fail("Their email can't be the same as yours.");
 }
 if (mb_strlen($name) < 2 || !preg_match('/\p{L}/u', $name)) fail('Please add your name.');
 if (!$okMail($email)) fail('Please add a valid email. Your receipt is sent there.');
-if ($digits($phone) < 10 || $digits($phone) > 15) fail('Please add your WhatsApp number.');
+if ($digits($phone) < 10 || $digits($phone) > 15) fail('Please add your phone number.');
 if (($_POST['agree'] ?? '') !== '1') fail('Please tick the box to agree.');
 
 $ref = wish_new_ref(); $dir = wish_path($ref); mkdir($dir, 0700, true);

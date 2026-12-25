@@ -63,7 +63,7 @@ if (in_array($mWhen, ['After a game or reveal', 'When a section appears'], true)
 if (mb_strlen($name) < 2 || !preg_match('/\p{L}/u', $name)) fail('Please add your name.');
 if (!filter_var($email, FILTER_VALIDATE_EMAIL) || !preg_match('/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i', $email)) fail('Please add a valid email. Your website link is sent there.');
 $digits = preg_replace('/\D/', '', $phone);
-if (!preg_match('/^\+?[0-9\-\s()]{10,20}$/', $phone) || strlen($digits) < 10 || strlen($digits) > 15) fail('Please add a valid WhatsApp number.');
+if (!preg_match('/^\+?[0-9\-\s()]{10,20}$/', $phone) || strlen($digits) < 10 || strlen($digits) > 15) fail('Please add a valid phone number.');
 if (!in_array($occasion, OCCASIONS, true)) fail('Please choose the occasion.');
 if ($occasion === 'Something else' && mb_strlen($occOther) < 2) fail('Please tell us the occasion.');
 if ($occasion === 'Congratulations' && mb_strlen($occOther) < 2) fail('Please tell us what you are celebrating.');
