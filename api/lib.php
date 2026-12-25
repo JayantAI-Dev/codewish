@@ -39,7 +39,9 @@ const IMG_MAX_BYTES = 6 * 1024 * 1024;
 const MUSIC_MAX_BYTES = 10 * 1024 * 1024;
 const REF_VIDEO_MAX_BYTES = 20 * 1024 * 1024;   // screen recordings of designs they like
 const REF_MAX = 6;                              // design references (screenshots / recordings)
-const VIDEO_ADDON = 199;                        // wedding invites: MP4 video invite, emailed with the link
+const VIDEO_ADDON = 199;
+const COUNTDOWN_DAY = 49;   // countdown add-on: rupees per day after the first (one surprise unlocks each day)
+const COUNTDOWN_MIN = 2; const COUNTDOWN_MAX = 14;                        // wedding invites: MP4 video invite, emailed with the link
 const SITE = 'https://fromdearest.tech';
 
 function priv_dir(): string {
@@ -413,11 +415,18 @@ function gh_commit(array $files, string $message): void {
 }
 
 /* What the builder sees: everything except internal payment/token fields. */
+/* countdown pages: the customer's own link to see every day early (never shown to the recipient) */
+function countdown_key(array $o): string { return substr(hash('sha256', ($o['token'] ?? '') . '|countdown'), 0, 10); }
+function countdown_preview_url(array $o): string { return page_url($o) . '?preview=' . countdown_key($o); }
+function countdown_line(array $o): string { $c = $o['countdown'] ?? null; if (!$c) return '';
+  return (int)$c['days'] . ' days · Day 1 opens ' . date('D j M', strtotime($c['start'])) . ' · the big day ' . date('D j M', strtotime($c['end'])); }
 function public_brief(array $o): array {
   $keep = ['ref','created','manual','name','occasion','occasion_other','recipient','needed_by','vibe','sections','section_notes','story','slug','files','music','music_plan','wedding','inspiration','amount','revisions','media_later','ai_draft','ai_design'];
   $b = array_intersect_key($o, array_flip($keep));
   $b['url'] = SITE . '/' . $o['slug'] . '/';
-  if (media_pending($o)) $b['photos_coming_later'] = true;   // builder: use illustrations, photos & song arrive later as a 'media' revision
+  if (media_pending($o)) $b['photos_coming_later'] = true;
+   // builder: use illustrations, photos & song arrive later as a 'media' revision
+  if (!empty($o['countdown'])) $b['countdown'] = $o['countdown'] + ['preview_key' => countdown_key($o), 'unlock' => 'each day at 00:00 India time (Asia/Kolkata, UTC+05:30)'];
   $b['revisions'] = array_map(fn($r) => array_intersect_key($r, array_flip(['n','text','created','paid','kind','files','music'])),
     array_values(array_filter($o['revisions'] ?? [], fn($r) => in_array($r['status'] ?? '', ['requested','synced','done','emailed'], true))));
   return $b;
@@ -497,7 +506,8 @@ function mail_order_received(array $o): void {
   }
   send_mail($o['email'], "We're making something special for " . $o['recipient'] . ' 💌', mail_layout("Thank you, " . first_name($o['name']) . '!',
     '<p style="margin:0 0 10px">Your payment is confirmed and we have started on <b>' . h($o['recipient']) . '\'s</b> page. We read every word of your story, and it shows.</p>'
-    . '<p style="margin:0">You\'ll get another email with the link as soon as it\'s ready: <b>within 4 hours</b>, usually much sooner.</p>',
+    . '<p style="margin:0">You\'ll get another email with the link as soon as it\'s ready: <b>within 4 hours</b>, usually much sooner.</p>'
+    . (!empty($o['countdown']) ? '<p style="margin:10px 0 0">🎁 <b>Countdown:</b> ' . h(countdown_line($o)) . '. A new surprise unlocks every day at midnight on the same link.</p>' : ''),
     '', '', ['kicker' => 'Order confirmed', 'hero' => 'envelope', 'steps' => 2, 'pre' => 'Payment confirmed. Your page for ' . $o['recipient'] . ' is being made.',
       'card' => ['Order' => h($o['ref']), 'For' => h($o['recipient']) . ' · ' . h($o['occasion']), 'Page address' => h(str_replace('https://', '', $url)),
                  'Sections' => h(implode(', ', $o['sections'])), 'Needed by' => h(date('j M Y', strtotime($o['needed_by']))), 'Paid' => '₹' . (int)$o['amount']],
@@ -512,7 +522,7 @@ function mail_owner_new_order(array $o): void {
                 'Sections' => h(implode(', ', $o['sections'])), 'Uploads' => count($o['files'] ?? []) . ' photos' . (!empty($o['music']) ? ' · 1 song' : ''),
                 'Wedding' => !empty($o['wedding']) ? implode('<br>', array_map(fn($e) => h($e['name'] . ' · ' . date('j M', strtotime($e['date'])) . ($e['time'] ? ' ' . $e['time'] : '') . ' · ' . $e['venue']), $o['wedding']['events'])) . (!empty($o['wedding']['video']) ? '<br>🎬 + MP4 video invite (₹' . VIDEO_ADDON . ')' : '') . '<br>Look: ' . h($o['wedding']['look'] ?? 'photos') : '—',
                 'Song plays' => !empty($o['music_plan']['when']) ? h($o['music_plan']['when'] . ($o['music_plan']['after'] ? ': ' . $o['music_plan']['after'] : '') . ($o['music_plan']['note'] ? ' (' . $o['music_plan']['note'] . ')' : '')) : '—',
-                'Needed by' => h($o['needed_by']), 'Came from' => h($src ?: 'Not given'),
+                'Needed by' => h($o['needed_by']) . (!empty($o['countdown']) ? '<br>🎁 Countdown: ' . h(countdown_line($o)) . ' (+₹' . (int)$o['countdown']['price'] . ')' : ''), 'Came from' => h($src ?: 'Not given'),
                 'Inspiration' => ($o['inspiration']['links'] ?? []) || !empty($o['inspiration']['screenshot']) ? implode('<br>', array_map('h', $o['inspiration']['links'] ?? [])) . (!empty($o['inspiration']['references']) ? '<br>+ ' . count($o['inspiration']['references']) . ' design reference file(s)' : '') . (!empty($o['inspiration']['screenshot']) ? '<br>+ screenshot' : '') . (($o['inspiration']['note'] ?? '') !== '' ? '<br><i>' . h($o['inspiration']['note']) . '</i>' : '') : 'None']]),
     "{$o['name']} · {$o['occasion']} for {$o['recipient']} · " . count($o['sections']) . ' sections. Building now.', $o['ref']);
 }
@@ -520,6 +530,7 @@ function mail_ready(array $o): void {
   $url = page_url($o); $go = open_url($o);   // the button and link record the first open
   send_mail($o['email'], $o['recipient'] . "'s page is ready 💌", mail_layout('It\'s ready, ' . first_name($o['name']) . '!',
     '<p style="margin:0 0 6px">The page for <b>' . h($o['recipient']) . '</b> is live. Open it on your phone first, then send it when the moment is right.</p>'
+    . (!empty($o['countdown']) ? '<p style="margin:12px 0 0;padding:12px 14px;background:#fff0e6;border-radius:12px;color:#2a0d18"><b>🎁 Your countdown:</b> ' . h(countdown_line($o)) . '. Send them the link once; a new surprise unlocks on it every day at midnight (India time).<br><b>Want to check every day now?</b> Use your private preview link (don\'t share it): <a href="' . h(countdown_preview_url($o)) . '" style="color:#a3174a;font-weight:700">preview all days</a></p>' : '')
     . video_box($o, 'Your invite also comes as a short video, attached to this email. Send it on WhatsApp along with the link, so guests can watch it right in the chat.')
     . (media_pending($o) ? media_box($o, 'Here\'s the first draft of the page, made with illustrations in place of photos. Add your photos and song with the button below and we will swap them in for you, usually within a few hours.') : '')
     . '<p style="margin:12px 0 0;padding:10px 14px;background:#fde4e4;border-radius:12px;color:#8a1230;font-size:14.5px"><b>⏰ Important:</b> changes and refund requests are possible for <b>2 hours from the moment you first open your page</b> using the button below. After that the page is locked.</p>'

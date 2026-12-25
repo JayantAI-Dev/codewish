@@ -863,6 +863,21 @@ textarea{min-height:120px;resize:vertical}
 .chips.mini .chip span{min-height:38px;padding:0 13px;font-size:14px;gap:7px}
 .chips .chip .skin{position:static;flex:none;font-size:0;display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.18)}
 #outfits{display:grid;gap:8px}#outfits label{font-size:13.5px;font-weight:700;color:var(--mute);margin-bottom:-4px}
+.cdwrap{display:grid;gap:10px}
+.cdopts{padding:14px 16px;border-radius:18px;background:light-dark(#fff8f4,#1f0d17);border:1.5px dashed light-dark(#f2a9bd,#7a2a4a);display:grid;gap:12px}
+.cdrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cdrow .lbl{margin:0}
+.cdrow input[type=date]{max-width:190px}
+.cdstep{display:flex;align-items:center;gap:6px;background:light-dark(#fff,#2a1220);border:1.5px solid light-dark(#f2a9bd,#7a2a4a);border-radius:99px;padding:4px}
+.cdstep button{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;border:0;background:var(--coral-ink);color:#fff;font-size:20px;font-weight:800;cursor:pointer;line-height:1}
+.cdstep button:disabled{opacity:.35;cursor:default}
+.cdstep b{min-width:34px;text-align:center;font-size:18px}
+.cddays{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.cddays span{flex:none;display:grid;place-items:center;width:46px;height:54px;border-radius:12px;background:light-dark(#ffe6ee,#3a1527);font-size:11px;font-weight:800;line-height:1.2;color:var(--ink);text-align:center}
+.cddays span i{font-style:normal;font-size:16px}
+.cddays span.big{background:var(--coral-ink);color:#fff}
+.cdsum{margin:0;font-size:14px;line-height:1.55;color:var(--ink)}
+.cdsum.bad{color:#c0392b;font-weight:700}
 .vadd{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:18px;background:light-dark(linear-gradient(160deg,#fff4ef,#ffe6ee),linear-gradient(160deg,#25101b,#2e1121));border:2px solid light-dark(#f2a9bd,#7a2a4a);cursor:pointer;color:var(--ink)}
 .vadd input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--coral-ink)}
 .vadd span{display:grid;gap:4px}.vadd small{color:var(--mute);font-size:13.5px;line-height:1.5}
@@ -1012,6 +1027,15 @@ textarea{min-height:120px;resize:vertical}
       <label class="mlater" id="mlaterBox"><input type="checkbox" id="mlater"> <span><b>📸 I'll add photos &amp; song later</b><small>No photos handy? We'll send you a first draft made with lovely illustrations, plus a button to add your photos and song whenever you're ready. It doesn't use any of your free changes.</small></span></label>
       <div id="upWrap" hidden><span class="lbl" id="upLbl">Add photos <small>(optional, 1 per section, up to 4 for the gallery)</small></span><div class="ups" id="ups"></div></div>
       <label class="vadd" id="vaddBox" hidden><input type="checkbox" id="wvideo"> <span><b>🎬 Also send it as a video invite (MP4) <em class="vprice">+₹199</em></b><small>A vertical video with your names, every function and your song, in the same design as your website. We email it to you along with your website link, ready to forward on WhatsApp.</small></span></label>
+      <div class="cdwrap" id="cdWrap">
+      <label class="vadd" id="cdBox"><input type="checkbox" id="cdOn"> <span><b>🎁 Make it a countdown <em class="vprice">+₹49/day</em></b><small>One new surprise unlocks every day, ending on the big day. They open the same link each day to see what's new.</small></span></label>
+      <div class="cdopts" id="cdOpts" hidden>
+        <div class="cdrow"><span class="lbl">How many days?</span><div class="cdstep"><button type="button" id="cdMinus" aria-label="One day less">−</button><b id="cdN" aria-live="polite">5</b><button type="button" id="cdPlus" aria-label="One day more">+</button></div></div>
+        <div class="cdrow"><label class="lbl" for="cdEnd">The big day <small>(last day)</small></label><input id="cdEnd" type="date"></div>
+        <div class="cddays" id="cdDays" aria-hidden="true"></div>
+        <p class="cdsum" id="cdSum"></p>
+      </div>
+      </div>
       <div id="musicRow"><span class="lbl">Add a song <small>(optional, 1 file, MP3 or M4A up to 10 MB)</small></span><div class="ups" id="musicUp"></div></div>
       <div id="mwWrap" class="inspo" hidden>
       <span class="lbl">When should the song play?</span>
@@ -1256,7 +1280,9 @@ let PR={regular:{"Birthday surprise":199,"Best friend":199,"Apology":199,"Farewe
 const occNow = () => document.querySelector('input[name=occ]:checked')?.value||'';
 const baseFor = (o,launch=PR.active) => (launch?PR.launch:PR.regular)[o] ?? Math.min(...Object.values(launch?PR.launch:PR.regular));
 const videoAdd = () => (occNow()==='Wedding invite'&&document.getElementById('wvideo')?.checked) ? (PR.video_addon||199) : 0;
-const total = (n,launch=PR.active) => Math.min(PR.cap, baseFor(occNow(),launch) + Math.max(0,n-CONFIG.baseSections)*CONFIG.extraPrice) + videoAdd();
+const cdDays = () => (!isWed()&&$('cdOn')?.checked) ? +$('cdN').textContent : 0;
+const cdAdd = () => cdDays() ? (cdDays()-1)*(PR.countdown_day||49) : 0;
+const total = (n,launch=PR.active) => Math.min(PR.cap, baseFor(occNow(),launch) + Math.max(0,n-CONFIG.baseSections)*CONFIG.extraPrice) + videoAdd() + cdAdd();
 const inr = v => '₹'+Number(v).toLocaleString('en-IN');
 function paintOffer(){
   const on=PR.active, left=PR.left, fromP=Math.min(...Object.values(on?PR.launch:PR.regular));
@@ -1265,7 +1291,7 @@ function paintOffer(){
   $('factFrom').textContent=inr(fromP); $('factLbl').textContent=on?'launch price':'starting price';
   $('plistTitle').textContent=on?'Launch prices':'Starting prices';
   $('mcPrice').textContent=on?`From ${inr(fromP)} · launch price`:`From ${inr(fromP)} · ready in 4 hours`;
-  const rows=[["Birthday, best friend, apology, farewell & thank you","Birthday surprise"],["Anniversary & proposal","Anniversary"],["Wedding invite","Wedding invite","Website for all your guests · MP4 video invite +₹199"],["Something else","Something else","Priced to what you need, up to "+inr(PR.cap)]];
+  const rows=[["Birthday, best friend, apology, farewell & thank you","Birthday surprise","🎁 Make any page a countdown (one surprise a day): +₹49/day"],["Anniversary & proposal","Anniversary"],["Wedding invite","Wedding invite","Website for all your guests · MP4 video invite +₹199"],["Something else","Something else","Priced to what you need, up to "+inr(PR.cap)]];
   $('plist').innerHTML=rows.map(([lbl,k,sub])=>{const r=PR.regular[k], l=PR.launch[k], cut=on&&l<r;
     return `<li><span class="pn">${lbl}${sub?`<small>${sub}</small>`:''}</span><span class="pp">${cut?`<s>${inr(r)}</s>`:''}<b>${k==='Something else'?'from ':''}${inr(on?l:r)}</b></span></li>`}).join('');
   if(typeof paint==='function') paint();
@@ -1396,7 +1422,7 @@ $('slug').addEventListener('input',()=>{
 });
 
 /* draft (text only, files are not saved) */
-const read = () => ({name:$('name').value,phone:$('phone').value,waOptin:$('waOptin').checked,email:$('email').value,date:$('date').value,occ:document.querySelector('input[name=occ]:checked')?.value||'',other:$('other').value,for:$('for').value,vibe:$('vibe').value,secs:picked(),msg:$('msg').value,slug:$('slug').value,refsrc:$('refsrc').value,refby:$('refby').value,inspo1:$('inspo1').value,inspo2:$('inspo2').value,inspo3:$('inspo3').value,inspo4:$('inspo4').value,inspoNote:$('inspoNote').value,mw:document.querySelector('input[name=mw]:checked')?.value||'',mwAfter:$('mwAfter').value,mwNote:$('mwNote').value,wn1:$('wn1').value,wn2:$('wn2').value,whosts:$('whosts').value,wrsvp:$('wrsvp').value,wlang:$('wlang').value,wdress:$('wdress').value,wevs:readWevs(),mlater:$('mlater').checked,secOther:$('secOther').value,wlook:document.querySelector('input[name=wlook]:checked')?.value||'',wlookNote:$('wlookNote').value,wvideo:$('wvideo').checked,illus:typeof readIllus==='function'?readIllus():{}});
+const read = () => ({cdOn:$('cdOn').checked,cdN:+$('cdN').textContent,cdEnd:$('cdEnd').value,name:$('name').value,phone:$('phone').value,waOptin:$('waOptin').checked,email:$('email').value,date:$('date').value,occ:document.querySelector('input[name=occ]:checked')?.value||'',other:$('other').value,for:$('for').value,vibe:$('vibe').value,secs:picked(),msg:$('msg').value,slug:$('slug').value,refsrc:$('refsrc').value,refby:$('refby').value,inspo1:$('inspo1').value,inspo2:$('inspo2').value,inspo3:$('inspo3').value,inspo4:$('inspo4').value,inspoNote:$('inspoNote').value,mw:document.querySelector('input[name=mw]:checked')?.value||'',mwAfter:$('mwAfter').value,mwNote:$('mwNote').value,wn1:$('wn1').value,wn2:$('wn2').value,whosts:$('whosts').value,wrsvp:$('wrsvp').value,wlang:$('wlang').value,wdress:$('wdress').value,wevs:readWevs(),mlater:$('mlater').checked,secOther:$('secOther').value,wlook:document.querySelector('input[name=wlook]:checked')?.value||'',wlookNote:$('wlookNote').value,wvideo:$('wvideo').checked,illus:typeof readIllus==='function'?readIllus():{}});
 function save(){ try{localStorage.setItem(KEY,JSON.stringify(read()))}catch(e){} }
 const setLater=()=>{ f.classList.toggle('later',$('mlater').checked); };
 $('mlater').addEventListener('change',()=>{ setLater(); save(); journeySoon(); });
@@ -1448,7 +1474,7 @@ f.addEventListener('submit',async e=>{
   try{
     const fd=new FormData();
     Object.entries({name:d.name,email:d.email,phone:d.phone,wa_optin:d.waOptin?'1':'',occasion:d.occ,occasion_other:d.other,recipient:d.for,needed_by:d.date,vibe:d.vibe,story:d.msg,slug:d.slug.replace(/-$/,''),agree:'1',ref_source:d.refsrc,ref_detail:d.refby.trim(),landing:REFD?.landing||'',website:$('website').value,elapsed:String(Date.now()-FORM_T0),inspo_1:d.inspo1.trim(),inspo_2:d.inspo2.trim(),inspo_3:d.inspo3.trim(),inspo_4:d.inspo4.trim(),inspo_note:d.inspoNote.trim(),music_when:$('mwWrap').hidden?'':(d.mw||'You decide'),music_after:$('mwWrap').hidden?'':d.mwAfter,music_note:$('mwWrap').hidden?'':d.mwNote.trim(),...(d.occ==='Wedding invite'?{w_name1:d.wn1.trim(),w_name2:d.wn2.trim(),w_hosts:d.whosts.trim(),w_rsvp:d.wrsvp.trim(),w_lang:d.wlang,w_dress:d.wdress.trim(),w_events:JSON.stringify(d.wevs.filter(e=>e.name||e.date||e.venue)),w_look:d.wlook,w_look_note:d.wlook==='illustration'?illusNote(d):'',w_video:d.wvideo?'1':''}:{})}).forEach(([k,v])=>fd.append(k,v));
-    fd.append('sections',JSON.stringify(d.secs)); try{const ad=JSON.parse(localStorage.getItem('dearest-ai-draft')||'null'); if(ad&&!ad.removed){ if(ad.draft) fd.append('ai_draft',JSON.stringify(ad.draft)); if(ad.design) fd.append('ai_design',JSON.stringify(ad.design)); }}catch(e){} if(d.secs.includes('Something else')) fd.append('section_other',d.secOther.trim());
+    fd.append('sections',JSON.stringify(d.secs)); if(cdDays()){ fd.append('countdown_days',String(cdDays())); fd.append('countdown_end',$('cdEnd').value); } try{const ad=JSON.parse(localStorage.getItem('dearest-ai-draft')||'null'); if(ad&&!ad.removed){ if(ad.draft) fd.append('ai_draft',JSON.stringify(ad.draft)); if(ad.design) fd.append('ai_design',JSON.stringify(ad.design)); }}catch(e){} if(d.secs.includes('Something else')) fd.append('section_other',d.secOther.trim());
     const art=d.occ==='Wedding invite'&&d.wlook&&d.wlook!=='photos';
     REFS.forEach((fl,i)=>fd.append('ref_'+i,fl,fl.name));
     if(d.mlater&&!art) fd.append('media_later','1'); else Object.entries(files).forEach(([k,v])=>{ if(art&&k!=='music') return; fd.append(k,v,v.name); });
@@ -1564,6 +1590,7 @@ function problems(st,mark){
     const pd=d.phone.replace(/\D/g,''); need(pd.length>=10&&pd.length<=15&&/^\+?[0-9\-\s()]+$/.test(d.phone.trim()),'a valid phone number','phone');
     need(d.date&&d.date>=$('date').min&&d.date<=$('date').max,'a valid date','date');
     need(slugOK,'a free page address (or leave it empty)','slug'); }
+  if(st==='media'&&cdDays()) need(cdInfo().ok,cdInfo().why||'a big day for your countdown','cdEnd');
   if(st==='agree') need($('ok').checked,'a tick on the pricing note','ok');
   return P;
 }
@@ -1595,6 +1622,7 @@ function renderReview(){
     +(d.inspoNote.trim()||REFS.length?row('🎨','Theme & style',esc(d.inspoNote.trim().slice(0,140))+(REFS.length?`<br><small style="color:var(--mute)">+ ${REFS.length} design reference${REFS.length>1?'s':''}</small>`:''),wed?'media':'story'):'')
     +(wed&&d.wlook==='illustration'?row('👰','Illustration',esc([d.illus.bSkin&&'Bride '+d.illus.bSkin.toLowerCase(),d.illus.gSkin&&'Groom '+d.illus.gSkin.toLowerCase(),d.illus.gBeard].filter(Boolean).join(' · '))+'<br><small style="color:var(--mute)">'+esc(Object.entries(d.illus.outfits||{}).map(([k,v])=>k+': '+v).join(' | ').slice(0,160))+'</small>','media'):'')
     +(wed?row('🎬','Video invite (MP4)',d.wvideo?`Yes, emailed with your website link (+${inr(PR.video_addon||199)})`:'Not added','media'):'')
+    +(cdDays()?row('🎁','Countdown',`${cdDays()} days · Day 1 opens ${cdFmt(cdInfo().start)} · big day ${cdFmt(cdInfo().end)} (+${inr(cdAdd())})`,'media'):'')
     +row('📬','Send it to',`${esc(d.email)} · by ${esc(d.date?new Date(d.date+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'')}`,'details')
     +row('🔗','Page address',d.slug?`fromdearest.tech/${esc(d.slug.replace(/-$/,''))}`:"We'll make one from their name",'details')
     +`<div class="rt"><span>Your total</span><b>${inr(total(n))}</b></div>`;
@@ -1628,7 +1656,7 @@ function readyCheck(){ const st=STEPS[cur]; $('fNext').classList.toggle('ready',
 /* wedding invites: choose photos, an illustrated couple, or traditional art */
 function paintLook(){
   const w=isWed(), lk=document.querySelector('input[name=wlook]:checked')?.value||'';
-  $('wedLook').hidden=!w; $('lookNoteWrap').hidden=!(w&&lk==='illustration'); $('vaddBox').hidden=!w;
+  $('wedLook').hidden=!w; $('lookNoteWrap').hidden=!(w&&lk==='illustration'); $('vaddBox').hidden=!w; if(typeof paintCd==='function') paintCd();
   if(storyAnchor){ if(w&&$('themeBox').parentNode!==$('wedThemeSlot')) $('wedThemeSlot').appendChild($('themeBox')); else if(!w&&$('themeBox').parentNode===$('wedThemeSlot')) storyAnchor.after($('themeBox')); }
   f.classList.toggle('wedart',w&&!!lk&&lk!=='photos'); f.classList.toggle('wednolook',w&&!lk);
   $('upLbl').innerHTML=w?'Couple photos <small>(up to 6: pre-wedding, engagement or your favourites'+(picked().includes(GALLERY)?', plus 4 for the gallery':'')+')</small>':'Add photos <small>(optional, 1 per section, up to 4 for the gallery)</small>';
@@ -1689,6 +1717,36 @@ try{ const dd=JSON.parse(localStorage.getItem(KEY)||'null'); if(dd&&dd.illus){ c
 renderOutfits();
 $('wevs').addEventListener('input',e=>{ if(e.target.classList.contains('wn')) renderOutfits(); });
 $('wvideo').addEventListener('change',e=>{ if(e.target.checked) burst(e.target.nextElementSibling,8,['🎬','✨','💗']); paint(); save(); });
+/* 🎁 countdown add-on: one surprise per day, ending on the big day (unlocks at midnight India time) */
+function cdISO(dt){ const z=n=>String(n).padStart(2,'0'); return `${dt.getFullYear()}-${z(dt.getMonth()+1)}-${z(dt.getDate())}`; }
+function cdFmt(iso){ return iso ? new Date(iso+'T00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}) : ''; }
+function cdInfo(){
+  const n=+$('cdN').textContent, endV=$('cdEnd').value; if(!endV) return {ok:false,why:'the big day for your countdown'};
+  const end=new Date(endV+'T00:00'), start=new Date(end); start.setDate(start.getDate()-(n-1));
+  const tom=new Date(); tom.setHours(0,0,0,0); tom.setDate(tom.getDate()+1);
+  if(start<tom) return {ok:false,start:cdISO(start),end:endV,why:'a later big day or fewer countdown days (Day 1 has to be tomorrow or later)'};
+  return {ok:true,start:cdISO(start),end:endV};
+}
+function paintCd(){
+  const w=isWed(); $('cdWrap').hidden=w; const on=$('cdOn').checked&&!w; $('cdOpts').hidden=!on;
+  const MIN=PR.countdown_min||2, MAX=PR.countdown_max||14, n=Math.min(MAX,Math.max(MIN,+$('cdN').textContent||5)); $('cdN').textContent=n;
+  $('cdMinus').disabled=n<=MIN; $('cdPlus').disabled=n>=MAX;
+  { const t=new Date(); t.setHours(0,0,0,0); t.setDate(t.getDate()+n); $('cdEnd').min=cdISO(t); const m=new Date(); m.setDate(m.getDate()+365); $('cdEnd').max=cdISO(m); }
+  if(on&&(!$('cdEnd').value||$('cdEnd').value<$('cdEnd').min)) $('cdEnd').value=$('cdEnd').min;   /* more days than fit: move the big day later */
+  const I=cdInfo(), price=(n-1)*(PR.countdown_day||49);
+  if(on&&I.start){ const s=new Date(I.start+'T00:00'); $('cdDays').innerHTML=Array.from({length:n},(_,k)=>{ const d=new Date(s); d.setDate(d.getDate()+k); const big=k===n-1;
+    return `<span class="${big?'big':''}"><i>${big?'🎂':'🎁'}</i>${big?'Big day':'Day '+(k+1)}<br>${d.getDate()} ${d.toLocaleDateString('en-IN',{month:'short'})}</span>`}).join(''); } else $('cdDays').innerHTML='';
+  $('cdSum').classList.toggle('bad',on&&!I.ok);
+  $('cdSum').innerHTML=!on?'':I.ok?`Day 1 opens on <b>${cdFmt(I.start)}</b>, and the last surprise opens on the big day, <b>${cdFmt(I.end)}</b>. Each day unlocks at midnight. <b>+${inr(price)}</b> <small style="color:var(--mute)">(${n-1} extra day${n>2?'s':''} × ₹${PR.countdown_day||49})</small>`:`Day 1 would be ${cdFmt(I.start)}, which is too soon. Pick a later big day or fewer days.`;
+  if(on&&I.ok&&$('date').value&&$('date').value>I.start) $('date').value=I.start;
+  if(on&&I.ok&&!$('date').value) $('date').value=I.start;
+}
+$('cdOn').addEventListener('change',e=>{ if(e.target.checked) burst(e.target.nextElementSibling,8,['🎁','✨','🎂']); paintCd(); paint(); save(); });
+$('cdMinus').addEventListener('click',()=>{ $('cdN').textContent=+$('cdN').textContent-1; paintCd(); paint(); save(); });
+$('cdPlus').addEventListener('click',()=>{ $('cdN').textContent=+$('cdN').textContent+1; paintCd(); paint(); save(); });
+$('cdEnd').addEventListener('change',()=>{ $('cdEnd').removeAttribute('aria-invalid'); paintCd(); paint(); save(); });
+try{ const dd=JSON.parse(localStorage.getItem(KEY)||'null'); if(dd){ if(dd.cdN) $('cdN').textContent=dd.cdN; if(dd.cdEnd) $('cdEnd').value=dd.cdEnd; if(dd.cdOn) $('cdOn').checked=true; } }catch(e){}
+paintCd();
 var storyAnchor=document.createComment('theme'); $('themeBox').before(storyAnchor); paintLook();
 
 /* "save my progress" from step 1: same reminder as on the contact step, kept in sync both ways */

@@ -133,6 +133,20 @@ try {
 
 $launch = launch_left() > 0;
 $videoAddon = ($wedding['video'] ?? false) ? VIDEO_ADDON : 0;
+/* 🎁 countdown add-on: one surprise unlocks each day, the last day is the big day */
+$countdown = null;
+if ($occasion !== WEDDING && ($cdN = (int)($_POST['countdown_days'] ?? 0)) > 0) {
+  $cdEnd = (string)($_POST['countdown_end'] ?? '');
+  if ($cdN < COUNTDOWN_MIN || $cdN > COUNTDOWN_MAX) fail('Please choose between ' . COUNTDOWN_MIN . ' and ' . COUNTDOWN_MAX . ' countdown days.');
+  $tz = new DateTimeZone('Asia/Kolkata'); $endD = DateTime::createFromFormat('!Y-m-d', $cdEnd, $tz);
+  if (!$endD || $endD->format('Y-m-d') !== $cdEnd) fail('Please pick the big day for your countdown.');
+  $startD = (clone $endD)->modify('-' . ($cdN - 1) . ' days'); $tomorrow = (new DateTime('tomorrow', $tz));
+  if ($startD < $tomorrow) fail('Your countdown would need to start before tomorrow. Pick a later big day, or fewer days.');
+  if ($endD > (new DateTime('today', $tz))->modify('+365 days')) fail('Please pick a big day within the next year.');
+  $countdown = ['days' => $cdN, 'start' => $startD->format('Y-m-d'), 'end' => $cdEnd, 'price' => COUNTDOWN_DAY * ($cdN - 1)];
+  if ($needed > $countdown['start'] || $needed === '') $needed = $countdown['start'];
+}
+$videoAddon += $countdown['price'] ?? 0;
 $amount = price_for(count($sections), $occasion, $launch) + $videoAddon;
 $listPrice = price_for(count($sections), $occasion, false) + $videoAddon;
 /* Dearest Circle: a member code typed (or filled in from their link) earns that member 10% once the page is delivered. Own code = no reward. */
@@ -164,7 +178,7 @@ $order = ['ref'=>$ref,'token'=>bin2hex(random_bytes(16)),'created'=>time(),'stat
   'name'=>$name,'email'=>$email,'phone'=>$phone,'wa_optin'=>!empty($_POST['wa_optin']),'occasion'=>$occasion,'occasion_other'=>$occOther,'recipient'=>$recipient,
   'needed_by'=>$needed,'vibe'=>$vibe,'manual'=>$occasion === WEDDING,'sections'=>$sections,'section_notes'=>$secOther !== '' ? "Their own section idea (\"Something else\"): $secOther" : '','story'=>$story,'slug'=>$slug,'files'=>$saved,'music'=>$music,'wedding'=>$wedding,'music_plan'=>['when'=>$mWhen,'after'=>$mAfter,'note'=>$mNote],'inspiration'=>['links'=>$inspo,'note'=>$inspoNote,'screenshot'=>$inspoFile,'references'=>$refs],
   'amount'=>$amount,'game_discount'=>$gameOff,'media_later'=>$p('media_later', 2) === '1','launch'=>$launch,'list_price'=>$listPrice,'revisions'=>[],'emails'=>[],
-  'ref_source'=>$refSource,'ref_detail'=>$refDetail,'cupid'=>$cupid,'landing'=>$landing,'ip_hash'=>substr(hash('sha256', client_ip()), 0, 12),'ai_draft'=>$aiDraft,'ai_design'=>$aiDesign];
+  'ref_source'=>$refSource,'ref_detail'=>$refDetail,'cupid'=>$cupid,'landing'=>$landing,'ip_hash'=>substr(hash('sha256', client_ip()), 0, 12),'ai_draft'=>$aiDraft,'ai_design'=>$aiDesign,'countdown'=>$countdown];
 try {
   $rz = rzp('POST', 'orders', ['amount'=>$amount * 100,'currency'=>'INR','receipt'=>$ref,'notes'=>['ref'=>$ref,'page'=>$slug]]);
 } catch (RuntimeException $e) { fail('We could not start the payment. Please try again in a minute.', 502); }
