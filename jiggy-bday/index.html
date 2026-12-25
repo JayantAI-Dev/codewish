@@ -155,6 +155,31 @@ h2 em{font-style:normal;color:var(--amber)}
 .reveal.done .camw{display:none}
 .credit{position:relative;margin-top:42px;font-size:13px}
 .credit a{color:var(--cream);opacity:.8;text-decoration:none;border-bottom:1px solid #fff4e666}
+
+/* artwork layer */
+.props{position:absolute;inset:0;margin:auto;width:100%;height:100%;max-width:520px;z-index:1;pointer-events:none;animation:propin 1.2s .2s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes propin{from{opacity:0;transform:scale(.85)}}
+.scene{position:absolute;left:0;right:0;bottom:0;width:100%;height:56%;pointer-events:none}
+.hero{align-content:start;padding-top:15svh}.hero .sun{top:auto;bottom:30%;width:52vmin;height:52vmin}.hero #heroTxt{position:relative;z-index:2;text-shadow:0 2px 24px #2b123599}
+.hero .scrollhint{z-index:2}
+.tr{padding-bottom:16px}
+.tr .vig{width:118px;height:118px;align-self:flex-end;filter:drop-shadow(0 10px 18px #0005)}
+.t4 .vig,.t2 .vig{filter:drop-shadow(0 10px 18px #1a0f1f33)}
+.tr::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,#ffffff22,transparent 70%)}
+.hs{height:290svh}
+.cup{width:230px;height:216px}
+.stk{position:absolute;z-index:3;filter:drop-shadow(0 6px 10px #0006)}
+.stk.s1{width:78px;right:-22px;top:18px;transform:translateZ(60px) rotate(12deg)}
+.stk.s2{width:52px;left:-18px;bottom:64px;transform:translateZ(60px) rotate(-14deg)}
+.lockart{position:relative;width:104px;height:auto;z-index:1;filter:drop-shadow(0 14px 20px #0006)}
+.lockart .shk{transform:translateY(calc(var(--p) * -18px));transition:transform .2s}
+.cover i{position:absolute;opacity:0}
+.cake{position:relative;width:min(60vw,240px);margin:0 auto 10px}
+.cake .flame{transform-origin:100px 30px;animation:fl 1.4s ease-in-out infinite alternate}
+@keyframes fl{to{transform:scaleY(1.12) translateY(-1px)}}
+.scal{height:26px;background:radial-gradient(circle at 13px 0,#0000 12px,var(--cream) 13px) 0 0/26px 26px repeat-x;margin-top:-26px;position:relative;z-index:2}
+.photo::before{content:"";position:absolute;left:0;right:0;top:0;height:18px;background:repeating-linear-gradient(90deg,#1a0f1f 0 14px,#fff4e61a 14px 22px);opacity:.8}
+.coffee::before,.puz::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 30%,#ff7a3d22,transparent 70%);pointer-events:none}
 @supports (animation-timeline:view()){
  .rv{opacity:1;transform:none;transition:none;animation:rvin linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
  @keyframes rvin{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
@@ -249,10 +274,36 @@ h2 em{font-style:normal;color:var(--amber)}
 
 </script>
 <svg class="grain" width="100%" height="100%"><filter id="nz"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#nz)"/></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<pattern id="ht" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.3" fill="#fff4e6" opacity=".35"/></pattern>
+<pattern id="htd" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.1" fill="#1a0f1f" opacity=".28"/></pattern>
+<linearGradient id="gSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a5a"/><stop offset=".5" stop-color="#d6336c"/><stop offset="1" stop-color="#5a1d55"/></linearGradient>
+<linearGradient id="gTrunk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1a0f1f"/><stop offset=".6" stop-color="#3b1a3a"/><stop offset="1" stop-color="#1a0f1f"/></linearGradient>
+<linearGradient id="gMug" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff4e6"/><stop offset=".55" stop-color="#ffe4c4"/><stop offset="1" stop-color="#e8b98e"/></linearGradient>
+<radialGradient id="gCof" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#8a4a22"/><stop offset=".5" stop-color="#4a230e"/><stop offset="1" stop-color="#1e0c04"/></radialGradient>
+<linearGradient id="gCake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4e6"/><stop offset="1" stop-color="#ffd2b0"/></linearGradient>
+<symbol id="bean" viewBox="0 0 20 28"><ellipse cx="10" cy="14" rx="8.5" ry="12.5" fill="#5a2c12"/><ellipse cx="7.5" cy="10" rx="3" ry="6" fill="#8a4a22" opacity=".6"/><path d="M10 2c-4 6 4 18 0 24" stroke="#1e0c04" stroke-width="2" fill="none"/></symbol>
+<symbol id="spark" viewBox="0 0 20 20"><path d="M10 0c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z"/></symbol>
+</defs></svg>
 <button id="mute" aria-label="Sound on or off" data-sfx="none">🔊</button>
 
 <div id="open">
   <div class="sunc"></div>
+  <svg class="props" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+ <g transform="translate(282 118) rotate(14)">
+  <rect x="-46" y="-90" width="92" height="150" rx="10" fill="#1a0f1f"/>
+  <rect x="-40" y="-84" width="80" height="22" fill="#2b1235"/><g fill="#fff4e6"><rect x="-34" y="-80" width="10" height="14" rx="2"/><rect x="-16" y="-80" width="10" height="14" rx="2"/><rect x="2" y="-80" width="10" height="14" rx="2"/><rect x="20" y="-80" width="10" height="14" rx="2"/></g>
+  <rect x="-40" y="34" width="80" height="22" fill="#2b1235"/><g fill="#fff4e6"><rect x="-34" y="38" width="10" height="14" rx="2"/><rect x="-16" y="38" width="10" height="14" rx="2"/><rect x="2" y="38" width="10" height="14" rx="2"/><rect x="20" y="38" width="10" height="14" rx="2"/></g>
+  <rect x="-40" y="-58" width="80" height="88" fill="#ff7a3d"/><circle cx="0" cy="-8" r="22" fill="#ffd27a"/><rect x="-40" y="10" width="80" height="20" fill="#d6336c"/><rect x="-40" y="-58" width="80" height="88" fill="url(#htd)"/>
+ </g>
+ <g transform="translate(74 520) rotate(-12)">
+  <path d="M-40-70h80l-10 120h-60z" fill="#fff4e6"/><path d="M-40-70h80l-10 120h-60z" fill="url(#htd)" opacity=".5"/>
+  <path d="M-36-30h72l-5 50h-62z" fill="#ff4d6d"/><text x="0" y="6" text-anchor="middle" font-family="Anton,Impact" font-size="26" fill="#fff4e6">24</text>
+  <rect x="-46" y="-84" width="92" height="16" rx="6" fill="#1a0f1f"/><rect x="-38" y="-92" width="76" height="10" rx="4" fill="#3b1a3a"/>
+  <path d="M-8-104c-6-10 6-14 0-24M8-104c-6-10 6-14 0-24" stroke="#fff4e6" stroke-width="4" stroke-linecap="round" fill="none" opacity=".7"/>
+ </g>
+ <g fill="#ffd27a"><use href="#spark" x="30" y="120" width="22" height="22"/><use href="#spark" x="150" y="40" width="16" height="16"/><use href="#spark" x="300" y="470" width="20" height="20"/></g>
+</svg>
   <div class="ticket">
     <small>ADMIT ONE · GOLDEN HOUR</small>
     <h1>Season<br>24</h1>
@@ -265,11 +316,27 @@ h2 em{font-style:normal;color:var(--amber)}
 <header class="hero" id="hero">
   <div class="sun" id="sun"></div>
   <canvas id="sparks"></canvas>
-  <svg class="palms" viewBox="0 0 400 170" preserveAspectRatio="none" fill="#1a0f1f">
-    <path d="M0 170V60c8-30 20-40 34-46-14 10-18 22-18 30 6-18 22-28 40-30-16 8-24 20-26 34 8-12 22-18 36-18-14 6-22 16-24 30h8v110z"/>
-    <path d="M60 170V90c6-10 14-14 22-16-8 6-10 12-10 18 6-10 16-14 24-14-8 4-12 10-14 16V170z"/>
-    <path d="M0 170h400V150c-60-10-120-4-200 4S60 156 0 150z"/>
-  </svg>
+  <svg class="scene" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <path d="M0 150h22v-18h14v10h12v-30h16v38h10v-22h18v22h12v-46h8v-8h8v8h6v46h14v-16h20v16h10v-34h18v34h14v-20h16v20h12v-40h14v40h18v-26h16v26h10v-14h22v14h12v-30h16v30h18v-12h20v162H0z" fill="#9b2a62" opacity=".55"/>
+  <rect y="150" width="400" height="80" fill="url(#gSea)"/>
+  <g fill="#ffe1a3" opacity=".8"><rect x="150" y="158" width="100" height="3" rx="1.5"/><rect x="164" y="168" width="72" height="3" rx="1.5"/><rect x="176" y="178" width="48" height="3" rx="1.5"/><rect x="186" y="188" width="28" height="2.5" rx="1.2"/><rect x="194" y="197" width="12" height="2" rx="1"/></g>
+  <g fill="#fff4e6" opacity=".35"><rect x="30" y="172" width="34" height="2" rx="1"/><rect x="300" y="184" width="40" height="2" rx="1"/><rect x="80" y="200" width="26" height="2" rx="1"/></g>
+  <path d="M0 212h400v88H0z" fill="#2b1235"/><rect y="212" width="400" height="88" fill="url(#ht)" opacity=".35"/>
+  <g stroke="#1a0f1f" stroke-width="3"><path d="M0 214h400M0 228h400"/><path d="M14 214v24M54 214v24M94 214v24M134 214v24M174 214v24M214 214v24M254 214v24M294 214v24M334 214v24M374 214v24"/></g>
+  <g fill="#1a0f1f"><rect x="118" y="150" width="4" height="66"/><rect x="278" y="150" width="4" height="66"/><path d="M112 150h16l-3-8h-10z"/><path d="M272 150h16l-3-8h-10z"/></g>
+  <g fill="#ffe1a3"><circle cx="120" cy="153" r="4"/><circle cx="280" cy="153" r="4"/></g><g fill="#ffe1a3" opacity=".25"><circle cx="120" cy="153" r="14"/><circle cx="280" cy="153" r="14"/></g>
+  <g transform="translate(326 212)"><path d="M0 0c-4-50 4-110 22-150" stroke="url(#gTrunk)" stroke-width="11" fill="none" stroke-linecap="round"/>
+   <g fill="#1a0f1f"><path d="M22-150c-30-6-56 6-70 26 22-14 44-18 70-26z"/><path d="M22-150c26-12 54-8 72 8-24-6-46-6-72-8z"/><path d="M22-150c-14-20-38-28-60-24 22 4 42 12 60 24z"/><path d="M22-150c10-22 34-34 58-32-22 6-40 16-58 32z"/><path d="M22-150c-4 20-20 40-36 50 12-16 22-32 36-50z"/><path d="M22-150c14 18 18 40 14 58-6-20-10-38-14-58z"/></g>
+   <g fill="#ff7a3d"><circle cx="18" cy="-146" r="4"/><circle cx="26" cy="-144" r="4"/></g></g>
+  <g transform="translate(30 212) scale(.8)"><path d="M0 0c6-46-2-96-20-130" stroke="url(#gTrunk)" stroke-width="11" fill="none" stroke-linecap="round"/>
+   <g fill="#1a0f1f"><path d="M-20-130c28-4 52 8 64 28-20-14-40-18-64-28z"/><path d="M-20-130c-24-10-50-4-66 12 22-6 42-6 66-12z"/><path d="M-20-130c12-18 34-24 54-20-20 4-38 10-54 20z"/><path d="M-20-130c-10-20-30-30-52-28 20 6 36 14 52 28z"/><path d="M-20-130c4 20 18 38 32 48-10-16-20-30-32-48z"/></g></g>
+  <g transform="translate(196 180)">
+   <path d="M-22 34c-2-14 2-26 8-32h28c6 6 10 18 8 32z" fill="#1a0f1f"/>
+   <circle cx="0" cy="-14" r="13" fill="#1a0f1f"/><path d="M-13-16c0-14 26-14 26 0 2 10 4 22 10 30-12-4-18-12-20-22-4 4-12 6-16 4z" fill="#1a0f1f"/>
+   <path d="M14 8l14-6" stroke="#1a0f1f" stroke-width="6" stroke-linecap="round"/><rect x="24" y="-8" width="11" height="13" rx="2" fill="#fff4e6"/><path d="M27-12c-2-4 2-5 0-9M32-12c-2-4 2-5 0-9" stroke="#fff4e6" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8"/>
+  </g>
+  <g fill="none" stroke="#2b1235" stroke-width="2.2" stroke-linecap="round"><path d="M80 70q6-6 12 0q6-6 12 0"/><path d="M110 50q4-4 8 0q4-4 8 0"/><path d="M290 88q5-5 10 0q5-5 10 0"/></g>
+</svg>
   <div id="heroTxt">
     <div class="kick">Happy birthday · 8 January</div>
     <h1 class="big"><span class="m"><span>Jig</span></span><span class="m"><span style="transition-delay:.12s">yasa</span></span></h1>
@@ -287,6 +354,8 @@ h2 em{font-style:normal;color:var(--amber)}
     <div class="card3" id="card3">
       <div class="glow3"></div>
       <div class="tape"></div>
+      <svg class="stk s1" viewBox="0 0 80 80" aria-hidden="true"><path d="M40 2l9 13 15-5 1 16 15 5-8 14 8 14-15 5-1 16-15-5-9 13-9-13-15 5-1-16-15-5 8-14-8-14 15-5 1-16 15 5z" fill="#ff4d6d"/><text x="40" y="38" text-anchor="middle" font-family="Anton,Impact" font-size="13" fill="#fff4e6">GOLDEN</text><text x="40" y="54" text-anchor="middle" font-family="Anton,Impact" font-size="13" fill="#fff4e6">HOUR</text></svg>
+      <svg class="stk s2" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28" fill="#fff4e6"/><use href="#bean" x="18" y="12" width="24" height="34"/></svg>
       <div class="polaroid">
         <img src="design-photo-1.jpg" width="1033" height="655" alt="Jigyasa smiling widely at a glowing orange sunset by the seaside promenade">
         <b>Sunset, but make it her.</b>
@@ -300,13 +369,30 @@ h2 em{font-style:normal;color:var(--amber)}
     <h2>The <em>episode</em> guide</h2>
     <div class="track" id="track">
       <div class="tr t1"><span class="n">EP 01 · THE BREW</span><div><h3>Black coffee. No sugar.</h3><p>Bold, a little bitter, never boring. Just like the order.</p></div>
-        <svg viewBox="0 0 64 64" fill="none" stroke="#ffb347" stroke-width="3" stroke-linecap="round"><path d="M12 24h34v14a14 14 0 0 1-14 14h-6a14 14 0 0 1-14-14zM46 28h4a6 6 0 0 1 0 12h-4M22 8c-3 4 3 6 0 10M32 8c-3 4 3 6 0 10"/></svg></div>
+        <svg class="vig" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#ffb347"/><circle cx="60" cy="60" r="56" fill="url(#htd)"/>
+<ellipse cx="60" cy="96" rx="38" ry="8" fill="#a8431b"/><path d="M28 50h56v26a22 22 0 0 1-22 22h-12a22 22 0 0 1-22-22z" fill="url(#gMug)"/><path d="M84 56h6a11 11 0 0 1 0 22h-6" stroke="#fff4e6" stroke-width="6" fill="none"/>
+<rect x="28" y="66" width="56" height="8" fill="#ff4d6d"/><ellipse cx="56" cy="50" rx="28" ry="6" fill="url(#gCof)"/><path d="M44 50c6-3 18-3 24 0" stroke="#c9844a" stroke-width="2" fill="none" opacity=".7"/>
+<path d="M46 40c-6-6 6-9 0-17M58 40c-6-6 6-9 0-17M70 40c-6-6 6-9 0-17" stroke="#fff4e6" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/>
+<use href="#bean" x="12" y="78" width="14" height="20"/><use href="#bean" x="92" y="84" width="12" height="17" transform="rotate(20 98 92)"/></svg></div>
       <div class="tr t2"><span class="n">EP 02 · THE KITCHEN</span><div><h3>Foodie who can also cook</h3><p>Rare combo. She finds the best plate and then makes it better.</p></div>
-        <svg viewBox="0 0 64 64" fill="none" stroke="#1a0f1f" stroke-width="3" stroke-linecap="round"><path d="M8 36h48a24 20 0 0 1-48 0zM20 28c0-6 6-6 6-12M32 28c0-6 6-6 6-12M44 28c0-6 6-6 6-12M24 56h16"/></svg></div>
+        <svg class="vig" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#fff4e6"/><circle cx="60" cy="60" r="56" fill="url(#htd)" opacity=".6"/>
+<path d="M44 100c4-10 10-8 16-14 6 6 12 4 16 14z" fill="#ff4d6d"/><path d="M50 100c3-6 6-5 10-9 4 4 7 3 10 9z" fill="#ffb347"/>
+<path d="M22 62h76v14a22 22 0 0 1-22 22H44a22 22 0 0 1-22-22z" fill="#2b1235"/><rect x="16" y="58" width="88" height="8" rx="4" fill="#3b1a3a"/><path d="M28 76h64" stroke="#fff4e6" stroke-width="2" opacity=".25"/>
+<path d="M40 56c0-6 6-6 6-12M58 56c0-6 6-6 6-12M76 56c0-6 6-6 6-12" stroke="#2b1235" stroke-width="3" fill="none" stroke-linecap="round" opacity=".5"/>
+<g transform="translate(66 14) rotate(12)"><path d="M0 26h30v10H0z" fill="#fff"/><path d="M2 26c-10-2-10-18 2-16 0-10 22-12 24 0 12-2 12 14 0 16z" fill="#fff" stroke="#e8d5c4" stroke-width="2"/></g>
+<path d="M18 36l26 22" stroke="#a8431b" stroke-width="5" stroke-linecap="round"/><ellipse cx="14" cy="32" rx="7" ry="5" fill="#a8431b" transform="rotate(40 14 32)"/></svg></div>
       <div class="tr t3"><span class="n">EP 03 · THE BINGE</span><div><h3>Movies. Series. One more episode.</h3><p>Ask her anything: she has seen it, rated it and has opinions.</p></div>
-        <svg viewBox="0 0 64 64" fill="none" stroke="#fff4e6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="14" width="52" height="36" rx="6"/><path d="M26 24l14 8-14 8zM20 58h24"/></svg></div>
+        <svg class="vig" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#ffd27a"/><circle cx="60" cy="60" r="56" fill="url(#htd)" opacity=".5"/>
+<path d="M42 22l14 12M78 22l-14 12" stroke="#1a0f1f" stroke-width="3" stroke-linecap="round"/><rect x="16" y="32" width="78" height="54" rx="10" fill="#1a0f1f"/><rect x="23" y="39" width="64" height="40" rx="5" fill="#ff7a3d"/><rect x="23" y="39" width="64" height="40" rx="5" fill="url(#ht)"/>
+<path d="M49 49l16 10-16 10z" fill="#fff4e6"/><path d="M40 86l-4 8M70 86l4 8" stroke="#1a0f1f" stroke-width="4" stroke-linecap="round"/>
+<g transform="translate(80 60)"><g fill="#fff4e6"><circle cx="6" cy="6" r="7"/><circle cx="16" cy="2" r="7"/><circle cx="26" cy="7" r="7"/><circle cx="12" cy="11" r="6"/><circle cx="22" cy="13" r="6"/></g>
+<path d="M0 12h32l-5 36H5z" fill="#ff4d6d"/><path d="M8 12l2 36M16 12v36M24 12l-2 36" stroke="#fff4e6" stroke-width="3"/></g></svg></div>
       <div class="tr t4"><span class="n">EP 04 · THE CREW</span><div><h3>Friends since school</h3><p>Same bench, same bad jokes, many more years. Still the best company.</p></div>
-        <svg viewBox="0 0 64 64" fill="none" stroke="#ff4d6d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M32 54S8 40 8 24a12 12 0 0 1 24-4 12 12 0 0 1 24 4c0 16-24 30-24 30z"/></svg></div>
+        <svg class="vig" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#ff4d6d"/><circle cx="60" cy="60" r="56" fill="url(#htd)" opacity=".5"/>
+<rect x="14" y="70" width="92" height="9" rx="3" fill="#a8431b"/><rect x="14" y="58" width="92" height="6" rx="3" fill="#c25a2a"/><path d="M22 79v20M98 79v20" stroke="#5a2c12" stroke-width="6" stroke-linecap="round"/>
+<g transform="translate(26 34)"><rect width="28" height="34" rx="8" fill="#2c3fd6"/><rect x="5" y="16" width="18" height="12" rx="3" fill="#1f2fa8"/><path d="M8 0c0-8 12-8 12 0" stroke="#1f2fa8" stroke-width="4" fill="none"/></g>
+<g transform="translate(66 34)"><rect width="28" height="34" rx="8" fill="#ffb347"/><rect x="5" y="16" width="18" height="12" rx="3" fill="#e08a1f"/><path d="M8 0c0-8 12-8 12 0" stroke="#e08a1f" stroke-width="4" fill="none"/></g>
+<path d="M60 30s-12-7-12-15a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 8-12 15-12 15z" fill="#fff4e6"/></svg></div>
     </div>
     <div class="bar"><i id="barI"></i></div>
   </div>
@@ -318,12 +404,16 @@ h2 em{font-style:normal;color:var(--amber)}
   <h2 class="rv">The <em>no-sugar</em> bar</h2>
   <p class="lead rv" style="margin-inline:auto">Today's special brewed in your honour. Set the sweetness.</p>
   <div class="cup rv">
-    <svg viewBox="0 0 120 120" fill="none">
-      <g class="steam" stroke="#ffb347" stroke-width="3" stroke-linecap="round"><path d="M42 40c-8-8 8-12 0-22"/><path d="M60 40c-8-8 8-12 0-22"/><path d="M78 40c-8-8 8-12 0-22"/></g>
-      <path d="M20 48h72v26a28 28 0 0 1-28 28H48a28 28 0 0 1-28-28z" fill="#3a1d10" stroke="#ffb347" stroke-width="3"/>
-      <path d="M92 56h6a12 12 0 0 1 0 24h-6" stroke="#ffb347" stroke-width="3"/>
-      <ellipse cx="56" cy="52" rx="32" ry="5" fill="#120804"/>
-      <path d="M10 108h92" stroke="#ffb347" stroke-width="3" stroke-linecap="round"/>
+    <svg viewBox="0 0 160 150" aria-hidden="true">
+      <circle cx="80" cy="78" r="70" fill="#2b1235"/><circle cx="80" cy="78" r="70" fill="url(#ht)" opacity=".25"/>
+      <g class="steam" stroke="#fff4e6" stroke-width="4" stroke-linecap="round" fill="none" opacity=".8"><path d="M60 46c-9-9 9-13 0-24"/><path d="M78 46c-9-9 9-13 0-24"/><path d="M96 46c-9-9 9-13 0-24"/></g>
+      <ellipse cx="80" cy="128" rx="58" ry="11" fill="#ff7a3d"/><ellipse cx="80" cy="125" rx="58" ry="10" fill="#ffb347"/><ellipse cx="80" cy="125" rx="34" ry="5" fill="#e08a1f"/>
+      <path d="M38 56h84v38a32 32 0 0 1-32 32h-20a32 32 0 0 1-32-32z" fill="url(#gMug)"/>
+      <path d="M122 64h8a16 16 0 0 1 0 32h-8" stroke="#ffe4c4" stroke-width="8" fill="none"/>
+      <rect x="38" y="78" width="84" height="12" fill="#ff4d6d"/><text x="80" y="88" text-anchor="middle" font-family="Anton,Impact" font-size="9" letter-spacing="1.5" fill="#fff4e6">NO SUGAR CLUB</text>
+      <ellipse cx="80" cy="56" rx="42" ry="8" fill="url(#gCof)"/><path d="M62 56c8-5 28-5 36 0" stroke="#c9844a" stroke-width="2.5" fill="none" opacity=".7"/><path d="M48 62v26" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+      <use href="#bean" x="12" y="112" width="14" height="20"/><use href="#bean" x="132" y="104" width="13" height="18"/><use href="#bean" x="140" y="126" width="10" height="14"/>
+      <g fill="#ffd27a"><use href="#spark" x="18" y="24" width="14" height="14"/><use href="#spark" x="134" y="20" width="12" height="12"/></g>
     </svg>
   </div>
   <div class="sugar rv">Sugar: <output id="sg">0</output> spoons
@@ -345,12 +435,13 @@ h2 em{font-style:normal;color:var(--amber)}
   <div id="pmsg"></div>
 </section>
 
+<div class="scal" aria-hidden="true"></div>
 <section class="smile" id="smile">
   <h2 class="rv">One last <em>surprise</em></h2>
   <p class="lead rv" style="margin-inline:auto">It stays hidden until you give it the thing it wants most.</p>
   <div class="reveal" id="reveal" data-motion="Smile to reveal">
     <div class="under"><div><b>You are my favourite plot twist.</b><span>Here is to 24, bigger laughs, better coffee and many more seasons together. 🎂</span></div></div>
-    <div class="cover" id="cover"><i>🔒</i></div>
+    <div class="cover" id="cover"><svg class="lockart" viewBox="0 0 120 150" aria-hidden="true"><path class="shk" d="M30 64V44a30 30 0 0 1 60 0v20" stroke="#fff4e6" stroke-width="12" fill="none" stroke-linecap="round"/><rect x="14" y="62" width="92" height="76" rx="18" fill="#ffb347"/><rect x="14" y="62" width="92" height="76" rx="18" fill="url(#htd)"/><circle cx="60" cy="94" r="10" fill="#2b1235"/><path d="M56 98h8l3 22h-14z" fill="#2b1235"/><path d="M30 120q30 14 60 0" stroke="#ff4d6d" stroke-width="5" fill="none" stroke-linecap="round"/></svg><i>🔒</i></div>
     <div class="camw" hidden><video playsinline muted autoplay></video></div>
   </div>
   <div class="mpan" id="sPan" aria-live="polite"></div>
@@ -358,6 +449,18 @@ h2 em{font-style:normal;color:var(--amber)}
 
 <section class="fin" id="fin">
   <canvas id="conf"></canvas>
+  
+  <svg class="cake rv" viewBox="0 0 200 170" aria-hidden="true">
+  <ellipse cx="100" cy="158" rx="86" ry="10" fill="#1a0f1f" opacity=".35"/>
+  <rect x="34" y="96" width="132" height="58" rx="10" fill="#d6336c"/><rect x="34" y="96" width="132" height="58" rx="10" fill="url(#ht)" opacity=".4"/>
+  <path d="M34 106c11 12 22-8 33 4s22-8 33 4 22-8 33 4 22-8 33 4v-12H34z" fill="#fff4e6"/>
+  <rect x="50" y="56" width="100" height="44" rx="8" fill="url(#gCake)"/><path d="M50 66c10 10 20-6 30 4s20-6 30 4 20-6 30 4 10 0 10 0v-12H50z" fill="#4a230e"/>
+  <g fill="#ffb347"><circle cx="64" cy="86" r="3"/><circle cx="84" cy="80" r="3"/><circle cx="116" cy="84" r="3"/><circle cx="136" cy="80" r="3"/><circle cx="100" cy="90" r="3"/></g>
+  <text x="80" y="54" text-anchor="middle" font-family="Anton,Impact" font-size="34" fill="#ffb347" stroke="#1a0f1f" stroke-width="2">2</text>
+  <text x="120" y="54" text-anchor="middle" font-family="Anton,Impact" font-size="34" fill="#ffb347" stroke="#1a0f1f" stroke-width="2">4</text>
+  <g class="flame"><path d="M80 14c6 8 6 14 0 16-6-2-6-8 0-16z" fill="#fff2c9"/><path d="M120 14c6 8 6 14 0 16-6-2-6-8 0-16z" fill="#fff2c9"/></g>
+  <g fill="#ffd27a"><use href="#spark" x="20" y="30" width="18" height="18"/><use href="#spark" x="164" y="40" width="14" height="14"/></g>
+</svg>
   <h2 class="rv">Happy<br>Birthday,<br><em style="color:var(--amber)">Jigyasa!</em></h2>
   <div class="cd" id="cd"></div>
   <p class="sign rv">Always your friend,<b>Jayant</b></p>
@@ -428,6 +531,7 @@ requestAnimationFrame(frame);
 /* reveals */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
 $$('.rv').forEach(el=>io.observe(el));
+setInterval(()=>$$('.rv:not(.in)').forEach(el=>{if(el.getBoundingClientRect().top<innerHeight*1.1)el.classList.add('in')}),700);
 /* coffee */
 let sp=0;const msgs=['Perfect. Exactly how it should be. ☕','Hmm, one spoon? Who are you?','Two spoons?! This is betrayal.','Okay stop. Taking the cup away.'];
 $('#sgBtn').onclick=()=>{sp=(sp+1);const s=Math.min(sp,3);$('#sg').textContent=sp>3?0:s;$('#sgMsg').textContent=sp>3?'Reset to zero. Good choice. ☕':msgs[s];if(sp>3)sp=0;
